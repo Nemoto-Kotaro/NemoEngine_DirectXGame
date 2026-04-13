@@ -4,6 +4,7 @@
   </Configurations>
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
+    <File Path="exclusion.dic" />
   </Folder>
   <Project Path="CG2_DirectXGame.vcxproj" Id="42af328b-3616-4745-bee6-ce8ada6b6b12" />
 </Solution>
