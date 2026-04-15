@@ -253,7 +253,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	ID3D12Resource* swapChainResources[2] = { nullptr };
 	hr = swapChain->GetBuffer(0, IID_PPV_ARGS(&swapChainResources[0]));
 	assert(SUCCEEDED(hr));
-	hr = swapChain->GetBuffer(0, IID_PPV_ARGS(&swapChainResources[1]));
+	hr = swapChain->GetBuffer(1, IID_PPV_ARGS(&swapChainResources[1]));
 	assert(SUCCEEDED(hr));
 
 	//RTVの設定
@@ -269,9 +269,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	device->CreateRenderTargetView(swapChainResources[0], &rtvDesc, rtvHandle[0]);
 	//2つ目のディスクリプタハンドルを得て作る。
 	rtvHandle[1].ptr = rtvHandle[0].ptr + device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-	device->CreateRenderTargetView(swapChainResources[1], &rtvDesc, rtvHandle[0]);
+	device->CreateRenderTargetView(swapChainResources[1], &rtvDesc, rtvHandle[1]);
 
 #pragma endregion
+
+	//========FenceとEventの生成=========
+	//初期値0でFenceをつくる
+	ID3D12Fence* fence = nullptr;
+	uint64_t fenceValue = 0;
+	hr = device->CreateFence(fenceValue,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence));
+	assert(SUCCEEDED(hr));
+
+	//Fenceのsignalを待つためのイベントを作成する
+	HANDLE fenceEvent = CreateEvent(NULL,FALSE,FALSE,NULL);
+	assert(fenceEvent != nullptr);
 
 	//--------------------
 	//メインループ
@@ -288,10 +299,33 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			//これから書きこむバックバッファのインデックスを取得
 			UINT backBufferIndex = swapChain->GetCurrentBackBufferIndex();
+			
+			//トランジションバリアの設定
+			D3D12_RESOURCE_BARRIER barrier{};
+			//今回のバリアはトランジション
+			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+			//Noneにしておく
+			barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+			//バリアを張る対象のリソース
+			barrier.Transition.pResource = swapChainResources[backBufferIndex];
+			//遷移前のResourceState
+			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+			//遷移後のResourceState
+			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+			//トランジションバリアをはる
+			commandList->ResourceBarrier(1,&barrier);
+			
 			//描画先のRTVを設定する
 			commandList->OMSetRenderTargets(1, &rtvHandle[backBufferIndex], false, nullptr);
 			float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
 			commandList->ClearRenderTargetView(rtvHandle[backBufferIndex], clearColor, 0, nullptr);
+			
+			//画面に書く処理は全て終わって、画面に映すため状態を遷移
+			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+			//トランジションバリアをはる
+			commandList->ResourceBarrier(1, &barrier);
+			
 			//コマンドリストの内容を画定させる。全てのコマンドを積んでからCloseする
 			hr = commandList->Close();
 			assert(SUCCEEDED(hr));
@@ -301,6 +335,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandQueue->ExecuteCommandLists(1, commandLists);
 			//GPUとOSに画面の交換を行うように通知する
 			swapChain->Present(1, 0);
+
+			//Fenceの値を更新
+			fenceValue++;
+			//GPUがここまでたどり着いたときに、Fenceの値を指定した値に代入するようにSignalを送る
+			commandQueue->Signal(fence,fenceValue);
+
+			//Fenceの値が指定したシグナルの値にたどり着いているかを確認する
+			if (fence->GetCompletedValue() < fenceValue) {
+				//指定したSignalにたどり着いていないのでたどり着くまで待つようにイベントを設定する
+				fence->SetEventOnCompletion(fenceValue,fenceEvent);
+				WaitForSingleObject(fenceEvent,INFINITE);
+			}
+
 			//次フレーム用のコマンドリストを準備
 			hr = commandAllocator->Reset();
 			assert(SUCCEEDED(hr));
