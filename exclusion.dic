@@ -1,4 +1,11 @@
 wparam
 lparam
 dxgi
+dxguid
+dxcompiler
 Dbghelp
+hlsl
+arguments
+Qembed
+Blod
+Descs
