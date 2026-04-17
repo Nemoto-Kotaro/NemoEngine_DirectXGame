@@ -13,11 +13,17 @@
 #include <dxgidebug.h>
 #include <dxcapi.h>
 
+#include "SelfMatrix4x4.h"
+#include "SelfVector3.h"
+#include "Math3D.h"
+
 #pragma comment(lib,"Dbghelp.lib")
 #pragma comment(lib,"dxguid.lib")
 #pragma comment(lib,"dxcompiler.lib")
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
+
+using namespace NemotoLibrary;
 
 struct Vector4 {
 	float x;
@@ -25,6 +31,13 @@ struct Vector4 {
 	float z;
 	float w;
 };
+
+struct Transform {
+	Vector3 scale;
+	Vector3 rotate;
+	Vector3 translate;
+};
+
 
 //=================================
 //プロトタイプ宣言
@@ -34,7 +47,7 @@ static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 IDxcBlob* CompileShader(const std::wstring& filePath, const wchar_t* profile, IDxcUtils* dxcUtils, IDxcCompiler3* dxcCompiler, IDxcIncludeHandler* includeHandler);
 
-ID3D12Resource* CreateBufferResource(ID3D12Device* device,size_t sizeInBytes);
+ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 
 std::wstring ConvertString(const std::string& str);
 std::string ConvertString(const std::wstring& str);
@@ -332,15 +345,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//RootSignature作成
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
 	descriptionRootSignature.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
-	
+
 	//RootParameter作成,複数設定できるので配列
-	D3D12_ROOT_PARAMETER rootParameters[1] = {};
-	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CSVを使う
+	D3D12_ROOT_PARAMETER rootParameters[2] = {};
+	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
 	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
 	rootParameters[0].Descriptor.ShaderRegister = 0;//レジスタ番号0とバインド
+	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
+	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;//VertexShaderで使う
+	rootParameters[1].Descriptor.ShaderRegister = 0;//レジスタ番号0とバインド
 	descriptionRootSignature.pParameters = rootParameters;//ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameters);//配列の長さ
-	
+
 	//シリアライズしてバイナリにする
 	ID3DBlob* signatureBlod = nullptr;
 	ID3DBlob* errorBlod = nullptr;
@@ -420,7 +436,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region Resourceを生成
 
 	//三角形のリソースを作る
-	ID3D12Resource* vertexResource = CreateBufferResource(device,sizeof(Vector4) * 3);
+	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(Vector4) * 3);
 
 	//VBVを作成する
 	//頂点バッファビューを作成
@@ -443,14 +459,21 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	//マテリアル用のリソースを作る
-	ID3D12Resource* materialResource = CreateBufferResource(device,sizeof(Vector4));
+	ID3D12Resource* materialResource = CreateBufferResource(device, sizeof(Vector4));
 	//マテリアル用にデータを書き込む
 	Vector4* materialDate = nullptr;
 	//書きこむためのアドレス取得
-	materialResource->Map(0,nullptr,reinterpret_cast<void**>(&materialDate));
+	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialDate));
 	//今回は赤を書きこんでみる
 	*materialDate = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
 
+	//WVP用のリソースをつくる
+	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(Matrix4x4));
+	Matrix4x4* wvpDate = nullptr;
+	//書きこむためのアドレスを取得
+	wvpResource->Map(0, nullptr, reinterpret_cast<void**>(&wvpDate));
+	//単位行列を書きこんでおく
+	*wvpDate = MatrixMath::MakeIdentity4x4();
 
 
 #pragma endregion
@@ -481,7 +504,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//メインループ
 	//--------------------
 
+	//ゲームシーン変数宣言と初期化
 	bool isFirstLoop = true;
+
+	//カメラ位置
+	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
+	
+	Transform transform{ {1.0f,1.0f,1.0f} ,{0.0f,0.0f,0.0f} ,{0.0f,0.0f,0.0f} };
+
 
 	MSG msg{};
 	while (msg.message != WM_QUIT) {
@@ -490,8 +520,30 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		} else {
-			//ゲーム処理
+			//========ゲーム処理========
 
+#pragma region ゲーム処理
+
+			transform.rotate.y += 0.005f;
+
+
+
+			Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale,transform.rotate,transform.translate);
+			Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+			Matrix4x4 viewMatrix = MatrixMath::Inverse(cameraMatrix);
+			Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
+			Matrix4x4 worldViewProjectionMatrix = MatrixMath::Multiply(worldMatrix,MatrixMath::Multiply(viewMatrix,projectionMatrix));
+			*wvpDate = worldViewProjectionMatrix;
+
+
+
+
+
+
+
+
+
+#pragma endregion
 
 			//========フレーム開始処理=========
 
@@ -528,10 +580,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 			//形状を設定
 			commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-			commandList->SetGraphicsRootConstantBufferView(0,materialResource->GetGPUVirtualAddress());
+			commandList->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
+			commandList->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
 
 			//描画！ドローコール
-			commandList->DrawInstanced(3,1,0,0);
+			commandList->DrawInstanced(3, 1, 0, 0);
 
 
 			//========描画結果をGPUに送って画面に表示=========
@@ -552,7 +605,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//GPUとOSに画面の交換を行うように通知する
 			swapChain->Present(1, 0);
 			if (isFirstLoop) {
-				Log("Frame Presented");
+				Log("Frame Presented\n");
 				isFirstLoop = false;
 			}
 
@@ -587,26 +640,34 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 解放処理
 
 	//オブジェクトの解放
+	commandList->Release();
+	commandAllocator->Release();
+	commandQueue->Release();
+
+	wvpResource->Release();
 	materialResource->Release();
 	vertexResource->Release();
+
 	graphicsPipelineState->Release();
 	signatureBlod->Release();
-	if (errorBlod) {
-		errorBlod->Release();
-	}
 	rootSignature->Release();
 	pixelShaderBlod->Release();
 	vertexShaderBlod->Release();
+	includeHandler->Release();
+	dxcCompiler->Release();
+	dxcUtils->Release();
+	if (errorBlod) {
+		errorBlod->Release();
+	}
 
-	CloseHandle(fenceEvent);
-	fence->Release();
 	rtvDescriptorHeap->Release();
 	swapChainResources[0]->Release();
 	swapChainResources[1]->Release();
 	swapChain->Release();
-	commandList->Release();
-	commandAllocator->Release();
-	commandQueue->Release();
+
+	CloseHandle(fenceEvent);
+	fence->Release();
+
 	device->Release();
 	useAdapter->Release();
 	dxgiFactory->Release();
