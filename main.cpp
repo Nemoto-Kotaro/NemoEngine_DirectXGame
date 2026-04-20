@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <string>
+#include <vector>
 #include <filesystem>
 #include <fstream>
 #include <chrono>
@@ -12,6 +13,8 @@
 #include <dbghelp.h>
 #include <dxgidebug.h>
 #include <dxcapi.h>
+#include "externals/DirectXTex/DirectXTex.h"
+#include "externals/DirectXTex/d3dx12.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -20,7 +23,6 @@
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #endif // USE_IMGUI
 
-#include "externals/DirectXTex/DirectXTex.h"
 
 #include "SelfMatrix.h"
 #include "SelfVector.h"
@@ -68,13 +70,14 @@ ID3D12DescriptorHeap* CreateDescriptorHeap(ID3D12Device* device,
 	D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 
 //テクスチャーリソースの生成
-ID3D12Resource* CreateTextureResource(ID3D12Device* device, const DirectX::TexMetadata& metadate);
+ID3D12Resource* CreateTextureResource(ID3D12Device* device, const DirectX::TexMetadata& metadata);
 
 //テクスチャリソースにデータを転送
 DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //テクスチャデータの読み込み
-void UploadTextureDate(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages);
+ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages, ID3D12Device* device,
+	ID3D12GraphicsCommandList* commandList);
 
 //文字変換
 std::wstring ConvertString(const std::string& str);
@@ -530,38 +533,60 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//---マテリアル用のリソースを作る---
 	ID3D12Resource* materialResource = CreateBufferResource(device, sizeof(Vector4));
 	//マテリアル用にデータを書き込む
-	Vector4* materialDate = nullptr;
+	Vector4* materialData = nullptr;
 	//書きこむためのアドレス取得
-	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialDate));
+	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
 	//今回は赤を書きこんでみる
-	*materialDate = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	*materialData = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 
 	//WVP用のリソースをつくる
 	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(Matrix4x4));
-	Matrix4x4* wvpDate = nullptr;
+	Matrix4x4* wvpData = nullptr;
 	//書きこむためのアドレスを取得
-	wvpResource->Map(0, nullptr, reinterpret_cast<void**>(&wvpDate));
+	wvpResource->Map(0, nullptr, reinterpret_cast<void**>(&wvpData));
 	//単位行列を書きこんでおく
-	*wvpDate = MatrixMath::MakeIdentity4x4();
+	*wvpData = MatrixMath::MakeIdentity4x4();
 
 
 	//---テクスチャ用のリソースを作る---
 	DirectX::ScratchImage mipImages = LoadTexture("resources/uvChecker.png");
-	const DirectX::TexMetadata& metadate = mipImages.GetMetadata();
-	ID3D12Resource* textureResource = CreateTextureResource(device, metadate);
-	UploadTextureDate(textureResource, mipImages);
+	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
+	ID3D12Resource* textureResource = CreateTextureResource(device, metadata);
+	ID3D12Resource* intermediateResource = UploadTextureData(textureResource, mipImages, device, commandList);
+	
+	//closeしてキック
+	commandList->Close();
+	ID3D12CommandList* commandLists[] = { commandList };
+	commandQueue->ExecuteCommandLists(1, commandLists);
+	fenceValue++;
+	commandQueue->Signal(fence, fenceValue);
+
+	//実行待ち
+	if (fence->GetCompletedValue() < fenceValue) {
+		fence->SetEventOnCompletion(fenceValue, fenceEvent);
+		WaitForSingleObject(fenceEvent, INFINITE);
+	}
+
+	//実行完了したので次のコマンドを積めるようにする
+	hr = commandAllocator->Reset();
+	assert(SUCCEEDED(hr));
+	hr = commandList->Reset(commandAllocator, nullptr);
+	assert(SUCCEEDED(hr));
+	//転送が終了してるのでリリース
+	intermediateResource->Release();
+
 
 #pragma endregion
 
 	//========SRVを生成=========
 
 #pragma region SRVを生成
-	//metadateをもとにSRVの設定
+	//metadataをもとにSRVの設定
 	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-	srvDesc.Format = metadate.format;
+	srvDesc.Format = metadata.format;
 	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-	srvDesc.Texture2D.MipLevels = UINT(metadate.mipLevels);
+	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
 	//SRVを作成するディスクリプタヒープの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
@@ -677,17 +702,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 
-			*materialDate = materialColor;
+			*materialData = materialColor;
 
 			Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 			Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 			Matrix4x4 viewMatrix = MatrixMath::Inverse(cameraMatrix);
 			Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 			Matrix4x4 worldViewProjectionMatrix = MatrixMath::Multiply(worldMatrix, MatrixMath::Multiply(viewMatrix, projectionMatrix));
-			*wvpDate = worldViewProjectionMatrix;
+			*wvpData = worldViewProjectionMatrix;
 
 #ifdef USE_IMGUI
-				ImGui::Render();
+			ImGui::Render();
 #endif // USE_IMGUI
 
 #pragma endregion
@@ -1029,22 +1054,20 @@ ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
 
 
 //----テクスチャリソースの作成関数----
-ID3D12Resource* CreateTextureResource(ID3D12Device* device, const DirectX::TexMetadata& metadate) {
-	//metadateを基にResourceの設定
+ID3D12Resource* CreateTextureResource(ID3D12Device* device, const DirectX::TexMetadata& metadata) {
+	//metadataを基にResourceの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Width = UINT(metadate.width);
-	resourceDesc.Height = UINT(metadate.height);
-	resourceDesc.MipLevels = UINT16(metadate.mipLevels);//mipmapの数
-	resourceDesc.DepthOrArraySize = UINT(metadate.arraySize);//奥行or配列textureの配列数
-	resourceDesc.Format = metadate.format;
+	resourceDesc.Width = UINT(metadata.width);
+	resourceDesc.Height = UINT(metadata.height);
+	resourceDesc.MipLevels = UINT16(metadata.mipLevels);//mipmapの数
+	resourceDesc.DepthOrArraySize = UINT(metadata.arraySize);//奥行or配列textureの配列数
+	resourceDesc.Format = metadata.format;
 	resourceDesc.SampleDesc.Count = 1;//サンプリングカウント1固定
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION(metadate.dimension);//テクスチャの次元数
+	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION(metadata.dimension);//テクスチャの次元数
 
 	//利用するHeapの設定。特殊な運用
 	D3D12_HEAP_PROPERTIES heapProperties{};
-	heapProperties.Type = D3D12_HEAP_TYPE_CUSTOM;
-	heapProperties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_WRITE_BACK;//WriteBackポリシーでCPUアクセス可能
-	heapProperties.MemoryPoolPreference = D3D12_MEMORY_POOL_L0;//プロセッサの近くに配置
+	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;//VRAM上に作成
 
 	//リソースの生成
 	ID3D12Resource* resource = nullptr;
@@ -1052,7 +1075,7 @@ ID3D12Resource* CreateTextureResource(ID3D12Device* device, const DirectX::TexMe
 		&heapProperties,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
-		D3D12_RESOURCE_STATE_GENERIC_READ,//初回のResourceState、Textureは基本読むだけ
+		D3D12_RESOURCE_STATE_COPY_DEST,//データ転送される設定
 		nullptr,
 		IID_PPV_ARGS(&resource));
 	assert(SUCCEEDED(hr));
@@ -1088,20 +1111,25 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 //==========アップロード==========
 #pragma region Upload
 
-void UploadTextureDate(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages) {
-	//Meta情報を取得
-	const DirectX::TexMetadata& metadate = mipImages.GetMetadata();
-	for (size_t mipLevel = 0; mipLevel < metadate.mipLevels; ++mipLevel) {
-		const DirectX::Image* img = mipImages.GetImage(mipLevel, 0, 0);
-		HRESULT hr = texture->WriteToSubresource(
-			UINT(mipLevel),
-			nullptr,
-			img->pixels,
-			UINT(img->rowPitch),
-			UINT(img->slicePitch)
-		);
-		assert(SUCCEEDED(hr));
-	}
+[[nodiscard]]
+ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages, ID3D12Device* device,
+	ID3D12GraphicsCommandList* commandList) {
+	std::vector<D3D12_SUBRESOURCE_DATA> subResources;
+	DirectX::PrepareUpload(device, mipImages.GetImages(), mipImages.GetImageCount(), mipImages.GetMetadata(), subResources);
+	uint64_t intermediateSize = GetRequiredIntermediateSize(texture, 0, UINT(subResources.size()));
+	ID3D12Resource* intermediateResource = CreateBufferResource(device, intermediateSize);
+	UpdateSubresources(commandList, texture, intermediateResource, 0, 0, UINT(subResources.size()), subResources.data());
+
+	//Textureへの転送後は利用できるようにStateはCOPY_DESTからGENERIC_READに変更する
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+	barrier.Transition.pResource = texture;
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_GENERIC_READ;
+	commandList->ResourceBarrier(1, &barrier);
+	return intermediateResource;
 }
 
 #pragma endregion
