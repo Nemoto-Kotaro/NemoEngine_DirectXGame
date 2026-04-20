@@ -1,4 +1,4 @@
-#include "SelfVector3.h"
+#include "SelfVector.h"
 #include <math.h>
 
 namespace NemotoLibrary {

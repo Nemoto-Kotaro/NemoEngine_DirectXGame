@@ -3,7 +3,7 @@ charset = utf-8
 # スペルミスをインテリセンス上でのエラーとする
 spelling_error_severity = error
 # チェック対象を識別子とコメントに限定
-spelling_error_types = identifiers,comments
+spelling_checkable_types = identifiers,comments
 # 辞書を英語（米国）に固定
 spelling_languages = en-us
 # 自分の辞書をつくれるように標準除外辞書設定はそのまま使用

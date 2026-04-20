@@ -1,4 +1,4 @@
-#include "SelfMatrix4x4.h"
+#include "SelfMatrix.h"
 #include <cmath>
 
 namespace NemotoLibrary {
