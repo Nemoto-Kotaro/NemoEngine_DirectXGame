@@ -1,6 +1,6 @@
 #pragma once
-#include "SelfVector3.h"
-#include "SelfMatrix4x4.h"
+#include "SelfVector.h"
+#include "SelfMatrix.h"
 
 namespace NemotoLibrary {
 

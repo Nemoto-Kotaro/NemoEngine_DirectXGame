@@ -1,5 +1,12 @@
 #pragma once
 namespace NemotoLibrary {
+
+	struct Vector2 {
+		float x;
+		float y;
+	};
+
+
 	struct Vector3 {
 		float x;
 		float y;
@@ -24,6 +31,13 @@ namespace NemotoLibrary {
 	float Length(const Vector3& v);
 	Vector3 Normalize(const Vector3& v);
 	Vector3 Cross(const Vector3& v1, const Vector3& v2);
+
+	struct Vector4 {
+		float x;
+		float y;
+		float z;
+		float w;
+	};
 }
 
 
