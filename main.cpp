@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <string>
+#include <numbers>
 #include <vector>
 #include <filesystem>
 #include <fstream>
@@ -81,6 +82,11 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 //テクスチャデータの読み込み
 ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages, ID3D12Device* device,
 	ID3D12GraphicsCommandList* commandList);
+
+//球の頂点データを作成
+void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
+
+
 
 //文字変換
 std::wstring ConvertString(const std::string& str);
@@ -521,7 +527,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region リソースの生成
 
-	//---デプスステンシルリソースの生成---
+	//---------デプスステンシルリソースの生成---------
 	ID3D12Resource* depthStencilResource = CreateDepthStencilTextureResource(device, kClientWidth, kClientHeight);
 
 	//DSVの設定
@@ -531,16 +537,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//DSVHeapの先頭にDSVをつくる
 	device->CreateDepthStencilView(depthStencilResource, &dsvDesc, dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart());
 
-	//---三角形のリソースを作る---
-	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(VertexData) * 6);
+	//---------球のリソースを作る---------
+
+	uint32_t kSubdivision = 12;
+	uint32_t vertexCount = 6 * kSubdivision * kSubdivision;
+
+	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(VertexData) * vertexCount);
 
 	//VBVを作成する
 	//頂点バッファビューを作成
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
 	//リソースの先頭をアドレスから使う
 	vertexBufferView.BufferLocation = vertexResource->GetGPUVirtualAddress();
-	//使用するリソースのサイズは頂点3つ分のサイズ
-	vertexBufferView.SizeInBytes = sizeof(VertexData) * 6;
+	//使用するリソースのサイズは頂点の数
+	vertexBufferView.SizeInBytes = sizeof(VertexData) * vertexCount;
 	//1頂点あたりのサイズ
 	vertexBufferView.StrideInBytes = sizeof(VertexData);
 
@@ -548,23 +558,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	VertexData* vertexData = nullptr;
 	//書きこむためのアドレスを取得
 	vertexResource->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
-	//1枚目の三角形
-	vertexData[0].position = { -0.5f,-0.5f,0.0f,1.0f };
-	vertexData[0].texcoord = { 0.0f,1.0f };
-	vertexData[1].position = { 0.0f,0.5f,0.0f,1.0f };
-	vertexData[1].texcoord = { 0.5f,0.0f };
-	vertexData[2].position = { 0.5f,-0.5f,0.0f,1.0f };
-	vertexData[2].texcoord = { 1.0f,1.0f };
 
-	//2枚目の三角形
-	vertexData[3].position = { -0.5f,-0.5f,0.5f,1.0f };
-	vertexData[3].texcoord = { 0.0f,1.0f };
-	vertexData[4].position = { 0.0f,0.0f,0.0f,1.0f };
-	vertexData[4].texcoord = { 0.5f,0.0f };
-	vertexData[5].position = { 0.5f,-0.5f,-0.5f,1.0f };
-	vertexData[5].texcoord = { 1.0f,1.0f };
+	FillSphereVertexData(vertexData,kSubdivision);
 
-	//---WVP用のリソースをつくる---
+	//---------WVP用のリソースをつくる---------
 	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(Matrix4x4));
 	Matrix4x4* wvpData = nullptr;
 	//書きこむためのアドレスを取得
@@ -574,7 +571,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 
-	//---マテリアル用のリソースを作る---
+	//---------マテリアル用のリソースを作る---------
 	ID3D12Resource* materialResource = CreateBufferResource(device, sizeof(Vector4));
 	//マテリアル用にデータを書き込む
 	Vector4* materialData = nullptr;
@@ -583,7 +580,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//今回は赤を書きこんでみる
 	*materialData = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 
-	//---スプライト用のリソースを作る---
+	//---------スプライト用のリソースを作る---------
 	ID3D12Resource* vertexResourceSprite = CreateBufferResource(device, sizeof(VertexData) * 6);
 
 
@@ -619,7 +616,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	transformationMatrixResourceSprite->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixDataSprite));
 	*transformationMatrixDataSprite = MatrixMath::MakeIdentity4x4();
 
-	//---テクスチャ用のリソースを作る---
+	//---------テクスチャ用のリソースを作る---------
 
 	DirectX::ScratchImage mipImages = LoadTexture("resources/uvChecker.png");
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
@@ -765,7 +762,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::ColorEdit4("color", &materialColor.x);
 
 			ImGui::Text("sprite");
-			ImGui::DragFloat3("transform",&transformSprite.translate.x,0.3f);
+			ImGui::DragFloat3("transform", &transformSprite.translate.x, 0.3f);
 
 			ImGui::End();
 #endif // USE_IMGUI
@@ -857,7 +854,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU);
 
 			//描画
-			commandList->DrawInstanced(6, 1, 0, 0);
+			commandList->DrawInstanced(vertexCount, 1, 0, 0);
 
 			//Spriteの描画変更が必要なものだけ変更する
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferViewSprite);
@@ -928,7 +925,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 
-	OutputDebugStringA("Hello,DirectX!\n");
+	Log("Hello,DirectX!\n");
 
 
 	//========解放処理=========
@@ -1268,6 +1265,82 @@ ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::Scratc
 
 
 //==========デバッグ==========
+
+#pragma region 
+
+//球の頂点データを作成
+void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) {
+	const float theta = float(std::numbers::pi);
+	const float phi = 2.0f * float(std::numbers::pi);
+	const float kLatEvery = theta / float(kSubdivision);//θd
+	const float kLonEvery = phi / float(kSubdivision);//φd
+
+	for (uint32_t latIndex = 0; latIndex < kSubdivision; latIndex++) {
+		float lat = -float(std::numbers::pi) / 2.0f + kLatEvery * float(latIndex);//現在の経度
+		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; lonIndex++) {
+			uint32_t start = (latIndex * kSubdivision + lonIndex) * 6;
+			float lon = float(lonIndex) * kLonEvery;//現在の緯度
+
+			//１枚目の三角形a⇒b⇒c
+
+			//a
+			vertexData[start].position.x = std::cosf(lat) * std::cosf(lon);
+			vertexData[start].position.y = std::sinf(lat);
+			vertexData[start].position.z = std::cosf(lat) * std::sinf(lon);
+			vertexData[start].position.w = 1.0f;
+
+			float u = float(lonIndex) / float(kSubdivision);
+			float v = 1.0f - float(latIndex) / float(kSubdivision);
+			vertexData[start].texcoord.x = u;
+			vertexData[start].texcoord.y = v;
+
+			//c
+			vertexData[start + 2].position.x = std::cosf(lat) * std::cosf(lon + kLonEvery);
+			vertexData[start + 2].position.y = std::sinf(lat);
+			vertexData[start + 2].position.z = std::cosf(lat) * std::sinf(lon + kLonEvery);
+			vertexData[start + 2].position.w = 1.0f;
+
+			u = float(lonIndex + 1) / float(kSubdivision);
+			v = 1.0f - float(latIndex) / float(kSubdivision);
+			vertexData[start + 2].texcoord.x = u;
+			vertexData[start + 2].texcoord.y = v;
+
+			//b
+			vertexData[start + 1].position.x = std::cosf(lat + kLatEvery) * std::cosf(lon);
+			vertexData[start + 1].position.y = std::sinf(lat + kLatEvery);
+			vertexData[start + 1].position.z = std::cosf(lat + kLatEvery) * std::sinf(lon);
+			vertexData[start + 1].position.w = 1.0f;
+
+			u = float(lonIndex) / float(kSubdivision);
+			v = 1.0f - float(latIndex + 1) / float(kSubdivision);
+			vertexData[start + 1].texcoord.x = u;
+			vertexData[start + 1].texcoord.y = v;
+
+
+			//2枚目の三角形c⇒b⇒d
+			//ここは同じ
+			vertexData[start + 3] = vertexData[start + 2];
+			vertexData[start + 4] = vertexData[start + 1];
+
+
+			//d
+			vertexData[start + 5].position.x = std::cosf(lat + kLatEvery) * std::cosf(lon + kLonEvery);
+			vertexData[start + 5].position.y = std::sinf(lat + kLatEvery);
+			vertexData[start + 5].position.z = std::cosf(lat + kLatEvery) * std::sinf(lon + kLonEvery);
+			vertexData[start + 5].position.w = 1.0f;
+
+			u = float(lonIndex + 1) / float(kSubdivision);
+			v = 1.0f - float(latIndex + 1) / float(kSubdivision);
+			vertexData[start + 5].texcoord.x = u;
+			vertexData[start + 5].texcoord.y = v;
+		}
+	}
+}
+
+#pragma endregion
+
+
+//==========デバッグ==========
 #pragma region Debug
 
 
@@ -1311,6 +1384,8 @@ static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 
 //=============汎用関数=============
 #pragma region 汎用関数
+
+
 
 //string⇒wstring変換
 std::wstring ConvertString(const std::string& str) {
