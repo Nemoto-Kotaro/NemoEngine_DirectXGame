@@ -5,6 +5,13 @@ struct Material {
     int enableLighting;
 };
 
+
+struct DirectionalLight {
+    float4 color;
+    float3 direction;
+    float intensity;
+};
+
 Texture2D<float4> gTexture : register(t0);
 SamplerState gSampler : register(s0);
 
