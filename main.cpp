@@ -119,6 +119,8 @@ ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::Scratc
 void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
 
 
+//球の頂点データindexを作成
+void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision);
 
 //文字変換
 std::wstring ConvertString(const std::string& str);
@@ -611,7 +613,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//---------球のリソースを作る---------
 
 	uint32_t kSubdivision = 12;
-	uint32_t vertexCount = 6 * kSubdivision * kSubdivision;
+	uint32_t vertexCount = kSubdivision * kSubdivision * 4;
+	uint32_t vertexIndexCount = kSubdivision * kSubdivision * 6;
 
 	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(VertexData) * vertexCount);
 
@@ -631,6 +634,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	vertexResource->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
 
 	FillSphereVertexData(vertexData, kSubdivision);
+
+	//---------indexリソース---------
+
+	ID3D12Resource* indexResource = CreateBufferResource(device, sizeof(uint32_t) * vertexIndexCount);
+
+	D3D12_INDEX_BUFFER_VIEW indexBufferView{};
+	indexBufferView.BufferLocation = indexResource->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
+	indexBufferView.SizeInBytes = sizeof(uint32_t) * vertexIndexCount;//index6つ分のサイズ
+	indexBufferView.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
+
+	uint32_t* indexData = nullptr;
+	indexResource->Map(0, nullptr, reinterpret_cast<void**>(&indexData));
+	FillSphereIndexData(indexData, kSubdivision);
+
 
 	//---------WVP用のリソースをつくる---------
 	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(TransformationMatrix));
@@ -663,7 +680,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferViewSprite{};
 	//リソースの先頭をアドレスから使う
 	vertexBufferViewSprite.BufferLocation = vertexResourceSprite->GetGPUVirtualAddress();
-	//使用するリソースのサイズは頂点3つ分のサイズ
+	//使用するリソースのサイズは頂点分のサイズ
 	vertexBufferViewSprite.SizeInBytes = sizeof(VertexData) * 6;
 	//1頂点あたりのサイズ
 	vertexBufferViewSprite.StrideInBytes = sizeof(VertexData);
@@ -680,18 +697,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	vertexDataSprite[2].position = { 640.0f,360.0f,0.0f,1.0f };
 	vertexDataSprite[2].texcoord = { 1.0f,1.0f };
 	vertexDataSprite[2].normal = { 0.0f,0.0f,-1.0f };
-
-	//2枚目の三角形
-	vertexDataSprite[3].position = { 0.0f,0.0f,0.0f,1.0f };
-	vertexDataSprite[3].texcoord = { 0.0f,0.0f };
+	vertexDataSprite[3].position = { 640.0f,0.0f,0.0f,1.0f };
+	vertexDataSprite[3].texcoord = { 1.0f,0.0f };
 	vertexDataSprite[3].normal = { 0.0f,0.0f,-1.0f };
-	vertexDataSprite[4].position = { 640.0f,0.0f,0.0f,1.0f };
-	vertexDataSprite[4].texcoord = { 1.0f,0.0f };
-	vertexDataSprite[4].normal = { 0.0f,0.0f,-1.0f };
-	vertexDataSprite[5].position = { 640.0f,360.0f,0.0f,1.0f };
-	vertexDataSprite[5].texcoord = { 1.0f,1.0f };
-	vertexDataSprite[5].normal = { 0.0f,0.0f,-1.0f };
 
+	//---------indexリソース---------
+
+	ID3D12Resource* indexResourceSprite = CreateBufferResource(device, sizeof(uint32_t) * 6);
+
+	D3D12_INDEX_BUFFER_VIEW indexBufferViewSprite{};
+	indexBufferViewSprite.BufferLocation = indexResourceSprite->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
+	indexBufferViewSprite.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
+	indexBufferViewSprite.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
+
+	uint32_t* indexDataSprite = nullptr;
+	indexResourceSprite->Map(0, nullptr, reinterpret_cast<void**>(&indexDataSprite));
+	indexDataSprite[0] = 0; indexDataSprite[1] = 1; indexDataSprite[2] = 2;
+	indexDataSprite[3] = 1; indexDataSprite[4] = 3; indexDataSprite[5] = 2;
 
 
 	//---------スプライト用のwvpリソース---------
@@ -993,6 +1015,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootSignature(rootSignature);
 			commandList->SetPipelineState(graphicsPipelineState);
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
+			commandList->IASetIndexBuffer(&indexBufferView);
 			//形状を設定,三角形
 			commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 			commandList->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
@@ -1001,16 +1024,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource->GetGPUVirtualAddress());
 
 			//描画
-			commandList->DrawInstanced(vertexCount, 1, 0, 0);
+			commandList->DrawIndexedInstanced(vertexIndexCount, 1, 0, 0, 0);
 
 			//Spriteの描画変更が必要なものだけ変更する
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferViewSprite);
+			commandList->IASetIndexBuffer(&indexBufferViewSprite);
 			commandList->SetGraphicsRootConstantBufferView(0, materialResourceSprite->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResourceSprite->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU);
+
 			//描画
 			if (showSprite) {
-				commandList->DrawInstanced(6, 1, 0, 0);
+				commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
 			}
 
 #ifdef USE_IMGUI
@@ -1101,10 +1126,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	transformationMatrixResourceSprite->Release();
 	materialResourceSprite->Release();
 	vertexResourceSprite->Release();
+	indexResourceSprite->Release();
 
 	wvpResource->Release();
 	materialResource->Release();
 	vertexResource->Release();
+	indexResource->Release();
 
 	directionalLightResource->Release();
 	depthStencilResource->Release();
@@ -1435,10 +1462,8 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) 
 	for (uint32_t latIndex = 0; latIndex < kSubdivision; latIndex++) {
 		float lat = -float(std::numbers::pi) / 2.0f + kLatEvery * float(latIndex);//現在の経度
 		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; lonIndex++) {
-			uint32_t start = (latIndex * kSubdivision + lonIndex) * 6;
+			uint32_t start = (latIndex * kSubdivision + lonIndex) * 4;
 			float lon = float(lonIndex) * kLonEvery;//現在の緯度
-
-			//１枚目の三角形a⇒b⇒c
 
 			//a
 			vertexData[start].position.x = std::cosf(lat) * std::cosf(lon);
@@ -1451,17 +1476,6 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) 
 			vertexData[start].texcoord.x = u;
 			vertexData[start].texcoord.y = v;
 
-			//c
-			vertexData[start + 2].position.x = std::cosf(lat) * std::cosf(lon + kLonEvery);
-			vertexData[start + 2].position.y = std::sinf(lat);
-			vertexData[start + 2].position.z = std::cosf(lat) * std::sinf(lon + kLonEvery);
-			vertexData[start + 2].position.w = 1.0f;
-
-			u = float(lonIndex + 1) / float(kSubdivision);
-			v = 1.0f - float(latIndex) / float(kSubdivision);
-			vertexData[start + 2].texcoord.x = u;
-			vertexData[start + 2].texcoord.y = v;
-
 			//b
 			vertexData[start + 1].position.x = std::cosf(lat + kLatEvery) * std::cosf(lon);
 			vertexData[start + 1].position.y = std::sinf(lat + kLatEvery);
@@ -1473,29 +1487,52 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) 
 			vertexData[start + 1].texcoord.x = u;
 			vertexData[start + 1].texcoord.y = v;
 
+			//c
+			vertexData[start + 2].position.x = std::cosf(lat) * std::cosf(lon + kLonEvery);
+			vertexData[start + 2].position.y = std::sinf(lat);
+			vertexData[start + 2].position.z = std::cosf(lat) * std::sinf(lon + kLonEvery);
+			vertexData[start + 2].position.w = 1.0f;
 
-			//2枚目の三角形c⇒b⇒d
-			//ここは同じ
-			vertexData[start + 3] = vertexData[start + 2];
-			vertexData[start + 4] = vertexData[start + 1];
+			u = float(lonIndex + 1) / float(kSubdivision);
+			v = 1.0f - float(latIndex) / float(kSubdivision);
+			vertexData[start + 2].texcoord.x = u;
+			vertexData[start + 2].texcoord.y = v;
 
 
 			//d
-			vertexData[start + 5].position.x = std::cosf(lat + kLatEvery) * std::cosf(lon + kLonEvery);
-			vertexData[start + 5].position.y = std::sinf(lat + kLatEvery);
-			vertexData[start + 5].position.z = std::cosf(lat + kLatEvery) * std::sinf(lon + kLonEvery);
-			vertexData[start + 5].position.w = 1.0f;
+			vertexData[start + 3].position.x = std::cosf(lat + kLatEvery) * std::cosf(lon + kLonEvery);
+			vertexData[start + 3].position.y = std::sinf(lat + kLatEvery);
+			vertexData[start + 3].position.z = std::cosf(lat + kLatEvery) * std::sinf(lon + kLonEvery);
+			vertexData[start + 3].position.w = 1.0f;
 
 			u = float(lonIndex + 1) / float(kSubdivision);
 			v = 1.0f - float(latIndex + 1) / float(kSubdivision);
-			vertexData[start + 5].texcoord.x = u;
-			vertexData[start + 5].texcoord.y = v;
+			vertexData[start + 3].texcoord.x = u;
+			vertexData[start + 3].texcoord.y = v;
 
-			for (uint32_t i = 0; i < 6; i++) {
+			for (uint32_t i = 0; i < 4; i++) {
 				vertexData[start + i].normal.x = vertexData[start + i].position.x;
 				vertexData[start + i].normal.y = vertexData[start + i].position.y;
 				vertexData[start + i].normal.z = vertexData[start + i].position.z;
 			}
+		}
+	}
+}
+
+
+//球の頂点indexデータを作成
+void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision) {
+	for (uint32_t latIndex = 0; latIndex < kSubdivision; latIndex++) {
+		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; lonIndex++) {
+			uint32_t iStart = (latIndex * kSubdivision + lonIndex) * 6;
+			uint32_t vStart = (latIndex * kSubdivision + lonIndex) * 4;
+
+			indexData[iStart] = vStart + 0;
+			indexData[iStart + 1] = vStart + 1;
+			indexData[iStart + 2] = vStart + 2;
+			indexData[iStart + 3] = vStart + 1;
+			indexData[iStart + 4] = vStart + 3;
+			indexData[iStart + 5] = vStart + 2;
 		}
 	}
 }
