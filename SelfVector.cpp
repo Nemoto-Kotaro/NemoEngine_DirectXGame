@@ -1,5 +1,5 @@
 #include "SelfVector.h"
-#include <math.h>
+#include <cmath>
 
 namespace NemotoLibrary {
 
@@ -53,7 +53,7 @@ namespace NemotoLibrary {
 	}
 
 	float Length(const Vector3& v) {
-		return { sqrtf(v.x * v.x + v.y * v.y + v.z * v.z) };
+		return  std::sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 	}
 
 	Vector3 Normalize(const Vector3& v) {

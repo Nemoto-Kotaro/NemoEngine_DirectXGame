@@ -46,6 +46,23 @@ struct Transform {
 struct VertexData {
 	Vector4 position;
 	Vector2 texcoord;
+	Vector3 normal;
+};
+
+struct Material {
+	Vector4 color;
+	int32_t enableLighting;
+};
+
+struct TransformationMatrix {
+	Matrix4x4 WVP;
+	Matrix4x4 World;
+};
+
+struct DirectionalLight {
+	Vector4 color;
+	Vector3 direction;
+	float intensity;
 };
 
 struct DescriptorSize {
@@ -55,9 +72,13 @@ struct DescriptorSize {
 };
 
 
+
+
 //=================================
 //プロトタイプ宣言
 //==================================
+
+#pragma region プロトタイプ宣言
 
 //ダンプ出力
 static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
@@ -107,7 +128,18 @@ std::string ConvertString(const std::wstring& str);
 //ログ出力
 void Log(const std::string& message);
 
+#pragma endregion
+
+
+//=================================
+//グローバル変数
+//=================================
+
+#pragma region グローバル変数
+
 std::ofstream* gLogStream = nullptr;
+
+#pragma endregion
 
 //=================================
 //メイン
@@ -418,7 +450,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;//オフセットを自動計算
 
 	//RootParameter作成,複数設定できるので配列
-	D3D12_ROOT_PARAMETER rootParameters[3] = {};
+	D3D12_ROOT_PARAMETER rootParameters[4] = {};
 	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
 	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
 	rootParameters[0].Descriptor.ShaderRegister = 0;//レジスタ番号0とバインド
@@ -431,6 +463,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
 	rootParameters[2].DescriptorTable.pDescriptorRanges = descriptorRange;//Tableの中身の配列を指定
 	rootParameters[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);//Tableで利用する数
+
+
+	rootParameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CSVを使う
+	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	rootParameters[3].Descriptor.ShaderRegister = 1;//レジスタ1とバインド
 
 	descriptionRootSignature.pParameters = rootParameters;//ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameters);//配列の長さ
@@ -466,7 +503,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	assert(SUCCEEDED(hr));
 
 	//InputLayout
-	D3D12_INPUT_ELEMENT_DESC inputElementDescs[2] = {};
+	D3D12_INPUT_ELEMENT_DESC inputElementDescs[3] = {};
 	inputElementDescs[0].SemanticName = "POSITION";
 	inputElementDescs[0].SemanticIndex = 0;
 	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
@@ -475,6 +512,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	inputElementDescs[1].SemanticIndex = 0;
 	inputElementDescs[1].Format = DXGI_FORMAT_R32G32_FLOAT;
 	inputElementDescs[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+	inputElementDescs[2].SemanticName = "NORMAL";
+	inputElementDescs[2].SemanticIndex = 0;
+	inputElementDescs[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+	inputElementDescs[2].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
 	inputLayoutDesc.pInputElementDescs = inputElementDescs;
 	inputLayoutDesc.NumElements = _countof(inputElementDescs);
@@ -545,6 +586,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region リソースの生成
 
+
 	//---------デプスステンシルリソースの生成---------
 	ID3D12Resource* depthStencilResource = CreateDepthStencilTextureResource(device, kClientWidth, kClientHeight);
 
@@ -554,6 +596,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
 	device->CreateDepthStencilView(depthStencilResource, &dsvDesc, GetCPUDescriptorHandle(dsvDescriptorHeap, descriptorSize.dsv, 0));
+
+	//---------光源のリソースを作る---------
+	ID3D12Resource* directionalLightResource = CreateBufferResource(device, sizeof(DirectionalLight));
+	DirectionalLight* directionalLightData = nullptr;
+	directionalLightResource->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData));
+
+	directionalLightData->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	directionalLightData->direction = { 0.0f,-1.0f,0.0f };
+	directionalLightData->intensity = 1.0f;
+
+#pragma region 球
 
 	//---------球のリソースを作る---------
 
@@ -580,25 +633,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	FillSphereVertexData(vertexData, kSubdivision);
 
 	//---------WVP用のリソースをつくる---------
-	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(Matrix4x4));
-	Matrix4x4* wvpData = nullptr;
+	ID3D12Resource* wvpResource = CreateBufferResource(device, sizeof(TransformationMatrix));
+	TransformationMatrix* wvpData = nullptr;
 	//書きこむためのアドレスを取得
 	wvpResource->Map(0, nullptr, reinterpret_cast<void**>(&wvpData));
 	//単位行列を書きこんでおく
-	*wvpData = MatrixMath::MakeIdentity4x4();
-
-
+	wvpData->WVP = MatrixMath::MakeIdentity4x4();
+	wvpData->World = MatrixMath::MakeIdentity4x4();
 
 	//---------マテリアル用のリソースを作る---------
-	ID3D12Resource* materialResource = CreateBufferResource(device, sizeof(Vector4));
+	ID3D12Resource* materialResource = CreateBufferResource(device, sizeof(Material));
 	//マテリアル用にデータを書き込む
-	Vector4* materialData = nullptr;
+	Material* materialData = nullptr;
 	//書きこむためのアドレス取得
 	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
 	//今回は赤を書きこんでみる
-	*materialData = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	materialData->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	materialData->enableLighting = true;
 
-	//---------スプライト用のリソースを作る---------
+#pragma endregion
+
+#pragma region スプライト
+
+	//---------スプライト用の頂点リソース---------
 	ID3D12Resource* vertexResourceSprite = CreateBufferResource(device, sizeof(VertexData) * 6);
 
 
@@ -616,24 +673,48 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//1枚目の三角形
 	vertexDataSprite[0].position = { 0.0f,360.0f,0.0f,1.0f };
 	vertexDataSprite[0].texcoord = { 0.0f,1.0f };
+	vertexDataSprite[0].normal = { 0.0f,0.0f,-1.0f };
 	vertexDataSprite[1].position = { 0.0f,0.0f,0.0f,1.0f };
 	vertexDataSprite[1].texcoord = { 0.0f,0.0f };
+	vertexDataSprite[1].normal = { 0.0f,0.0f,-1.0f };
 	vertexDataSprite[2].position = { 640.0f,360.0f,0.0f,1.0f };
 	vertexDataSprite[2].texcoord = { 1.0f,1.0f };
+	vertexDataSprite[2].normal = { 0.0f,0.0f,-1.0f };
 
 	//2枚目の三角形
 	vertexDataSprite[3].position = { 0.0f,0.0f,0.0f,1.0f };
 	vertexDataSprite[3].texcoord = { 0.0f,0.0f };
+	vertexDataSprite[3].normal = { 0.0f,0.0f,-1.0f };
 	vertexDataSprite[4].position = { 640.0f,0.0f,0.0f,1.0f };
 	vertexDataSprite[4].texcoord = { 1.0f,0.0f };
+	vertexDataSprite[4].normal = { 0.0f,0.0f,-1.0f };
 	vertexDataSprite[5].position = { 640.0f,360.0f,0.0f,1.0f };
 	vertexDataSprite[5].texcoord = { 1.0f,1.0f };
+	vertexDataSprite[5].normal = { 0.0f,0.0f,-1.0f };
 
-	ID3D12Resource* transformationMatrixResourceSprite = CreateBufferResource(device, sizeof(Matrix4x4));
-	Matrix4x4* transformationMatrixDataSprite = nullptr;
+
+
+	//---------スプライト用のwvpリソース---------
+	ID3D12Resource* transformationMatrixResourceSprite = CreateBufferResource(device, sizeof(TransformationMatrix));
+	TransformationMatrix* transformationMatrixDataSprite = nullptr;
 	transformationMatrixResourceSprite->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixDataSprite));
-	*transformationMatrixDataSprite = MatrixMath::MakeIdentity4x4();
+	transformationMatrixDataSprite->WVP = MatrixMath::MakeIdentity4x4();
+	transformationMatrixDataSprite->World = MatrixMath::MakeIdentity4x4();
 
+
+	//---------マテリアル用のリソースを作る---------
+	ID3D12Resource* materialResourceSprite = CreateBufferResource(device, sizeof(Material));
+	//マテリアル用にデータを書き込む
+	Material* materialDataSprite = nullptr;
+	//書きこむためのアドレス取得
+	materialResourceSprite->Map(0, nullptr, reinterpret_cast<void**>(&materialDataSprite));
+	//今回は赤を書きこんでみる
+	materialDataSprite->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	materialDataSprite->enableLighting = false;
+
+#pragma endregion
+
+#pragma region テクスチャ
 	//---------テクスチャ用のリソースを作る---------
 
 	//1枚目のテクスチャ
@@ -670,6 +751,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//転送が終了してるのでリリース
 	intermediateResource->Release();
 	intermediateResource2->Release();
+
+#pragma endregion
 
 #pragma endregion
 
@@ -755,7 +838,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region ゲームシーン変数宣言と初期化
 
-	bool useMonsterBall = true;
 
 	bool isFirstLoop = true;
 
@@ -767,9 +849,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Transform transform{ {1.0f,1.0f,1.0f} ,{0.0f,0.0f,0.0f} ,{0.0f,0.0f,0.0f} };
 
 	Vector4 materialColor = { 1.0f,1.0f,1.0f,1.0f };
+	bool useMonsterBall = true;
 
 	//スプライト
 	Transform transformSprite{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
+	bool showSprite = true;
+
+	//光源
+	DirectionalLight directionalLight{};
+	directionalLight.color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	directionalLight.direction = { 0.0f,-1.0f,0.0f };
+	directionalLight.intensity = 1.0f;
 
 #pragma endregion
 
@@ -797,14 +887,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::ShowDemoWindow();
 
 			ImGui::Begin("Setting");
-			ImGui::ColorEdit4("color", &materialColor.x);
 
 			ImGui::Text("object");
-			ImGui::DragFloat3("obTransform", &transform.translate.x, 0.3f);
-			ImGui::Checkbox("useMonsterBall",&useMonsterBall);
+			ImGui::DragFloat3("obTransform", &transform.translate.x, 0.05f);
+			ImGui::Checkbox("useMonsterBall", &useMonsterBall);
+			ImGui::ColorEdit4("obcolor", &materialColor.x);
 
 			ImGui::Text("sprite");
-			ImGui::DragFloat3("spTransform", &transformSprite.translate.x, 0.3f);
+			ImGui::DragFloat3("spTransform", &transformSprite.translate.x, 0.5f);
+			ImGui::Checkbox("showSprite", &showSprite);
+
+			ImGui::Text("light");
+			ImGui::ColorEdit4("ltColor", &directionalLight.color.x);
+			ImGui::SliderFloat3("ltDirection", &directionalLight.direction.x, -1.0f, 1.0f);
+
+			ImGui::DragFloat("ltIntensity", &directionalLight.intensity, 0.02f);
+
 
 			ImGui::End();
 #endif // USE_IMGUI
@@ -816,23 +914,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 
+			directionalLight.direction = Normalize(directionalLight.direction);
+			*directionalLightData = directionalLight;
 
-			*materialData = materialColor;
+			materialData->color = materialColor;
+
+
 
 			//オブジェクトの変換
 			Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+			wvpData->World = worldMatrix;
 			Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 			Matrix4x4 viewMatrix = MatrixMath::Inverse(cameraMatrix);
 			Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 			Matrix4x4 worldViewProjectionMatrix = MatrixMath::Multiply(worldMatrix, MatrixMath::Multiply(viewMatrix, projectionMatrix));
-			*wvpData = worldViewProjectionMatrix;
+			wvpData->WVP = worldViewProjectionMatrix;
 
 			//スプライトの変換
 			Matrix4x4 worldMatrixSprite = MakeAffineMatrix(transformSprite.scale, transformSprite.rotate, transformSprite.translate);
+			transformationMatrixDataSprite->World = worldMatrixSprite;
 			Matrix4x4 viewMatrixSprite = MatrixMath::MakeIdentity4x4();
 			Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
 			Matrix4x4 worldViewProjectionMatrixSprite = MatrixMath::Multiply(worldMatrixSprite, MatrixMath::Multiply(viewMatrixSprite, projectionMatrixSprite));
-			*transformationMatrixDataSprite = worldViewProjectionMatrixSprite;
+			transformationMatrixDataSprite->WVP = worldViewProjectionMatrixSprite;
 
 #ifdef USE_IMGUI
 			ImGui::Render();
@@ -894,16 +998,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootDescriptorTable(2, useMonsterBall ? textureSrvHandleGPU2 : textureSrvHandleGPU);
+			commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource->GetGPUVirtualAddress());
 
 			//描画
 			commandList->DrawInstanced(vertexCount, 1, 0, 0);
 
 			//Spriteの描画変更が必要なものだけ変更する
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferViewSprite);
+			commandList->SetGraphicsRootConstantBufferView(0, materialResourceSprite->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResourceSprite->GetGPUVirtualAddress());
 			commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU);
 			//描画
-			commandList->DrawInstanced(6, 1, 0, 0);
+			if (showSprite) {
+				commandList->DrawInstanced(6, 1, 0, 0);
+			}
 
 #ifdef USE_IMGUI
 			ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
@@ -987,14 +1095,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	commandAllocator->Release();
 	commandQueue->Release();
 
-	vertexResourceSprite->Release();
-	transformationMatrixResourceSprite->Release();
-	depthStencilResource->Release();
 	textureResource->Release();
 	textureResource2->Release();
+
+	transformationMatrixResourceSprite->Release();
+	materialResourceSprite->Release();
+	vertexResourceSprite->Release();
+
 	wvpResource->Release();
 	materialResource->Release();
 	vertexResource->Release();
+
+	directionalLightResource->Release();
+	depthStencilResource->Release();
 
 	graphicsPipelineState->Release();
 	signatureBlod->Release();
@@ -1308,9 +1421,9 @@ ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::Scratc
 #pragma endregion
 
 
-//==========デバッグ==========
+//==========データ埋め込み==========
 
-#pragma region 
+#pragma region データ埋め込み
 
 //球の頂点データを作成
 void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) {
@@ -1377,14 +1490,20 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) 
 			v = 1.0f - float(latIndex + 1) / float(kSubdivision);
 			vertexData[start + 5].texcoord.x = u;
 			vertexData[start + 5].texcoord.y = v;
+
+			for (uint32_t i = 0; i < 6; i++) {
+				vertexData[start + i].normal.x = vertexData[start + i].position.x;
+				vertexData[start + i].normal.y = vertexData[start + i].position.y;
+				vertexData[start + i].normal.z = vertexData[start + i].position.z;
+			}
 		}
 	}
 }
 
 #pragma endregion
 
-
 //==========デバッグ==========
+
 #pragma region Debug
 
 
@@ -1424,9 +1543,8 @@ static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 
 #pragma endregion
 
-
-
 //==========DirectXユーティリティ==========
+
 #pragma region DXユーティリティ
 
 
