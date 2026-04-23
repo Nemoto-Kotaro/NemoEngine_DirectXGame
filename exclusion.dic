@@ -125,4 +125,5 @@ Dbghelp
 dxcompiler
 Qembed
 hlsl
-blod
+normals
+texcoords

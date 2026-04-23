@@ -6,6 +6,9 @@
 #include <fstream>
 #include <chrono>
 #include <format>
+#include <fstream>
+#include <sstream>
+
 #include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -14,6 +17,7 @@
 #include <dbghelp.h>
 #include <dxgidebug.h>
 #include <dxcapi.h>
+
 #include "externals/DirectXTex/DirectXTex.h"
 #include "externals/DirectXTex/d3dx12.h"
 
@@ -37,6 +41,12 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 using namespace NemotoLibrary;
 
+struct DescriptorSize {
+	uint32_t srv;
+	uint32_t rtv;
+	uint32_t dsv;
+};
+
 struct Transform {
 	Vector3 scale;
 	Vector3 rotate;
@@ -44,9 +54,9 @@ struct Transform {
 };
 
 struct VertexData {
-	Vector4 position;
-	Vector2 texcoord;
-	Vector3 normal;
+	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
+	Vector2 texcoord = { 0.0f,0.0f };
+	Vector3 normal = { 0.0f,0.0f, 0.0f };
 };
 
 struct Material {
@@ -67,12 +77,9 @@ struct DirectionalLight {
 	float intensity;
 };
 
-struct DescriptorSize {
-	uint32_t srv;
-	uint32_t rtv;
-	uint32_t dsv;
+struct ModelData {
+	std::vector<VertexData> vertices;
 };
-
 
 
 
@@ -116,6 +123,8 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 //テクスチャデータの読み込み
 ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages, ID3D12Device* device,
 	ID3D12GraphicsCommandList* commandList);
+
+ModelData LoadObjFile(const std::string& directoryPath, const std::string& filename);
 
 //球の頂点データを作成
 void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
@@ -614,41 +623,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//---------球のリソースを作る---------
 
-	uint32_t kSubdivision = 12;
-	uint32_t vertexCount = kSubdivision * kSubdivision * 4;
-	uint32_t vertexIndexCount = kSubdivision * kSubdivision * 6;
 
-	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(VertexData) * vertexCount);
+	ModelData modelData = LoadObjFile("resources", "plane.obj");
 
-	//VBVを作成する
+	ID3D12Resource* vertexResource = CreateBufferResource(device, sizeof(VertexData) * modelData.vertices.size());
+
+
 	//頂点バッファビューを作成
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
-	//リソースの先頭をアドレスから使う
-	vertexBufferView.BufferLocation = vertexResource->GetGPUVirtualAddress();
-	//使用するリソースのサイズは頂点の数
-	vertexBufferView.SizeInBytes = sizeof(VertexData) * vertexCount;
-	//1頂点あたりのサイズ
-	vertexBufferView.StrideInBytes = sizeof(VertexData);
+	vertexBufferView.BufferLocation = vertexResource->GetGPUVirtualAddress();//リソースの先頭をアドレスから使う
+	vertexBufferView.SizeInBytes = UINT(sizeof(VertexData) * modelData.vertices.size());//使用するリソースのサイズは頂点の数
+	vertexBufferView.StrideInBytes = sizeof(VertexData);//1頂点あたりのサイズ
 
 	//Resourceにデータを書きこむ
 	VertexData* vertexData = nullptr;
 	//書きこむためのアドレスを取得
 	vertexResource->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
+	std::memcpy(vertexData, modelData.vertices.data(), sizeof(VertexData) * modelData.vertices.size());
 
-	FillSphereVertexData(vertexData, kSubdivision);
 
-	//---------indexリソース---------
-
-	ID3D12Resource* indexResource = CreateBufferResource(device, sizeof(uint32_t) * vertexIndexCount);
-
-	D3D12_INDEX_BUFFER_VIEW indexBufferView{};
-	indexBufferView.BufferLocation = indexResource->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
-	indexBufferView.SizeInBytes = sizeof(uint32_t) * vertexIndexCount;//index6つ分のサイズ
-	indexBufferView.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
-
-	uint32_t* indexData = nullptr;
-	indexResource->Map(0, nullptr, reinterpret_cast<void**>(&indexData));
-	FillSphereIndexData(indexData, kSubdivision);
 
 
 	//---------WVP用のリソースをつくる---------
@@ -919,9 +912,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::ShowDemoWindow();
 
 			ImGui::Begin("Setting");
+			ImGui::Text("camera");
+			ImGui::DragFloat3("cameraTransform", &cameraTransform.translate.x, 0.05f);
 
 			ImGui::Text("object");
 			ImGui::DragFloat3("obTransform", &transform.translate.x, 0.05f);
+			ImGui::DragFloat3("obRotate", &transform.rotate.x, 0.05f);
 			ImGui::Checkbox("useMonsterBall", &useMonsterBall);
 			ImGui::ColorEdit4("obcolor", &materialColor.x);
 
@@ -943,7 +939,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif // USE_IMGUI
 
 
-			transform.rotate.y += 0.005f;
 
 
 
@@ -972,8 +967,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
 			Matrix4x4 worldViewProjectionMatrixSprite = MatrixMath::Multiply(worldMatrixSprite, MatrixMath::Multiply(viewMatrixSprite, projectionMatrixSprite));
 			transformationMatrixDataSprite->WVP = worldViewProjectionMatrixSprite;
-			
-			Matrix4x4 uvTransformMatrix = MakeAffineMatrix(uvTransformSprite.scale,uvTransformSprite.rotate,uvTransformSprite.translate);
+
+			Matrix4x4 uvTransformMatrix = MakeAffineMatrix(uvTransformSprite.scale, uvTransformSprite.rotate, uvTransformSprite.translate);
 			materialDataSprite->uvTransform = uvTransformMatrix;
 
 
@@ -1034,7 +1029,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootSignature(rootSignature);
 			commandList->SetPipelineState(graphicsPipelineState);
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
-			commandList->IASetIndexBuffer(&indexBufferView);
 			//形状を設定,三角形
 			commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 			commandList->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
@@ -1043,7 +1037,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource->GetGPUVirtualAddress());
 
 			//描画
-			commandList->DrawIndexedInstanced(vertexIndexCount, 1, 0, 0, 0);
+			commandList->DrawInstanced(UINT(modelData.vertices.size()), 1, 0, 0);
 
 			//Spriteの描画変更が必要なものだけ変更する
 			commandList->IASetVertexBuffers(0, 1, &vertexBufferViewSprite);
@@ -1150,7 +1144,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	wvpResource->Release();
 	materialResource->Release();
 	vertexResource->Release();
-	indexResource->Release();
 
 	directionalLightResource->Release();
 	depthStencilResource->Release();
@@ -1206,10 +1199,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 //関数定義
 //==================================
 
-//=============処理関数=============
-
-
 //==========プラットフォーム==========
+
 #pragma region ウィンドウプロシージャ
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
@@ -1465,9 +1456,71 @@ ID3D12Resource* UploadTextureData(ID3D12Resource* texture, const DirectX::Scratc
 #pragma endregion
 
 
-//==========データ埋め込み==========
+//==========データ==========
 
-#pragma region データ埋め込み
+#pragma region データ
+
+//モデルデータ作成
+ModelData LoadObjFile(const std::string& directoryPath, const std::string& filename) {
+	ModelData modelData;
+	std::vector<Vector4> positions;//位置
+	std::vector<Vector3> normals;//法線
+	std::vector<Vector2> texcoords;//テクスチャ座標
+	std::string line;//ファイルから読み込んだ1行を格納するもの
+	std::ifstream file(directoryPath + "/" + filename);//ファイルを開く
+	assert(file.is_open());//開かなかったら止める
+
+	while (std::getline(file, line)) {
+		std::string identifier; std::istringstream s(line);
+		s >> identifier;//先頭の識別子を読む
+
+		if (identifier == "v") {
+			Vector4 position;
+			s >> position.x >> position.y >> position.z;
+			position.w = 1.0f;
+			position.x *= -1.0f;
+			positions.push_back(position);
+		} else if (identifier == "vt") {
+			Vector2 texcoord;
+			s >> texcoord.x >> texcoord.y;
+			texcoord.y = 1.0f - texcoord.y;
+			texcoords.push_back(texcoord);
+		} else if (identifier == "vn") {
+			Vector3 normal;
+			s >> normal.x >> normal.y >> normal.z;
+			normal.x *= -1.0f;
+			normals.push_back(normal);
+		} else if (identifier == "f") {
+			//面情報から三角形をつくる(三角形限定)
+			VertexData triangle[3];
+
+			for (int32_t faceVertex = 0; faceVertex < 3; ++faceVertex) {
+				std::string vertexDefinition;
+				s >> vertexDefinition;
+				//頂点への要素へのIndexは[位置,UV,法線]で格納、分解してIndexを取り出す
+				std::istringstream v(vertexDefinition);
+				uint32_t elementIndices[3];
+				for (int32_t element = 0; element < 3; ++element) {
+					std::string index;
+					std::getline(v, index, '/');
+					elementIndices[element] = std::stoi(index);
+				}
+
+				Vector4 position = positions[elementIndices[0] - 1];
+				Vector2 texcoord = texcoords[elementIndices[1] - 1];
+				Vector3 normal = normals[elementIndices[2] - 1];
+				triangle[faceVertex] = { position,texcoord,normal };
+			}
+
+			//左手系にするため逆に
+			modelData.vertices.push_back(triangle[2]);
+			modelData.vertices.push_back(triangle[1]);
+			modelData.vertices.push_back(triangle[0]);
+		}
+	}
+
+	return modelData;
+}
 
 //球の頂点データを作成
 void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision) {
