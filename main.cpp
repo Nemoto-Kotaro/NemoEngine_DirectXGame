@@ -669,6 +669,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//今回は赤を書きこんでみる
 	materialData->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 	materialData->enableLighting = true;
+	materialData->uvTransform = MatrixMath::MakeIdentity4x4();
 
 #pragma endregion
 
@@ -735,6 +736,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//今回は赤を書きこんでみる
 	materialDataSprite->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 	materialDataSprite->enableLighting = false;
+	materialDataSprite->uvTransform = MatrixMath::MakeIdentity4x4();
 
 #pragma endregion
 
@@ -885,6 +887,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	directionalLight.direction = { 0.0f,-1.0f,0.0f };
 	directionalLight.intensity = 1.0f;
 
+	Transform uvTransformSprite{
+		{1.0f,1.0f,1.0f},
+		{0.0f,0.0f,0.0f},
+		{0.0f,0.0f,0.0f},
+	};
+
 #pragma endregion
 
 	MSG msg{};
@@ -920,6 +928,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::Text("sprite");
 			ImGui::DragFloat3("spTransform", &transformSprite.translate.x, 0.5f);
 			ImGui::Checkbox("showSprite", &showSprite);
+			ImGui::DragFloat3("spUVTranslate", &uvTransformSprite.translate.x, 0.01f, -10.0f, 10.0f);
+			ImGui::DragFloat3("spUVScale", &uvTransformSprite.scale.x, 0.01f, -10.0f, 10.0f);
+			ImGui::SliderAngle("spUVRotate", &uvTransformSprite.rotate.z);
 
 			ImGui::Text("light");
 			ImGui::ColorEdit4("ltColor", &directionalLight.color.x);
@@ -961,6 +972,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
 			Matrix4x4 worldViewProjectionMatrixSprite = MatrixMath::Multiply(worldMatrixSprite, MatrixMath::Multiply(viewMatrixSprite, projectionMatrixSprite));
 			transformationMatrixDataSprite->WVP = worldViewProjectionMatrixSprite;
+			
+			Matrix4x4 uvTransformMatrix = MakeAffineMatrix(uvTransformSprite.scale,uvTransformSprite.rotate,uvTransformSprite.translate);
+			materialDataSprite->uvTransform = uvTransformMatrix;
+
+
+
 
 #ifdef USE_IMGUI
 			ImGui::Render();
