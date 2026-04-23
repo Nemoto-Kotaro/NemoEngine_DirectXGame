@@ -46,9 +46,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Math3D.cpp" />
-    <ClCompile Include="SelfMatrix.cpp" />
-    <ClCompile Include="SelfVector.cpp" />
+    <ClCompile Include="mathlib\Math3D.cpp" />
+    <ClCompile Include="mathlib\SelfMatrix.cpp" />
+    <ClCompile Include="mathlib\SelfVector.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl">
@@ -77,9 +77,9 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="Math3D.h" />
-    <ClInclude Include="SelfMatrix.h" />
-    <ClInclude Include="SelfVector.h" />
+    <ClInclude Include="mathlib\Math3D.h" />
+    <ClInclude Include="mathlib\SelfMatrix.h" />
+    <ClInclude Include="mathlib\SelfVector.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

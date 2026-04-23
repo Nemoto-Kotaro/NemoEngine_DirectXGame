@@ -16,6 +16,9 @@
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="mathLib">
+      <UniqueIdentifier>{615e7f98-6032-48eb-b8a0-c4b88d006352}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -39,31 +42,22 @@
     <ClCompile Include="externals\imgui\imgui_widgets.cpp">
       <Filter>imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Math3D.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="SelfMatrix.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="SelfVector.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="mathlib\Math3D.cpp">
+      <Filter>mathLib</Filter>
+    </ClCompile>
+    <ClCompile Include="mathlib\SelfMatrix.cpp">
+      <Filter>mathLib</Filter>
+    </ClCompile>
+    <ClCompile Include="mathlib\SelfVector.cpp">
+      <Filter>mathLib</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.VS.hlsl" />
     <FxCompile Include="Object3d.PS.hlsl" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="SelfMatrix.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="SelfVector.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Math3D.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
       <Filter>imgui</Filter>
     </ClInclude>
@@ -87,6 +81,15 @@
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
       <Filter>imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="mathlib\Math3D.h">
+      <Filter>mathLib</Filter>
+    </ClInclude>
+    <ClInclude Include="mathlib\SelfMatrix.h">
+      <Filter>mathLib</Filter>
+    </ClInclude>
+    <ClInclude Include="mathlib\SelfVector.h">
+      <Filter>mathLib</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
