@@ -8,19 +8,20 @@
 #include <format>
 #include <fstream>
 #include <sstream>
+#include <cassert>
+#include <fstream>
 
 #include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include <cassert>
 #include <strsafe.h>
 #include <dbghelp.h>
 #include <dxgidebug.h>
 #include <dxcapi.h>
-#include <wrl.h>
 
 #include "externals/DirectXTex/DirectXTex.h"
 #include "externals/DirectXTex/d3dx12.h"
+#include "SoundPlayer.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
@@ -28,7 +29,6 @@
 #include "externals/imgui/imgui_impl_win32.h"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #endif // USE_IMGUI
-
 
 #include "mathlib/SelfMatrix.h"
 #include "mathlib/SelfVector.h"
@@ -42,12 +42,14 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 using namespace NemotoLibrary;
 
+//ディスクリプタサイズ
 struct DescriptorSize {
 	uint32_t srv;
 	uint32_t rtv;
 	uint32_t dsv;
 };
 
+//トランスフォーム
 struct Transform {
 	Vector3 scale;
 	Vector3 rotate;
@@ -55,12 +57,14 @@ struct Transform {
 };
 
 //警告出たのでデフォルト値追加
+//頂点データ
 struct VertexData {
 	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
 	Vector2 texcoord = { 0.0f,0.0f };
 	Vector3 normal = { 0.0f,0.0f, 0.0f };
 };
 
+//マテリアル
 struct Material {
 	Vector4 color;
 	int32_t enableLighting;
@@ -68,26 +72,35 @@ struct Material {
 	Matrix4x4 uvTransform;
 };
 
+//トランスフォーメーションマトリクス
 struct TransformationMatrix {
 	Matrix4x4 WVP;
 	Matrix4x4 World;
 };
 
+//平行光源
 struct DirectionalLight {
 	Vector4 color;
 	Vector3 direction;
 	float intensity;
 };
 
+//マテリアルデータ
 struct MaterialData {
 	std::string textureFilePath;
 };
 
+//モデルデータ
 struct ModelData {
 	std::vector<VertexData> vertices;
 	MaterialData material;
 };
 
+
+
+
+
+//ComPtrのリリース漏れチェック
 struct D3DResourceLeakChecker {
 	~D3DResourceLeakChecker() {
 		Microsoft::WRL::ComPtr<IDXGIDebug1> debug;
@@ -146,6 +159,7 @@ ModelData LoadObjFile(const std::string& directoryPath, const std::string& filen
 
 MaterialData LoadMaterialTemplateFile(const std::string& directoryPath, const std::string& filename);
 
+
 //球の頂点データを作成
 void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
 
@@ -180,7 +194,8 @@ std::ofstream* gLogStream = nullptr;
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//COMの初期化
-	CoInitializeEx(0, COINIT_MULTITHREADED);
+	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
+	assert(SUCCEEDED(hr));
 
 	//--------------------
 	//メインループ前
@@ -189,6 +204,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	D3DResourceLeakChecker leakCheck;
 
 	SetUnhandledExceptionFilter(ExportDump);
+
+	//========変数の宣言=========
+
 
 	//========ログの出力=========
 
@@ -275,7 +293,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region DirectXの準備
 
 	Microsoft::WRL::ComPtr<IDXGIFactory7> dxgiFactory = nullptr;
-	HRESULT hr = CreateDXGIFactory(IID_PPV_ARGS(&dxgiFactory));
+	hr = CreateDXGIFactory(IID_PPV_ARGS(&dxgiFactory));
 	//関数の成功をSUCCEEDEDマクロで判定
 	assert(SUCCEEDED(hr));
 
@@ -321,6 +339,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	descriptorSize.srv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	descriptorSize.rtv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	descriptorSize.dsv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+
+	//音声再生のための初期化
+	SoundPlayer::Initialize();
+
 
 	//エラー駄目絶対
 #ifdef _DEBUG
@@ -771,7 +793,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//closeしてキック
 	commandList->Close();
-	ID3D12CommandList* commandLists[] = { commandList.Get()};
+	ID3D12CommandList* commandLists[] = { commandList.Get() };
 	commandQueue->ExecuteCommandLists(1, commandLists);
 	fenceValue++;
 	commandQueue->Signal(fence.Get(), fenceValue);
@@ -847,6 +869,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+
+
+
+
+
 	//========ImGuiの初期化=========
 
 #pragma region ImGuiの初期化
@@ -882,7 +909,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	//オブジェクト
-	Transform transform{ {1.0f,1.0f,1.0f} ,{0.0f,0.0f,0.0f} ,{0.0f,0.0f,0.0f} };
+	Transform transform{ {1.0f,1.0f,1.0f} ,{0.0f,3.0f,0.0f} ,{0.0f,0.0f,0.0f} };
 
 	Vector4 materialColor = { 1.0f,1.0f,1.0f,1.0f };
 	bool useMonsterBall = true;
@@ -902,6 +929,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		{0.0f,0.0f,0.0f},
 		{0.0f,0.0f,0.0f},
 	};
+
+	SoundPlayer sound1 = SoundPlayer("resources/Alarm01.wav");
+	SoundPlayer sound2 = SoundPlayer("resources/fanfare.wav");
 
 #pragma endregion
 
@@ -951,14 +981,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			ImGui::DragFloat("ltIntensity", &directionalLight.intensity, 0.02f);
 
+			if (ImGui::Button("soundPlay1")) {
+				sound1.SoundPlayWave();
+			}
+			if (ImGui::Button("soundPlay2")) {
+				sound2.SoundPlayWave();
+			}
+
 
 			ImGui::End();
 #endif // USE_IMGUI
-
-
-
-
-
 
 
 			directionalLight.direction = Normalize(directionalLight.direction);
@@ -1026,19 +1058,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			commandList->ClearRenderTargetView(rtvHandle[backBufferIndex], clearColor, 0, nullptr);
 			commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-#ifdef USE_IMGUI
-			//描画用のディスクリプターヒープの設定
-			ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap.Get() };
-			commandList->SetDescriptorHeaps(1, descriptorHeaps);
-#endif // USE_IMGUI
-
-
 #pragma endregion
 
 			//========コマンドを積む、描画=========
 
 #pragma region コマンドを積み,描画
 
+			ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap.Get() };
+			commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
 			commandList->RSSetViewports(1, &viewport);
 			commandList->RSSetScissorRects(1, &scissorRect);
@@ -1128,9 +1155,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 	}
 
-
-
-
 	Log("Hello,DirectX!\n");
 
 
@@ -1148,7 +1172,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//オブジェクトの解放
 	CloseHandle(fenceEvent);
 	CloseWindow(hwnd);
-
+	SoundPlayer::Finalize();
 
 	//Comの終了処理
 	CoUninitialize();
@@ -1332,7 +1356,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> CreateTextureResource(const Microsoft::WR
 
 
 //----デプスステンシルテクスチャリソースの作成関数----
-Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(const Microsoft::WRL::ComPtr<ID3D12Device>& device, int32_t width, int32_t height){
+Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(const Microsoft::WRL::ComPtr<ID3D12Device>& device, int32_t width, int32_t height) {
 	//生成するResourceの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
 	resourceDesc.Width = width;
@@ -1662,6 +1686,8 @@ D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(const Microsoft::WRL::ComPtr<
 
 
 #pragma endregion
+
+
 
 //=============汎用関数=============
 #pragma region 汎用関数

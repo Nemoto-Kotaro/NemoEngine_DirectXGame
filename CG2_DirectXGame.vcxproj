@@ -49,6 +49,7 @@
     <ClCompile Include="mathlib\Math3D.cpp" />
     <ClCompile Include="mathlib\SelfMatrix.cpp" />
     <ClCompile Include="mathlib\SelfVector.cpp" />
+    <ClCompile Include="SoundPlayer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl">
@@ -80,6 +81,7 @@
     <ClInclude Include="mathlib\Math3D.h" />
     <ClInclude Include="mathlib\SelfMatrix.h" />
     <ClInclude Include="mathlib\SelfVector.h" />
+    <ClInclude Include="SoundPlayer.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

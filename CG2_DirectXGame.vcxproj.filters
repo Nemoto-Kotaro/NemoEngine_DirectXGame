@@ -52,6 +52,9 @@
     <ClCompile Include="mathlib\SelfVector.cpp">
       <Filter>mathLib</Filter>
     </ClCompile>
+    <ClCompile Include="SoundPlayer.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.VS.hlsl" />
@@ -90,6 +93,9 @@
     </ClInclude>
     <ClInclude Include="mathlib\SelfVector.h">
       <Filter>mathLib</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundPlayer.h">
+      <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
