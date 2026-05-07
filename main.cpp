@@ -16,6 +16,11 @@
 #include <dxgidebug.h>
 #include <dxcapi.h>
 
+
+#define DIRECTINPUT_VERSION 0x0800
+#include <dinput.h>
+
+
 #include "Logger.h"
 
 #include "externals/DirectXTex/DirectXTex.h"
@@ -38,8 +43,13 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 #pragma comment(lib,"dxcompiler.lib")
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
+#pragma comment(lib,"dinput8.lib")
+#pragma comment(lib,"dxguid.lib")
 
 using namespace NemotoLibrary;
+
+#pragma region 構造体
+
 
 //ディスクリプタサイズ
 struct DescriptorSize {
@@ -96,9 +106,6 @@ struct ModelData {
 };
 
 
-
-
-
 //ComPtrのリリース漏れチェック
 struct D3DResourceLeakChecker {
 	~D3DResourceLeakChecker() {
@@ -112,6 +119,7 @@ struct D3DResourceLeakChecker {
 };
 
 
+#pragma endregion
 
 //=================================
 //プロトタイプ宣言
@@ -167,6 +175,11 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
 void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision);
 
 
+//トリガー処理
+bool IsKeyPress(uint8_t keyNumber);
+bool IsKeyNone(uint8_t keyNumber);
+bool IsKeyTrigger(uint8_t keyNumber);
+bool IsKeyRelease(uint8_t keyNumber);
 
 
 #pragma endregion
@@ -176,10 +189,9 @@ void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision);
 //グローバル変数
 //=================================
 
-#pragma region グローバル変数
-
-
-#pragma endregion
+//クラス化するまでここ
+BYTE key[256] = {};
+BYTE preKey[256] = {};
 
 //=================================
 //メイン
@@ -317,9 +329,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	descriptorSize.rtv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	descriptorSize.dsv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
+
 	//音声再生のための初期化
 	SoundPlayer::Initialize();
 
+
+	//DirectInputの初期化
+	Microsoft::WRL::ComPtr<IDirectInput8> directInput = nullptr;
+	hr = DirectInput8Create(wc.hInstance,DIRECTINPUT_VERSION,IID_IDirectInput8,(void**)&directInput,nullptr);
+	assert(SUCCEEDED(hr));
+	//キーボードデバイスの生成
+	Microsoft::WRL::ComPtr<IDirectInputDevice8> keyboard = nullptr;
+	hr = directInput->CreateDevice(GUID_SysKeyboard,&keyboard,NULL);
+	assert(SUCCEEDED(hr));
+	//入力データ形式のセット
+	hr = keyboard->SetDataFormat(&c_dfDIKeyboard);
+	assert(SUCCEEDED(hr));
+	//排他制御のレベルセット
+	hr = keyboard->SetCooperativeLevel(hwnd,DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
+	assert(SUCCEEDED(hr));
 
 	//エラー駄目絶対
 #ifdef _DEBUG
@@ -912,6 +940,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+
+
 	MSG msg{};
 	while (msg.message != WM_QUIT) {
 		//Windowsにメッセージが来てたら最優先で処理
@@ -919,12 +949,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		} else {
+
+			//========フレーム先頭処理========
+#pragma region フレーム先頭処理
+
+
 			//フレームの先頭
 #ifdef USE_IMGUI
 			ImGui_ImplDX12_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 #endif // USE_IMGUI
+
+
+			//入力の更新処理
+			memcpy(preKey, key, sizeof(key));
+			keyboard->Acquire();
+			keyboard->GetDeviceState(sizeof(key),key);
+
+#pragma endregion
 
 			//========ゲーム処理========
 
@@ -965,6 +1008,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound2.SoundPlayWave();
 			}
 
+
+			if (IsKeyTrigger(DIK_RETURN)) {
+				useMonsterBall = !useMonsterBall;
+				Logger::Log("change sprite\n");
+			}
 
 			ImGui::End();
 #endif // USE_IMGUI
@@ -1653,3 +1701,37 @@ D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(const Microsoft::WRL::ComPtr<
 #pragma endregion
 
 
+//=========キー入力============
+
+
+bool IsKeyPress(uint8_t keyNumber) {
+	if (key[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}
+
+bool IsKeyNone(uint8_t keyNumber) {
+	if (!key[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}
+
+bool IsKeyTrigger(uint8_t keyNumber) {
+	if (key[keyNumber] && !preKey[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}
+
+bool IsKeyRelease(uint8_t keyNumber) {
+	if (!key[keyNumber] && preKey[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}

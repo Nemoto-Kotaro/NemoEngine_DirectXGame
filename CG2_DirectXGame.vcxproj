@@ -45,7 +45,6 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="InputDevice.cpp" />
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="mathlib\Math3D.cpp" />
@@ -81,7 +80,6 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="InputDevice.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="mathlib\Math3D.h" />
     <ClInclude Include="mathlib\SelfMatrix.h" />
