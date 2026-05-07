@@ -1,10 +1,7 @@
 #include <cstdint>
-#include <string>
 #include <numbers>
 #include <vector>
 #include <filesystem>
-#include <fstream>
-#include <chrono>
 #include <format>
 #include <fstream>
 #include <sstream>
@@ -18,6 +15,13 @@
 #include <dbghelp.h>
 #include <dxgidebug.h>
 #include <dxcapi.h>
+
+
+#define DIRECTINPUT_VERSION 0x0800
+#include <dinput.h>
+
+
+#include "Logger.h"
 
 #include "externals/DirectXTex/DirectXTex.h"
 #include "externals/DirectXTex/d3dx12.h"
@@ -39,8 +43,13 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 #pragma comment(lib,"dxcompiler.lib")
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
+#pragma comment(lib,"dinput8.lib")
+#pragma comment(lib,"dxguid.lib")
 
 using namespace NemotoLibrary;
+
+#pragma region 構造体
+
 
 //ディスクリプタサイズ
 struct DescriptorSize {
@@ -97,9 +106,6 @@ struct ModelData {
 };
 
 
-
-
-
 //ComPtrのリリース漏れチェック
 struct D3DResourceLeakChecker {
 	~D3DResourceLeakChecker() {
@@ -113,6 +119,7 @@ struct D3DResourceLeakChecker {
 };
 
 
+#pragma endregion
 
 //=================================
 //プロトタイプ宣言
@@ -167,13 +174,13 @@ void FillSphereVertexData(VertexData* vertexData, const uint32_t& kSubdivision);
 //球の頂点データindexを作成
 void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision);
 
-//文字変換
-std::wstring ConvertString(const std::string& str);
-std::string ConvertString(const std::wstring& str);
 
+//トリガー処理
+bool IsKeyPress(uint8_t keyNumber);
+bool IsKeyNone(uint8_t keyNumber);
+bool IsKeyTrigger(uint8_t keyNumber);
+bool IsKeyRelease(uint8_t keyNumber);
 
-//ログ出力
-void Log(const std::string& message);
 
 #pragma endregion
 
@@ -182,11 +189,9 @@ void Log(const std::string& message);
 //グローバル変数
 //=================================
 
-#pragma region グローバル変数
-
-std::ofstream* gLogStream = nullptr;
-
-#pragma endregion
+//クラス化するまでここ
+BYTE key[256] = {};
+BYTE preKey[256] = {};
 
 //=================================
 //メイン
@@ -210,23 +215,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//========ログの出力=========
 
-#pragma region ログの出力
-
-	//現在時刻を取得し、コンマ秒は不必要なので秒にする
-	std::filesystem::create_directory("logs");
-	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
-
-	std::chrono::time_point<std::chrono::system_clock, std::chrono::seconds>
-		nowSeconds = std::chrono::time_point_cast<std::chrono::seconds>(now);
-	//日本時間に変換
-	std::chrono::zoned_time localTime{ std::chrono::current_zone(),nowSeconds };
-	std::string dateString = std::format("{:%Y%m%d_%H%M%S}", localTime);
-	//ファイル名を時刻からつくり書き出し
-	std::string logFilePath = std::string("logs/") + dateString + ".log";
-	std::ofstream logStream(logFilePath);
-	gLogStream = &logStream;
-
-#pragma endregion
+	Logger::Initialize();
 
 	//========ウィンドウの作成=========
 
@@ -307,7 +296,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		hr = useAdapter->GetDesc3(&adapterDesc);
 		assert(SUCCEEDED(hr));//取得できてないとまずいので判定
 		if (!(adapterDesc.Flags & DXGI_ADAPTER_FLAG3_SOFTWARE)) {
-			Log(ConvertString(std::format(L"Use Adapter:{}\n", adapterDesc.Description)));
+			Logger::Log(ConvertString(std::format(L"Use Adapter:{}\n", adapterDesc.Description)));
 			break;
 		}
 
@@ -325,13 +314,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	for (size_t i = 0; i < _countof(featureLevels); ++i) {
 		hr = D3D12CreateDevice(useAdapter.Get(), featureLevels[i], IID_PPV_ARGS(&device));
 		if (SUCCEEDED(hr)) {
-			Log(std::format("FeatureLevel : {}\n", featureLevelStrings[i]));
+			Logger::Log(std::format("FeatureLevel : {}\n", featureLevelStrings[i]));
 			break;
 		}
 	}
 
 	assert(device != nullptr);
-	Log("Complete create D3D12Device!!!\n");
+	Logger::Log("Complete create D3D12Device!!!\n");
 
 
 	//デバイスの作成が完了したのでディスクリプタサイズを取る
@@ -340,9 +329,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	descriptorSize.rtv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	descriptorSize.dsv = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
+
 	//音声再生のための初期化
 	SoundPlayer::Initialize();
 
+
+	//DirectInputの初期化
+	Microsoft::WRL::ComPtr<IDirectInput8> directInput = nullptr;
+	hr = DirectInput8Create(wc.hInstance,DIRECTINPUT_VERSION,IID_IDirectInput8,(void**)&directInput,nullptr);
+	assert(SUCCEEDED(hr));
+	//キーボードデバイスの生成
+	Microsoft::WRL::ComPtr<IDirectInputDevice8> keyboard = nullptr;
+	hr = directInput->CreateDevice(GUID_SysKeyboard,&keyboard,NULL);
+	assert(SUCCEEDED(hr));
+	//入力データ形式のセット
+	hr = keyboard->SetDataFormat(&c_dfDIKeyboard);
+	assert(SUCCEEDED(hr));
+	//排他制御のレベルセット
+	hr = keyboard->SetCooperativeLevel(hwnd,DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
+	assert(SUCCEEDED(hr));
 
 	//エラー駄目絶対
 #ifdef _DEBUG
@@ -547,7 +552,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	hr = D3D12SerializeRootSignature(&descriptionRootSignature,
 		D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
 	if (FAILED(hr)) {
-		Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+		Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
 		assert(false);
 	}
 
@@ -785,7 +790,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource, mipImages, device, commandList);
 
 	//２枚目のテクスチャ
-	DirectX::ScratchImage mipImages2 = LoadTexture("resources/uvChecker.png");
+	DirectX::ScratchImage mipImages2 = LoadTexture("resources/monsterBall.png");
 	const DirectX::TexMetadata& metadata2 = mipImages2.GetMetadata();
 	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource2 = CreateTextureResource(device, metadata2);
 	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource2 = UploadTextureData(textureResource2, mipImages2, device, commandList);
@@ -935,6 +940,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+
+
 	MSG msg{};
 	while (msg.message != WM_QUIT) {
 		//Windowsにメッセージが来てたら最優先で処理
@@ -942,12 +949,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		} else {
+
+			//========フレーム先頭処理========
+#pragma region フレーム先頭処理
+
+
 			//フレームの先頭
 #ifdef USE_IMGUI
 			ImGui_ImplDX12_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 #endif // USE_IMGUI
+
+
+			//入力の更新処理
+			memcpy(preKey, key, sizeof(key));
+			keyboard->Acquire();
+			keyboard->GetDeviceState(sizeof(key),key);
+
+#pragma endregion
 
 			//========ゲーム処理========
 
@@ -988,6 +1008,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound2.SoundPlayWave();
 			}
 
+
+			if (IsKeyTrigger(DIK_RETURN)) {
+				useMonsterBall = !useMonsterBall;
+				Logger::Log("change sprite\n");
+			}
 
 			ImGui::End();
 #endif // USE_IMGUI
@@ -1122,7 +1147,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//GPUとOSに画面の交換を行うように通知する
 			swapChain->Present(1, 0);
 			if (isFirstLoop) {
-				Log("Frame Presented\n");
+				Logger::Log("Frame Presented\n");
 				isFirstLoop = false;
 			}
 
@@ -1155,7 +1180,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 	}
 
-	Log("Hello,DirectX!\n");
+	Logger::Log("Hello,DirectX!\n");
 
 
 	//========解放処理=========
@@ -1224,7 +1249,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> CompileShader(const std::wstring& filePath, con
 	//hlslファイルを読み込む
 
 	//シェーダーをコンパイルする旨をログに出す
-	Log(ConvertString(std::format(L"Begin CompileShader,path:{},profile:{}\n", filePath, profile)));
+	Logger::Log(ConvertString(std::format(L"Begin CompileShader,path:{},profile:{}\n", filePath, profile)));
 	//hlslファイルを読む
 	Microsoft::WRL::ComPtr<IDxcBlobEncoding> shaderSource = nullptr;
 	HRESULT hr = dxcUtils->LoadFile(filePath.c_str(), nullptr, &shaderSource);
@@ -1261,7 +1286,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> CompileShader(const std::wstring& filePath, con
 	Microsoft::WRL::ComPtr<IDxcBlobUtf8> shaderError = nullptr;
 	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), nullptr);
 	if (shaderError != nullptr && shaderError->GetStringLength() != 0) {
-		Log(shaderError->GetStringPointer());
+		Logger::Log(shaderError->GetStringPointer());
 		assert(false);
 	}
 
@@ -1271,7 +1296,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> CompileShader(const std::wstring& filePath, con
 	Microsoft::WRL::ComPtr<IDxcBlob> shaderBlob = nullptr;
 	hr = shaderResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBlob), nullptr);
 	assert(SUCCEEDED(hr));
-	Log(ConvertString(std::format(L"Compile Succeeded, path:{},profile:{}\n", filePath, profile)));
+	Logger::Log(ConvertString(std::format(L"Compile Succeeded, path:{},profile:{}\n", filePath, profile)));
 
 	return shaderBlob;
 }
@@ -1629,18 +1654,6 @@ void FillSphereIndexData(uint32_t* indexData, const uint32_t& kSubdivision) {
 #pragma region Debug
 
 
-//ログ主力
-void Log(const std::string& message) {
-	assert(gLogStream != nullptr);
-
-	if (gLogStream->is_open()) {
-		*gLogStream << message << std::endl;
-	}
-
-	OutputDebugStringA(message.c_str());
-}
-
-
 static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 	SYSTEMTIME time;
 	GetLocalTime(&time);
@@ -1688,40 +1701,37 @@ D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(const Microsoft::WRL::ComPtr<
 #pragma endregion
 
 
-
-//=============汎用関数=============
-#pragma region 汎用関数
+//=========キー入力============
 
 
-
-//string⇒wstring変換
-std::wstring ConvertString(const std::string& str) {
-	if (str.empty()) {
-		return std::wstring();
+bool IsKeyPress(uint8_t keyNumber) {
+	if (key[keyNumber]) {
+		return true;
 	}
 
-	auto sizeNeeded = MultiByteToWideChar(CP_UTF8, 0, reinterpret_cast<const char*>(&str[0]), static_cast<int>(str.size()), NULL, 0);
-	if (sizeNeeded == 0) {
-		return std::wstring();
-	}
-	std::wstring result(sizeNeeded, 0);
-	MultiByteToWideChar(CP_UTF8, 0, reinterpret_cast<const char*>(&str[0]), static_cast<int>(str.size()), &result[0], sizeNeeded);
-	return result;
+	return false;
 }
 
-//wstring⇒string変換
-std::string ConvertString(const std::wstring& str) {
-	if (str.empty()) {
-		return std::string();
+bool IsKeyNone(uint8_t keyNumber) {
+	if (!key[keyNumber]) {
+		return true;
 	}
 
-	auto sizeNeeded = WideCharToMultiByte(CP_UTF8, 0, str.data(), static_cast<int>(str.size()), NULL, 0, NULL, NULL);
-	if (sizeNeeded == 0) {
-		return std::string();
-	}
-	std::string result(sizeNeeded, 0);
-	WideCharToMultiByte(CP_UTF8, 0, str.data(), static_cast<int>(str.size()), result.data(), sizeNeeded, NULL, NULL);
-	return result;
+	return false;
 }
 
-#pragma endregion
+bool IsKeyTrigger(uint8_t keyNumber) {
+	if (key[keyNumber] && !preKey[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}
+
+bool IsKeyRelease(uint8_t keyNumber) {
+	if (!key[keyNumber] && preKey[keyNumber]) {
+		return true;
+	}
+
+	return false;
+}
