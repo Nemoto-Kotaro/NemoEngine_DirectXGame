@@ -1,0 +1,23 @@
+#pragma once
+#include <wrl.h>
+#include <d3d12.h>
+#include <cstdint>
+
+struct Texture {
+    uint32_t id = UINT32_MAX;
+};
+
+
+
+class TextureResource {
+public:
+
+    ID3D12Resource* GetResource() const { return resource_.Get(); };
+    uint32_t GetSrvIndex() const { return srvIndex_; }
+
+private:
+    friend class TextureManager;
+    Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
+    uint32_t srvIndex_ = 0;
+};
+

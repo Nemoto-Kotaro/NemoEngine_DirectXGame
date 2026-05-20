@@ -1,41 +1,37 @@
-#include "SoundPlayer.h"
-#include <string>
+#include "SoundManager.h"
+#include <cassert>
 #include <filesystem>
 #include <fstream>
-#include <cassert>
 
-#pragma comment(lib,"xaudio2.lib")
 
-Microsoft::WRL::ComPtr<IXAudio2> SoundPlayer::xAudio2_ = nullptr;
-IXAudio2MasteringVoice* SoundPlayer::masterVoice_ = nullptr;
-std::vector<SoundData*> SoundPlayer::instances_;
-
-SoundPlayer::SoundPlayer(const char* filename) {
-    SoundLoadWave(filename);
-    instances_.push_back(soundData_);
-}
-
-void SoundPlayer::Initialize() {
+void SoundManager::Initialize() {
     HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
     assert(SUCCEEDED(hr));
     hr = xAudio2_->CreateMasteringVoice(&masterVoice_);
     assert(SUCCEEDED(hr));
 }
 
-void SoundPlayer::Finalize() {
-    xAudio2_.Reset();
+void SoundManager::Finalize() {
+    // 再生中のVoiceを全破棄
+    for (auto& voice : voices_) {
+        if (voice) {
+            voice->Stop();
+            voice->DestroyVoice();
+        }
+    }
+    voices_.clear();
 
-    //Resetがされてから音声データをすべて解放する
-    for (SoundData* sound : instances_) {
-        SoundUnload(sound);
-        delete sound;
+    // MasterVoice解放
+    if (masterVoice_) {
+        masterVoice_->DestroyVoice();
+        masterVoice_ = nullptr;
     }
 
-    instances_.clear();
+    // XAudio2解放
+    xAudio2_.Reset();
 }
 
-//サウンドの読み込み
-void SoundPlayer::SoundLoadWave(const char* filename) {
+Sound SoundManager::Load(const std::string& filename) {
     std::ifstream file;
     file.open(filename, std::ios_base::binary);
 
@@ -85,43 +81,54 @@ void SoundPlayer::SoundLoadWave(const char* filename) {
     }
 
     //Dataチャンクのデータ部(波形データ)の読み込み
-    char* pBuffer = new char[data.size];
-    file.read(pBuffer, data.size);
+
+    Sound sound;
+    sound.wfex = format.fmt;
+    sound.bufferSize = data.size;
+    sound.pBuffer.resize(data.size);
+
+    file.read(reinterpret_cast<char*>(sound.pBuffer.data()), data.size);
 
     //Waveファイルを閉じる
     file.close();
 
-    soundData_ = new SoundData;
-    soundData_->wfex = format.fmt;
-    soundData_->pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-    soundData_->bufferSize = data.size;
+    return sound;
 }
 
-//サウンドの解放
-void SoundPlayer::SoundUnload(SoundData* soundData) {
-    delete[] soundData->pBuffer;
-
-    soundData->pBuffer = 0;
-    soundData->bufferSize = 0;
-    soundData->wfex = {};
-}
-
-void SoundPlayer::SoundPlayWave() {
+void SoundManager::Play(const Sound& sound) {
     HRESULT result;
 
     //波状フォーマットをもとにSourceVoiceの生成
     IXAudio2SourceVoice* pSourceVoice = nullptr;
-    result = xAudio2_->CreateSourceVoice(&pSourceVoice, &soundData_->wfex);
+    result = xAudio2_->CreateSourceVoice(&pSourceVoice, &sound.wfex);
     assert(SUCCEEDED(result));
+
+    voices_.push_back(pSourceVoice);
 
     //再生する波状データの設定
     XAUDIO2_BUFFER buf{};
-    buf.pAudioData = soundData_->pBuffer;
-    buf.AudioBytes = soundData_->bufferSize;
+    buf.pAudioData = sound.pBuffer.data();
+    buf.AudioBytes = sound.bufferSize;
     buf.Flags = XAUDIO2_END_OF_STREAM;
 
     //波状データの再生
     result = pSourceVoice->SubmitSourceBuffer(&buf);
     result = pSourceVoice->Start();
     assert(SUCCEEDED(result));
+
+}
+
+void SoundManager::Update() {
+    for (auto it = voices_.begin(); it != voices_.end(); ) {
+        XAUDIO2_VOICE_STATE state{};
+        (*it)->GetState(&state);
+
+        if (state.BuffersQueued == 0) {
+            (*it)->DestroyVoice();
+            it = voices_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
 }

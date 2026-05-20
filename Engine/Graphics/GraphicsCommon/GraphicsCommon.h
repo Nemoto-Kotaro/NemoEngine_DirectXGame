@@ -1,0 +1,80 @@
+#pragma once
+#include <cstdint>
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <wrl.h>
+#include <dxcapi.h>
+#include <Windows.h>
+#include <vector>
+#include <string>
+
+#include "Engine/Math/Math.h"
+
+
+//警告出たのでデフォルト値追加
+//頂点データ
+struct VertexData {
+	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
+	Vector2 texcoord = { 0.0f,0.0f };
+	Vector3 normal = { 0.0f,0.0f, 0.0f };
+};
+
+//マテリアル
+struct Material {
+	Vector4 color;
+	int32_t enableLighting;
+	float padding[3];
+	Matrix4x4 uvTransform;
+};
+
+//トランスフォーメーションマトリクス
+struct TransformationMatrix {
+	Matrix4x4 WVP;
+	Matrix4x4 World;
+	float padding[32];
+};
+
+
+//マテリアルデータ
+struct MaterialData {
+	std::string textureFilePath;
+};
+
+
+
+
+struct ShaderCompilerContext {
+	IDxcUtils* dxcUtils = nullptr;
+	IDxcCompiler3* dxcCompiler = nullptr;
+	IDxcIncludeHandler* includeHandler = nullptr;
+};
+
+struct GraphicsCommandContext {
+	ID3D12GraphicsCommandList* commandList = nullptr;
+	ID3D12CommandQueue* commandQueue = nullptr;
+	ID3D12CommandAllocator* commandAllocator = nullptr;
+	ID3D12Fence* fence = nullptr;
+	HANDLE fenceEvent = nullptr;
+	uint64_t* fenceValue;
+};
+
+struct ImGuiInitDesc {
+	ID3D12Device* device;
+	ID3D12DescriptorHeap* srvHeap;
+	DXGI_FORMAT rtvFormat;
+	uint32_t bufferCount;
+	uint32_t srvSize;
+};
+
+//ディスクリプタサイズ
+struct DescriptorSize {
+	uint32_t srv;
+	uint32_t rtv;
+	uint32_t dsv;
+};
+
+
+//ディスクリプターハンドルの取得関数CPUとGPU
+D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
+D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
+

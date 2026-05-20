@@ -1,0 +1,21 @@
+#pragma once
+#include <Windows.h>
+#include <cstdint>
+
+class Window{
+private:
+	HWND hwnd_ = nullptr;
+	WNDCLASS wc_{};
+
+	//クライアント領域のサイズ
+public:
+
+	void Initialize(int32_t width, int32_t height);
+	void Finalize();
+
+	bool ProcessMessage();
+
+	HINSTANCE GetHInstance() const { return wc_.hInstance; };
+	HWND GetHWND() const { return hwnd_; };
+};
+

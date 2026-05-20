@@ -9,60 +9,201 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="imgui">
-      <UniqueIdentifier>{6cb4c75c-8d45-4b3a-8e98-9158f83c4f4e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ソース ファイル">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
-    <Filter Include="mathLib">
+    <Filter Include="Engine">
+      <UniqueIdentifier>{98d22e03-a2d6-4800-8f03-16c8e00197e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core">
+      <UniqueIdentifier>{8d0ea552-e841-4ecd-9303-f888b6cc0a30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core\Window">
+      <UniqueIdentifier>{b1b512e1-6245-4ff7-9fe2-6acf9ffe88b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics">
+      <UniqueIdentifier>{9070f4b3-a47e-4dcb-b12f-28e006611ab1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\PipelineState">
+      <UniqueIdentifier>{337e9945-c1bd-4506-af82-963394644c37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Debug">
+      <UniqueIdentifier>{01966fdf-1cea-4e0c-a51b-2005119ea3b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\DirectXCommon">
+      <UniqueIdentifier>{7bc6f677-501a-4c20-999e-734acf55ca89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\GraphicsCommon">
+      <UniqueIdentifier>{a140edff-a7b2-4d34-9de3-c930c8e61a53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Debug\DebugUtility">
+      <UniqueIdentifier>{a7e69fd3-a0fa-46ab-a51d-b1658c577fab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Renderer">
+      <UniqueIdentifier>{f8c1e2a4-b9da-44d6-ad87-5a130e1b9d6f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Debug\ImGuiManager">
+      <UniqueIdentifier>{c6fb13e1-0866-44ee-b44d-f92e34eecc89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Debug\DebugCamera">
+      <UniqueIdentifier>{c8915f50-a042-448a-842e-37fb9db4bba4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Utility">
+      <UniqueIdentifier>{db36d6e8-3b07-4b68-bae4-eb3934542e90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets">
+      <UniqueIdentifier>{59bf72e1-b388-4365-a21e-abb34205bab8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets\Model">
+      <UniqueIdentifier>{424a63f2-0bc8-44c3-91a9-e924a90fbcf5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets\Sprite">
+      <UniqueIdentifier>{b7535b29-0f75-487c-91a9-e02a89156f11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\TextureManager">
+      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets\Texture">
+      <UniqueIdentifier>{e25ece19-5e5f-4e7c-9f1c-11c47b4e13cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Audio">
+      <UniqueIdentifier>{5c8796a7-fb40-4434-a288-d5e416e67875}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Audio\SoundManager">
+      <UniqueIdentifier>{4669b3ab-4ce2-436c-ae4b-de1bc0b1ebd1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Audio\Sound">
+      <UniqueIdentifier>{be624a2b-eddd-4a75-8c48-897e8aade614}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets\DirectionalLight">
+      <UniqueIdentifier>{3ffe4fb6-29d4-401e-ac35-0286575f9459}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Utility\StringUtility">
+      <UniqueIdentifier>{40f69017-9c0f-4261-a9c8-18b640a687ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Camera">
+      <UniqueIdentifier>{d69230c1-dd60-43e8-96f2-a633e07ee6e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Input">
+      <UniqueIdentifier>{55b9b734-1e9a-4f82-8d91-0a50d6cf65f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals">
+      <UniqueIdentifier>{84d5ea99-f657-4b48-b352-2cea7a8d33ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\imgui">
+      <UniqueIdentifier>{6cb4c75c-8d45-4b3a-8e98-9158f83c4f4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math">
       <UniqueIdentifier>{615e7f98-6032-48eb-b8a0-c4b88d006352}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utility">
-      <UniqueIdentifier>{db36d6e8-3b07-4b68-bae4-eb3934542e90}</UniqueIdentifier>
+    <Filter Include="Engine\Math\Transform">
+      <UniqueIdentifier>{1aa67238-e9db-451d-b1d8-6a6f7841fe11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Math3D">
+      <UniqueIdentifier>{121ba4aa-fc4d-425f-a21a-b29a4208fdd5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\SelfVector">
+      <UniqueIdentifier>{49fba9ff-bc34-492c-9330-ef34d55672ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\SelfMatrix">
+      <UniqueIdentifier>{84cbc5e2-b50c-4169-9373-6481f1527bb1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Logger">
+      <UniqueIdentifier>{8e014fe9-5dfe-4d44-9c04-03ac3509d310}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_demo.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_draw.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_impl_dx12.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_impl_win32.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_tables.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_widgets.cpp">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="mathlib\Math3D.cpp">
-      <Filter>mathLib</Filter>
+    <ClCompile Include="Engine\Engine.cpp">
+      <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="mathlib\SelfMatrix.cpp">
-      <Filter>mathLib</Filter>
+    <ClCompile Include="Engine\Utility\stringUtility\StringUtility.cpp">
+      <Filter>Engine\Utility\StringUtility</Filter>
     </ClCompile>
-    <ClCompile Include="mathlib\SelfVector.cpp">
-      <Filter>mathLib</Filter>
+    <ClCompile Include="Engine\Math\Math3D\Math3D.cpp">
+      <Filter>Engine\Math\Math3D</Filter>
     </ClCompile>
-    <ClCompile Include="SoundPlayer.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Engine\Math\Matrix\Matrix.cpp">
+      <Filter>Engine\Math\SelfMatrix</Filter>
     </ClCompile>
-    <ClCompile Include="Logger.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Engine\Math\Transform\Transform.cpp">
+      <Filter>Engine\Math\Transform</Filter>
     </ClCompile>
-    <ClCompile Include="Utility\StringUtility.cpp">
-      <Filter>Utility</Filter>
+    <ClCompile Include="Engine\Math\Vector\Vector.cpp">
+      <Filter>Engine\Math\SelfVector</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Camera\Camera.cpp">
+      <Filter>Engine\Graphics\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp">
+      <Filter>Engine\Graphics\DirectXCommon</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.cpp">
+      <Filter>Engine\Graphics\GraphicsCommon</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Input\Input.cpp">
+      <Filter>Engine\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp">
+      <Filter>Engine\Graphics\PipelineState</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
+      <Filter>Engine\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\TextureManager\TextureManager.cpp">
+      <Filter>Engine\Graphics\TextureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp">
+      <Filter>Engine\Debug\ImGuiManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp">
+      <Filter>Engine\Debug\DebugUtility</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp">
+      <Filter>Engine\Debug\DebugCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Core\Window\Window.cpp">
+      <Filter>Engine\Core\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp">
+      <Filter>Engine\Audio\SoundManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Assets\Model\Model.cpp">
+      <Filter>Engine\Assets\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Assets\DirectionalLight\DirectionalLight.cpp">
+      <Filter>Engine\Assets\DirectionalLight</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp">
+      <Filter>Engine\Assets\Sprite</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Assets\Texture\Texture.cpp">
+      <Filter>Engine\Assets\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Logger\Logger.cpp">
+      <Filter>Engine\Logger</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -71,51 +212,108 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_textedit.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imconfig.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_impl_win32.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_internal.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </ClInclude>
-    <ClInclude Include="mathlib\Math3D.h">
-      <Filter>mathLib</Filter>
+    <ClInclude Include="Engine\Engine.h">
+      <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="mathlib\SelfMatrix.h">
-      <Filter>mathLib</Filter>
+    <ClInclude Include="Engine\Utility\stringUtility\StringUtility.h">
+      <Filter>Engine\Utility\StringUtility</Filter>
     </ClInclude>
-    <ClInclude Include="mathlib\SelfVector.h">
-      <Filter>mathLib</Filter>
+    <ClInclude Include="Engine\Math\Math3D\Math3D.h">
+      <Filter>Engine\Math\Math3D</Filter>
     </ClInclude>
-    <ClInclude Include="SoundPlayer.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Engine\Math\Matrix\Matrix.h">
+      <Filter>Engine\Math\SelfMatrix</Filter>
     </ClInclude>
-    <ClInclude Include="Logger.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Engine\Math\Transform\Transform.h">
+      <Filter>Engine\Math\Transform</Filter>
     </ClInclude>
-    <ClInclude Include="Utility\StringUtility.h">
-      <Filter>Utility</Filter>
+    <ClInclude Include="Engine\Math\Vector\Vector.h">
+      <Filter>Engine\Math\SelfVector</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Camera\Camera.h">
+      <Filter>Engine\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h">
+      <Filter>Engine\Graphics\DirectXCommon</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.h">
+      <Filter>Engine\Graphics\GraphicsCommon</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Input\Input.h">
+      <Filter>Engine\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h">
+      <Filter>Engine\Graphics\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Renderer\Renderer.h">
+      <Filter>Engine\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\TextureManager\TextureManager.h">
+      <Filter>Engine\Graphics\TextureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h">
+      <Filter>Engine\Debug\ImGuiManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h">
+      <Filter>Engine\Debug\DebugUtility</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h">
+      <Filter>Engine\Debug\DebugCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Core\Window\Window.h">
+      <Filter>Engine\Core\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h">
+      <Filter>Engine\Audio\SoundManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Audio\Sound\Sound.h">
+      <Filter>Engine\Audio\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Assets\Model\Model.h">
+      <Filter>Engine\Assets\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Assets\DirectionalLight\DirectionalLight.h">
+      <Filter>Engine\Assets\DirectionalLight</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Assets\Sprite\Sprite.h">
+      <Filter>Engine\Assets\Sprite</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Assets\Texture\Texture.h">
+      <Filter>Engine\Assets\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Logger\Logger.h">
+      <Filter>Engine\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Math.h">
+      <Filter>Engine\Math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">
-      <Filter>imgui</Filter>
+      <Filter>externals\imgui</Filter>
     </Text>
   </ItemGroup>
   <ItemGroup>
