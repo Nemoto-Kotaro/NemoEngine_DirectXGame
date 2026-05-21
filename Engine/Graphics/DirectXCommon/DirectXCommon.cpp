@@ -31,11 +31,11 @@ void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height) {
 	InitializeDXC();
 	InitializeViewport();
 
-	
+
 	ctx_.commandList = commandList_.Get();
 	ctx_.commandQueue = commandQueue_.Get();
 	ctx_.commandAllocator = commandAllocator_.Get();
-	ctx_. fence = fence_.Get();
+	ctx_.fence = fence_.Get();
 	ctx_.fenceEvent = fenceEvent_;
 	ctx_.fenceValue = &fenceValue_;
 }
@@ -79,13 +79,12 @@ void DirectXCommon::BeginFrame() {
 
 	//描画先のRTVを設定する
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
-	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = GetCPUDescriptorHandle(dsvDescriptorHeap_.Get(), descriptorSize_.dsv, 0);
-	commandList_->OMSetRenderTargets(1, &rtvHandle_[frameBackBufferIndex_], false, &dsvHandle);
+	commandList_->OMSetRenderTargets(1, &rtvHandle_[frameBackBufferIndex_], false, &dsvHandle_);
 	commandList_->ClearRenderTargetView(rtvHandle_[frameBackBufferIndex_], clearColor, 0, nullptr);
-	commandList_->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	commandList_->ClearDepthStencilView(dsvHandle_, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 
-	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_.Get() };
+	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorAllocator_.heap.Get() };
 	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
 
 	commandList_->RSSetViewports(1, &viewport_);
@@ -175,9 +174,9 @@ void DirectXCommon::InitializeDevice() {
 
 
 	//デバイスの作成が完了したのでディスクリプタサイズを取る
-	descriptorSize_.srv = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-	descriptorSize_.rtv = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-	descriptorSize_.dsv = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+	srvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	rtvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	dsvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
 	//エラー駄目絶対
 #ifdef _DEBUG
@@ -261,13 +260,16 @@ void DirectXCommon::InitializeSwapChain() {
 /// ディスクリプタヒープの生成
 /// </summary>
 void DirectXCommon::InitializeDescriptorHeap() {
-	rtvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
+	rtvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
 	//SRV用のヒープ。ディスクリプタの数は128
-	srvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
+	srvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
 
 	//DSV用のヒープ。ディスクリプタの数は1
-	dsvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+	dsvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+	rtvDescriptorAllocator_.currentIndex = 0;
+	srvDescriptorAllocator_.currentIndex = 0;
+	dsvDescriptorAllocator_.currentIndex = 0;
 
 	//SwapChainからResourceを引っ張ってくる
 	HRESULT hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
@@ -280,14 +282,12 @@ void DirectXCommon::InitializeDescriptorHeap() {
 	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;//出力結果をSRGBに変換して書きこむ
 	rtvFormat_ = rtvDesc.Format;
 	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;//2dテクスチャとして書きこむ
-	//ディスクリプタの先頭を取得する
-	D3D12_CPU_DESCRIPTOR_HANDLE rtvStartHandle = GetCPUDescriptorHandle(rtvDescriptorHeap_.Get(), descriptorSize_.rtv, 0);
-	//RTVを2つつくるのでディスクリプタを2つ用意
-	//まずは一つ目を最初のところに作る。作る場所はこちらで指定が必要
-	rtvHandle_[0] = rtvStartHandle;
+	//ディスクリプタの開いてる場所を取得
+	rtvHandle_[0] = GetCPUDescriptorHandle(rtvDescriptorAllocator_, rtvDescriptorAllocator_.Allocate());
 	device_->CreateRenderTargetView(swapChainResources_[0].Get(), &rtvDesc, rtvHandle_[0]);
+
 	//2つ目のディスクリプタハンドルを得て作る。
-	rtvHandle_[1].ptr = rtvHandle_[0].ptr + device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	rtvHandle_[1] = GetCPUDescriptorHandle(rtvDescriptorAllocator_, rtvDescriptorAllocator_.Allocate());
 	device_->CreateRenderTargetView(swapChainResources_[1].Get(), &rtvDesc, rtvHandle_[1]);
 }
 
@@ -300,7 +300,8 @@ void DirectXCommon::InitializeDepthStencilResource() {
 	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
-	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, GetCPUDescriptorHandle(dsvDescriptorHeap_.Get(), descriptorSize_.dsv, 0));
+	dsvHandle_ = GetCPUDescriptorHandle(dsvDescriptorAllocator_, dsvDescriptorAllocator_.Allocate());
+	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
 
 }
 

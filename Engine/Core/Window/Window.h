@@ -6,12 +6,17 @@ class Window{
 private:
 	HWND hwnd_ = nullptr;
 	WNDCLASS wc_{};
+	int32_t width_;
+	int32_t height_;
+	bool isResized_;
+
 
 	//クライアント領域のサイズ
 public:
 
 	void Initialize(int32_t width, int32_t height);
 	void Finalize();
+	void Update();
 
 	bool ProcessMessage();
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include <cstdint>
+#include <wrl.h>
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -61,7 +62,6 @@ private:
 
 	// DXGI
 	Microsoft::WRL::ComPtr<IDXGIFactory7> dxgiFactory_;
-
 	Microsoft::WRL::ComPtr<IDXGIAdapter4> useAdapter_;
 
 	// Device
@@ -69,24 +69,25 @@ private:
 
 	// Command
 	Microsoft::WRL::ComPtr<ID3D12CommandQueue> commandQueue_;
-
 	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator_;
-
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList_;
 
 	// SwapChain
 	Microsoft::WRL::ComPtr<IDXGISwapChain4> swapChain_;
 
 	// RTV
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
-
+	DescriptorAllocator rtvDescriptorAllocator_;
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle_[2];
 
 	// SRV
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
+	DescriptorAllocator srvDescriptorAllocator_;
 
 	// DSV
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
+	DescriptorAllocator dsvDescriptorAllocator_;
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_;
+
+
+
 
 	// BackBuffer
 	Microsoft::WRL::ComPtr<ID3D12Resource> swapChainResources_[2];
@@ -110,7 +111,6 @@ private:
 
 	HANDLE fenceEvent_ = nullptr;
 
-	DescriptorSize descriptorSize_;
 
 	UINT frameBackBufferIndex_;
 
@@ -118,7 +118,6 @@ private:
 	HWND hwnd_ = nullptr;
 
 	int32_t clientWidth_ = 0;
-
 	int32_t clientHeight_ = 0;
 
 
@@ -130,15 +129,17 @@ private:
 	GraphicsCommandContext ctx_;
 
 public:
-	ID3D12DescriptorHeap* GetSRVHeap() const { return srvDescriptorHeap_.Get(); };
-	DescriptorSize GetDescriptorSize() const { return descriptorSize_; };
+
+	DescriptorAllocator& GetSRVAllcetor() { return srvDescriptorAllocator_; };
+	DescriptorAllocator& GetRTVAllcetor() { return rtvDescriptorAllocator_; };
+	DescriptorAllocator& GetDSVAllcetor() { return dsvDescriptorAllocator_; };
 	IDXGISwapChain4* GetSwapChain()const { return swapChain_.Get(); };
 
 	//ゲッター
 	ShaderCompilerContext GetShaderCompilerContext() const { return ShaderCompilerContext{ dxcUtils_.Get(),dxcCompiler_.Get(),includeHandler_.Get() }; };
 	GraphicsCommandContext& GetGraphicsCommandContext() { return ctx_; };
 
-	ImGuiInitDesc GetImGuiInitDesc()const { return ImGuiInitDesc{ device_.Get(),srvDescriptorHeap_.Get(),rtvFormat_, bufferCount_,descriptorSize_.srv }; };
-
-};
+	ImGuiInitDesc GetImGuiInitDesc() {
+		return ImGuiInitDesc{ device_.Get(),rtvFormat_, bufferCount_,srvDescriptorAllocator_ };
+	};
 

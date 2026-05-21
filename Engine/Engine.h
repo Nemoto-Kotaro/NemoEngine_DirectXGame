@@ -24,8 +24,8 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Debug1> debugController_ = nullptr;
 #endif // _DEBUG
 
-	Window window;
-	DirectXCommon directXCommon;
+	Window window_;
+	DirectXCommon directXCommon_;
 	Renderer renderer_;
 	TextureManager textureManager_;
 	Input input_;

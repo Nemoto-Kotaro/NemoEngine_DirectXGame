@@ -23,9 +23,8 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(ID3D12DescriptorHeap* srvHeap,  uint32_t srvSize) {
-	srvHeap_ = srvHeap;
-	srvSize_ = srvSize;
+void TextureManager::Initialize(DescriptorAllocator& descriptorAllocator) {
+	srvDescriptorAllocator_ = descriptorAllocator;
 }
 
 
@@ -50,12 +49,11 @@ Texture TextureManager::Load(const std::string& filePath) {
 	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
-	uint32_t srvIndex = nextSrvIndex_;
-	nextSrvIndex_++;
+	uint32_t srvIndex = srvDescriptorAllocator_.Allocate();
 
 	//SRVを作成するディスクリプタヒープの場所を決める
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvHeap_, srvSize_, srvIndex);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvHeap_, srvSize_, srvIndex);
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
 	//srvの生成
 	renderer->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
 
@@ -72,7 +70,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	return Texture{ id };
 }
 
-//==========GPUを持ってくる==========
+//==========idからGPUを持ってくる==========
 
 D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetGPUHandle(const Texture& texture) const {
 
@@ -81,11 +79,7 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetGPUHandle(const Texture& texture)
 	const TextureResource* textureResource =
 		textures_[texture.id - 1].get();
 
-	return GetGPUDescriptorHandle(
-		srvHeap_,
-		srvSize_,
-		textureResource->GetSrvIndex()
-	);
+	return GetGPUDescriptorHandle(srvDescriptorAllocator_, textureResource->GetSrvIndex());
 }
 
 

@@ -25,9 +25,6 @@
     <Filter Include="Engine\Graphics">
       <UniqueIdentifier>{9070f4b3-a47e-4dcb-b12f-28e006611ab1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\PipelineState">
-      <UniqueIdentifier>{337e9945-c1bd-4506-af82-963394644c37}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Debug">
       <UniqueIdentifier>{01966fdf-1cea-4e0c-a51b-2005119ea3b8}</UniqueIdentifier>
     </Filter>
@@ -112,6 +109,12 @@
     <Filter Include="Engine\Logger">
       <UniqueIdentifier>{8e014fe9-5dfe-4d44-9c04-03ac3509d310}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Graphics\RenderTexture">
+      <UniqueIdentifier>{813b8946-25d7-4793-a627-7e1562390f88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\RenderTexture\PipelineState">
+      <UniqueIdentifier>{337e9945-c1bd-4506-af82-963394644c37}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -167,7 +170,7 @@
       <Filter>Engine\Input</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp">
-      <Filter>Engine\Graphics\PipelineState</Filter>
+      <Filter>Engine\Graphics\RenderTexture\PipelineState</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -204,6 +207,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Logger\Logger.cpp">
       <Filter>Engine\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp">
+      <Filter>Engine\Graphics\RenderTexture</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -266,7 +272,7 @@
       <Filter>Engine\Input</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h">
-      <Filter>Engine\Graphics\PipelineState</Filter>
+      <Filter>Engine\Graphics\RenderTexture\PipelineState</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -309,6 +315,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Math\Math.h">
       <Filter>Engine\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h">
+      <Filter>Engine\Graphics\RenderTexture</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

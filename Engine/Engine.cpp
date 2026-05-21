@@ -10,7 +10,7 @@ void OriginalEngine::InitializeImpl() {
 	assert(SUCCEEDED(hr));
 
 	Logger::Initialize();
-	window.Initialize(clientWidth_, clientHeight_);
+	window_.Initialize(clientWidth_, clientHeight_);
 
 #ifdef _DEBUG
 
@@ -24,59 +24,60 @@ void OriginalEngine::InitializeImpl() {
 #endif // _DEBUG
 
 
-	directXCommon.Initialize(window.GetHWND(), clientWidth_, clientHeight_);
-	textureManager_.Initialize(directXCommon.GetSRVHeap(), directXCommon.GetDescriptorSize().srv);
-	renderer_.Initialize(directXCommon.GetDevice(), directXCommon.GetGraphicsCommandContext(), directXCommon.GetShaderCompilerContext(), &textureManager_);
-	input_.Initialize(window.GetHInstance(), window.GetHWND());
+	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_);
+	textureManager_.Initialize(directXCommon_.GetSRVAllcetor());
+	renderer_.Initialize(directXCommon_.GetDevice(), directXCommon_.GetGraphicsCommandContext(), directXCommon_.GetShaderCompilerContext(), &textureManager_);
+	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window.GetHWND(), directXCommon.GetImGuiInitDesc(), directXCommon.GetCommandList());
+	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(), directXCommon_.GetCommandList());
 #endif // USE_IMGUI
 
 }
 
 
 void OriginalEngine::FinalizeImpl() {
-	directXCommon.WaitForGPU();
+	directXCommon_.WaitForGPU();
 #ifdef USE_IMGUI
 	imGuiManager_.Finalize();
 #endif // USE_IMGUI
 	soundManager_.Finalize();
-	directXCommon.Finalize();
-	window.Finalize();
+	directXCommon_.Finalize();
+	window_.Finalize();
 	//Comの終了処理
 	CoUninitialize();
 
 }
 
 void OriginalEngine::BeginFrameImpl() {
-	directXCommon.BeginFrame();
+	directXCommon_.BeginFrame();
 	input_.Update();
 	soundManager_.Update();
-	renderer_.BeginFrame();
 
 #ifdef USE_IMGUI
 	imGuiManager_.BeginFrame();
 #endif // USE_IMGUI
 
+
+	renderer_.BeginFrame();
 }
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Flush(directXCommon.GetSwapChain()->GetCurrentBackBufferIndex());
+	renderer_.Flush(directXCommon_.GetSwapChain()->GetCurrentBackBufferIndex());
 
 #ifdef USE_IMGUI
 	imGuiManager_.EndFrame();
 #endif // USE_IMGUI
 
 	//これは最後にやる
-	directXCommon.EndFrame();
+	directXCommon_.EndFrame();
 }
 
 
 bool OriginalEngine::ProcessMessageImpl() {
-	return window.ProcessMessage();
+	return window_.ProcessMessage();
 }
 
 ///============================

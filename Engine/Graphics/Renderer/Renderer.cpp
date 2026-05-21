@@ -13,13 +13,11 @@
 void Renderer::Initialize(ID3D12Device* device, GraphicsCommandContext& commandCtx, const ShaderCompilerContext& ctx, TextureManager* textureManager) {
 	pso_[PSOTypeObject3D].Initialize(device, ctx);
 	device_ = device;
-
 	commandCtx_ = &commandCtx;
 	textureManager_ = textureManager;
 
 
-	//---------WVP用のリソースをつくる---------
-
+	//WVP用のリソースをつくる
 	for (uint32_t i = 0; i < kFrameCount; i++) {
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
 		wvpResource_[i] = CreateBufferResource(sizeof(TransformationMatrix) * kMaxDrawCount);
@@ -27,6 +25,10 @@ void Renderer::Initialize(ID3D12Device* device, GraphicsCommandContext& commandC
 	}
 }
 
+
+//=================================
+//実行処理
+//=================================
 
 void  Renderer::BeginFrame() {
 	renderViewQueue_.clear();
@@ -89,8 +91,6 @@ void Renderer::Flush(uint32_t frameIndex) {
 			}
 		}
 	}
-
-
 }
 
 

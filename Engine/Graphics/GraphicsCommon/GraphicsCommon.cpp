@@ -4,16 +4,16 @@
 
 
 //ディスクリプターハンドルの取得CPU
-D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
-	handleCPU.ptr += (descriptorSize * index);
+D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(DescriptorAllocator descriptorAllocator, uint32_t index) {
+	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorAllocator.heap->GetCPUDescriptorHandleForHeapStart();
+	handleCPU.ptr += (descriptorAllocator.descriptorSize * index);
 	return handleCPU;
 }
 
 //ディスクリプターハンドルの取得GPU
-D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
-	handleGPU.ptr += (descriptorSize * index);
+D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(DescriptorAllocator descriptorAllocator,uint32_t index) {
+	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorAllocator.heap->GetGPUDescriptorHandleForHeapStart();
+	handleGPU.ptr += (descriptorAllocator.descriptorSize * index);
 	return handleGPU;
 }
 

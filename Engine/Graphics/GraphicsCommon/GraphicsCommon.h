@@ -58,23 +58,27 @@ struct GraphicsCommandContext {
 	uint64_t* fenceValue;
 };
 
+
+
+
+struct DescriptorAllocator {
+	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
+	uint32_t descriptorSize;
+	uint32_t currentIndex = 0;
+
+	uint32_t Allocate() {
+		return currentIndex++;
+	}
+};
+
 struct ImGuiInitDesc {
 	ID3D12Device* device;
-	ID3D12DescriptorHeap* srvHeap;
 	DXGI_FORMAT rtvFormat;
 	uint32_t bufferCount;
-	uint32_t srvSize;
+	DescriptorAllocator& srvAllocator;
 };
-
-//ディスクリプタサイズ
-struct DescriptorSize {
-	uint32_t srv;
-	uint32_t rtv;
-	uint32_t dsv;
-};
-
 
 //ディスクリプターハンドルの取得関数CPUとGPU
-D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
-D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
+D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(DescriptorAllocator descriptorAllocator, uint32_t index);
+D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(DescriptorAllocator descriptorAllocator, uint32_t index);
 
