@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Core/Window/Window.h"
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
+#include "GraphicsDevice.h"
 #include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Input/Input.h"
@@ -21,10 +22,10 @@ private:
 
 #ifdef _DEBUG
 	D3DResourceLeakChecker leakCheck;
-	Microsoft::WRL::ComPtr<ID3D12Debug1> debugController_ = nullptr;
 #endif // _DEBUG
 
 	Window window_;
+	GraphicsDevice graphicsDevice_;
 	DirectXCommon directXCommon_;
 	Renderer renderer_;
 	TextureManager textureManager_;
@@ -51,6 +52,7 @@ public:
 
 
 	static Renderer* GetRenderer() { return &Get().renderer_; };
+	static GraphicsDevice* GetGraphicsDevice() { return &Get().graphicsDevice_; };
 	static uint32_t GetClientWidth() { return Get().clientWidth_; }
 	static uint32_t GetClientHeight() { return Get().clientHeight_; }
 

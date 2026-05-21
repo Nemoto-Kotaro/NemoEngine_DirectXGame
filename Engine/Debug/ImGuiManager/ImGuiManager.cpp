@@ -9,8 +9,8 @@ void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx, ID3D12GraphicsComman
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 	ImGui_ImplWin32_Init(hwnd);
-	uint32_t srvIndex = ctx.srvAllocator.Allocate();
-	ImGui_ImplDX12_Init(ctx.device, ctx.bufferCount, ctx.rtvFormat, ctx.srvAllocator.heap.Get(),
+	uint32_t srvIndex = ctx.srvAllocator->Allocate();
+	ImGui_ImplDX12_Init(ctx.device, ctx.bufferCount, ctx.rtvFormat, ctx.srvAllocator->heap.Get(),
 		GetCPUDescriptorHandle(ctx.srvAllocator, srvIndex),
 		GetGPUDescriptorHandle(ctx.srvAllocator, srvIndex));
 	ImGuiIO& io = ImGui::GetIO();

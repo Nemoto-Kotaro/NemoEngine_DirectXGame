@@ -12,21 +12,10 @@ void OriginalEngine::InitializeImpl() {
 	Logger::Initialize();
 	window_.Initialize(clientWidth_, clientHeight_);
 
-#ifdef _DEBUG
-
-	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debugController_)))) {
-		//デバックレイヤーを有効化する
-		debugController_->EnableDebugLayer();
-		//さらにGPU側でもチェックを行うようにする
-		debugController_->SetEnableGPUBasedValidation(TRUE);
-	}
-
-#endif // _DEBUG
-
-
-	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_);
-	textureManager_.Initialize(directXCommon_.GetSRVAllcetor());
-	renderer_.Initialize(directXCommon_.GetDevice(), directXCommon_.GetGraphicsCommandContext(), directXCommon_.GetShaderCompilerContext(), &textureManager_);
+	graphicsDevice_.Initialize();
+	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
+	textureManager_.Initialize(graphicsDevice_.GetSRVAllocator(), &graphicsDevice_, directXCommon_.GetUploadCommand());
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
@@ -38,12 +27,13 @@ void OriginalEngine::InitializeImpl() {
 
 
 void OriginalEngine::FinalizeImpl() {
-	directXCommon_.WaitForGPU();
+	graphicsDevice_.WaitForGPU();
 #ifdef USE_IMGUI
 	imGuiManager_.Finalize();
 #endif // USE_IMGUI
 	soundManager_.Finalize();
 	directXCommon_.Finalize();
+	graphicsDevice_.Finalize();
 	window_.Finalize();
 	//Comの終了処理
 	CoUninitialize();

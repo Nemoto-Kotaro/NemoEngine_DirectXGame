@@ -41,7 +41,11 @@ struct MaterialData {
 };
 
 
+struct clientSize {
+	int32_t clientWidth;
+	int32_t clientHeight;
 
+};
 
 struct ShaderCompilerContext {
 	IDxcUtils* dxcUtils = nullptr;
@@ -51,19 +55,19 @@ struct ShaderCompilerContext {
 
 struct GraphicsCommandContext {
 	ID3D12GraphicsCommandList* commandList = nullptr;
-	ID3D12CommandQueue* commandQueue = nullptr;
 	ID3D12CommandAllocator* commandAllocator = nullptr;
-	ID3D12Fence* fence = nullptr;
-	HANDLE fenceEvent = nullptr;
-	uint64_t* fenceValue;
 };
 
+struct FrameContext {
+	Microsoft::WRL::ComPtr<ID3D12Resource> backBuffer;
+	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator;
+	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle;
+};
 
-
-
+//簡易クラス
 struct DescriptorAllocator {
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
-	uint32_t descriptorSize;
+	uint32_t descriptorSize = 0;
 	uint32_t currentIndex = 0;
 
 	uint32_t Allocate() {
@@ -75,10 +79,10 @@ struct ImGuiInitDesc {
 	ID3D12Device* device;
 	DXGI_FORMAT rtvFormat;
 	uint32_t bufferCount;
-	DescriptorAllocator& srvAllocator;
+	DescriptorAllocator* srvAllocator;
 };
 
 //ディスクリプターハンドルの取得関数CPUとGPU
-D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(DescriptorAllocator descriptorAllocator, uint32_t index);
-D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(DescriptorAllocator descriptorAllocator, uint32_t index);
+D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(DescriptorAllocator* descriptorAllocator, uint32_t index);
+D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(DescriptorAllocator* descriptorAllocator, uint32_t index);
 

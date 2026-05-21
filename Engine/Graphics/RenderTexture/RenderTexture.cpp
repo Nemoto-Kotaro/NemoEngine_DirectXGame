@@ -8,18 +8,6 @@ void RenderTexture::Create(ID3D12Device* device, uint32_t width, uint32_t height
 
 	//TextureResource作成
 	CreateResource(device);
-
-	D3D12_RESOURCE_DESC desc{};
-	desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-	desc.Width = width;
-	desc.Height = height;
-	desc.DepthOrArraySize = 1;
-	desc.MipLevels = 1;
-	desc.Format = format;
-	desc.SampleDesc.Count = 1;
-	desc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-	desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
-
 }
 
 
@@ -72,17 +60,60 @@ void RenderTexture::CreateResource(ID3D12Device* device) {
 }
 
 
-//==================================
-// RTVの作成
-//==================================
 
-void RenderTexture::CreateRTV(ID3D12Device* device, ID3D12DescriptorHeap* rtvHeap, uint32_t descriptorSize, uint32_t index) {
-	D3D12_CPU_DESCRIPTOR_HANDLE handle = rtvHeap->GetCPUDescriptorHandleForHeapStart();
-	handle.ptr += descriptorSize * index;
-	rtvCPUHandle_ = handle;
+
+
+void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator) {
+
+	//============RTVの作成==============
+	uint32_t rtvIndex = rtvAllocator->Allocate();
+
+	rtvCPUHandle_ = GetCPUDescriptorHandle(rtvAllocator,rtvIndex);
 
 	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 	rtvDesc.Format = format_;
 	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-	device->CreateRenderTargetView(resource_.Get(), &rtvDesc, rtvCPUHandle_);
+
+	device->CreateRenderTargetView(resource_.Get(),&rtvDesc,rtvCPUHandle_);
+
+	//============SRVの作成==============
+
+	uint32_t srvIndex = srvAllocator->Allocate();
+
+	srvGPUHandle_ = GetGPUDescriptorHandle(srvAllocator, srvIndex);
+	D3D12_CPU_DESCRIPTOR_HANDLE srvCPUHandle_ = GetCPUDescriptorHandle(srvAllocator, srvIndex);
+
+	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+	srvDesc.Format = format_;
+	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+	srvDesc.Texture2D.MipLevels = 1;
+
+	device->CreateShaderResourceView(resource_.Get(),&srvDesc, srvCPUHandle_);
+}
+
+
+//==================================
+// 描画と読み取りの切り替え
+//==================================
+
+void RenderTexture::TransitionToRT(ID3D12GraphicsCommandList* commandList) {
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Transition.pResource = resource_.Get();
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+
+	commandList->ResourceBarrier(1, &barrier);
+}
+
+
+void RenderTexture::TransitionToSRV(ID3D12GraphicsCommandList* commandList) {
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Transition.pResource = resource_.Get();
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+
+	commandList->ResourceBarrier(1, &barrier);
 }

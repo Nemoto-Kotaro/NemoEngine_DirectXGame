@@ -1,15 +1,13 @@
 #include "Sprite.h"
 #include "Engine/Engine.h"
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
-#include "Engine/Graphics/Renderer/Renderer.h"
 
 
 Sprite::Sprite() {
-
-	Renderer* renderer = OriginalEngine::GetRenderer();
+	GraphicsDevice* grahicsDevice = OriginalEngine::GetGraphicsDevice();
 
 	//---------スプライト用の頂点リソース---------
-	vertexResource_ = renderer->CreateBufferResource(sizeof(VertexData) * 6);
+	vertexResource_ = grahicsDevice->CreateBufferResource(sizeof(VertexData) * 6);
 
 
 	//リソースの先頭をアドレスから使う
@@ -37,7 +35,7 @@ Sprite::Sprite() {
 	vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
 
 	//---------indexリソース---------
-	indexResource_ = renderer->CreateBufferResource(sizeof(uint32_t) * 6);
+	indexResource_ = grahicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
 
 	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
 	indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
@@ -50,7 +48,7 @@ Sprite::Sprite() {
 
 
 	//---------マテリアル用のリソースを作る---------
-	materialResource_ = renderer->CreateBufferResource(sizeof(Material));
+	materialResource_ = grahicsDevice->CreateBufferResource(sizeof(Material));
 	//マテリアル用にデータを書き込む
 	materialData_ = nullptr;
 	//書きこむためのアドレス取得

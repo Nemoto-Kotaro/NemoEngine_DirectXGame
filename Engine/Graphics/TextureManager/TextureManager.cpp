@@ -7,7 +7,6 @@
 
 #include "Engine/Logger/Logger.h"
 #include "Engine/Engine.h"
-#include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
 
 
@@ -23,8 +22,10 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(DescriptorAllocator& descriptorAllocator) {
+void TextureManager::Initialize(DescriptorAllocator* descriptorAllocator, GraphicsDevice* graphicsDevice,GraphicsCommandContext uploadCtx) {
 	srvDescriptorAllocator_ = descriptorAllocator;
+	graphicsDevice_ = graphicsDevice;
+	ctx_ = uploadCtx;
 }
 
 
@@ -38,8 +39,8 @@ Texture TextureManager::Load(const std::string& filePath) {
 
 	DirectX::ScratchImage mipImages = LoadTexture(filePath);
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
-	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = renderer->CreateTextureResource(metadata);
-	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = renderer->UploadTextureData(textureResource, mipImages);
+	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = graphicsDevice_->CreateTextureResource(metadata);
+	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource, mipImages);
 
 
 	//metadataをもとにSRVの設定
@@ -49,7 +50,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
-	uint32_t srvIndex = srvDescriptorAllocator_.Allocate();
+	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
 
 	//SRVを作成するディスクリプタヒープの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
@@ -102,3 +103,35 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	return mipImages;
 }
 
+
+
+[[nodiscard]]
+Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages){
+	HRESULT hr = ctx_.commandAllocator->Reset();
+	assert(SUCCEEDED(hr));
+	hr = ctx_.commandList->Reset(ctx_.commandAllocator, nullptr);
+	assert(SUCCEEDED(hr));
+
+	std::vector<D3D12_SUBRESOURCE_DATA> subResources;
+	DirectX::PrepareUpload(graphicsDevice_->GetDevice(), mipImages.GetImages(), mipImages.GetImageCount(), mipImages.GetMetadata(), subResources);
+	uint64_t intermediateSize = GetRequiredIntermediateSize(texture.Get(), 0, UINT(subResources.size()));
+	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = graphicsDevice_->CreateBufferResource(intermediateSize);
+	UpdateSubresources(ctx_.commandList, texture.Get(), intermediateResource.Get(), 0, 0, UINT(subResources.size()), subResources.data());
+
+	//Textureへの転送後は利用できるようにStateはCOPY_DESTからGENERIC_READに変更する
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+	barrier.Transition.pResource = texture.Get();
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_GENERIC_READ;
+	ctx_.commandList->ResourceBarrier(1, &barrier);
+
+	//closeしてキック
+	ctx_.commandList->Close();
+	ID3D12CommandList* commandLists[] = { ctx_.commandList };
+	graphicsDevice_->Submit(*commandLists);
+
+	return intermediateResource;
+}

@@ -4,7 +4,6 @@
 #include <fstream>
 
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
-#include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Engine.h"
 #include "Engine/Logger/Logger.h"
 
@@ -25,9 +24,9 @@ Model::Model(const std::string& directoryPath, const std::string& filename) {
 
 	modelData_ = LoadObjFile(directoryPath, filename);
 
-	Renderer* renderer = OriginalEngine::GetRenderer();
+	GraphicsDevice* grahicsDevice = OriginalEngine::GetGraphicsDevice();
 
-	vertexResource_ = renderer->CreateBufferResource(sizeof(VertexData) * modelData_.vertices.size());
+	vertexResource_ = grahicsDevice->CreateBufferResource(sizeof(VertexData) * modelData_.vertices.size());
 
 	assert(!modelData_.vertices.empty());
 
@@ -44,7 +43,7 @@ Model::Model(const std::string& directoryPath, const std::string& filename) {
 
 
 	//---------マテリアル用のリソースを作る---------
-	materialResource_ = renderer->CreateBufferResource(sizeof(Material));
+	materialResource_ = grahicsDevice->CreateBufferResource(sizeof(Material));
 	//書きこむためのアドレス取得
 	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
 	//デフォルトは白

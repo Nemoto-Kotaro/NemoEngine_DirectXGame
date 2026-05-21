@@ -21,7 +21,7 @@ public:
 	void EndFrame();
 
 private:
-	ID3D12GraphicsCommandList* commandList_;
+	ID3D12GraphicsCommandList* commandList_ = nullptr;
 };
 
 

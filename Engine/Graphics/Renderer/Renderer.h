@@ -3,11 +3,14 @@
 #include <vector>
 #include "externals/DirectXTex/DirectXTex.h"
 
+#include "GraphicsDevice.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+
 #include "Engine/Graphics/TextureManager/TextureManager.h"
+#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
 #include "Engine/Graphics/Camera/Camera.h"
 
 
@@ -42,58 +45,47 @@ public:
 
 public:
 
-	void Initialize(ID3D12Device* device, GraphicsCommandContext& commandCtx, const ShaderCompilerContext& ctx, TextureManager* textureManager);
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager);
 
 	void BeginFrame();
+	void Flush(uint32_t frameIndex_);
 
-
-	//ここはあとでPSOを切り替える形に変える
+	void SetPSOType(PSOType psoType);
+	void BeginCamera(Camera& camera);
+	void EndCamera(Camera& camera);
 
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model, const Transform& transform);
 	void Submit(Sprite& sprite, const Transform2D& transform);
 
-	void Flush(uint32_t frameIndex_);
-
-	void BeginCamera(Camera& camera);
-	void EndCamera(Camera& camera);
-
-	void SetPSOType(PSOType psoType);
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateTextureResource(const DirectX::TexMetadata& metadata);
 	void CreateShaderResourceView(ID3D12Resource* pResource, const D3D12_SHADER_RESOURCE_VIEW_DESC* srvDesc, D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU);
 
 private:
+	
 
+	//========基盤関係========
 
+	TextureManager* textureManager_ = nullptr;
+	PipelineState pso_[PSOTypeCount];
+	ID3D12GraphicsCommandList* commandList_;
 
+	GraphicsDevice* graphicsDevice_ = nullptr;
 
+private:
+	//========Draw関係========
 	void Draw(const Model& model);
 	void Draw(const Sprite& sprite);
 
-
-	
+	PSOType psoType_ = PSOTypeObject3D;
 
 	std::vector<RenderView> renderViewQueue_;
 	std::vector<Camera*> activeCameras_;
 
 	DirectionalLight* renderDirectionalLight_;
 
-
 	RenderView* FindView(Camera* camera);
+
 private:
-	TextureManager* textureManager_ = nullptr;
-	PipelineState pso_[PSOTypeCount];
-	ID3D12Device* device_;
-	//ID3D12GraphicsCommandList* commandList_;
-	//GraphicsCommandContext commandCtx_;
-	GraphicsCommandContext* commandCtx_ = nullptr;
-
-
-	PSOType psoType_ = PSOTypeObject3D;
 
 	//wvp定数バッファ
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数

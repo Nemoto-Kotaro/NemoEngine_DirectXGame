@@ -58,9 +58,6 @@
     <Filter Include="Engine\Assets\Sprite">
       <UniqueIdentifier>{b7535b29-0f75-487c-91a9-e02a89156f11}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\TextureManager">
-      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Assets\Texture">
       <UniqueIdentifier>{e25ece19-5e5f-4e7c-9f1c-11c47b4e13cf}</UniqueIdentifier>
     </Filter>
@@ -112,8 +109,14 @@
     <Filter Include="Engine\Graphics\RenderTexture">
       <UniqueIdentifier>{813b8946-25d7-4793-a627-7e1562390f88}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\RenderTexture\PipelineState">
+    <Filter Include="Engine\Graphics\PipelineState">
       <UniqueIdentifier>{337e9945-c1bd-4506-af82-963394644c37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\GraphicsDevice">
+      <UniqueIdentifier>{4326e4bd-c0d7-4651-b4ac-a868d2a75859}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\TextureManager">
+      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -170,7 +173,7 @@
       <Filter>Engine\Input</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp">
-      <Filter>Engine\Graphics\RenderTexture\PipelineState</Filter>
+      <Filter>Engine\Graphics\PipelineState</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -210,6 +213,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp">
       <Filter>Engine\Graphics\RenderTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="GraphicsDevice.cpp">
+      <Filter>Engine\Graphics\GraphicsDevice</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -272,7 +278,7 @@
       <Filter>Engine\Input</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h">
-      <Filter>Engine\Graphics\RenderTexture\PipelineState</Filter>
+      <Filter>Engine\Graphics\PipelineState</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -318,6 +324,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h">
       <Filter>Engine\Graphics\RenderTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="GraphicsDevice.h">
+      <Filter>Engine\Graphics\GraphicsDevice</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
