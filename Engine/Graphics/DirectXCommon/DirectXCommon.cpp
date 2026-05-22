@@ -55,28 +55,17 @@ void DirectXCommon::BeginFrame() {
 	//これから書きこむバックバッファのインデックスを取得
 	frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
 
-	Logger::Log(std::format("BeginFrame Index {}\n", frameIndex_));
-
 	assert(frameIndex_ < 2);
 
 	FrameContext* frame = &frames_[frameIndex_];
-	assert(frame->fenceValue <= graphicsDevice_->GetCompletedFence());
-	Logger::Log(std::format("BeginFrame CommandList {:p}\n", static_cast<void*>(frame->commandList.Get())));
-	Logger::Log(std::format("RTV {}\n", frame->rtvHandle.ptr));
-	Logger::Log(std::format("backBuffer {:p}\n", static_cast<void*>(frame->backBuffer.Get())));
-
 
 	graphicsDevice_->WaitForGPU(frame->fenceValue);
-	graphicsDevice_->Flush();
+	assert(frame->fenceValue <= graphicsDevice_->GetCompletedFence());
 
 	HRESULT hr = frame->commandAllocator->Reset();
 	assert(SUCCEEDED(hr));
 	hr = frame->commandList->Reset(frame->commandAllocator.Get(), nullptr);
 	assert(SUCCEEDED(hr));
-
-	// 正しく ComPtr を直接取得して所有する
-	frame->backBuffer.Reset();
-	swapChain_->GetBuffer(frameIndex_, IID_PPV_ARGS(&frame->backBuffer));
 
 	//トランジションバリアの設定
 	D3D12_RESOURCE_BARRIER barrier{};
@@ -111,14 +100,6 @@ void DirectXCommon::BeginFrame() {
 
 void DirectXCommon::EndFrame() {
 	FrameContext* frame = &frames_[frameIndex_];
-	Logger::Log(std::format("EndFrame CommandList {:p}\n", static_cast<void*>(frame->commandList.Get())));
-	Logger::Log(std::format("RTV {}\n", frame->rtvHandle.ptr));
-	Logger::Log(std::format("backBuffer {:p}\n", static_cast<void*>(frame->backBuffer.Get())));
-
-
-	// 正しく ComPtr を直接取得して所有する
-	frame->backBuffer.Reset();
-	swapChain_->GetBuffer(frameIndex_, IID_PPV_ARGS(&frame->backBuffer));
 
 	D3D12_RESOURCE_BARRIER barrier{};
 	//今回のバリアはトランジション
@@ -148,8 +129,7 @@ void DirectXCommon::EndFrame() {
 	frame->fenceValue = graphicsDevice_->Signal();
 
 	//GPUとOSに画面の交換を行うように通知する
-	hr = swapChain_->Present(1, 0);
-	Logger::Log(std::format("Present hr {:x}\n", static_cast<uint32_t>(hr)));
+	swapChain_->Present(1, 0);
 
 
 }
