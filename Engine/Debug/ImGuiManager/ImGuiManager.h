@@ -14,14 +14,13 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 class ImGuiManager {
 public:
-	void Initialize(HWND hwnd, ImGuiInitDesc ctx, ID3D12GraphicsCommandList* commandList);
+	void Initialize(HWND hwnd, ImGuiInitDesc ctx);
 	void Finalize();
 
 	void BeginFrame();
-	void EndFrame();
+	void EndFrame(ID3D12GraphicsCommandList* commandList);
 
 private:
-	ID3D12GraphicsCommandList* commandList_ = nullptr;
 };
 
 

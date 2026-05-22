@@ -22,6 +22,7 @@ private:
 
 #ifdef _DEBUG
 	D3DResourceLeakChecker leakCheck;
+	Microsoft::WRL::ComPtr<ID3D12Debug1> debugController_ = nullptr;
 #endif // _DEBUG
 
 	Window window_;

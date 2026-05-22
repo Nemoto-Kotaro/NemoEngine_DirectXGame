@@ -22,16 +22,16 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(DescriptorAllocator* descriptorAllocator, GraphicsDevice* graphicsDevice,GraphicsCommandContext uploadCtx) {
-	srvDescriptorAllocator_ = descriptorAllocator;
+void TextureManager::Initialize(GraphicsDevice* graphicsDevice,GraphicsCommandContext uploadCtx) {
 	graphicsDevice_ = graphicsDevice;
+	srvDescriptorAllocator_ = graphicsDevice->GetSRVAllocator();
 	ctx_ = uploadCtx;
 }
 
 
 Texture TextureManager::Load(const std::string& filePath) {
 
-	Renderer* renderer = OriginalEngine::GetRenderer();
+	GraphicsDevice* garphicsDevice = OriginalEngine::GetGraphicsDevice();
 
 	if (lookup_.contains(filePath)) {
 		return Texture{ lookup_[filePath] };
@@ -56,7 +56,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
 	//srvの生成
-	renderer->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
+	garphicsDevice->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
 
 	std::unique_ptr<TextureResource> texture = std::make_unique<TextureResource>();
 	texture->resource_ = textureResource;
@@ -107,10 +107,15 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 
 [[nodiscard]]
 Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages){
+
+
+	Logger::Log(std::format("Upload CommandList {:p}\n",static_cast<void*>(ctx_.commandList)));
+
 	HRESULT hr = ctx_.commandAllocator->Reset();
 	assert(SUCCEEDED(hr));
 	hr = ctx_.commandList->Reset(ctx_.commandAllocator, nullptr);
 	assert(SUCCEEDED(hr));
+	Logger::Log(std::format("Upload Reset {:p}\n", static_cast<void*>(ctx_.commandList)));
 
 	std::vector<D3D12_SUBRESOURCE_DATA> subResources;
 	DirectX::PrepareUpload(graphicsDevice_->GetDevice(), mipImages.GetImages(), mipImages.GetImageCount(), mipImages.GetMetadata(), subResources);
@@ -130,8 +135,12 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const M
 
 	//closeしてキック
 	ctx_.commandList->Close();
+
+	Logger::Log(std::format("Upload Close {:p}\n", static_cast<void*>(ctx_.commandList)));
+
 	ID3D12CommandList* commandLists[] = { ctx_.commandList };
 	graphicsDevice_->Submit(*commandLists);
+	graphicsDevice_->Flush();
 
 	return intermediateResource;
 }

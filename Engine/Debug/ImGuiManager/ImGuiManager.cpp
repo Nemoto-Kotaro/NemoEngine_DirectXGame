@@ -2,9 +2,10 @@
 #include "ImGuiManager.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 #include "externals/imgui/imgui_internal.h"
+#include "Engine/Logger/Logger.h"
 
 
-void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx, ID3D12GraphicsCommandList* commandList) {
+void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx) {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
@@ -16,7 +17,6 @@ void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx, ID3D12GraphicsComman
 	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->Build();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-	commandList_ = commandList;
 }
 
 
@@ -35,9 +35,10 @@ void ImGuiManager::BeginFrame() {
 }
 
 
-void ImGuiManager::EndFrame() {
+void ImGuiManager::EndFrame(ID3D12GraphicsCommandList* commandList) {
+	Logger::Log(std::format("ImGui CommandList {:p}\n", static_cast<void*>(commandList)));
 	ImGui::Render();
-	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
 }
 
 

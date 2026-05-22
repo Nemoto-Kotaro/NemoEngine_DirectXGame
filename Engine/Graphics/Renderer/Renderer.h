@@ -48,7 +48,7 @@ public:
 	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager);
 
 	void BeginFrame();
-	void Flush(uint32_t frameIndex_);
+	void Flush(uint32_t frameIndex_, ID3D12GraphicsCommandList* commandList);
 
 	void SetPSOType(PSOType psoType);
 	void BeginCamera(Camera& camera);
@@ -58,7 +58,6 @@ public:
 	void Submit(Model& model, const Transform& transform);
 	void Submit(Sprite& sprite, const Transform2D& transform);
 
-	void CreateShaderResourceView(ID3D12Resource* pResource, const D3D12_SHADER_RESOURCE_VIEW_DESC* srvDesc, D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU);
 
 private:
 	
@@ -67,14 +66,13 @@ private:
 
 	TextureManager* textureManager_ = nullptr;
 	PipelineState pso_[PSOTypeCount];
-	ID3D12GraphicsCommandList* commandList_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 
 private:
 	//========Draw関係========
-	void Draw(const Model& model);
-	void Draw(const Sprite& sprite);
+	void Draw(const Model& model, ID3D12GraphicsCommandList* commandList);
+	void Draw(const Sprite& sprite, ID3D12GraphicsCommandList* commandList);
 
 	PSOType psoType_ = PSOTypeObject3D;
 

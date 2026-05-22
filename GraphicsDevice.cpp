@@ -27,17 +27,6 @@ void GraphicsDevice::Finalize() {
 
 
 void GraphicsDevice::InitializeDevice() {
-	//===========デバックレイヤ有効化===========
-#ifdef _DEBUG
-
-	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debugController_)))) {
-		//デバックレイヤーを有効化する
-		debugController_->EnableDebugLayer();
-		//さらにGPU側でもチェックを行うようにする
-		debugController_->SetEnableGPUBasedValidation(TRUE);
-	}
-
-#endif // _DEBUG
 
 
 	//===========Factory===========
@@ -92,27 +81,50 @@ void GraphicsDevice::InitializeDevice() {
 	//エラー駄目絶対
 #ifdef _DEBUG
 	if (SUCCEEDED(device_->QueryInterface(IID_PPV_ARGS(&infoQueue_)))) {
-		//やばいエラーで止まる
-		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
-		//エラーで止まる
-		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
-		//警告で止まる
-		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
+		////やばいエラーで止まる
+		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
+		////エラーで止まる
+		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
+		////警告で止まる
+		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
 
-		//抑制するメッセージのID
+		////抑制するメッセージのID
+		//D3D12_MESSAGE_ID denyIds[] = {
+		//	//windows11でのDXGIデバッグレイヤーとDX12デバックレイヤーの相互作用バグによるエラーメッセージ
+		//	D3D12_MESSAGE_ID_RESOURCE_BARRIER_MISMATCHING_COMMAND_LIST_TYPE
+		//};
+
+		////抑制するレベル
+		//D3D12_MESSAGE_SEVERITY severities[] = { D3D12_MESSAGE_SEVERITY_INFO };
+		//D3D12_INFO_QUEUE_FILTER filter{};
+		//filter.DenyList.NumIDs = _countof(denyIds);
+		//filter.DenyList.pIDList = denyIds;
+		//filter.DenyList.NumSeverities = _countof(severities);
+		//filter.DenyList.pSeverityList = severities;
+		////指定したメッセージの表示を抑制する
+		//infoQueue_->PushStorageFilter(&filter);
+
+		// 1. 致命的なエラーやメモリ破損が起きた瞬間に実行を停止（ブレーク）させる
+		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
+		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
+		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, false); // 警告はログ出力のみで、ブレークはさせない
+
+		// 2. Windows 11特有の誤判定（バグ）メッセージなどを抑制するフィルター設定
 		D3D12_MESSAGE_ID denyIds[] = {
-			//windows11でのDXGIデバッグレイヤーとDX12デバックレイヤーの相互作用バグによるエラーメッセージ
 			D3D12_MESSAGE_ID_RESOURCE_BARRIER_MISMATCHING_COMMAND_LIST_TYPE
 		};
 
-		//抑制するレベル
-		D3D12_MESSAGE_SEVERITY severities[] = { D3D12_MESSAGE_SEVERITY_INFO };
+		D3D12_MESSAGE_SEVERITY severities[] = {
+			D3D12_MESSAGE_SEVERITY_INFO
+		};
+
 		D3D12_INFO_QUEUE_FILTER filter{};
 		filter.DenyList.NumIDs = _countof(denyIds);
 		filter.DenyList.pIDList = denyIds;
 		filter.DenyList.NumSeverities = _countof(severities);
 		filter.DenyList.pSeverityList = severities;
-		//指定したメッセージの表示を抑制する
+
+		// フィルターを適用
 		infoQueue_->PushStorageFilter(&filter);
 
 	}
@@ -126,8 +138,11 @@ void GraphicsDevice::InitializeDevice() {
 	//DSV用のヒープ。ディスクリプタの数は1
 	dsvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
 	rtvDescriptorAllocator_.currentIndex = 0;
+	rtvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	srvDescriptorAllocator_.currentIndex = 0;
+	srvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	dsvDescriptorAllocator_.currentIndex = 0;
+	dsvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 }
 
 
@@ -147,7 +162,7 @@ void GraphicsDevice::InitializeFence() {
 
 	//コマンドキューを生成
 	D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
-	 hr = device_->CreateCommandQueue(&commandQueueDesc, IID_PPV_ARGS(&commandQueue_));
+	hr = device_->CreateCommandQueue(&commandQueueDesc, IID_PPV_ARGS(&commandQueue_));
 	assert(SUCCEEDED(hr));
 }
 
@@ -158,14 +173,20 @@ void GraphicsDevice::InitializeFence() {
 
 void GraphicsDevice::Submit(ID3D12CommandList* list) {
 	commandQueue_->ExecuteCommandLists(1, &list);
-	WaitForGPU();
 }
 
-//==================================
-//GPUの同期
-//==================================
 
-void GraphicsDevice::WaitForGPU() {
+uint64_t GraphicsDevice::Signal() {
+	fenceValue_++;
+
+	HRESULT hr = commandQueue_->Signal(fence_.Get(), fenceValue_);
+	assert(SUCCEEDED(hr));
+
+	return fenceValue_;
+}
+
+
+void GraphicsDevice::Flush() {
 	//Fenceの値を更新
 	fenceValue_++;
 	//GPUがここまでたどり着いたときに、Fenceの値を指定した値に代入するようにSignalを送る
@@ -177,6 +198,19 @@ void GraphicsDevice::WaitForGPU() {
 		fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
 		WaitForSingleObject(fenceEvent_, INFINITE);
 	}
+}
+
+void GraphicsDevice::WaitForGPU(uint64_t fenceValue) {
+	// すでにそのフレームまでGPUが進んでるなら待たない
+	if (fence_->GetCompletedValue() >= fenceValue) {
+		return;
+	}
+
+	// 未完了ならイベント待機
+	HRESULT hr = fence_->SetEventOnCompletion(fenceValue, fenceEvent_);
+	assert(SUCCEEDED(hr));
+
+	WaitForSingleObject(fenceEvent_, INFINITE);
 }
 
 //==================================
@@ -249,4 +283,8 @@ Microsoft::WRL::ComPtr<ID3D12Resource> GraphicsDevice::CreateTextureResource(con
 		IID_PPV_ARGS(&resource));
 	assert(SUCCEEDED(hr));
 	return resource;
+}
+
+void  GraphicsDevice::CreateShaderResourceView(ID3D12Resource* pResource, const D3D12_SHADER_RESOURCE_VIEW_DESC* srvDesc, D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU) {
+	device_->CreateShaderResourceView(pResource, srvDesc, textureSrvHandleCPU);
 }

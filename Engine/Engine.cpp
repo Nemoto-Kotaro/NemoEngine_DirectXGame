@@ -12,22 +12,34 @@ void OriginalEngine::InitializeImpl() {
 	Logger::Initialize();
 	window_.Initialize(clientWidth_, clientHeight_);
 
+	//===========デバックレイヤ有効化===========
+#ifdef _DEBUG
+
+	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debugController_)))) {
+		//デバックレイヤーを有効化する
+		debugController_->EnableDebugLayer();
+		//さらにGPU側でもチェックを行うようにする
+		debugController_->SetEnableGPUBasedValidation(TRUE);
+	}
+
+#endif // _DEBUG
+
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
-	textureManager_.Initialize(graphicsDevice_.GetSRVAllocator(), &graphicsDevice_, directXCommon_.GetUploadCommand());
+	textureManager_.Initialize(&graphicsDevice_, directXCommon_.GetUploadCommand());
 	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(), directXCommon_.GetCommandList());
+	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc());
 #endif // USE_IMGUI
 
 }
 
 
 void OriginalEngine::FinalizeImpl() {
-	graphicsDevice_.WaitForGPU();
+	graphicsDevice_.Flush();
 #ifdef USE_IMGUI
 	imGuiManager_.Finalize();
 #endif // USE_IMGUI
@@ -55,10 +67,10 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Flush(directXCommon_.GetSwapChain()->GetCurrentBackBufferIndex());
+	renderer_.Flush(directXCommon_.GetSwapChain()->GetCurrentBackBufferIndex(),directXCommon_.GetFrameCommandList());
 
 #ifdef USE_IMGUI
-	imGuiManager_.EndFrame();
+	imGuiManager_.EndFrame(directXCommon_.GetFrameCommandList());
 #endif // USE_IMGUI
 
 	//これは最後にやる

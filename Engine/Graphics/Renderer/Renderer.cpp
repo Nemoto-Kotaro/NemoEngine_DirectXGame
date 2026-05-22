@@ -5,6 +5,7 @@
 
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 #include "Engine/Math/Math.h"
+#include "Engine/Logger/Logger.h"
 
 //=================================
 //初期化
@@ -13,7 +14,6 @@
 void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager) {
 	graphicsDevice_ = graphicsDevice;
 	pso_[PSOTypeObject3D].Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
-	commandList_ = directXCommon->GetCommandList();
 	textureManager_ = textureManager;
 
 
@@ -34,14 +34,13 @@ void  Renderer::BeginFrame() {
 	renderViewQueue_.clear();
 	activeCameras_.clear();
 	currentDrawIndex_ = 0;
-
-
 }
 
 
-void Renderer::Flush(uint32_t frameIndex) {
+void Renderer::Flush(uint32_t frameIndex, ID3D12GraphicsCommandList* commandList) {
+	Logger::Log(std::format("Renderer CommandList {:p}\n", static_cast<void*>(commandList)));
 	renderDirectionalLight_->UpdateGPUData();
-	commandList_->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	for (const RenderView& view : renderViewQueue_) {
 		//カメラを更新
@@ -50,8 +49,8 @@ void Renderer::Flush(uint32_t frameIndex) {
 		for (uint32_t i = 0; i < PSOTypeCount; i++) {
 			assert(i != PSOTypeCount);
 			//PSOをセット
-			commandList_->SetGraphicsRootSignature(pso_[i].GetRootSignature());
-			commandList_->SetPipelineState(pso_[i].GetObjectPSO());
+			commandList->SetGraphicsRootSignature(pso_[i].GetRootSignature());
+			commandList->SetPipelineState(pso_[i].GetObjectPSO());
 
 
 
@@ -67,10 +66,10 @@ void Renderer::Flush(uint32_t frameIndex) {
 					D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frameIndex]->GetGPUVirtualAddress();
 					cbvAddress += idx * sizeof(TransformationMatrix);
 					static_assert(sizeof(TransformationMatrix) == 256);
-					commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kTransform), cbvAddress);
-					commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kLight), renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+					commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kTransform), cbvAddress);
+					commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kLight), renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
-					Draw(*modelItem.model);
+					Draw(*modelItem.model, commandList);
 				}
 			}
 
@@ -85,10 +84,10 @@ void Renderer::Flush(uint32_t frameIndex) {
 					D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frameIndex]->GetGPUVirtualAddress();
 					cbvAddress += idx * sizeof(TransformationMatrix);
 					static_assert(sizeof(TransformationMatrix) == 256);
-					commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kTransform), cbvAddress);
-					commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kLight), renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+					commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kTransform), cbvAddress);
+					commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kLight), renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 					
-					Draw(*spriteItem.sprite);
+					Draw(*spriteItem.sprite, commandList);
 				}
 			}
 		}
@@ -170,13 +169,13 @@ void Renderer::Submit(Model& model, const Transform& transform) {
 	}
 }
 
-void Renderer::Draw(const Model& model) {
-	commandList_->IASetVertexBuffers(0, 1, &model.vertexBufferView_);
-	commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kMaterial), model.materialResource_->GetGPUVirtualAddress());
-	commandList_->SetGraphicsRootDescriptorTable(uint32_t(RootSlot::kTexture), textureManager_->GetGPUHandle(model.texture_));
+void Renderer::Draw(const Model& model, ID3D12GraphicsCommandList* commandList) {
+	commandList->IASetVertexBuffers(0, 1, &model.vertexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kMaterial), model.materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootDescriptorTable(uint32_t(RootSlot::kTexture), textureManager_->GetGPUHandle(model.texture_));
 	assert(UINT(model.modelData_.vertices.size()) != 0);
 	//描画
-	commandList_->DrawInstanced(UINT(model.modelData_.vertices.size()), 1, 0, 0);
+	commandList->DrawInstanced(UINT(model.modelData_.vertices.size()), 1, 0, 0);
 }
 
 
@@ -204,20 +203,20 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 }
 
 
-void Renderer::Draw(const Sprite& sprite) {
-	commandList_->IASetVertexBuffers(0, 1, &sprite.vertexBufferView_);
-	commandList_->IASetIndexBuffer(&sprite.indexBufferView_);
-	commandList_->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kMaterial), sprite.materialResource_->GetGPUVirtualAddress());
+void Renderer::Draw(const Sprite& sprite, ID3D12GraphicsCommandList* commandList) {
+	commandList->IASetVertexBuffers(0, 1, &sprite.vertexBufferView_);
+	commandList->IASetIndexBuffer(&sprite.indexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(uint32_t(RootSlot::kMaterial), sprite.materialResource_->GetGPUVirtualAddress());
 
 	//textureが指定されていない場合エラー
 	if (!Validate(sprite.texture_.id != UINT32_MAX)) {
 		return;
 	}
 
-	commandList_->SetGraphicsRootDescriptorTable(uint32_t(RootSlot::kTexture), textureManager_->GetGPUHandle(sprite.texture_));
+	commandList->SetGraphicsRootDescriptorTable(uint32_t(RootSlot::kTexture), textureManager_->GetGPUHandle(sprite.texture_));
 
 	//描画
-	commandList_->DrawIndexedInstanced(6, 1, 0, 0, 0);
+	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
 
 }
 

@@ -6,11 +6,12 @@
 
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
-
+#include "externals/DirectXTex/DirectXTex.h"
+#include "GraphicsDevice.h"
 
 class TextureManager {
 public:
-	void Initialize(DescriptorAllocator* descriptorAllocator, GraphicsDevice* graphicsDevice, GraphicsCommandContext ctx);
+	void Initialize(GraphicsDevice* graphicsDevice, GraphicsCommandContext ctx);
 
 	Texture Load(const std::string& filePath);
 	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(const Texture& texture) const;
@@ -20,7 +21,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages);
 
 	DescriptorAllocator* srvDescriptorAllocator_ = nullptr;
-	GraphicsDevice* graphicsDevice_;
+	GraphicsDevice* graphicsDevice_ = nullptr;
 	GraphicsCommandContext ctx_;
 
 	std::unordered_map<std::string, uint32_t> lookup_;

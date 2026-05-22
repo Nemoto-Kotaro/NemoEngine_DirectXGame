@@ -61,7 +61,9 @@ struct GraphicsCommandContext {
 struct FrameContext {
 	Microsoft::WRL::ComPtr<ID3D12Resource> backBuffer;
 	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator;
+	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList;
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle;
+	uint64_t fenceValue = 0;
 };
 
 //簡易クラス

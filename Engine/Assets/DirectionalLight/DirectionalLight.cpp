@@ -1,12 +1,12 @@
 #include "DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
-
+#include "GraphicsDevice.h"
 
 DirectionalLight::DirectionalLight() {
 	//---------光源のリソースを作る---------
-	Renderer* renderer = OriginalEngine::GetRenderer();
-	directionalLightResource_ = renderer->CreateBufferResource(sizeof(DirectionalLightData));
+	GraphicsDevice* device = OriginalEngine::GetGraphicsDevice();
+	directionalLightResource_ = device->CreateBufferResource(sizeof(DirectionalLightData));
 	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
 
 	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
