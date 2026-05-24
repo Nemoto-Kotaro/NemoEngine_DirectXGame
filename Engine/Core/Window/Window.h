@@ -22,5 +22,8 @@ public:
 
 	HINSTANCE GetHInstance() const { return wc_.hInstance; };
 	HWND GetHWND() const { return hwnd_; };
+
+	int32_t GetWidth() const { return width_; };
+	int32_t GetHeight() const { return height_; };
 };
 

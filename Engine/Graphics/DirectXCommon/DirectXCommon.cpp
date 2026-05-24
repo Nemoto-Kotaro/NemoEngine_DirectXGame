@@ -18,6 +18,7 @@
 //==================================
 
 void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height, GraphicsDevice* graphicsDevice) {
+	Logger::Log("DirectXCommon::Initialize START\n");
 	hwnd_ = hwnd;
 	clientWidth_ = width;
 	clientHeight_ = height;
@@ -33,6 +34,7 @@ void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height, Graphic
 	InitializeViewport();
 
 	frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
+	Logger::Log("DirectXCommon::Initialize END\n");
 }
 
 
@@ -49,8 +51,6 @@ void DirectXCommon::Finalize() {
 
 
 void DirectXCommon::BeginFrame() {
-
-
 
 	//これから書きこむバックバッファのインデックスを取得
 	frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
@@ -83,18 +83,17 @@ void DirectXCommon::BeginFrame() {
 	frame->commandList->ResourceBarrier(1, &barrier);
 
 
+	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
+
 	ID3D12DescriptorHeap* descriptorHeaps[] = { graphicsDevice_->GetSRVAllocator()->heap.Get() };
 	frame->commandList->SetDescriptorHeaps(1, descriptorHeaps);
 
-
-	//描画先のRTVを設定する
-	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
 	frame->commandList->OMSetRenderTargets(1, &frame->rtvHandle, false, &dsvHandle_);
 	frame->commandList->ClearRenderTargetView(frame->rtvHandle, clearColor, 0, nullptr);
 	frame->commandList->ClearDepthStencilView(dsvHandle_, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
 	frame->commandList->RSSetViewports(1, &viewport_);
 	frame->commandList->RSSetScissorRects(1, &scissorRect_);
+
 }
 
 
@@ -123,15 +122,10 @@ void DirectXCommon::EndFrame() {
 	ID3D12CommandList* commandLists[] = { frame->commandList.Get() };
 	graphicsDevice_->GetCommandQueue()->ExecuteCommandLists(1, commandLists);
 
-	/*ID3D12CommandList* commandLists[] = { frame->commandList.Get() };
-	graphicsDevice_->Submit(*commandLists);*/
-
 	frame->fenceValue = graphicsDevice_->Signal();
 
 	//GPUとOSに画面の交換を行うように通知する
 	swapChain_->Present(1, 0);
-
-
 }
 
 //==================================
@@ -180,6 +174,8 @@ void DirectXCommon::InitializeFrameContex() {
 
 	HRESULT hr;
 	for (uint32_t i = 0; i < 2; i++) {
+		frames_[i].index = i;
+
 		hr = swapChain_->GetBuffer(i, IID_PPV_ARGS(&frames_[i].backBuffer));
 		assert(SUCCEEDED(hr));
 
@@ -188,7 +184,7 @@ void DirectXCommon::InitializeFrameContex() {
 
 		//RTVの設定
 		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
-		rtvDesc.Format = rtvFormat_;//出力結果をSRGBに変換して書きこむ
+		rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;//出力結果をSRGBに変換して書きこむ
 		rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;//2dテクスチャとして書きこむ
 		uint32_t index = graphicsDevice_->GetRTVAllocator()->Allocate();
 		frames_[i].rtvHandle = GetCPUDescriptorHandle(graphicsDevice_->GetRTVAllocator(), index);
@@ -205,9 +201,8 @@ void DirectXCommon::InitializeFrameContex() {
 	}
 }
 
-
 void DirectXCommon::InitializeDepthStencilResource() {
-	depthStencilResource_ = CreateDepthStencilTextureResource(graphicsDevice_->GetDevice(), clientWidth_, clientHeight_);
+	depthStencilResource_ = CreateDepthStencilTextureResource(device_, clientWidth_, clientHeight_);
 
 	//DSVの設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
@@ -215,10 +210,9 @@ void DirectXCommon::InitializeDepthStencilResource() {
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
 	dsvHandle_ = GetCPUDescriptorHandle(graphicsDevice_->GetDSVAllocator(), graphicsDevice_->GetDSVAllocator()->Allocate());
-	graphicsDevice_->GetDevice()->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
+	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
 
 }
-
 
 /// <summary>
 /// DXCの初期化
@@ -252,9 +246,6 @@ void DirectXCommon::InitializeViewport() {
 
 
 
-//==================================
-// デプスステンシルテクスチャリソースの作成関数
-//==================================
 
 Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(ID3D12Device* device, int32_t width, int32_t height) {
 	//生成するResourceの設定
@@ -288,5 +279,4 @@ Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureR
 	assert(SUCCEEDED(hr));
 	return resource;
 }
-
 

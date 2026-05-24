@@ -118,6 +118,9 @@
     <Filter Include="Engine\Graphics\TextureManager">
       <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Assets\Material">
+      <UniqueIdentifier>{f7a7597a-b427-4c91-9cc0-deb68f184e35}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">

@@ -5,11 +5,11 @@
 #include <string>
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 
-enum class RootSlot : UINT {
-	kMaterial = 0,
-	kTransform = 1,
-	kTexture = 2,
-	kLight = 3
+enum RootSlot : uint32_t {
+	kRootMaterial = 0,
+	kRootTransform = 1,
+	kRootTexture = 2,
+	kRootLight = 3,
 };
 
 class PipelineState {

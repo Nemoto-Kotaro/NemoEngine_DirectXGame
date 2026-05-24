@@ -9,35 +9,43 @@ class RenderTexture {
 
 public:
 
-	void Create(ID3D12Device* device, uint32_t width, uint32_t height, DXGI_FORMAT format);
+	void Create(ID3D12Device* device, WindowSize size, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator,DescriptorAllocator* dsvAllocator);
 	void Release();
 
-	void CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator);
+
 
 	ID3D12Resource* GetResource() const { return resource_.Get(); }
+	D3D12_VIEWPORT* GetViewport() { return &viewport_; }
+	D3D12_RECT* GetScissorRect() { return &scissorRect_; }
+	D3D12_CPU_DESCRIPTOR_HANDLE* GetRTVCPU() { return &rtvCPUHandle_; };
+	D3D12_GPU_DESCRIPTOR_HANDLE* GetSRVGPU() { return &srvGPUHandle_; };
+	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVCPU() { return &dsvCPUHandle_; };
 
-	D3D12_CPU_DESCRIPTOR_HANDLE GetRTV();
-	D3D12_GPU_DESCRIPTOR_HANDLE GetSRV();
+	void TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList);
 
 private:
 
 	void CreateResource(ID3D12Device* device);
-	void CreateRTV(ID3D12Device* device, ID3D12DescriptorHeap* rtvHeap, uint32_t descriptorSize, uint32_t index);
-
-	void TransitionToRT(ID3D12GraphicsCommandList* commandList);
-	void TransitionToSRV(ID3D12GraphicsCommandList* commandList);
+	void CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator);
+	void CreateDepthStencilView(ID3D12Device* device, DescriptorAllocator* dsvAllocator);
+	void CreateViewport();
 private:
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(ID3D12Device* device, int32_t width, int32_t height);
 
 	uint32_t width_ = 0;
 	uint32_t height_ = 0;
 
-	DXGI_FORMAT format_ = DXGI_FORMAT_R8G8B8A8_UNORM;
+	DXGI_FORMAT format_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilResource_;
 
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvCPUHandle_{};
 	D3D12_GPU_DESCRIPTOR_HANDLE srvGPUHandle_{};
+	D3D12_CPU_DESCRIPTOR_HANDLE srvCPUHandle_{};
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvCPUHandle_{};
 
-	D3D12_VIEWPORT viewport_{};
-	D3D12_RECT scissorRect_{};
+	D3D12_VIEWPORT viewport_;
+	D3D12_RECT scissorRect_;
 };

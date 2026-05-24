@@ -10,7 +10,7 @@ void OriginalEngine::InitializeImpl() {
 	assert(SUCCEEDED(hr));
 
 	Logger::Initialize();
-	window_.Initialize(clientWidth_, clientHeight_);
+	window_.Initialize(clientWidth_,clientHeight_);
 
 	//===========デバックレイヤ有効化===========
 #ifdef _DEBUG
@@ -27,12 +27,12 @@ void OriginalEngine::InitializeImpl() {
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
 	textureManager_.Initialize(&graphicsDevice_, directXCommon_.GetUploadCommand());
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_,resolution_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc());
+	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(),resolution_);
 #endif // USE_IMGUI
 
 }
@@ -53,25 +53,25 @@ void OriginalEngine::FinalizeImpl() {
 }
 
 void OriginalEngine::BeginFrameImpl() {
+	window_.Update();
+	currentWindowSize_.width = window_.GetWidth();
+	currentWindowSize_.height = window_.GetHeight();
 	directXCommon_.BeginFrame();
 	input_.Update();
 	soundManager_.Update();
 
 #ifdef USE_IMGUI
-	imGuiManager_.BeginFrame();
+	imGuiManager_.BeginFrame(currentWindowSize_);
 #endif // USE_IMGUI
 
 
-	renderer_.BeginFrame();
+	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
 }
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Flush(directXCommon_.GetSwapChain()->GetCurrentBackBufferIndex(),directXCommon_.GetFrameCommandList());
+	renderer_.Render(directXCommon_.GetcurrentFrame(),directXCommon_.GetViewport(),directXCommon_.GetScissorRect());
 
-#ifdef USE_IMGUI
-	imGuiManager_.EndFrame(directXCommon_.GetFrameCommandList());
-#endif // USE_IMGUI
 
 	//これは最後にやる
 	directXCommon_.EndFrame();
@@ -99,8 +99,7 @@ void OriginalEngine::SoundPlay(const Sound& sound) { Get().soundManager_.Play(so
 Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().textureManager_.Load(filePath); };
 
 void OriginalEngine::SetLight(DirectionalLight& light) { Get().renderer_.SetLight(light); };
-void OriginalEngine::Submit(Model& model, const Transform& transform) { Get().renderer_.Submit(model, transform); };
-void OriginalEngine::Submit(Sprite& sprite, const Transform2D & transform) { Get().renderer_.Submit(sprite, transform); };
-void OriginalEngine::BeginCamera(Camera& camera) { Get().renderer_.BeginCamera(camera); };
-void OriginalEngine::EndCamera(Camera& camera) { Get().renderer_.EndCamera(camera); };
+void OriginalEngine::Submit(Model& model) { Get().renderer_.Submit(model); };
+void OriginalEngine::Submit(Sprite& sprite) { Get().renderer_.Submit(sprite); };
+void OriginalEngine::SetCamera(Camera& camera) { Get().renderer_.SetCamera(camera); };
 void OriginalEngine::SetPSOType(PSOType psoType) { Get().renderer_.SetPSOType(psoType); };

@@ -3,7 +3,7 @@
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 
 
-Sprite::Sprite() {
+SpriteResouce::SpriteResouce() {
 	GraphicsDevice* grahicsDevice = OriginalEngine::GetGraphicsDevice();
 
 	//---------スプライト用の頂点リソース---------
@@ -61,7 +61,7 @@ Sprite::Sprite() {
 }
 
 
-void Sprite::MaterialUpdate() {
-	materialData_->color = color_;
-	materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
+void Sprite::UpdateGPUData() {
+	resouce_.materialData_->color = color_;
+	resouce_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
 }

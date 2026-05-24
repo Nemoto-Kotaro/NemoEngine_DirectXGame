@@ -9,10 +9,14 @@
 //==================================
 
 void PipelineState::Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx) {
+	Logger::Log("PipelineState::Initialize STRAT\n");
+
 	device_ = device;
 	ctx_ = ctx;
 	BuildRootSignature();
 	BuildPSO();
+
+	Logger::Log("PipelineState::Initialize END\n");
 }
 
 

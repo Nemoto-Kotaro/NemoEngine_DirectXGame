@@ -15,12 +15,13 @@ MaterialData LoadMaterialTemplateFile(const std::string& directoryPath, const st
 ModelData LoadObjFile(const std::string& directoryPath, const std::string& filename);
 
 
-//==========プロトタイプ宣言==========
 
-Model::Model(const std::string& directoryPath, const std::string& filename) {
 
+
+//==========モデルデータ作成==========
+
+void  ModelResouce::CreateModelResouce(const std::string& directoryPath, const std::string& filename) {
 	//---------モデルのリソースを作る---------
-
 
 	modelData_ = LoadObjFile(directoryPath, filename);
 
@@ -53,12 +54,16 @@ Model::Model(const std::string& directoryPath, const std::string& filename) {
 	Logger::Log("CreateModelResourceGet");
 }
 
+Model::Model(const std::string& directoryPath, const std::string& filename) {
+	resouce_.CreateModelResouce(directoryPath, filename);
+}
+
 
 //==========マテリアル更新==========
 
 void Model::MaterialUpdate() {
-	materialData_->color = color_;
-	materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
+	resouce_.materialData_->color = color_;
+	resouce_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
 }
 
 //==========モデルデータを作成==========

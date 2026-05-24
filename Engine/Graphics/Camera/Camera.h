@@ -1,5 +1,17 @@
 #pragma once
 #include "Engine/Math/Math.h"
+#include <cstdint>
+
+enum RenderLayer : uint32_t {
+	Layer_None = 0,              //どこにも属さない（非表示）
+	Layer_Object = 1 << 0,      //<-通常の3Dオブジェクト / 背景など
+	Layer_UI = 1 << 1,           //2DのUIやテキスト
+	Layer_ImGuiWindow = 1 << 2,  //ImGuiのサブウィンドウ（レンダーテクスチャ用）使うんか？
+	Layer_Player = 1 << 3,       //プレイヤー（特殊な処理用）
+	Layer_Enemy = 1 << 4,        //敵（特殊な処理用）
+
+	Layer_All = 0xFFFFFFFF //ぜんぶ
+};
 
 class Camera {
 public:
@@ -73,7 +85,7 @@ public:
 
 
 	Transform transform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f } ,{ 0.0f,0.0f,-10.0f } };
-
+	RenderLayer layerMask_ = RenderLayer::Layer_All;
 protected:
 	Matrix4x4 cameraMatrix_;
 	Matrix4x4 viewMatrix_;

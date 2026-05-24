@@ -17,13 +17,20 @@
 
 class OriginalEngine final {
 private:
-	uint32_t clientWidth_ = 1280;
-	uint32_t clientHeight_ = 720;
-
 #ifdef _DEBUG
 	D3DResourceLeakChecker leakCheck;
 	Microsoft::WRL::ComPtr<ID3D12Debug1> debugController_ = nullptr;
 #endif // _DEBUG
+
+	//解像度
+	WindowSize resolution_ = { 1920,1080 };
+
+	//ウインドウ初期化時のサイズ、これ以上の解像度にすることはできない。
+	const int32_t clientWidth_ = 1920;
+	const int32_t clientHeight_ = 1080;
+
+	WindowSize currentWindowSize_ = { clientWidth_ ,clientHeight_ };
+
 
 	Window window_;
 	GraphicsDevice graphicsDevice_;
@@ -69,11 +76,10 @@ public:
 	static void SoundPlay(const Sound& sound);
 
 	static void SetLight(DirectionalLight& light);
-	static void Submit(Model& model, const Transform& transform);
-	static void Submit(Sprite& sprite, const Transform2D& transform);
+	static void Submit(Model& model);
+	static void Submit(Sprite& sprite);
 
-	static void BeginCamera(Camera& camera);
-	static void EndCamera(Camera& camera);
+	static void SetCamera(Camera& camera);
 	static void SetPSOType(PSOType psoType);
 
 	static Texture TextureLoad(const std::string& filePath);

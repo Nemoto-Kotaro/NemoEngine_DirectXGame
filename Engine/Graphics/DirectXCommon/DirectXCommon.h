@@ -24,6 +24,7 @@ public:
 
 
 	ID3D12GraphicsCommandList* GetFrameCommandList() const { return frames_[frameIndex_].commandList.Get(); }
+	FrameContext* GetcurrentFrame() { return &frames_[frameIndex_]; }
 
 
 private:
@@ -71,7 +72,6 @@ private:
 	uint32_t frameIndex_ = 0;
 
 	//ImGuiの初期化必要なので保存
-	DXGI_FORMAT rtvFormat_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 	uint32_t bufferCount_;
 
 	uint32_t clientWidth_;
@@ -90,12 +90,12 @@ private:
 	// RTV
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle_[2];
 
+
 	// DSV
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_;
 
 	// depthStencilResource
 	Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilResource_;
-
 
 	//ビューポートとシザー
 	D3D12_VIEWPORT viewport_{};
@@ -112,6 +112,10 @@ public:
 	ShaderCompilerContext GetShaderCompilerContext() const { return ShaderCompilerContext{ dxcUtils_.Get(),dxcCompiler_.Get(),includeHandler_.Get() }; };
 	GraphicsCommandContext GetUploadCommand() { return GraphicsCommandContext(uploadCommandList_.Get(), uploadCommandAllocator_.Get()); };
 
-	ImGuiInitDesc GetImGuiInitDesc() { return ImGuiInitDesc{ graphicsDevice_->GetDevice(),rtvFormat_, bufferCount_,graphicsDevice_->GetSRVAllocator() }; };
+
+	D3D12_VIEWPORT* GetViewport() { return &viewport_; }
+	D3D12_RECT* GetScissorRect() { return &scissorRect_; }
+
+	ImGuiInitDesc GetImGuiInitDesc() { return ImGuiInitDesc{ graphicsDevice_->GetDevice(),bufferCount_,graphicsDevice_->GetSRVAllocator() }; };
 
 };

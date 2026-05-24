@@ -4,6 +4,7 @@
 #include "externals/DirectXTex/DirectXTex.h"
 
 #include "GraphicsDevice.h"
+#include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
@@ -24,64 +25,66 @@ enum PSOType : uint32_t {
 class Renderer {
 public:
 	struct RenderModelItem {
-		Model* model;
 		PSOType psoType;
+		ModelResouce* resouce;
+		Texture* texture;
+		uint32_t layerMask;
 		Matrix4x4 world;
 		uint32_t wvpBufferIndex;//使用するwvpバッファの番号
 	};
 
 	struct RenderSpriteItem {
-		Sprite* sprite;
 		PSOType psoType;
+		SpriteResouce* resouce;
+		Texture* texture;
+		uint32_t layerMask;
 		Matrix4x4 world;
 		uint32_t wvpBufferIndex;//使用するwvpバッファの番号
 	};
 
-	struct RenderView {
-		std::vector<RenderModelItem> renderModelQueue_;
-		std::vector<RenderSpriteItem> renderSpriteQueue_;
-		Camera* camera;
-	};
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution);
 
-	void BeginFrame();
-	void Flush(uint32_t frameIndex_, ID3D12GraphicsCommandList* commandList);
+	void BeginFrame(ID3D12GraphicsCommandList* commandList);
+	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect);
+
+
+	void Flush(FrameContext* cureentFrame, Camera* camera);
 
 	void SetPSOType(PSOType psoType);
-	void BeginCamera(Camera& camera);
-	void EndCamera(Camera& camera);
+	void SetCamera(Camera& camera);
 
 	void SetLight(DirectionalLight& light);
-	void Submit(Model& model, const Transform& transform);
-	void Submit(Sprite& sprite, const Transform2D& transform);
-
+	void Submit(Model& model);
+	void Submit(Sprite& sprite);
 
 private:
-	
+
 
 	//========基盤関係========
 
 	TextureManager* textureManager_ = nullptr;
 	PipelineState pso_[PSOTypeCount];
+	RenderTexture mainSceneTexture_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 
 private:
 	//========Draw関係========
-	void Draw(const Model& model, ID3D12GraphicsCommandList* commandList);
-	void Draw(const Sprite& sprite, ID3D12GraphicsCommandList* commandList);
+	void Draw(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void DrawFullscreenQuad(ID3D12GraphicsCommandList* cmd, D3D12_GPU_DESCRIPTOR_HANDLE textureSRV);
 
 	PSOType psoType_ = PSOTypeObject3D;
 
-	std::vector<RenderView> renderViewQueue_;
+	//レンダーキュー
+	std::vector<RenderModelItem> renderModelQueue_;
+	std::vector<RenderSpriteItem> renderSpriteQueue_;
 	std::vector<Camera*> activeCameras_;
 
 	DirectionalLight* renderDirectionalLight_;
-
-	RenderView* FindView(Camera* camera);
 
 private:
 
@@ -93,7 +96,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResource_[kFrameCount];
 	TransformationMatrix* wvpData_[kFrameCount] = { nullptr };
 
-	//フレーム中、何枚描画したかのカウンタ
+	//フレーム中、何枚描画したかのカウンタ(いまはwvpカウント用)
 	uint32_t currentDrawIndex_ = 0;
 };
 

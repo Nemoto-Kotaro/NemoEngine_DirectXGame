@@ -10,14 +10,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	uint32_t kClientWidth = OriginalEngine::GetClientWidth();
 	uint32_t kClientHeight = OriginalEngine::GetClientHeight();
 
-
+	//デフォルトカメラ
+	Camera camera;
 
 	//========ゲームシーン変数宣言と初期化========
 
 	//カメラ
-	Camera camera;
-	camera.SetPerspective(0.78f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
-	camera.SetOrthographic(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
+	camera.SetPerspective(0.78f, static_cast<float>(kClientWidth) / static_cast<float>(kClientHeight), 0.1f, 100.0f);
+	camera.SetOrthographic(0.0f, 0.0f, static_cast<float>(kClientWidth), static_cast<float>(kClientHeight), 0.0f, 100.0f);
 	camera.transform_ = Transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 
 
@@ -31,15 +31,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//オブジェクト
 	Model model("resources", "axis.obj");
 	model.texture_ = uvCheckerTexture;
-	Transform transform{ {1.0f,1.0f,1.0f} ,{0.0f,3.0f,0.0f} ,{0.0f,0.0f,0.0f} };
+	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,{0.0f,3.0f,0.0f} ,{0.0f,0.0f,0.0f} };
 
 	//スプライト
 	Sprite sprite;
-	Transform2D transformSprite = { {640.0f,360.0f},0.0f,{640.0f,360.0f} };
+	sprite.uvTransform_ = { {640.0f,360.0f},0.0f,{640.0f,360.0f} };
+	sprite.transform_ = Transform2D{ {1.0f,1.0f,},0.0f,{0.0f,0.0f} };
 	sprite.texture_ = monsterballTexture;
-	bool showSprite = false;
+	bool showSprite = true;
 
-	Transform2D uvTransformSprite{ {1.0f,1.0f,},0.0f,{0.0f,0.0f} };
 
 	bool useMonsterBall = false;
 
@@ -73,17 +73,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::DragFloat3("cameraScale", &camera.transform_.scale.x, 0.05f);
 
 		ImGui::Text("object");
-		ImGui::DragFloat3("obTransform", &transform.translate.x, 0.05f);
-		ImGui::DragFloat3("obRotate", &transform.rotate.x, 0.05f);
-		ImGui::DragFloat3("obScale", &transform.scale.x, 0.05f);
+		ImGui::DragFloat3("obTransform", &model.transform_.translate.x, 0.05f);
+		ImGui::DragFloat3("obRotate", &model.transform_.rotate.x, 0.05f);
+		ImGui::DragFloat3("obScale", &model.transform_.scale.x, 0.05f);
 		ImGui::ColorEdit4("obcolor", &model.color_.x);
 
 		ImGui::Text("sprite");
-		ImGui::DragFloat2("spTransform", &transformSprite.position.x, 0.5f);
+		ImGui::DragFloat2("spTransform", &sprite.transform_.position.x, 0.5f);
 		ImGui::Checkbox("showSprite", &showSprite);
-		ImGui::DragFloat2("spUVTranslate", &uvTransformSprite.position.x, 0.01f, -10.0f, 10.0f);
-		ImGui::DragFloat2("spUVScale", &uvTransformSprite.scale.x, 0.01f, -10.0f, 10.0f);
-		ImGui::SliderAngle("spUVRotate", &uvTransformSprite.rotation);
+		ImGui::DragFloat2("spUVTranslate", &sprite.uvTransform_.position.x, 0.01f, -10.0f, 10.0f);
+		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f, -10.0f, 10.0f);
+		ImGui::SliderAngle("spUVRotate", &sprite.uvTransform_.rotation);
 
 		ImGui::Text("light");
 		ImGui::ColorEdit4("ltColor", &directionalLight.color_.x);
@@ -108,26 +108,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		directionalLight.direction_ = Vector3Math::Normalize(directionalLight.direction_);
-		sprite.uvTransform_ = uvTransformSprite;
 		sprite.texture_ = useMonsterBall ? monsterballTexture : uvCheckerTexture;
-
-
-		//そのうちmaterialManager作るのでそれまでここ
-		model.MaterialUpdate();
-		sprite.MaterialUpdate();
 
 		///
 		///========↓描画処理ここから↓=========
 		///
 
 		OriginalEngine::SetPSOType(PSOTypeObject3D);
-		OriginalEngine::BeginCamera(camera);
+		OriginalEngine::SetCamera(camera);
 		OriginalEngine::SetLight(directionalLight);
 
-		OriginalEngine::Submit(model, transform);
+		OriginalEngine::Submit(model);
 
 		if (showSprite) {
-			OriginalEngine::Submit(sprite, transformSprite);
+			OriginalEngine::Submit(sprite);
 		}
 
 		///

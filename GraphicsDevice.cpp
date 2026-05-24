@@ -13,8 +13,10 @@
 //==================================
 
 void GraphicsDevice::Initialize() {
+	Logger::Log("GraphicsDevice::Initialize START\n");
 	InitializeDevice();
 	InitializeFence();
+	Logger::Log("GraphicsDevice::Initialize END\n");
 }
 
 void GraphicsDevice::Finalize() {
@@ -28,13 +30,12 @@ void GraphicsDevice::Finalize() {
 
 void GraphicsDevice::InitializeDevice() {
 
-
 	//===========Factory===========
 
 	HRESULT hr = CreateDXGIFactory(IID_PPV_ARGS(&dxgiFactory_));
 	//関数の成功をSUCCEEDEDマクロで判定
 	assert(SUCCEEDED(hr));
-
+	Logger::Log(std::format("DXGIFactory created {:p}\n", static_cast<void*>(dxgiFactory_.Get())));
 
 	//===========アダプタ選択===========
 
@@ -55,10 +56,11 @@ void GraphicsDevice::InitializeDevice() {
 	}
 
 	assert(useAdapter_ != nullptr);
-
+	Logger::Log(std::format("Adapter selected: {:p}\n", static_cast<void*>(useAdapter_.Get())));
 
 	//===========Device生成===========
 
+	Logger::Log(std::format("D3D12 Device created {:p}\n", static_cast<void*>(device_.Get())));
 	D3D_FEATURE_LEVEL featureLevels[] = {
 	D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0
 	};
@@ -81,68 +83,51 @@ void GraphicsDevice::InitializeDevice() {
 	//エラー駄目絶対
 #ifdef _DEBUG
 	if (SUCCEEDED(device_->QueryInterface(IID_PPV_ARGS(&infoQueue_)))) {
-		////やばいエラーで止まる
-		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
-		////エラーで止まる
-		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
-		////警告で止まる
-		//infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
-
-		////抑制するメッセージのID
-		//D3D12_MESSAGE_ID denyIds[] = {
-		//	//windows11でのDXGIデバッグレイヤーとDX12デバックレイヤーの相互作用バグによるエラーメッセージ
-		//	D3D12_MESSAGE_ID_RESOURCE_BARRIER_MISMATCHING_COMMAND_LIST_TYPE
-		//};
-
-		////抑制するレベル
-		//D3D12_MESSAGE_SEVERITY severities[] = { D3D12_MESSAGE_SEVERITY_INFO };
-		//D3D12_INFO_QUEUE_FILTER filter{};
-		//filter.DenyList.NumIDs = _countof(denyIds);
-		//filter.DenyList.pIDList = denyIds;
-		//filter.DenyList.NumSeverities = _countof(severities);
-		//filter.DenyList.pSeverityList = severities;
-		////指定したメッセージの表示を抑制する
-		//infoQueue_->PushStorageFilter(&filter);
-
-		// 1. 致命的なエラーやメモリ破損が起きた瞬間に実行を停止（ブレーク）させる
+		//やばいエラーで止まる
 		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, true);
+		//エラーで止まる
 		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, true);
-		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, false); // 警告はログ出力のみで、ブレークはさせない
+		//警告で止まる
+		infoQueue_->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, true);
 
-		// 2. Windows 11特有の誤判定（バグ）メッセージなどを抑制するフィルター設定
+		//抑制するメッセージのID
 		D3D12_MESSAGE_ID denyIds[] = {
+			//windows11でのDXGIデバッグレイヤーとDX12デバックレイヤーの相互作用バグによるエラーメッセージ
 			D3D12_MESSAGE_ID_RESOURCE_BARRIER_MISMATCHING_COMMAND_LIST_TYPE
 		};
 
-		D3D12_MESSAGE_SEVERITY severities[] = {
-			D3D12_MESSAGE_SEVERITY_INFO
-		};
-
+		//抑制するレベル
+		D3D12_MESSAGE_SEVERITY severities[] = { D3D12_MESSAGE_SEVERITY_INFO };
 		D3D12_INFO_QUEUE_FILTER filter{};
 		filter.DenyList.NumIDs = _countof(denyIds);
 		filter.DenyList.pIDList = denyIds;
 		filter.DenyList.NumSeverities = _countof(severities);
 		filter.DenyList.pSeverityList = severities;
-
-		// フィルターを適用
+		//指定したメッセージの表示を抑制する
 		infoQueue_->PushStorageFilter(&filter);
 
 	}
 #endif // _DEBUG
+	Logger::Log("Create Descriptor Heaps START\n");
 
-	rtvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
+	rtvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 128, false);
+	rtvDescriptorAllocator_.currentIndex = 0;
+	rtvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	Logger::Log(std::format("RTV Heap created size=2 {:p}\n", static_cast<void*>(rtvDescriptorAllocator_.heap.Get())));
 
 	//SRV用のヒープ。ディスクリプタの数は128
 	srvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
-
-	//DSV用のヒープ。ディスクリプタの数は1
-	dsvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
-	rtvDescriptorAllocator_.currentIndex = 0;
-	rtvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	srvDescriptorAllocator_.currentIndex = 0;
 	srvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	Logger::Log(std::format("SRV Heap created size=128 {:p}\n", static_cast<void*>(srvDescriptorAllocator_.heap.Get())));
+
+	//DSV用のヒープ。ディスクリプタの数は128
+	dsvDescriptorAllocator_.heap = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 128, false);
 	dsvDescriptorAllocator_.currentIndex = 0;
 	dsvDescriptorAllocator_.descriptorSize = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+	Logger::Log(std::format("DSV Heap created size=1 {:p}\n", static_cast<void*>(dsvDescriptorAllocator_.heap.Get())));
+
+	Logger::Log("Descriptor Heaps INITIALIZED\n");
 }
 
 
@@ -151,19 +136,26 @@ void GraphicsDevice::InitializeDevice() {
 //==================================
 
 void GraphicsDevice::InitializeFence() {
+	Logger::Log("InitializeFence START\n");
+
 	//初期値0でFenceをつくる
 	HRESULT hr = device_->CreateFence(fenceValue_, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_));
 	assert(SUCCEEDED(hr));
+
+	Logger::Log(std::format("Fence created {:p}\n", static_cast<void*>(fence_.Get())));
 
 	//Fenceのsignalを待つためのイベントを作成する
 	fenceEvent_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 	assert(fenceEvent_ != nullptr);
 
+	Logger::Log(std::format("CommandQueue created {:p}\n", static_cast<void*>(commandQueue_.Get())));
 
 	//コマンドキューを生成
 	D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
 	hr = device_->CreateCommandQueue(&commandQueueDesc, IID_PPV_ARGS(&commandQueue_));
 	assert(SUCCEEDED(hr));
+
+	Logger::Log("InitializeFence COMPLETE\n");
 }
 
 
@@ -187,6 +179,7 @@ uint64_t GraphicsDevice::Signal() {
 
 
 void GraphicsDevice::Flush() {
+	Logger::Log(std::format("Flush Start FenceValue {}\n", fenceValue_));
 	//Fenceの値を更新
 	fenceValue_++;
 	//GPUがここまでたどり着いたときに、Fenceの値を指定した値に代入するようにSignalを送る
@@ -198,9 +191,12 @@ void GraphicsDevice::Flush() {
 		fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
 		WaitForSingleObject(fenceEvent_, INFINITE);
 	}
+
+	Logger::Log("Flush COMPLETE (GPU synced)\n");
 }
 
 void GraphicsDevice::WaitForGPU(uint64_t fenceValue) {
+
 	// すでにそのフレームまでGPUが進んでるなら待たない
 	if (fence_->GetCompletedValue() >= fenceValue) {
 		return;
@@ -211,6 +207,7 @@ void GraphicsDevice::WaitForGPU(uint64_t fenceValue) {
 	assert(SUCCEEDED(hr));
 
 	WaitForSingleObject(fenceEvent_, INFINITE);
+
 }
 
 //==================================
@@ -253,6 +250,8 @@ Microsoft::WRL::ComPtr<ID3D12Resource> GraphicsDevice::CreateBufferResource(size
 		&resourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&resource));
 	assert(SUCCEEDED(hr));
 
+	Logger::Log(std::format("CreateBufferResource size={}\n", sizeInBytes));
+
 	return resource;
 }
 
@@ -282,6 +281,8 @@ Microsoft::WRL::ComPtr<ID3D12Resource> GraphicsDevice::CreateTextureResource(con
 		nullptr,
 		IID_PPV_ARGS(&resource));
 	assert(SUCCEEDED(hr));
+	Logger::Log(std::format("CreateTextureResource {:d}x{:d}\n",metadata.width, metadata.height));
+
 	return resource;
 }
 

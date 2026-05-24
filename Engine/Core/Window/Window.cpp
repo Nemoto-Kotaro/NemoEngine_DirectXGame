@@ -1,4 +1,5 @@
 #include "Window.h"
+#include "Engine/Logger/Logger.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui_impl_win32.h"
@@ -15,6 +16,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 //==========初期化と終了==========
 
 void Window::Initialize(int32_t width, int32_t height) {
+	Logger::Log("Window::Initialize START\n");
 	//ウィンドウプロシージャ
 	wc_.lpfnWndProc = WindowProc;
 	//ウィンドウクラス名
@@ -52,6 +54,8 @@ void Window::Initialize(int32_t width, int32_t height) {
 	width_ = width;
 	height_ = height;
 	isResized_ = false;
+
+	Logger::Log("Window::Initialize END\n");
 }
 
 
@@ -83,7 +87,10 @@ bool Window::ProcessMessage() {
 //==========サイズチェック==========
 
 void Window::Update() {
-
+	RECT clientRect;
+	GetClientRect(hwnd_, &clientRect); // 外枠を無視した純粋な中身のサイズ
+	width_ = clientRect.right - clientRect.left;
+	height_ = clientRect.bottom - clientRect.top;
 }
 
 

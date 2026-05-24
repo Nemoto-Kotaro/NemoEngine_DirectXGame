@@ -29,8 +29,8 @@ struct Material {
 
 //トランスフォーメーションマトリクス
 struct TransformationMatrix {
-	Matrix4x4 WVP;
-	Matrix4x4 World;
+	Matrix4x4 wvp;
+	Matrix4x4 world;
 	float padding[32];
 };
 
@@ -41,9 +41,9 @@ struct MaterialData {
 };
 
 
-struct clientSize {
-	int32_t clientWidth;
-	int32_t clientHeight;
+struct WindowSize {
+	int32_t width;
+	int32_t height;
 
 };
 
@@ -59,6 +59,7 @@ struct GraphicsCommandContext {
 };
 
 struct FrameContext {
+	uint32_t index;
 	Microsoft::WRL::ComPtr<ID3D12Resource> backBuffer;
 	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator;
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList;
@@ -79,7 +80,6 @@ struct DescriptorAllocator {
 
 struct ImGuiInitDesc {
 	ID3D12Device* device;
-	DXGI_FORMAT rtvFormat;
 	uint32_t bufferCount;
 	DescriptorAllocator* srvAllocator;
 };

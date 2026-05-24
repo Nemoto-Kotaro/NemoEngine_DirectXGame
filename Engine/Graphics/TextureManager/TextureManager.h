@@ -14,7 +14,6 @@ public:
 	void Initialize(GraphicsDevice* graphicsDevice, GraphicsCommandContext ctx);
 
 	Texture Load(const std::string& filePath);
-	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(const Texture& texture) const;
 
 private:
 
@@ -24,6 +23,6 @@ private:
 	GraphicsDevice* graphicsDevice_ = nullptr;
 	GraphicsCommandContext ctx_;
 
-	std::unordered_map<std::string, uint32_t> lookup_;
+	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
 	std::vector<std::unique_ptr<TextureResource>> textures_;
 };

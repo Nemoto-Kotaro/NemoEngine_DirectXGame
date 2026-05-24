@@ -1,13 +1,16 @@
 #include "RenderTexture.h"
 #include <cassert>
 
-void RenderTexture::Create(ID3D12Device* device, uint32_t width, uint32_t height, DXGI_FORMAT format) {
-	width_ = width;
-	height_ = height;
-	format_ = format;
+void RenderTexture::Create(ID3D12Device* device, WindowSize size, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator, DescriptorAllocator* dsvAllocator) {
+	width_ = size.width;
+	height_ = size.height;
+	format_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 
 	//TextureResource作成
 	CreateResource(device);
+	CreateViews(device,rtvAllocator,srvAllocator);
+	CreateDepthStencilView(device,dsvAllocator);
+	CreateViewport();
 }
 
 
@@ -44,21 +47,20 @@ void RenderTexture::CreateResource(ID3D12Device* device) {
 	D3D12_CLEAR_VALUE clearValue{};
 	clearValue.Format = format_;
 	//黒
-	clearValue.Color[0] = 0.0f;
-	clearValue.Color[1] = 0.0f;
-	clearValue.Color[2] = 0.0f;
+	clearValue.Color[0] = 0.1f;
+	clearValue.Color[1] = 0.25f;
+	clearValue.Color[2] = 0.5f;
 	clearValue.Color[3] = 1.0f;
 
 	HRESULT hr = device->CreateCommittedResource(
 		&heapProperties,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
-		D3D12_RESOURCE_STATE_RENDER_TARGET,//描画先として使う
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,//描画先として使う
 		&clearValue,
 		IID_PPV_ARGS(&resource_));
 	assert(SUCCEEDED(hr));
 }
-
 
 
 
@@ -81,7 +83,7 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 	uint32_t srvIndex = srvAllocator->Allocate();
 
 	srvGPUHandle_ = GetGPUDescriptorHandle(srvAllocator, srvIndex);
-	D3D12_CPU_DESCRIPTOR_HANDLE srvCPUHandle_ = GetCPUDescriptorHandle(srvAllocator, srvIndex);
+	srvCPUHandle_ = GetCPUDescriptorHandle(srvAllocator, srvIndex);
 
 	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 	srvDesc.Format = format_;
@@ -93,27 +95,88 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 }
 
 
+void RenderTexture::CreateDepthStencilView(ID3D12Device* device, DescriptorAllocator* dsvAllocator) {
+	depthStencilResource_ = CreateDepthStencilTextureResource(device, width_, height_);
+
+	//DSVの設定
+	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+	//DSVHeapの先頭にDSVをつくる
+	dsvCPUHandle_ = GetCPUDescriptorHandle(dsvAllocator, dsvAllocator->Allocate());
+	device->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvCPUHandle_);
+}
+
+
+void RenderTexture::CreateViewport() {
+	//ビューポートとシザー
+	viewport_.Width = static_cast<float>(width_);
+	viewport_.Height = static_cast<float>(height_);
+	viewport_.TopLeftX = 0;
+	viewport_.TopLeftY = 0;
+	viewport_.MinDepth = 0.0f;
+	viewport_.MaxDepth = 1.0f;
+
+	//シザー矩形
+	scissorRect_.left = 0;
+	scissorRect_.right = static_cast<LONG>(width_);
+	scissorRect_.top = 0;
+	scissorRect_.bottom = static_cast<LONG>(height_);
+}
+
+
+
 //==================================
 // 描画と読み取りの切り替え
 //==================================
 
-void RenderTexture::TransitionToRT(ID3D12GraphicsCommandList* commandList) {
+void RenderTexture::TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter,ID3D12GraphicsCommandList* commandList) {
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = resource_.Get();
-	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+	barrier.Transition.StateBefore = stateBefore;
+	barrier.Transition.StateAfter = stateAfter;
 
 	commandList->ResourceBarrier(1, &barrier);
 }
 
 
-void RenderTexture::TransitionToSRV(ID3D12GraphicsCommandList* commandList) {
-	D3D12_RESOURCE_BARRIER barrier{};
-	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-	barrier.Transition.pResource = resource_.Get();
-	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
-	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+//==================================
+// デプスステンシルテクスチャリソースの作成関数
+//==================================
 
-	commandList->ResourceBarrier(1, &barrier);
+
+
+Microsoft::WRL::ComPtr<ID3D12Resource> RenderTexture::CreateDepthStencilTextureResource(ID3D12Device* device, int32_t width, int32_t height) {
+	//生成するResourceの設定
+	D3D12_RESOURCE_DESC resourceDesc{};
+	resourceDesc.Width = width;
+	resourceDesc.Height = height;
+	resourceDesc.MipLevels = 1;
+	resourceDesc.DepthOrArraySize = 1;//奥行or配列textureの配列数
+	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	resourceDesc.SampleDesc.Count = 1;//サンプリングカウント1固定
+	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;//2次元
+	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;//DepthStencilとして利用
+	//利用するHeapの設定
+	D3D12_HEAP_PROPERTIES heapProperties{};
+	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
+
+	//深度のクリア設定
+	D3D12_CLEAR_VALUE depthClearValue{};
+	depthClearValue.DepthStencil.Depth = 1.0f;
+	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//Resourceと同じにする
+
+	//リソースの生成
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource = nullptr;
+	HRESULT hr = device->CreateCommittedResource(
+		&heapProperties,
+		D3D12_HEAP_FLAG_NONE,
+		&resourceDesc,
+		D3D12_RESOURCE_STATE_DEPTH_WRITE,//データ転送される設定
+		&depthClearValue,
+		IID_PPV_ARGS(&resource));
+	assert(SUCCEEDED(hr));
+	return resource;
 }
+

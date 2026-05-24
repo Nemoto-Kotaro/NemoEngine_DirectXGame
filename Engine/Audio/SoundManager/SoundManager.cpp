@@ -1,14 +1,17 @@
 #include "SoundManager.h"
+#include "Engine/Logger/Logger.h"
 #include <cassert>
 #include <filesystem>
 #include <fstream>
 
 
 void SoundManager::Initialize() {
+    Logger::Log("SoundManager::Initialize START\n");
     HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
     assert(SUCCEEDED(hr));
     hr = xAudio2_->CreateMasteringVoice(&masterVoice_);
     assert(SUCCEEDED(hr));
+    Logger::Log("SoundManager::Initialize END\n");
 }
 
 void SoundManager::Finalize() {
