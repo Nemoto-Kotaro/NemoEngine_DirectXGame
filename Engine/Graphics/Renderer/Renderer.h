@@ -3,7 +3,7 @@
 #include <vector>
 #include "externals/DirectXTex/DirectXTex.h"
 
-#include "GraphicsDevice.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
 #include "Engine/Assets/Model/Model.h"

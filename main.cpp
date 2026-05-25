@@ -26,7 +26,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	Texture uvCheckerTexture = OriginalEngine::TextureLoad("resources/uvChecker.png");
-	Texture monsterballTexture = OriginalEngine::TextureLoad("resources/monsterBall.png");
+	Texture monsterBallTexture = OriginalEngine::TextureLoad("resources/monsterBall.png");
 
 	//オブジェクト
 	Model model("resources", "axis.obj");
@@ -37,7 +37,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Sprite sprite;
 	sprite.uvTransform_ = { {1.0f,1.0f,},0.0f,{0.0f,0.0f} };
 	sprite.transform_ = { {640.0f,360.0f},0.0f,{640.0f,360.0f} };
-	sprite.texture_ = monsterballTexture;
+	sprite.texture_ = monsterBallTexture;
 	bool showSprite = true;
 
 
@@ -108,7 +108,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		directionalLight.direction_ = Vector3Math::Normalize(directionalLight.direction_);
-		sprite.texture_ = useMonsterBall ? monsterballTexture : uvCheckerTexture;
+		sprite.texture_ = useMonsterBall ? monsterBallTexture : uvCheckerTexture;
 
 		///
 		///========↓描画処理ここから↓=========

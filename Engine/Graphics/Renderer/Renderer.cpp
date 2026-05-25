@@ -9,6 +9,7 @@
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
+#include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
 #endif // USE_IMGUI
 
 //=================================
@@ -79,8 +80,9 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 
 #ifdef USE_IMGUI
 	ImGui::Begin("Debug Camera Window");
+	ImVec2 size = ImGuiCrrentWindowSizeFromAspect(16.0f / 9.0f);
 	// 画像状態（PIXEL_SHADER_RESOURCE）になったので、SRVを渡して窓に貼る！
-	ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), ImVec2(1280.0f, 720.0f), ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f) , ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+	ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 	ImGui::End();
 
 #endif // USE_IMGUI

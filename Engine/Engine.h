@@ -1,7 +1,7 @@
 #pragma once
 #include "Engine/Core/Window/Window.h"
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
-#include "GraphicsDevice.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Input/Input.h"
@@ -25,9 +25,12 @@ private:
 	//解像度
 	WindowSize resolution_ = { 1280,720 };
 
+	//ウィンドウを最大化するか
+	bool isFullWindow = true;
+
 	//ウインドウ初期化時のサイズ、これ以上の解像度にすることはできない。
-	const int32_t clientWidth_ = 1280;
-	const int32_t clientHeight_ = 720;
+	const int32_t clientWidth_ = isFullWindow ? GetSystemMetrics(SM_CXSCREEN) : 1920;
+	const int32_t clientHeight_ = isFullWindow ? GetSystemMetrics(SM_CYSCREEN) : 1080;
 
 	WindowSize currentWindowSize_ = { clientWidth_ ,clientHeight_ };
 
@@ -61,8 +64,8 @@ public:
 
 	static Renderer* GetRenderer() { return &Get().renderer_; };
 	static GraphicsDevice* GetGraphicsDevice() { return &Get().graphicsDevice_; };
-	static uint32_t GetClientWidth() { return Get().clientWidth_; }
-	static uint32_t GetClientHeight() { return Get().clientHeight_; }
+	static uint32_t GetClientWidth() { return Get().resolution_.width; }
+	static uint32_t GetClientHeight() { return Get().resolution_.height; }
 
 
 	static void Initialize();

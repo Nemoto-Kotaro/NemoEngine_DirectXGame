@@ -121,6 +121,9 @@
     <Filter Include="Engine\Assets\Material">
       <UniqueIdentifier>{f7a7597a-b427-4c91-9cc0-deb68f184e35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Debug\ImGuiUtility">
+      <UniqueIdentifier>{0c69c473-cc55-4593-82ac-c9e09d40a6c5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -217,8 +220,11 @@
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp">
       <Filter>Engine\Graphics\RenderTexture</Filter>
     </ClCompile>
-    <ClCompile Include="GraphicsDevice.cpp">
+    <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp">
       <Filter>Engine\Graphics\GraphicsDevice</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp">
+      <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -328,8 +334,11 @@
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h">
       <Filter>Engine\Graphics\RenderTexture</Filter>
     </ClInclude>
-    <ClInclude Include="GraphicsDevice.h">
+    <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h">
       <Filter>Engine\Graphics\GraphicsDevice</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h">
+      <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -339,5 +348,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Object3d.hlsli" />
+    <None Include=".editorconfig" />
   </ItemGroup>
 </Project>

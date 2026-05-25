@@ -20,10 +20,12 @@
     <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp" />
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp" />
+    <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp" />
     <ClCompile Include="Engine\Engine.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.cpp" />
+    <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp" />
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp" />
@@ -69,7 +71,6 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="GraphicsDevice.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -101,10 +102,12 @@
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
     <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h" />
+    <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h" />
     <ClInclude Include="Engine\Engine.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
     <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h" />
     <ClInclude Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.h" />
+    <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h" />
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h" />
@@ -125,7 +128,6 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="GraphicsDevice.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />
@@ -136,6 +138,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include=".editorconfig" />
     <None Include="Object3d.hlsli" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

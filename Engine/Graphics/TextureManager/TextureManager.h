@@ -7,7 +7,7 @@
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 #include "externals/DirectXTex/DirectXTex.h"
-#include "GraphicsDevice.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
 class TextureManager {
 public:

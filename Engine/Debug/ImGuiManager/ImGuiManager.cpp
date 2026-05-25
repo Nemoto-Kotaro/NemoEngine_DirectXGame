@@ -8,6 +8,8 @@
 void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx,WindowSize resolution) {
 	Logger::Log("ImGuiManager::Initialize START\n");
 
+	resolution_ = resolution;
+
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
@@ -33,6 +35,11 @@ void ImGuiManager::Finalize() {
 
 void ImGuiManager::BeginFrame(WindowSize currentWindowSize) {
 	//拡大に合わせる
+	float scaleX = static_cast<float>(currentWindowSize.width) / static_cast<float>(resolution_.width);
+	float scaleY = static_cast<float>(currentWindowSize.height) / static_cast<float>(resolution_.height);
+
+
+
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();

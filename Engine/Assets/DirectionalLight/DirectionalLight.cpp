@@ -1,7 +1,7 @@
 #include "DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
-#include "GraphicsDevice.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
 DirectionalLight::DirectionalLight() {
 	//---------光源のリソースを作る---------

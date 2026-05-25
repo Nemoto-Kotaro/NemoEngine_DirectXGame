@@ -11,8 +11,6 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
-
-
 //==========初期化と終了==========
 
 void Window::Initialize(int32_t width, int32_t height) {
@@ -29,6 +27,9 @@ void Window::Initialize(int32_t width, int32_t height) {
 	//ウィンドウクラスを登録
 	RegisterClass(&wc_);
 
+	uint32_t screenWidth = GetSystemMetrics(SM_CXSCREEN);
+	uint32_t screenHeight = GetSystemMetrics(SM_CYSCREEN);
+
 	//ウィンドウサイズの構造体にクライアント領域を入れる
 	RECT wrc = { 0,0,width,height };
 	//クライアント領域をもとに実際のサイズにwrcを変更してもらう
@@ -37,7 +38,7 @@ void Window::Initialize(int32_t width, int32_t height) {
 	hwnd_ = CreateWindow(
 		wc_.lpszClassName,
 		L"CG2",
-		WS_OVERLAPPEDWINDOW,
+		WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
 		CW_USEDEFAULT,
 		CW_USEDEFAULT,
 		wrc.right - wrc.left,
