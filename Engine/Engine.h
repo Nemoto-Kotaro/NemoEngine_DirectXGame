@@ -23,11 +23,11 @@ private:
 #endif // _DEBUG
 
 	//解像度
-	WindowSize resolution_ = { 1920,1080 };
+	WindowSize resolution_ = { 1280,720 };
 
 	//ウインドウ初期化時のサイズ、これ以上の解像度にすることはできない。
-	const int32_t clientWidth_ = 1920;
-	const int32_t clientHeight_ = 1080;
+	const int32_t clientWidth_ = 1280;
+	const int32_t clientHeight_ = 720;
 
 	WindowSize currentWindowSize_ = { clientWidth_ ,clientHeight_ };
 

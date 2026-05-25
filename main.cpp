@@ -35,8 +35,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//スプライト
 	Sprite sprite;
-	sprite.uvTransform_ = { {640.0f,360.0f},0.0f,{640.0f,360.0f} };
-	sprite.transform_ = Transform2D{ {1.0f,1.0f,},0.0f,{0.0f,0.0f} };
+	sprite.uvTransform_ = { {1.0f,1.0f,},0.0f,{0.0f,0.0f} };
+	sprite.transform_ = { {640.0f,360.0f},0.0f,{640.0f,360.0f} };
 	sprite.texture_ = monsterballTexture;
 	bool showSprite = true;
 
@@ -81,8 +81,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Text("sprite");
 		ImGui::DragFloat2("spTransform", &sprite.transform_.position.x, 0.5f);
 		ImGui::Checkbox("showSprite", &showSprite);
-		ImGui::DragFloat2("spUVTranslate", &sprite.uvTransform_.position.x, 0.01f, -10.0f, 10.0f);
-		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f, -10.0f, 10.0f);
+		ImGui::DragFloat2("spUVTranslate", &sprite.uvTransform_.position.x, 0.01f);
+		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f);
 		ImGui::SliderAngle("spUVRotate", &sprite.uvTransform_.rotation);
 
 		ImGui::Text("light");
