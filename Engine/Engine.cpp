@@ -10,7 +10,7 @@ void OriginalEngine::InitializeImpl() {
 	assert(SUCCEEDED(hr));
 
 	Logger::Initialize();
-	window_.Initialize(clientWidth_,clientHeight_);
+	window_.Initialize(clientWidth_, clientHeight_);
 
 	//===========デバックレイヤ有効化===========
 #ifdef _DEBUG
@@ -27,12 +27,13 @@ void OriginalEngine::InitializeImpl() {
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
 	textureManager_.Initialize(&graphicsDevice_, directXCommon_.GetUploadCommand());
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_,resolution_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_, resolution_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
+	time_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(),resolution_);
+	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(), resolution_);
 #endif // USE_IMGUI
 
 }
@@ -56,9 +57,11 @@ void OriginalEngine::BeginFrameImpl() {
 	window_.Update();
 	currentWindowSize_.width = window_.GetWidth();
 	currentWindowSize_.height = window_.GetHeight();
-	directXCommon_.BeginFrame();
 	input_.Update();
+	time_.Update();
+
 	soundManager_.Update();
+	directXCommon_.BeginFrame();
 
 #ifdef USE_IMGUI
 	imGuiManager_.BeginFrame(currentWindowSize_);
@@ -66,11 +69,19 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
+
+
+
+
+#ifdef USE_IMGUI
+	time_.ImGuiDebugDraw();
+#endif // USE_IMGUI
+
 }
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Render(directXCommon_.GetcurrentFrame(),directXCommon_.GetViewport(),directXCommon_.GetScissorRect());
+	renderer_.Render(directXCommon_.GetcurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect());
 
 
 	//これは最後にやる

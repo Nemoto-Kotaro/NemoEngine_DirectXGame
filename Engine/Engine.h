@@ -9,6 +9,7 @@
 #include "Engine/Graphics/TextureManager/TextureManager.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
+#include "Time.h"
 
 
 #ifdef USE_IMGUI
@@ -36,6 +37,7 @@ private:
 
 
 	Window window_;
+	Time time_;
 	GraphicsDevice graphicsDevice_;
 	DirectXCommon directXCommon_;
 	Renderer renderer_;
