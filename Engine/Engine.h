@@ -9,7 +9,7 @@
 #include "Engine/Graphics/TextureManager/TextureManager.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "TimeManager.h"
+#include "Engine/Core/TimeManager/TimeManager.h"
 
 
 #ifdef USE_IMGUI

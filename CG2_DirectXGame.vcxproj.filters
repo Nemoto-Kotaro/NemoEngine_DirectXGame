@@ -124,6 +124,9 @@
     <Filter Include="Engine\Debug\ImGuiUtility">
       <UniqueIdentifier>{0c69c473-cc55-4593-82ac-c9e09d40a6c5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Core\TimeManager">
+      <UniqueIdentifier>{40c77cdf-e6b2-4a2f-924c-0657923c3855}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -226,8 +229,8 @@
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClCompile>
-    <ClCompile Include="TimeManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Engine\Core\TimeManager\TimeManager.cpp">
+      <Filter>Engine\Core\TimeManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -343,8 +346,8 @@
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClInclude>
-    <ClInclude Include="TimeManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Engine\Core\TimeManager\TimeManager.h">
+      <Filter>Engine\Core\TimeManager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

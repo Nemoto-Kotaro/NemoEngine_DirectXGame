@@ -16,6 +16,7 @@
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp" />
     <ClCompile Include="Engine\Assets\Texture\Texture.cpp" />
     <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp" />
+    <ClCompile Include="Engine\Core\TimeManager\TimeManager.cpp" />
     <ClCompile Include="Engine\Core\Window\Window.cpp" />
     <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp" />
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
@@ -72,7 +73,6 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="TimeManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl">
@@ -99,6 +99,7 @@
     <ClInclude Include="Engine\Assets\Texture\Texture.h" />
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\Audio\Sound\Sound.h" />
+    <ClInclude Include="Engine\Core\TimeManager\TimeManager.h" />
     <ClInclude Include="Engine\Core\Window\Window.h" />
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
@@ -129,7 +130,6 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="TimeManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />
