@@ -16,8 +16,13 @@
 //初期化
 //=================================
 
-void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution) {
+void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution, WindowSize windowSize) {
 	Logger::Log("Renderer::Initialize START\n");
+#ifdef _DEBUG
+	isDebugWindow_ = true;
+#endif // _DEBUG
+
+
 	graphicsDevice_ = graphicsDevice;
 	pso_[PSOTypeObject3D].Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
 	textureManager_ = textureManager;
@@ -31,6 +36,12 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 		wvpResource_[i] = graphicsDevice_->CreateBufferResource(sizeof(TransformationMatrix) * kMaxDrawCount);
 		wvpResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_[i]));
 	}
+
+	windowSize_ = windowSize;
+
+	//デフォルトテクスチャ
+	whiteTexture_ = textureManager->Load("resources/white1x1.png");
+	ScreenResource(graphicsDevice_);
 
 	Logger::Log("Renderer::Initialize END\n");
 }
@@ -48,9 +59,9 @@ void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 }
 
 
-void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect) {
+void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
-#ifdef _DEBUG
+
 	///===============MainSceneへの描画===============
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
 	mainSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
@@ -62,31 +73,54 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	commandList->ClearDepthStencilView(*mainSceneTexture_.GetDSVCPU(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 
-#endif // DEBUG
 
 	//描画をおこなう
 	for (Camera* camera : activeCameras_) {
 		Flush(currentFrame, camera);
 	}
 
-#ifdef _DEBUG
-
 	mainSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
 
-	commandList->OMSetRenderTargets(1, &currentFrame->rtvHandle, false, nullptr);
+
+
+	commandList->OMSetRenderTargets(1, &currentFrame->rtvHandle, false,dsvHandle);
 	commandList->ClearRenderTargetView(currentFrame->rtvHandle, clearColor, 0, nullptr);
+	commandList->ClearDepthStencilView(*dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 	commandList->RSSetViewports(1, viewport);
 	commandList->RSSetScissorRects(1, scissorRect);
 
+#ifdef _DEBUG
 #ifdef USE_IMGUI
-	ImGui::Begin("Debug Camera Window");
-	ImVec2 size = ImGuiCrrentWindowSizeFromAspect(16.0f / 9.0f);
-	// 画像状態（PIXEL_SHADER_RESOURCE）になったので、SRVを渡して窓に貼る！
-	ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-	ImGui::End();
+
+	if (isDebugWindow_) {
+		ImGui::Begin("Debug Camera Window");
+		ImVec2 size = ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
+		// 画像状態（PIXEL_SHADER_RESOURCE）になったので、SRVを渡して窓に貼る！
+		ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::End();
+	}
 
 #endif // USE_IMGUI
 #endif // DEBUG
+
+
+	//画面全体に表示
+	if (!isDebugWindow_) {
+
+		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		commandList->SetGraphicsRootSignature(pso_[PSOTypeObject3D].GetRootSignature());
+		commandList->SetPipelineState(pso_[PSOTypeObject3D].GetObjectPSO());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
+		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
+		commandList->IASetIndexBuffer(&screenIndexBufferView_);
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, screenMaterialResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, *mainSceneTexture_.GetSRVGPU());
+
+		//描画
+		commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
+	}
+
 
 	///===============ImGuiを描画===============
 
@@ -98,11 +132,11 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 }
 
 //カメラに描画
-void Renderer::Flush(FrameContext* cureentFrame, Camera* camera) {
+void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
-	//=======あとあとここにフラスタムカリング導入========
+	//=======あとあとここにカリング導入========
 
-	ID3D12GraphicsCommandList* commandList = cureentFrame->commandList.Get();
+	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	for (uint32_t i = 0; i < PSOTypeCount; i++) {
@@ -114,13 +148,13 @@ void Renderer::Flush(FrameContext* cureentFrame, Camera* camera) {
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {
 			if (modelItem.psoType == i) {
-				Draw(modelItem, *camera, commandList, cureentFrame->index);
+				Draw(modelItem, *camera, commandList, currentFrame->index);
 			}
 		}
 
 		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
 			if (spriteItem.psoType == i) {
-				Draw(spriteItem, *camera, commandList, cureentFrame->index);
+				Draw(spriteItem, *camera, commandList, currentFrame->index);
 			}
 		}
 	}
@@ -171,31 +205,29 @@ void Renderer::Submit(Model& model) {
 	model.MaterialUpdate();
 	RenderModelItem modelItem;
 	modelItem.psoType = psoType_;
-	modelItem.resouce = &model.resouce_;
+	modelItem.resource = &model.resource_;
 	modelItem.texture = &model.texture_;
 	modelItem.layerMask = model.layerMask_;
 	modelItem.world = MakeAffineMatrix(model.transform_);
-	modelItem.wvpBufferIndex = currentDrawIndex_;
-	currentDrawIndex_++;
 
 	renderModelQueue_.push_back(modelItem);
 }
 
 void Renderer::Draw(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = &wvpData_[frame][model.wvpBufferIndex];
+	TransformationMatrix* wvp = &wvpData_[frame][currentDrawIndex_];
 	wvp->world = model.world;
 	wvp->wvp = MatrixMath::Multiply(model.world, camera.GetViewProjection3DMatrix());
-
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frame]->GetGPUVirtualAddress() + model.wvpBufferIndex * sizeof(TransformationMatrix);
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frame]->GetGPUVirtualAddress() + currentDrawIndex_ * sizeof(TransformationMatrix);
+	currentDrawIndex_++;
 	static_assert(sizeof(TransformationMatrix) == 256);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
-	commandList->IASetVertexBuffers(0, 1, &model.resouce->vertexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resouce->materialResource_->GetGPUVirtualAddress());
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture->GetGPUHandle());
-	assert(UINT(model.resouce->modelData_.vertices.size()) != 0);
+	commandList->IASetVertexBuffers(0, 1, &model.resource->vertexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resource->materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture->handle);
+	assert(UINT(model.resource->modelData_.vertices.size()) != 0);
 	//描画
-	commandList->DrawInstanced(UINT(model.resouce->modelData_.vertices.size()), 1, 0, 0);
+	commandList->DrawInstanced(UINT(model.resource->modelData_.vertices.size()), 1, 0, 0);
 }
 
 
@@ -208,40 +240,102 @@ void Renderer::Submit(Sprite& sprite) {
 	sprite.UpdateGPUData();
 	RenderSpriteItem spriteItem;
 	spriteItem.psoType = psoType_;
-	spriteItem.resouce = &sprite.resouce_;
+	spriteItem.resource = &sprite.resource_;
 	spriteItem.texture = &sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
-	spriteItem.wvpBufferIndex = currentDrawIndex_;
-	currentDrawIndex_++;
 
 	renderSpriteQueue_.push_back(spriteItem);
 }
 
 
 void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = &wvpData_[frame][sprite.wvpBufferIndex];
+	TransformationMatrix* wvp = &wvpData_[frame][currentDrawIndex_];
 	wvp->world = sprite.world;
 	wvp->wvp = MatrixMath::Multiply(sprite.world, camera.GetViewProjection2DMatrix());
 
 	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frame]->GetGPUVirtualAddress();
-	cbvAddress += sprite.wvpBufferIndex * sizeof(TransformationMatrix);
+	cbvAddress += currentDrawIndex_ * sizeof(TransformationMatrix);
+	currentDrawIndex_++;
 	static_assert(sizeof(TransformationMatrix) == 256);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
-	commandList->IASetVertexBuffers(0, 1, &sprite.resouce->vertexBufferView_);
-	commandList->IASetIndexBuffer(&sprite.resouce->indexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, sprite.resouce->materialResource_->GetGPUVirtualAddress());
+	commandList->IASetVertexBuffers(0, 1, &sprite.resource->vertexBufferView_);
+	commandList->IASetIndexBuffer(&sprite.resource->indexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, sprite.resource->materialResource_->GetGPUVirtualAddress());
 
 	//textureが指定されていない場合エラー
-	if (!Validate(sprite.texture->GetGPUHandle().ptr != 0)) {
+	if (!Validate(sprite.texture->handle.ptr != 0)) {
 		return;
 	}
 
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, sprite.texture->GetGPUHandle());
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, sprite.texture->handle);
 
 	//描画
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
 }
 
+
+//ほぼスプライト
+void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
+
+	//---------スプライト用の頂点リソース---------
+	screenVertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 6);
+
+
+	//リソースの先頭をアドレスから使う
+	screenVertexBufferView_.BufferLocation = screenVertexResource_->GetGPUVirtualAddress();
+	//使用するリソースのサイズは頂点分のサイズ
+	screenVertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
+	//1頂点あたりのサイズ
+	screenVertexBufferView_.StrideInBytes = sizeof(VertexData);
+
+	screenVertexData_ = nullptr;
+	screenVertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&screenVertexData_));
+
+	//四角形
+	screenVertexData_[0].position = { 0.0f,  1.0f, 0.0f, 1.0f };
+	screenVertexData_[0].texcoord = { 0.0f,1.0f };
+	screenVertexData_[0].normal = { 0.0f,0.0f,-1.0f };
+	screenVertexData_[1].position = { 0.0f, 0.0f, 0.0f, 1.0f };
+	screenVertexData_[1].texcoord = { 0.0f,0.0f };
+	screenVertexData_[1].normal = { 0.0f,0.0f,-1.0f };
+	screenVertexData_[2].position = { 1.0f,  1.0f, 0.0f, 1.0f };
+	screenVertexData_[2].texcoord = { 1.0f,1.0f };
+	screenVertexData_[2].normal = { 0.0f,0.0f,-1.0f };
+	screenVertexData_[3].position = { 1.0f, 0.0f, 0.0f, 1.0f };
+	screenVertexData_[3].texcoord = { 1.0f,0.0f };
+	screenVertexData_[3].normal = { 0.0f,0.0f,-1.0f };
+
+	//---------indexリソース---------
+	screenIndexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
+
+	screenIndexBufferView_.BufferLocation = screenIndexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
+	screenIndexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
+	screenIndexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
+
+	screenIndexData_ = nullptr;
+	screenIndexResource_->Map(0, nullptr, reinterpret_cast<void**>(&screenIndexData_));
+	screenIndexData_[0] = 0; screenIndexData_[1] = 1; screenIndexData_[2] = 2;
+	screenIndexData_[3] = 1; screenIndexData_[4] = 3; screenIndexData_[5] = 2;
+
+
+	//---------マテリアル用のリソースを作る---------
+	screenMaterialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
+	//マテリアル用にデータを書き込む
+	screenMaterialData_ = nullptr;
+	//書きこむためのアドレス取得
+	screenMaterialResource_->Map(0, nullptr, reinterpret_cast<void**>(&screenMaterialData_));
+
+	//初期色は白
+	screenMaterialData_->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	screenMaterialData_->enableLighting = false;
+	screenMaterialData_->uvTransform = MatrixMath::MakeIdentity4x4();
+
+	screenWVPResource_ = graphicsDevice->CreateBufferResource(sizeof(TransformationMatrix));
+	screenWVPResource_->Map(0, nullptr, reinterpret_cast<void**>(&screenWVPData_));
+
+	screenWVPData_->world = Make2DAffineMatrix(Transform2D({ static_cast<float>(windowSize_.width),static_cast<float>(windowSize_.height) }, 0.0f, { 0.0f,0.0f }));
+	screenWVPData_->wvp = MatrixMath::Multiply(screenWVPData_->world, MakeOrthographicMatrix(0.0f, 0.0f, static_cast<float>(windowSize_.width), static_cast<float>(windowSize_.height), 0.0f, 1.0f));
+}

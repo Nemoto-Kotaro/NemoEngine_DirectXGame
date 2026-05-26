@@ -26,29 +26,27 @@ class Renderer {
 public:
 	struct RenderModelItem {
 		PSOType psoType;
-		ModelResouce* resouce;
+		ModelResource* resource;
 		Texture* texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
-		uint32_t wvpBufferIndex;//使用するwvpバッファの番号
 	};
 
 	struct RenderSpriteItem {
 		PSOType psoType;
-		SpriteResouce* resouce;
+		SpriteResource* resource;
 		Texture* texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
-		uint32_t wvpBufferIndex;//使用するwvpバッファの番号
 	};
 
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution, WindowSize clientSize);
 
 	void BeginFrame(ID3D12GraphicsCommandList* commandList);
-	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect);
+	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
 
 
 	void Flush(FrameContext* cureentFrame, Camera* camera);
@@ -60,8 +58,10 @@ public:
 	void Submit(Model& model);
 	void Submit(Sprite& sprite);
 
-private:
+	Texture GetWhite1x1Texture() { return whiteTexture_; };
 
+private:
+	bool isDebugWindow_ = false;
 
 	//========基盤関係========
 
@@ -86,7 +86,27 @@ private:
 
 	DirectionalLight* renderDirectionalLight_;
 
+	//デフォルトのテクスチャ
+	Texture whiteTexture_;
+
+
 private:
+	WindowSize windowSize_;
+	
+	//全画面時に書きこむ画像
+	D3D12_VERTEX_BUFFER_VIEW screenVertexBufferView_;
+	D3D12_INDEX_BUFFER_VIEW screenIndexBufferView_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenVertexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenIndexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenMaterialResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenWVPResource_;
+	VertexData* screenVertexData_ = nullptr;
+	Material* screenMaterialData_ = nullptr;
+	uint32_t* screenIndexData_ = nullptr;
+	TransformationMatrix* screenWVPData_ = nullptr;
+
+	void ScreenResource(GraphicsDevice* graphicsDevice);
+
 
 	//wvp定数バッファ
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数

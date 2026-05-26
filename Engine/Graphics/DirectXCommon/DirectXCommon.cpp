@@ -87,13 +87,6 @@ void DirectXCommon::BeginFrame() {
 
 	ID3D12DescriptorHeap* descriptorHeaps[] = { graphicsDevice_->GetSRVAllocator()->heap.Get() };
 	frame->commandList->SetDescriptorHeaps(1, descriptorHeaps);
-
-	frame->commandList->OMSetRenderTargets(1, &frame->rtvHandle, false, &dsvHandle_);
-	frame->commandList->ClearRenderTargetView(frame->rtvHandle, clearColor, 0, nullptr);
-	frame->commandList->ClearDepthStencilView(dsvHandle_, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-	frame->commandList->RSSetViewports(1, &viewport_);
-	frame->commandList->RSSetScissorRects(1, &scissorRect_);
-
 }
 
 

@@ -13,7 +13,7 @@ struct ModelData {
 	MaterialData material;
 };
 
-class ModelResouce {
+class ModelResource {
 	friend class Renderer;
 public:
 	ModelData modelData_;
@@ -23,7 +23,7 @@ public:
 	VertexData* vertexData_ = nullptr;
 	Material* materialData_ = nullptr;
 
-	void CreateModelResouce(const std::string& directoryPath, const std::string& filename);
+	void CreateModelResource(const std::string& directoryPath, const std::string& filename);
 };
 
 
@@ -39,6 +39,6 @@ public:
 	Texture texture_;
 private:
 	void MaterialUpdate();
-	ModelResouce resouce_;
+	ModelResource resource_;
 };
 

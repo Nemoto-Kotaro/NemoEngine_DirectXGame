@@ -20,14 +20,14 @@ ModelData LoadObjFile(const std::string& directoryPath, const std::string& filen
 
 //==========モデルデータ作成==========
 
-void  ModelResouce::CreateModelResouce(const std::string& directoryPath, const std::string& filename) {
+void  ModelResource::CreateModelResource(const std::string& directoryPath, const std::string& filename) {
 	//---------モデルのリソースを作る---------
 
 	modelData_ = LoadObjFile(directoryPath, filename);
 
-	GraphicsDevice* grahicsDevice = OriginalEngine::GetGraphicsDevice();
+	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
 
-	vertexResource_ = grahicsDevice->CreateBufferResource(sizeof(VertexData) * modelData_.vertices.size());
+	vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * modelData_.vertices.size());
 
 	assert(!modelData_.vertices.empty());
 
@@ -44,7 +44,7 @@ void  ModelResouce::CreateModelResouce(const std::string& directoryPath, const s
 
 
 	//---------マテリアル用のリソースを作る---------
-	materialResource_ = grahicsDevice->CreateBufferResource(sizeof(Material));
+	materialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
 	//書きこむためのアドレス取得
 	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
 	//デフォルトは白
@@ -55,15 +55,16 @@ void  ModelResouce::CreateModelResouce(const std::string& directoryPath, const s
 }
 
 Model::Model(const std::string& directoryPath, const std::string& filename) {
-	resouce_.CreateModelResouce(directoryPath, filename);
+	resource_.CreateModelResource(directoryPath, filename);
+	texture_ = OriginalEngine::GetWhite1x1Texture();
 }
 
 
 //==========マテリアル更新==========
 
 void Model::MaterialUpdate() {
-	resouce_.materialData_->color = color_;
-	resouce_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
+	resource_.materialData_->color = color_;
+	resource_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
 }
 
 //==========モデルデータを作成==========

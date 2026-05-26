@@ -4,10 +4,9 @@
 #include <cstdint>
 
 struct Texture {
-	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle() const { return handle; };
+	D3D12_GPU_DESCRIPTOR_HANDLE handle;
 private:
 	friend class TextureManager;
-	D3D12_GPU_DESCRIPTOR_HANDLE handle;
 };
 
 

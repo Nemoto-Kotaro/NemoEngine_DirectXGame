@@ -16,14 +16,10 @@ public:
 
 	void Initialize(int32_t width, int32_t height);
 	void Finalize();
-	void Update();
 
 	bool ProcessMessage();
 
 	HINSTANCE GetHInstance() const { return wc_.hInstance; };
 	HWND GetHWND() const { return hwnd_; };
-
-	int32_t GetWidth() const { return width_; };
-	int32_t GetHeight() const { return height_; };
 };
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <chrono>
 
-class Time {
+class TimeManager {
 public:
     void Initialize();
     void Update();

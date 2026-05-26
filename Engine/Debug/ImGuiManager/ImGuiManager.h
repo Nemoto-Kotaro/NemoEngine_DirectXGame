@@ -14,10 +14,10 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 class ImGuiManager {
 public:
-	void Initialize(HWND hwnd, ImGuiInitDesc ctx, WindowSize resolution);
+	void Initialize(HWND hwnd, ImGuiInitDesc ctx);
 	void Finalize();
 
-	void BeginFrame(WindowSize currentWindowSize);
+	void BeginFrame();
 
 private:
 	WindowSize resolution_;

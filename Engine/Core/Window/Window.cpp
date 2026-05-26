@@ -27,9 +27,6 @@ void Window::Initialize(int32_t width, int32_t height) {
 	//ウィンドウクラスを登録
 	RegisterClass(&wc_);
 
-	uint32_t screenWidth = GetSystemMetrics(SM_CXSCREEN);
-	uint32_t screenHeight = GetSystemMetrics(SM_CYSCREEN);
-
 	//ウィンドウサイズの構造体にクライアント領域を入れる
 	RECT wrc = { 0,0,width,height };
 	//クライアント領域をもとに実際のサイズにwrcを変更してもらう
@@ -83,17 +80,6 @@ bool Window::ProcessMessage() {
 
 	return true;
 }
-
-
-//==========サイズチェック==========
-
-void Window::Update() {
-	RECT clientRect;
-	GetClientRect(hwnd_, &clientRect); // 外枠を無視した純粋な中身のサイズ
-	width_ = clientRect.right - clientRect.left;
-	height_ = clientRect.bottom - clientRect.top;
-}
-
 
 
 //==========関数定義==========

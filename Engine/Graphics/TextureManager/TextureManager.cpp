@@ -34,7 +34,7 @@ void TextureManager::Initialize(GraphicsDevice* graphicsDevice,GraphicsCommandCo
 Texture TextureManager::Load(const std::string& filePath) {
 	Logger::Log(std::format("Texture::Load begin {}\n", filePath));
 
-	GraphicsDevice* garphicsDevice = OriginalEngine::GetGraphicsDevice();
+	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
 	Texture textureHandle;
 
 	if (lookup_.contains(filePath)) {
@@ -64,7 +64,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
 	//srvの生成
-	garphicsDevice->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
+	graphicsDevice->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
 
 	std::unique_ptr<TextureResource> texture = std::make_unique<TextureResource>();
 	texture->resource_ = textureResource;
@@ -93,6 +93,10 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	std::wstring filePathW = ConvertString(filePath);
 	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
 	assert(SUCCEEDED(hr));
+
+	if (image.GetMetadata().width <= 1 ||image.GetMetadata().height <= 1) {
+		return image; // mip作らない
+	}
 
 	//ミップマップの作成
 	DirectX::ScratchImage mipImages{};

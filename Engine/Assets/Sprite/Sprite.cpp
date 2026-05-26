@@ -3,11 +3,11 @@
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 
 
-SpriteResouce::SpriteResouce() {
-	GraphicsDevice* grahicsDevice = OriginalEngine::GetGraphicsDevice();
+SpriteResource::SpriteResource() {
+	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
 
 	//---------スプライト用の頂点リソース---------
-	vertexResource_ = grahicsDevice->CreateBufferResource(sizeof(VertexData) * 6);
+	vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 6);
 
 
 	//リソースの先頭をアドレスから使う
@@ -35,7 +35,7 @@ SpriteResouce::SpriteResouce() {
 	vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
 
 	//---------indexリソース---------
-	indexResource_ = grahicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
+	indexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
 
 	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
 	indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
@@ -48,7 +48,7 @@ SpriteResouce::SpriteResouce() {
 
 
 	//---------マテリアル用のリソースを作る---------
-	materialResource_ = grahicsDevice->CreateBufferResource(sizeof(Material));
+	materialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
 	//マテリアル用にデータを書き込む
 	materialData_ = nullptr;
 	//書きこむためのアドレス取得
@@ -60,8 +60,25 @@ SpriteResouce::SpriteResouce() {
 	materialData_->uvTransform = MatrixMath::MakeIdentity4x4();
 }
 
+Sprite::Sprite() {
+	texture_ = OriginalEngine::GetWhite1x1Texture();
+}
 
 void Sprite::UpdateGPUData() {
-	resouce_.materialData_->color = color_;
-	resouce_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
+	resource_.materialData_->color = color_;
+	resource_.materialData_->uvTransform = Make2DAffineMatrix(uvTransform_);
+}
+
+void Sprite::SetAnchorTopLeft() {
+	resource_.vertexData_[0].position = { 0.0f,  1.0f, 0.0f, 1.0f };
+	resource_.vertexData_[1].position = { 0.0f, 0.0f, 0.0f, 1.0f };
+	resource_.vertexData_[2].position = { 1.0f,  1.0f, 0.0f, 1.0f };
+	resource_.vertexData_[3].position = { 1.0f, 0.0f, 0.0f, 1.0f };
+}
+
+void Sprite::SetAnchorCenter() {
+	resource_.vertexData_[0].position = { -0.5f,  0.5f, 0.0f, 1.0f };
+	resource_.vertexData_[1].position = { -0.5f, -0.5f, 0.0f, 1.0f };
+	resource_.vertexData_[2].position = { 0.5f,  0.5f, 0.0f, 1.0f };
+	resource_.vertexData_[3].position = { 0.5f, -0.5f, 0.0f, 1.0f };
 }

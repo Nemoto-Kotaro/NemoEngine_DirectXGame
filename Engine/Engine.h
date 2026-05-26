@@ -9,7 +9,7 @@
 #include "Engine/Graphics/TextureManager/TextureManager.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "Time.h"
+#include "TimeManager.h"
 
 
 #ifdef USE_IMGUI
@@ -27,17 +27,17 @@ private:
 	WindowSize resolution_ = { 1280,720 };
 
 	//ウィンドウを最大化するか
-	bool isFullWindow = true;
+	bool isFullWindow = false;
 
 	//ウインドウ初期化時のサイズ、これ以上の解像度にすることはできない。
 	const int32_t clientWidth_ = isFullWindow ? GetSystemMetrics(SM_CXSCREEN) : 1920;
 	const int32_t clientHeight_ = isFullWindow ? GetSystemMetrics(SM_CYSCREEN) : 1080;
 
-	WindowSize currentWindowSize_ = { clientWidth_ ,clientHeight_ };
+	WindowSize windowSize_ = { clientWidth_ ,clientHeight_ };
 
 
 	Window window_;
-	Time time_;
+	TimeManager timeManager_;
 	GraphicsDevice graphicsDevice_;
 	DirectXCommon directXCommon_;
 	Renderer renderer_;
@@ -88,6 +88,7 @@ public:
 	static void SetPSOType(PSOType psoType);
 
 	static Texture TextureLoad(const std::string& filePath);
+	static Texture GetWhite1x1Texture();
 
 	static Input& GetInput() { return Get().input_; };
 

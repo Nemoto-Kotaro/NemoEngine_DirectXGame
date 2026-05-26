@@ -26,14 +26,14 @@ void OriginalEngine::InitializeImpl() {
 
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
+	timeManager_.Initialize();
 	textureManager_.Initialize(&graphicsDevice_, directXCommon_.GetUploadCommand());
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_, resolution_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_, resolution_,windowSize_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
-	time_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc(), resolution_);
+	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc());
 #endif // USE_IMGUI
 
 }
@@ -54,17 +54,14 @@ void OriginalEngine::FinalizeImpl() {
 }
 
 void OriginalEngine::BeginFrameImpl() {
-	window_.Update();
-	currentWindowSize_.width = window_.GetWidth();
-	currentWindowSize_.height = window_.GetHeight();
 	input_.Update();
-	time_.Update();
+	timeManager_.Update();
 
 	soundManager_.Update();
 	directXCommon_.BeginFrame();
 
 #ifdef USE_IMGUI
-	imGuiManager_.BeginFrame(currentWindowSize_);
+	imGuiManager_.BeginFrame();
 #endif // USE_IMGUI
 
 
@@ -74,14 +71,14 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 #ifdef USE_IMGUI
-	time_.ImGuiDebugDraw();
+	timeManager_.ImGuiDebugDraw();
 #endif // USE_IMGUI
 
 }
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Render(directXCommon_.GetcurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect());
+	renderer_.Render(directXCommon_.GetcurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(),directXCommon_.GetDSVHandle());
 
 
 	//これは最後にやる
@@ -108,6 +105,7 @@ Sound OriginalEngine::SoundLoad(const std::string& filename) { return Get().soun
 void OriginalEngine::SoundPlay(const Sound& sound) { Get().soundManager_.Play(sound); };
 
 Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().textureManager_.Load(filePath); };
+Texture OriginalEngine::GetWhite1x1Texture() { return Get().renderer_.GetWhite1x1Texture(); };
 
 void OriginalEngine::SetLight(DirectionalLight& light) { Get().renderer_.SetLight(light); };
 void OriginalEngine::Submit(Model& model) { Get().renderer_.Submit(model); };

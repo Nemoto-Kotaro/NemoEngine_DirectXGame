@@ -115,6 +115,7 @@ public:
 
 	D3D12_VIEWPORT* GetViewport() { return &viewport_; }
 	D3D12_RECT* GetScissorRect() { return &scissorRect_; }
+	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVHandle() { return &dsvHandle_; };
 
 	ImGuiInitDesc GetImGuiInitDesc() { return ImGuiInitDesc{ graphicsDevice_->GetDevice(),bufferCount_,graphicsDevice_->GetSRVAllocator() }; };
 

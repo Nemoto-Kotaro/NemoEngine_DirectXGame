@@ -1,7 +1,9 @@
 #include "ImGuiUtility.h"
+#ifdef USE_IMGUI
 
 
-ImVec2 ImGuiCrrentWindowSizeFromAspect(float aspect) {
+
+ImVec2 ImGuiCurrentWindowSizeFromAspect(float aspect) {
     ImVec2 avail = ImGui::GetContentRegionAvail();
     ImVec2 size;
 
@@ -19,3 +21,6 @@ ImVec2 ImGuiCrrentWindowSizeFromAspect(float aspect) {
 
     return size;
 }
+
+
+#endif // USE_IMGUI

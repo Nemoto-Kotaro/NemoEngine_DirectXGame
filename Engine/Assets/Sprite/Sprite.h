@@ -4,9 +4,9 @@
 #include "Engine/Math/Math.h"
 #include "Engine/Graphics/Camera/Camera.h"
 
-class SpriteResouce {
+class SpriteResource {
 public:
-	SpriteResouce();
+	SpriteResource();
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_;
 	D3D12_INDEX_BUFFER_VIEW indexBufferView_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
@@ -21,18 +21,24 @@ public:
 class Sprite {
 	friend class Renderer;
 public:
-	Sprite() = default;;
+	Sprite();
 
 	Vector4 color_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 	Transform2D uvTransform_ = { {1.0f,1.0f},0.0f,{0.0f,0.0f} };
 	Transform2D transform_ = { {1.0f,1.0f},0.0f,{0.0f,0.0f} };
 	Texture texture_;
 	uint32_t layerMask_ = RenderLayer::Layer_UI;
+
+	//左上原点に変更
+	void SetAnchorTopLeft();
+
+	//中央原点に変更
+	void SetAnchorCenter();
 private:
 
 	void UpdateGPUData();
 
-	SpriteResouce resouce_;
+	SpriteResource resource_;
 };
 
 
