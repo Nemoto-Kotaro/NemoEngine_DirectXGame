@@ -15,12 +15,6 @@
 #include "Engine/Graphics/Camera/Camera.h"
 
 
-enum PSOType : uint32_t {
-	PSOTypeObject3D,
-
-	//カウント用,用途外の使用禁止
-	PSOTypeCount
-};
 
 class Renderer {
 public:
@@ -66,7 +60,7 @@ private:
 	//========基盤関係========
 
 	TextureManager* textureManager_ = nullptr;
-	PipelineState pso_[PSOTypeCount];
+	PipelineStateManager psoManager_;
 	RenderTexture mainSceneTexture_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;

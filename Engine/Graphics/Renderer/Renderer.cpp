@@ -24,7 +24,7 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 
 
 	graphicsDevice_ = graphicsDevice;
-	pso_[PSOTypeObject3D].Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
+	psoManager_.Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
 	textureManager_ = textureManager;
 
 	//シーンテクスチャの生成
@@ -82,20 +82,13 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	mainSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
 
 
-
-	commandList->OMSetRenderTargets(1, &currentFrame->rtvHandle, false,dsvHandle);
-	commandList->ClearRenderTargetView(currentFrame->rtvHandle, clearColor, 0, nullptr);
-	commandList->ClearDepthStencilView(*dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-	commandList->RSSetViewports(1, viewport);
-	commandList->RSSetScissorRects(1, scissorRect);
-
 #ifdef _DEBUG
 #ifdef USE_IMGUI
 
 	if (isDebugWindow_) {
+		//ゲーム画面のように貼る
 		ImGui::Begin("Debug Camera Window");
 		ImVec2 size = ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
-		// 画像状態（PIXEL_SHADER_RESOURCE）になったので、SRVを渡して窓に貼る！
 		ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::End();
 	}
@@ -104,12 +97,22 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 #endif // DEBUG
 
 
+
+	//=============================
+	//↓ここからスワップチェインバッファ↓
+	//=============================
+
+	commandList->OMSetRenderTargets(1, &currentFrame->rtvHandle, false, dsvHandle);
+	commandList->ClearRenderTargetView(currentFrame->rtvHandle, clearColor, 0, nullptr);
+	commandList->ClearDepthStencilView(*dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	commandList->RSSetViewports(1, viewport);
+	commandList->RSSetScissorRects(1, scissorRect);
+
 	//画面全体に表示
 	if (!isDebugWindow_) {
-
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandList->SetGraphicsRootSignature(pso_[PSOTypeObject3D].GetRootSignature());
-		commandList->SetPipelineState(pso_[PSOTypeObject3D].GetObjectPSO());
+		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
+		commandList->SetPipelineState(psoManager_.GetPSO(PSOTypeObject3D));
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
@@ -131,6 +134,10 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 
 }
 
+
+
+
+
 //カメラに描画
 void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
@@ -142,8 +149,8 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	for (uint32_t i = 0; i < PSOTypeCount; i++) {
 		assert(i != PSOTypeCount);
 		//PSOをセット
-		commandList->SetGraphicsRootSignature(pso_[i].GetRootSignature());
-		commandList->SetPipelineState(pso_[i].GetObjectPSO());
+		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
+		commandList->SetPipelineState(psoManager_.GetPSO(PSOTypeObject3D));
 
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {

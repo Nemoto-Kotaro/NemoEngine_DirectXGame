@@ -8,30 +8,43 @@
 //イニシャライズ
 //==================================
 
-void PipelineState::Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx) {
-	Logger::Log("PipelineState::Initialize STRAT\n");
+
+
+void PipelineStateManager::Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx) {
+	Logger::Log("PipelineStateManager::Initialize STRAT\n");
 
 	device_ = device;
 	ctx_ = ctx;
 	BuildRootSignature();
-	BuildPSO();
+	InitializeAllPSOs();
 
-	Logger::Log("PipelineState::Initialize END\n");
+	Logger::Log("PipelineStateManager::Initialize END\n");
 }
 
 
-void PipelineState::Reset() {
-	rootSignature_.Reset();
-	graphicsPipelineState_.Reset();
-	vsBlob_.Reset();
-	psBlob_.Reset();
+
+void PipelineStateManager::Reset() {
+
 }
 
+
+//生み出すPSO
+void PipelineStateManager::InitializeAllPSOs() {
+	PSODesc desc;
+	//vsとpsだけ変更、あとは大体初期値
+	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	desc.psPath = L"Shaders/Object3d.PS.hlsl";
+	CreatePSO(PSOTypeObject3D,desc);
+
+
+}
+
+
 //==================================
-//初期化
+//ルートシグネイチャの生成
 //==================================
 
-void PipelineState::BuildRootSignature() {
+void PipelineStateManager::BuildRootSignature() {
 	//========RootSignature作成=========
 
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
@@ -99,7 +112,19 @@ void PipelineState::BuildRootSignature() {
 }
 
 
-void PipelineState::BuildPSO() {
+//==================================
+//PSOの生成
+//==================================
+
+
+void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
+
+	if (psoTable_.count(psoId) > 0) {
+		// すでに登録されている場合はログを出してアサートで停止
+		Logger::Log(std::format("[Error] PSO ID {} is already in use\n", static_cast<int>(psoId)));
+		assert(false && "PSO ID duplicated!");
+	}
+
 	//========PSOの設定=========
 
 	//InputLayout
@@ -120,36 +145,61 @@ void PipelineState::BuildPSO() {
 	inputLayoutDesc.pInputElementDescs = inputElementDescs;
 	inputLayoutDesc.NumElements = _countof(inputElementDescs);
 
+
+	//シェーダーをコンパイルする
+	Microsoft::WRL::ComPtr<IDxcBlob> vsBlob_ = CompileShader(psoDesc.vsPath, L"vs_6_0",
+		ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
+	assert(vsBlob_ != nullptr);
+
+	Microsoft::WRL::ComPtr<IDxcBlob> psBlob_ = CompileShader(psoDesc.psPath, L"ps_6_0",
+		ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
+
+	assert(psBlob_ != nullptr);
+
+
 	//BlendState
 	D3D12_BLEND_DESC blendDesc{};
 	//全ての色要素を書きこむ
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 
+	if (psoDesc.blendEnable) {
+		//ブレンド機能を有効にする
+		blendDesc.RenderTarget[0].BlendEnable = TRUE;
+
+		// 【カラー（RGB）の混ぜ方】byGemini説明
+		// 新しい色に「自分のアルファ値」を掛け算する
+		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
+		// 背景の色に「1.0 - 自分のアルファ値」を掛け算する
+		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
+		// 計算した2つの色を「足し算（ADD）」する
+		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
+
+		//アルファ値の混ぜ方設定
+		blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
+		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
+		blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
+	} else {
+		// blendEnable が false の時は、混ぜずに上書き（過去コードと同じ）
+		blendDesc.RenderTarget[0].BlendEnable = FALSE;
+	}
+
+
 	//RasterizerState
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
 	//裏面を表示しない
-	rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
+	rasterizerDesc.CullMode = psoDesc.cullMode;
 	//三角形の中を塗りつぶす
-	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
+	rasterizerDesc.FillMode = psoDesc.FillMode ? D3D12_FILL_MODE_SOLID :D3D12_FILL_MODE_WIREFRAME;
 
-	//シェーダーをコンパイルする
-	vsBlob_ = CompileShader(L"Object3D.VS.hlsl", L"vs_6_0",
-		ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
-	assert(vsBlob_ != nullptr);
-
-	psBlob_ = CompileShader(L"Object3D.PS.hlsl", L"ps_6_0",
-		ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
-
-	assert(psBlob_ != nullptr);
 
 	//DepthStencilStateの設定
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
 	//depthの機能を有効化する
-	depthStencilDesc.DepthEnable = true;
+	depthStencilDesc.DepthEnable = psoDesc.blendEnable;
 	//書き込みする
-	depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	depthStencilDesc.DepthWriteMask = psoDesc.depthWrite ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
 	//近ければ描画される
-	depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+	depthStencilDesc.DepthFunc = psoDesc.depthFunc;
 
 	//========PSOの生成=========
 
@@ -160,11 +210,12 @@ void PipelineState::BuildPSO() {
 	graphicPipelineStateDesc.PS = { psBlob_->GetBufferPointer(),psBlob_->GetBufferSize() };
 	graphicPipelineStateDesc.BlendState = blendDesc;
 	graphicPipelineStateDesc.RasterizerState = rasterizerDesc;
+
 	//書きこむRTVの情報
 	graphicPipelineStateDesc.NumRenderTargets = 1;
-	graphicPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	graphicPipelineStateDesc.RTVFormats[0] = psoDesc.rtvFormat;
 	//利用する形状のタイプ。三角形
-	graphicPipelineStateDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	graphicPipelineStateDesc.PrimitiveTopologyType = psoDesc.typologyType;
 	//色の打ち込み方の設定（気にしなくてもいい）
 	graphicPipelineStateDesc.SampleDesc.Count = 1;
 	graphicPipelineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
@@ -173,14 +224,19 @@ void PipelineState::BuildPSO() {
 	graphicPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
 	//実際に生成
-	HRESULT hr = device_->CreateGraphicsPipelineState(&graphicPipelineStateDesc, IID_PPV_ARGS(&graphicsPipelineState_));
+	Microsoft::WRL::ComPtr<ID3D12PipelineState> pso;
+	HRESULT hr = device_->CreateGraphicsPipelineState(&graphicPipelineStateDesc, IID_PPV_ARGS(&pso));
 	assert(SUCCEEDED(hr));
+	Logger::Log(std::format("Create PSO ID{} \n", static_cast<int>(psoId)));
+
+	psoTable_[psoId] = pso;
 }
 
 //==================================
 //コンパイルシェーダー
 //==================================
-Microsoft::WRL::ComPtr<IDxcBlob> PipelineState::CompileShader(const std::wstring& filePath, const wchar_t* profile,
+
+Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::wstring& filePath, const wchar_t* profile,
 	const Microsoft::WRL::ComPtr<IDxcUtils>& dxcUtils, const Microsoft::WRL::ComPtr<IDxcCompiler3>& dxcCompiler, const Microsoft::WRL::ComPtr<IDxcIncludeHandler>& includeHandler) {
 	//hlslファイルを読み込む
 

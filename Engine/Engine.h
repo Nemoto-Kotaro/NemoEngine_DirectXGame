@@ -29,7 +29,7 @@ private:
 	//ウィンドウを最大化するか
 	bool isFullWindow = false;
 
-	//ウインドウ初期化時のサイズ、これ以上の解像度にすることはできない。
+	//ウインドウ初期化時のサイズ
 	const int32_t clientWidth_ = isFullWindow ? GetSystemMetrics(SM_CXSCREEN) : 1920;
 	const int32_t clientHeight_ = isFullWindow ? GetSystemMetrics(SM_CYSCREEN) : 1080;
 
