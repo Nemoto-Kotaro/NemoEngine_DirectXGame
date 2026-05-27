@@ -289,3 +289,20 @@ Microsoft::WRL::ComPtr<ID3D12Resource> GraphicsDevice::CreateTextureResource(con
 void  GraphicsDevice::CreateShaderResourceView(ID3D12Resource* pResource, const D3D12_SHADER_RESOURCE_VIEW_DESC* srvDesc, D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU) {
 	device_->CreateShaderResourceView(pResource, srvDesc, textureSrvHandleCPU);
 }
+
+
+
+//ディスクリプターハンドルの取得CPU
+D3D12_CPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetCPUDescriptorHandle(uint32_t index) {
+	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = heap->GetCPUDescriptorHandleForHeapStart();
+	handleCPU.ptr += (descriptorSize * index);
+	return handleCPU;
+}
+
+//ディスクリプターハンドルの取得GPU
+D3D12_GPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetGPUDescriptorHandle(uint32_t index) {
+	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = heap->GetGPUDescriptorHandleForHeapStart();
+	handleGPU.ptr += (descriptorSize * index);
+	return handleGPU;
+}
+

@@ -115,17 +115,26 @@
     <Filter Include="Engine\Graphics\GraphicsDevice">
       <UniqueIdentifier>{4326e4bd-c0d7-4651-b4ac-a868d2a75859}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\TextureManager">
-      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Engine\Assets\Material">
-      <UniqueIdentifier>{f7a7597a-b427-4c91-9cc0-deb68f184e35}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Debug\ImGuiUtility">
       <UniqueIdentifier>{0c69c473-cc55-4593-82ac-c9e09d40a6c5}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Core\TimeManager">
       <UniqueIdentifier>{40c77cdf-e6b2-4a2f-924c-0657923c3855}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{d2ec120c-6d40-474e-9fa3-502ae6f971e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\AssetsManager">
+      <UniqueIdentifier>{fdeb89c5-22ca-43a1-8a5c-dbe3fce9c400}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\AssetsManager\TextureManager">
+      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\AssetsManager\MaterialManager">
+      <UniqueIdentifier>{0651bb5b-366c-46e1-b9ab-c09b075c4f06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\AssetsManager\MeshManager">
+      <UniqueIdentifier>{38aa4927-e24b-415c-91e0-ef917f008404}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -187,9 +196,6 @@
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
       <Filter>Engine\Graphics\Renderer</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\TextureManager\TextureManager.cpp">
-      <Filter>Engine\Graphics\TextureManager</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp">
       <Filter>Engine\Debug\ImGuiManager</Filter>
     </ClCompile>
@@ -232,10 +238,26 @@
     <ClCompile Include="Engine\Core\TimeManager\TimeManager.cpp">
       <Filter>Engine\Core\TimeManager</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp">
+      <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp">
+      <Filter>Engine\Graphics\AssetsManager\MeshManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp">
+      <Filter>Engine\Graphics\AssetsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp">
+      <Filter>Engine\Graphics\AssetsManager\TextureManager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Object3d.VS.hlsl" />
-    <FxCompile Include="Object3d.PS.hlsl" />
+    <FxCompile Include="Object3d.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Object3d.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
@@ -298,9 +320,6 @@
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h">
       <Filter>Engine\Graphics\Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\TextureManager\TextureManager.h">
-      <Filter>Engine\Graphics\TextureManager</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h">
       <Filter>Engine\Debug\ImGuiManager</Filter>
     </ClInclude>
@@ -349,6 +368,18 @@
     <ClInclude Include="Engine\Core\TimeManager\TimeManager.h">
       <Filter>Engine\Core\TimeManager</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h">
+      <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h">
+      <Filter>Engine\Graphics\AssetsManager\MeshManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.h">
+      <Filter>Engine\Graphics\AssetsManager\TextureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h">
+      <Filter>Engine\Graphics\AssetsManager</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">
@@ -356,7 +387,9 @@
     </Text>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Object3d.hlsli" />
     <None Include=".editorconfig" />
+    <None Include="Object3d.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

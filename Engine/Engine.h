@@ -6,10 +6,12 @@
 #include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Input/Input.h"
 #include "Engine/Audio/SoundManager/SoundManager.h"
-#include "Engine/Graphics/TextureManager/TextureManager.h"
+#include "Engine/Graphics/AssetsManager/AssetsManager.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Core/TimeManager/TimeManager.h"
+#include "Engine/Graphics/Camera/Camera.h"
+#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
 
 
 #ifdef USE_IMGUI
@@ -24,7 +26,7 @@ private:
 #endif // _DEBUG
 
 	//解像度
-	WindowSize resolution_ = { 1280,720 };
+	WindowSize resolution_ = { 1920,1080 };
 
 	//ウィンドウを最大化するか
 	bool isFullWindow = false;
@@ -41,7 +43,7 @@ private:
 	GraphicsDevice graphicsDevice_;
 	DirectXCommon directXCommon_;
 	Renderer renderer_;
-	TextureManager textureManager_;
+	AssetsManager assetsManager_;
 	Input input_;
 	SoundManager soundManager_;
 
@@ -65,6 +67,7 @@ public:
 
 
 	static Renderer* GetRenderer() { return &Get().renderer_; };
+	static AssetsManager* GetAssetsManger() { return &Get().assetsManager_; };
 	static GraphicsDevice* GetGraphicsDevice() { return &Get().graphicsDevice_; };
 	static uint32_t GetClientWidth() { return Get().resolution_.width; }
 	static uint32_t GetClientHeight() { return Get().resolution_.height; }

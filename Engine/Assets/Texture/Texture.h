@@ -5,21 +5,15 @@
 
 struct Texture {
 	D3D12_GPU_DESCRIPTOR_HANDLE handle;
-private:
-	friend class TextureManager;
 };
-
-
 
 class TextureResource {
 public:
 
 	ID3D12Resource* GetResource() const { return resource_.Get(); };
-	uint32_t GetSrvIndex() const { return srvIndex_; }
 
 private:
 	friend class TextureManager;
 	Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
-	uint32_t srvIndex_ = 0;
 };
 

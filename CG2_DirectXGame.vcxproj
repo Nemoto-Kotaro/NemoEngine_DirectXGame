@@ -23,6 +23,10 @@
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp" />
     <ClCompile Include="Engine\Engine.cpp" />
+    <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp" />
+    <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp" />
+    <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp" />
+    <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.cpp" />
@@ -30,7 +34,6 @@
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp" />
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp" />
-    <ClCompile Include="Engine\Graphics\TextureManager\TextureManager.cpp" />
     <ClCompile Include="Engine\Input\Input.cpp" />
     <ClCompile Include="Engine\Logger\Logger.cpp" />
     <ClCompile Include="Engine\Math\Math3D\Math3D.cpp" />
@@ -106,6 +109,10 @@
     <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h" />
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h" />
     <ClInclude Include="Engine\Engine.h" />
+    <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h" />
+    <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h" />
+    <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h" />
+    <ClInclude Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
     <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h" />
     <ClInclude Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.h" />
@@ -113,7 +120,6 @@
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h" />
-    <ClInclude Include="Engine\Graphics\TextureManager\TextureManager.h" />
     <ClInclude Include="Engine\Input\Input.h" />
     <ClInclude Include="Engine\Logger\Logger.h" />
     <ClInclude Include="Engine\Math\Math.h" />

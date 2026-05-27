@@ -1,15 +1,18 @@
 #include "RenderTexture.h"
 #include <cassert>
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
-void RenderTexture::Create(ID3D12Device* device, WindowSize size, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator, DescriptorAllocator* dsvAllocator) {
+
+
+void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice) {
 	width_ = size.width;
 	height_ = size.height;
 	format_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 
 	//TextureResource作成
 	CreateResource(device);
-	CreateViews(device,rtvAllocator,srvAllocator);
-	CreateDepthStencilView(device,dsvAllocator);
+	CreateViews(device, graphicsDevice->GetRTVAllocator(), graphicsDevice->GetSRVAllocator());
+	CreateDepthStencilView(device, graphicsDevice->GetDSVAllocator());
 	CreateViewport();
 }
 
@@ -70,20 +73,20 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 	//============RTVの作成==============
 	uint32_t rtvIndex = rtvAllocator->Allocate();
 
-	rtvCPUHandle_ = GetCPUDescriptorHandle(rtvAllocator,rtvIndex);
+	rtvCPUHandle_ = rtvAllocator->GetCPUDescriptorHandle(rtvIndex);
 
 	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 	rtvDesc.Format = format_;
 	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 
-	device->CreateRenderTargetView(resource_.Get(),&rtvDesc,rtvCPUHandle_);
+	device->CreateRenderTargetView(resource_.Get(), &rtvDesc, rtvCPUHandle_);
 
 	//============SRVの作成==============
 
 	uint32_t srvIndex = srvAllocator->Allocate();
 
-	srvGPUHandle_ = GetGPUDescriptorHandle(srvAllocator, srvIndex);
-	srvCPUHandle_ = GetCPUDescriptorHandle(srvAllocator, srvIndex);
+	srvGPUHandle_ = srvAllocator->GetGPUDescriptorHandle(srvIndex);
+	srvCPUHandle_ = srvAllocator->GetCPUDescriptorHandle(srvIndex);
 
 	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 	srvDesc.Format = format_;
@@ -91,7 +94,7 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	srvDesc.Texture2D.MipLevels = 1;
 
-	device->CreateShaderResourceView(resource_.Get(),&srvDesc, srvCPUHandle_);
+	device->CreateShaderResourceView(resource_.Get(), &srvDesc, srvCPUHandle_);
 }
 
 
@@ -103,7 +106,7 @@ void RenderTexture::CreateDepthStencilView(ID3D12Device* device, DescriptorAlloc
 	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
-	dsvCPUHandle_ = GetCPUDescriptorHandle(dsvAllocator, dsvAllocator->Allocate());
+	dsvCPUHandle_ = dsvAllocator->GetCPUDescriptorHandle(dsvAllocator->Allocate());
 	device->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvCPUHandle_);
 }
 
@@ -130,7 +133,7 @@ void RenderTexture::CreateViewport() {
 // 描画と読み取りの切り替え
 //==================================
 
-void RenderTexture::TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter,ID3D12GraphicsCommandList* commandList) {
+void RenderTexture::TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList) {
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = resource_.Get();

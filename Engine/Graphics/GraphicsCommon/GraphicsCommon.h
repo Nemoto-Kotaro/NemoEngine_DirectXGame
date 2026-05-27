@@ -41,21 +41,38 @@ struct MaterialData {
 };
 
 
+
+struct MeshResource {
+	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_;
+	D3D12_INDEX_BUFFER_VIEW indexBufferView_;
+	VertexData* vertexData_ = nullptr;
+	uint32_t* indexData_ = nullptr;
+};
+
+
 struct WindowSize {
 	int32_t width;
 	int32_t height;
 
 };
 
+enum RenderLayer : uint32_t {
+	Layer_None = 0,              //どこにも属さない（非表示）
+	Layer_Object = 1 << 0,      //<-通常の3Dオブジェクト / 背景など
+	Layer_UI = 1 << 1,           //2DのUIやテキスト
+	Layer_ImGuiWindow = 1 << 2,  //ImGuiのサブウィンドウ（レンダーテクスチャ用）使うんか？
+	Layer_Player = 1 << 3,       //プレイヤー（特殊な処理用）
+	Layer_Enemy = 1 << 4,        //敵（特殊な処理用）
+
+	Layer_All = 0xFFFFFFFF //ぜんぶ
+};
+
 struct ShaderCompilerContext {
 	IDxcUtils* dxcUtils = nullptr;
 	IDxcCompiler3* dxcCompiler = nullptr;
 	IDxcIncludeHandler* includeHandler = nullptr;
-};
-
-struct GraphicsCommandContext {
-	ID3D12GraphicsCommandList* commandList = nullptr;
-	ID3D12CommandAllocator* commandAllocator = nullptr;
 };
 
 struct FrameContext {
@@ -67,24 +84,4 @@ struct FrameContext {
 	uint64_t fenceValue = 0;
 };
 
-//簡易クラス
-struct DescriptorAllocator {
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
-	uint32_t descriptorSize = 0;
-	uint32_t currentIndex = 0;
-
-	uint32_t Allocate() {
-		return currentIndex++;
-	}
-};
-
-struct ImGuiInitDesc {
-	ID3D12Device* device;
-	uint32_t bufferCount;
-	DescriptorAllocator* srvAllocator;
-};
-
-//ディスクリプターハンドルの取得関数CPUとGPU
-D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(DescriptorAllocator* descriptorAllocator, uint32_t index);
-D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(DescriptorAllocator* descriptorAllocator, uint32_t index);
 

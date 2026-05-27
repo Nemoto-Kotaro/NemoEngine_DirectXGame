@@ -5,13 +5,18 @@
 #include <unordered_map>
 
 #include "Engine/Assets/Texture/Texture.h"
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
-#include "externals/DirectXTex/DirectXTex.h"
-#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
+class DescriptorAllocator;
+class GraphicsDevice;
+class DirectXCommon;
+struct ID3D12GraphicsCommandList;
+struct ID3D12CommandAllocator;
+namespace DirectX {
+	class ScratchImage;
+}
 
 class TextureManager {
 public:
-	void Initialize(GraphicsDevice* graphicsDevice, GraphicsCommandContext ctx);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
 
 	Texture Load(const std::string& filePath);
 
@@ -21,7 +26,9 @@ private:
 
 	DescriptorAllocator* srvDescriptorAllocator_ = nullptr;
 	GraphicsDevice* graphicsDevice_ = nullptr;
-	GraphicsCommandContext ctx_;
+
+	ID3D12GraphicsCommandList* commandList_ = nullptr;
+	ID3D12CommandAllocator* commandAllocator_ = nullptr;
 
 	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
 	std::vector<std::unique_ptr<TextureResource>> textures_;

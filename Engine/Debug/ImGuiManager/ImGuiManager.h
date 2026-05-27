@@ -8,13 +8,15 @@
 #include "externals/imgui/imgui_impl_win32.h"
 #include "externals/imgui/imgui_impl_dx12.h"
 
+class GraphicsDevice;
+
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 
 
 class ImGuiManager {
 public:
-	void Initialize(HWND hwnd, ImGuiInitDesc ctx);
+	void Initialize(HWND hwnd,GraphicsDevice* graphicsDevice,uint32_t bufferCount);
 	void Finalize();
 
 	void BeginFrame();

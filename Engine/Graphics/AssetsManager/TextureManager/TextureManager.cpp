@@ -8,6 +8,7 @@
 #include "Engine/Logger/Logger.h"
 #include "Engine/Engine.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
 
 //==========プロトタイプ宣言==========
@@ -22,11 +23,12 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(GraphicsDevice* graphicsDevice,GraphicsCommandContext uploadCtx) {
+void TextureManager::Initialize(GraphicsDevice* graphicsDevice,DirectXCommon* directXCommon) {
 	Logger::Log("TextureManager::Initialize START\n");
 	graphicsDevice_ = graphicsDevice;
 	srvDescriptorAllocator_ = graphicsDevice->GetSRVAllocator();
-	ctx_ = uploadCtx;
+	commandList_ = directXCommon->GetUploadCommandList();
+	commandAllocator_ = directXCommon->GetUploadCommandAllocator();
 	Logger::Log("TextureManager::Initialize END\n");
 }
 
@@ -34,7 +36,6 @@ void TextureManager::Initialize(GraphicsDevice* graphicsDevice,GraphicsCommandCo
 Texture TextureManager::Load(const std::string& filePath) {
 	Logger::Log(std::format("Texture::Load begin {}\n", filePath));
 
-	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
 	Texture textureHandle;
 
 	if (lookup_.contains(filePath)) {
@@ -61,14 +62,13 @@ Texture TextureManager::Load(const std::string& filePath) {
 	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
 
 	//SRVを作成するディスクリプタヒープの場所を決める
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorAllocator_, srvIndex);
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle( srvIndex);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = srvDescriptorAllocator_->GetGPUDescriptorHandle( srvIndex);
 	//srvの生成
-	graphicsDevice->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
+	graphicsDevice_->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
 
 	std::unique_ptr<TextureResource> texture = std::make_unique<TextureResource>();
 	texture->resource_ = textureResource;
-	texture->srvIndex_ = srvIndex;
 
 
 	textures_.push_back(std::move(texture));
@@ -112,16 +112,16 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages){
 	Logger::Log(std::format("Texture::Upload begin size={}\n",mipImages.GetMetadata().width));
 
-	HRESULT hr = ctx_.commandAllocator->Reset();
+	HRESULT hr = commandAllocator_->Reset();
 	assert(SUCCEEDED(hr));
-	hr = ctx_.commandList->Reset(ctx_.commandAllocator, nullptr);
+	hr = commandList_->Reset(commandAllocator_, nullptr);
 	assert(SUCCEEDED(hr));
 
 	std::vector<D3D12_SUBRESOURCE_DATA> subResources;
 	DirectX::PrepareUpload(graphicsDevice_->GetDevice(), mipImages.GetImages(), mipImages.GetImageCount(), mipImages.GetMetadata(), subResources);
 	uint64_t intermediateSize = GetRequiredIntermediateSize(texture.Get(), 0, UINT(subResources.size()));
 	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = graphicsDevice_->CreateBufferResource(intermediateSize);
-	UpdateSubresources(ctx_.commandList, texture.Get(), intermediateResource.Get(), 0, 0, UINT(subResources.size()), subResources.data());
+	UpdateSubresources(commandList_, texture.Get(), intermediateResource.Get(), 0, 0, UINT(subResources.size()), subResources.data());
 
 	//Textureへの転送後は利用できるようにStateはCOPY_DESTからGENERIC_READに変更する
 	D3D12_RESOURCE_BARRIER barrier{};
@@ -131,13 +131,13 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const M
 	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_GENERIC_READ;
-	ctx_.commandList->ResourceBarrier(1, &barrier);
+	commandList_->ResourceBarrier(1, &barrier);
 
 	//closeしてキック
-	ctx_.commandList->Close();
+	commandList_->Close();
 
 
-	ID3D12CommandList* commandLists[] = { ctx_.commandList };
+	ID3D12CommandList* commandLists[] = { commandList_ };
 	graphicsDevice_->Submit(*commandLists);
 	graphicsDevice_->Flush();
 

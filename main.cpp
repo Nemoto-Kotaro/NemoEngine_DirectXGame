@@ -17,7 +17,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//カメラ
 	camera.SetPerspective(0.78f, static_cast<float>(kClientWidth) / static_cast<float>(kClientHeight), 0.1f, 100.0f);
-	camera.SetOrthographic(0.0f, 0.0f, static_cast<float>(kClientWidth), static_cast<float>(kClientHeight), 0.0f, 100.0f);
+	//UIは1280*720で固定
+	camera.SetOrthographic(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
 	camera.transform_ = Transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 
 
@@ -114,7 +115,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///========↓描画処理ここから↓=========
 		///
 
-		OriginalEngine::SetPSOType(PSOTypeObject3D);
+		OriginalEngine::SetPSOType(PSOType::Object3D);
 		OriginalEngine::SetCamera(camera);
 		OriginalEngine::SetLight(directionalLight);
 

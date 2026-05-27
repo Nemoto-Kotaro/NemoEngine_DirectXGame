@@ -5,6 +5,14 @@
 
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 #include "Engine/Math/Math.h"
+#include "Engine/Assets/Model/Model.h"
+#include "Engine/Assets/Sprite/Sprite.h"
+#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+
+#include "Engine/Graphics/AssetsManager/AssetsManager.h"
+#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
+#include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Logger/Logger.h"
 
 #ifdef USE_IMGUI
@@ -16,7 +24,7 @@
 //初期化
 //=================================
 
-void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution, WindowSize windowSize) {
+void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, WindowSize resolution, WindowSize windowSize) {
 	Logger::Log("Renderer::Initialize START\n");
 #ifdef _DEBUG
 	isDebugWindow_ = true;
@@ -25,10 +33,10 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 
 	graphicsDevice_ = graphicsDevice;
 	psoManager_.Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
-	textureManager_ = textureManager;
+	assetsManager_ = assetsManager;
 
 	//シーンテクスチャの生成
-	mainSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice->GetRTVAllocator(), graphicsDevice->GetSRVAllocator(), graphicsDevice->GetDSVAllocator());
+	mainSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice);
 
 	//WVP用のリソースをつくる
 	for (uint32_t i = 0; i < kFrameCount; i++) {
@@ -40,7 +48,7 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	windowSize_ = windowSize;
 
 	//デフォルトテクスチャ
-	whiteTexture_ = textureManager->Load("resources/white1x1.png");
+	whiteTexture_ = assetsManager_->GetTextureManager()->Load("resources/white1x1.png");
 	ScreenResource(graphicsDevice_);
 
 	Logger::Log("Renderer::Initialize END\n");
@@ -112,7 +120,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	if (!isDebugWindow_) {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-		commandList->SetPipelineState(psoManager_.GetPSO(PSOTypeObject3D));
+		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
@@ -146,21 +154,22 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	for (uint32_t i = 0; i < PSOTypeCount; i++) {
-		assert(i != PSOTypeCount);
+	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
+		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-		commandList->SetPipelineState(psoManager_.GetPSO(PSOTypeObject3D));
+		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {
-			if (modelItem.psoType == i) {
+			if (static_cast<uint32_t>(modelItem.psoType) == i) {
 				Draw(modelItem, *camera, commandList, currentFrame->index);
 			}
 		}
 
 		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
-			if (spriteItem.psoType == i) {
+			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
 				Draw(spriteItem, *camera, commandList, currentFrame->index);
 			}
 		}
@@ -228,7 +237,6 @@ void Renderer::Draw(const RenderModelItem& model, const Camera& camera, ID3D12Gr
 	currentDrawIndex_++;
 	static_assert(sizeof(TransformationMatrix) == 256);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 	commandList->IASetVertexBuffers(0, 1, &model.resource->vertexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resource->materialResource_->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture->handle);
@@ -247,7 +255,7 @@ void Renderer::Submit(Sprite& sprite) {
 	sprite.UpdateGPUData();
 	RenderSpriteItem spriteItem;
 	spriteItem.psoType = psoType_;
-	spriteItem.resource = &sprite.resource_;
+	spriteItem.resource = sprite.GetSpriteResource();
 	spriteItem.texture = &sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
@@ -266,10 +274,9 @@ void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12
 	currentDrawIndex_++;
 	static_assert(sizeof(TransformationMatrix) == 256);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
-	commandList->IASetVertexBuffers(0, 1, &sprite.resource->vertexBufferView_);
-	commandList->IASetIndexBuffer(&sprite.resource->indexBufferView_);
+	commandList->IASetVertexBuffers(0, 1, &sprite.resource->meshResource_->vertexBufferView_);
+	commandList->IASetIndexBuffer(&sprite.resource->meshResource_->indexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, sprite.resource->materialResource_->GetGPUVirtualAddress());
 
 	//textureが指定されていない場合エラー
@@ -284,12 +291,22 @@ void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12
 }
 
 
-//ほぼスプライト
+//=================================
+//プリミティブ
+//=================================
+
+
+
+
+
+
+//=================================
+//メインの画面用
+//=================================
 void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
 
 	//---------スプライト用の頂点リソース---------
 	screenVertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 6);
-
 
 	//リソースの先頭をアドレスから使う
 	screenVertexBufferView_.BufferLocation = screenVertexResource_->GetGPUVirtualAddress();
@@ -346,3 +363,5 @@ void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
 	screenWVPData_->world = Make2DAffineMatrix(Transform2D({ static_cast<float>(windowSize_.width),static_cast<float>(windowSize_.height) }, 0.0f, { 0.0f,0.0f }));
 	screenWVPData_->wvp = MatrixMath::Multiply(screenWVPData_->world, MakeOrthographicMatrix(0.0f, 0.0f, static_cast<float>(windowSize_.width), static_cast<float>(windowSize_.height), 0.0f, 1.0f));
 }
+
+

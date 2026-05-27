@@ -3,6 +3,7 @@
 
 #include "externals/DirectXTex/d3dx12.h"
 #include "externals/DirectXTex/DirectXTex.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
 #include <dxcapi.h>
 #pragma comment(lib, "d3d12.lib")
@@ -28,7 +29,7 @@ void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height, Graphic
 
 	InitializeCommand();
 	InitializeSwapChain();
-	InitializeFrameContex();
+	InitializeFrameContext();
 	InitializeDepthStencilResource();
 	InitializeDXC();
 	InitializeViewport();
@@ -163,7 +164,7 @@ void DirectXCommon::InitializeSwapChain() {
 
 }
 
-void DirectXCommon::InitializeFrameContex() {
+void DirectXCommon::InitializeFrameContext() {
 
 	HRESULT hr;
 	for (uint32_t i = 0; i < 2; i++) {
@@ -180,7 +181,7 @@ void DirectXCommon::InitializeFrameContex() {
 		rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;//出力結果をSRGBに変換して書きこむ
 		rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;//2dテクスチャとして書きこむ
 		uint32_t index = graphicsDevice_->GetRTVAllocator()->Allocate();
-		frames_[i].rtvHandle = GetCPUDescriptorHandle(graphicsDevice_->GetRTVAllocator(), index);
+		frames_[i].rtvHandle = graphicsDevice_->GetRTVAllocator()->GetCPUDescriptorHandle( index);
 
 		Logger::Log(std::format("RTV Index {}\n", index));
 
@@ -202,7 +203,7 @@ void DirectXCommon::InitializeDepthStencilResource() {
 	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
-	dsvHandle_ = GetCPUDescriptorHandle(graphicsDevice_->GetDSVAllocator(), graphicsDevice_->GetDSVAllocator()->Allocate());
+	dsvHandle_ = graphicsDevice_->GetDSVAllocator()->GetCPUDescriptorHandle(graphicsDevice_->GetDSVAllocator()->Allocate());
 	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
 
 }

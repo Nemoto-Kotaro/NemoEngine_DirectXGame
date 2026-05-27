@@ -1,21 +1,22 @@
 #ifdef USE_IMGUI
 #include "ImGuiManager.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "externals/imgui/imgui_internal.h"
 #include "Engine/Logger/Logger.h"
 
 
-void ImGuiManager::Initialize(HWND hwnd, ImGuiInitDesc ctx) {
+void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_t bufferCount) {
 	Logger::Log("ImGuiManager::Initialize START\n");
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGui::StyleColorsDark();
 	ImGui_ImplWin32_Init(hwnd);
-	uint32_t srvIndex = ctx.srvAllocator->Allocate();
-	ImGui_ImplDX12_Init(ctx.device, ctx.bufferCount, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, ctx.srvAllocator->heap.Get(),
-		GetCPUDescriptorHandle(ctx.srvAllocator, srvIndex),
-		GetGPUDescriptorHandle(ctx.srvAllocator, srvIndex));
+	uint32_t srvIndex = graphicsDevice->GetSRVAllocator()->Allocate();
+	ImGui_ImplDX12_Init(graphicsDevice->GetDevice(), bufferCount, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, graphicsDevice->GetSRVAllocator()->heap.Get(),
+		graphicsDevice->GetSRVAllocator()->GetCPUDescriptorHandle(srvIndex),
+		graphicsDevice->GetSRVAllocator()->GetGPUDescriptorHandle(srvIndex));
 	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->Build();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;

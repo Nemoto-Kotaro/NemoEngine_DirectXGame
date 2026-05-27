@@ -2,24 +2,17 @@
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Math/Math.h"
-#include "Engine/Graphics/Camera/Camera.h"
 
 class SpriteResource {
 public:
 	SpriteResource();
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_;
-	D3D12_INDEX_BUFFER_VIEW indexBufferView_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
+	MeshResource* meshResource_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> materialResource_;
-	VertexData* vertexData_ = nullptr;
 	Material* materialData_ = nullptr;
-	uint32_t* indexData_ = nullptr;
 
 };
 
 class Sprite {
-	friend class Renderer;
 public:
 	Sprite();
 
@@ -29,14 +22,11 @@ public:
 	Texture texture_;
 	uint32_t layerMask_ = RenderLayer::Layer_UI;
 
-	//左上原点に変更
-	void SetAnchorTopLeft();
+	void UpdateGPUData();
+	SpriteResource* GetSpriteResource() { return &resource_; };
 
-	//中央原点に変更
-	void SetAnchorCenter();
 private:
 
-	void UpdateGPUData();
 
 	SpriteResource resource_;
 };

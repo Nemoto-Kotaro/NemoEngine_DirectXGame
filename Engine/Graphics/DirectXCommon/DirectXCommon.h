@@ -6,9 +6,9 @@
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 
+class GraphicsDevice;
 
 class DirectXCommon {
 public:
@@ -24,7 +24,7 @@ public:
 
 
 	ID3D12GraphicsCommandList* GetFrameCommandList() const { return frames_[frameIndex_].commandList.Get(); }
-	FrameContext* GetcurrentFrame() { return &frames_[frameIndex_]; }
+	FrameContext* GetCurrentFrame() { return &frames_[frameIndex_]; }
 
 
 private:
@@ -41,7 +41,7 @@ private:
 	void InitializeSwapChain();
 
 
-	void InitializeFrameContex();
+	void InitializeFrameContext();
 
 	void InitializeDepthStencilResource();
 
@@ -110,13 +110,12 @@ public:
 	//ゲッター
 	IDXGISwapChain4* GetSwapChain()const { return swapChain_.Get(); };
 	ShaderCompilerContext GetShaderCompilerContext() const { return ShaderCompilerContext{ dxcUtils_.Get(),dxcCompiler_.Get(),includeHandler_.Get() }; };
-	GraphicsCommandContext GetUploadCommand() { return GraphicsCommandContext(uploadCommandList_.Get(), uploadCommandAllocator_.Get()); };
-
+	ID3D12GraphicsCommandList* GetUploadCommandList() { return uploadCommandList_.Get(); };
+	ID3D12CommandAllocator* GetUploadCommandAllocator() { return  uploadCommandAllocator_.Get(); };
+	uint32_t GetBufferCount() const { return bufferCount_; };
 
 	D3D12_VIEWPORT* GetViewport() { return &viewport_; }
 	D3D12_RECT* GetScissorRect() { return &scissorRect_; }
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVHandle() { return &dsvHandle_; };
-
-	ImGuiInitDesc GetImGuiInitDesc() { return ImGuiInitDesc{ graphicsDevice_->GetDevice(),bufferCount_,graphicsDevice_->GetSRVAllocator() }; };
 
 };

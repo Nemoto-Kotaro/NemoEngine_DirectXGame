@@ -8,6 +8,25 @@
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 #include "externals/DirectXTex/DirectXTex.h"
 
+//簡易クラス
+//ファイル分けするほどでもないしこのクラスの要素なのでここ
+class DescriptorAllocator {
+public:
+	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
+	uint32_t descriptorSize = 0;
+	uint32_t currentIndex = 0;
+
+	uint32_t Allocate() {
+		return currentIndex++;
+	}
+
+
+	//ディスクリプターハンドルの取得関数CPUとGPU
+	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(uint32_t index);
+	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(uint32_t index);
+};
+
+
 class GraphicsDevice {
 public:
 	void Initialize();

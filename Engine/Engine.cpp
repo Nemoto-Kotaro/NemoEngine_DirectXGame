@@ -27,13 +27,13 @@ void OriginalEngine::InitializeImpl() {
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
 	timeManager_.Initialize();
-	textureManager_.Initialize(&graphicsDevice_, directXCommon_.GetUploadCommand());
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &textureManager_, resolution_,windowSize_);
+	assetsManager_.Initialize(&graphicsDevice_, &directXCommon_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, resolution_,windowSize_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), directXCommon_.GetImGuiInitDesc());
+	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_,directXCommon_.GetBufferCount());
 #endif // USE_IMGUI
 
 }
@@ -78,7 +78,7 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 void OriginalEngine::EndFrameImpl() {
-	renderer_.Render(directXCommon_.GetcurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(),directXCommon_.GetDSVHandle());
+	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(),directXCommon_.GetDSVHandle());
 
 
 	//これは最後にやる
@@ -104,7 +104,7 @@ bool OriginalEngine::ProcessMessage() { return Get().ProcessMessageImpl(); };
 Sound OriginalEngine::SoundLoad(const std::string& filename) { return Get().soundManager_.Load(filename); };
 void OriginalEngine::SoundPlay(const Sound& sound) { Get().soundManager_.Play(sound); };
 
-Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().textureManager_.Load(filePath); };
+Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().assetsManager_.GetTextureManager()->Load(filePath); };
 Texture OriginalEngine::GetWhite1x1Texture() { return Get().renderer_.GetWhite1x1Texture(); };
 
 void OriginalEngine::SetLight(DirectionalLight& light) { Get().renderer_.SetLight(light); };

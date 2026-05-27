@@ -5,7 +5,6 @@
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Math/Math.h"
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
-#include "Engine/Graphics/Camera/Camera.h"
 
 //モデルデータ
 struct ModelData {
@@ -14,7 +13,6 @@ struct ModelData {
 };
 
 class ModelResource {
-	friend class Renderer;
 public:
 	ModelData modelData_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
@@ -37,8 +35,10 @@ public:
 
 	RenderLayer layerMask_ = RenderLayer::Layer_Object;
 	Texture texture_;
-private:
+
+
 	void MaterialUpdate();
+private:
 	ModelResource resource_;
 };
 

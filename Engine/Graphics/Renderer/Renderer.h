@@ -3,16 +3,18 @@
 #include <vector>
 #include "externals/DirectXTex/DirectXTex.h"
 
-#include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
-#include "Engine/Assets/Model/Model.h"
-#include "Engine/Assets/Sprite/Sprite.h"
-#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
-
-#include "Engine/Graphics/TextureManager/TextureManager.h"
-#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
-#include "Engine/Graphics/Camera/Camera.h"
+#include "Engine/Assets/Texture/Texture.h"
+class DirectXCommon;
+class GraphicsDevice;
+class AssetsManager;
+class Model;
+class ModelResource;
+class Sprite;
+class SpriteResource;
+class DirectionalLight;
+class Camera;
 
 
 
@@ -34,10 +36,13 @@ public:
 		Matrix4x4 world;
 	};
 
+	//レンダーキュー
+	std::vector<RenderModelItem> renderModelQueue_;
+	std::vector<RenderSpriteItem> renderSpriteQueue_;
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, TextureManager* textureManager, WindowSize resolution, WindowSize clientSize);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, WindowSize resolution, WindowSize clientSize);
 
 	void BeginFrame(ID3D12GraphicsCommandList* commandList);
 	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
@@ -59,11 +64,11 @@ private:
 
 	//========基盤関係========
 
-	TextureManager* textureManager_ = nullptr;
 	PipelineStateManager psoManager_;
 	RenderTexture mainSceneTexture_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
+	AssetsManager* assetsManager_ = nullptr;
 
 private:
 	//========Draw関係========
@@ -71,11 +76,8 @@ private:
 	void Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void DrawFullscreenQuad(ID3D12GraphicsCommandList* cmd, D3D12_GPU_DESCRIPTOR_HANDLE textureSRV);
 
-	PSOType psoType_ = PSOTypeObject3D;
+	PSOType psoType_ = PSOType::Object3D;
 
-	//レンダーキュー
-	std::vector<RenderModelItem> renderModelQueue_;
-	std::vector<RenderSpriteItem> renderSpriteQueue_;
 	std::vector<Camera*> activeCameras_;
 
 	DirectionalLight* renderDirectionalLight_;

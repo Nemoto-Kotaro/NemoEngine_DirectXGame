@@ -1,7 +1,8 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
-
+class GraphicsDevice;
+class DescriptorAllocator;
 
 #include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
 
@@ -9,7 +10,7 @@ class RenderTexture {
 
 public:
 
-	void Create(ID3D12Device* device, WindowSize size, DescriptorAllocator* rtvAllocator, DescriptorAllocator* srvAllocator,DescriptorAllocator* dsvAllocator);
+	void Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice);
 	void Release();
 
 

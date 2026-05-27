@@ -14,11 +14,11 @@ enum RootSlot : uint32_t {
 };
 
 //長期的には破綻するかもだが、一旦enumで管理
-enum PSOType : uint32_t {
-	PSOTypeObject3D,
+enum class PSOType : uint32_t {
+	Object3D,
 
 	//カウント用,用途外の使用禁止
-	PSOTypeCount
+	Count
 };
 
 struct PSODesc {
@@ -28,7 +28,8 @@ struct PSODesc {
 	//ここから下は初期値あり
 	D3D12_CULL_MODE cullMode = D3D12_CULL_MODE_BACK;//背面カリングの設定,BACkで裏面非表示、NONEで両表示
 	bool FillMode = true;//塗りつぶすか、基本塗りつぶす
-	bool blendEnable = false;//半透明ブレンドの有無。不透明ならfalse,透明ならtrue
+	bool blendEnable = false;// ブレンド処理を有効化するか。trueでアルファブレンド等を行う
+	bool depthEnable = true;//Depthをオンにするか。
 	bool depthWrite = true;//深度バッファへの書き込み許可、不透明ならtrue,透明ならfalse
 	D3D12_COMPARISON_FUNC depthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;//深度テストをするか,2dや背景になど
 	D3D12_PRIMITIVE_TOPOLOGY_TYPE typologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;//描画の形。
@@ -60,7 +61,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_;
 
 	//PSOを全てここに保存
-	std::unordered_map<uint32_t, Microsoft::WRL::ComPtr<ID3D12PipelineState>> psoTable_;
+	std::unordered_map<PSOType, Microsoft::WRL::ComPtr<ID3D12PipelineState>> psoTable_;
 
 
 	ID3D12Device* device_ = nullptr;

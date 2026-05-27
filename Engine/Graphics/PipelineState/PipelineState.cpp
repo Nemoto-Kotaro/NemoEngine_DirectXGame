@@ -34,7 +34,7 @@ void PipelineStateManager::InitializeAllPSOs() {
 	//vsとpsだけ変更、あとは大体初期値
 	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
 	desc.psPath = L"Shaders/Object3d.PS.hlsl";
-	CreatePSO(PSOTypeObject3D,desc);
+	CreatePSO(PSOType::Object3D,desc);
 
 
 }
@@ -195,7 +195,7 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
 	//DepthStencilStateの設定
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
 	//depthの機能を有効化する
-	depthStencilDesc.DepthEnable = psoDesc.blendEnable;
+	depthStencilDesc.DepthEnable = psoDesc.depthEnable;
 	//書き込みする
 	depthStencilDesc.DepthWriteMask = psoDesc.depthWrite ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
 	//近ければ描画される
