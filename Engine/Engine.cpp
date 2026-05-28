@@ -3,8 +3,10 @@
 #include <cassert>
 
 
-void OriginalEngine::InitializeImpl() {
+void OriginalEngine::InitializeImpl(WindowSize resolution) {
 	SetUnhandledExceptionFilter(ExportDump);
+	resolution_ = resolution;
+
 	//COMの初期化
 	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
 	assert(SUCCEEDED(hr));
@@ -28,12 +30,12 @@ void OriginalEngine::InitializeImpl() {
 	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
 	timeManager_.Initialize();
 	assetsManager_.Initialize(&graphicsDevice_, &directXCommon_);
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, resolution_,windowSize_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, resolution_, windowSize_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_,directXCommon_.GetBufferCount());
+	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_, directXCommon_.GetBufferCount());
 #endif // USE_IMGUI
 
 }
@@ -79,7 +81,7 @@ void OriginalEngine::BeginFrameImpl() {
 
 void OriginalEngine::EndFrameImpl() {
 	input_.EndFrame();
-	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(),directXCommon_.GetDSVHandle());
+	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(), directXCommon_.GetDSVHandle());
 
 
 	//これは最後にやる
@@ -94,38 +96,66 @@ bool OriginalEngine::ProcessMessageImpl() {
 ///============================
 /// 関数の呼び出し定義
 ///============================
-/// 
-void OriginalEngine::Initialize() { Get().InitializeImpl(); };
-void OriginalEngine::Finalize() { Get().FinalizeImpl(); };
-void OriginalEngine::BeginFrame() { Get().BeginFrameImpl(); };
-void OriginalEngine::EndFrame() { Get().EndFrameImpl(); };
-bool OriginalEngine::ProcessMessage() { return Get().ProcessMessageImpl(); };
 
 
-Sound OriginalEngine::SoundLoad(const std::string& filename) { return Get().soundManager_.Load(filename); };
-void OriginalEngine::SoundPlay(const Sound& sound) { Get().soundManager_.Play(sound); };
+void OriginalEngine::Initialize(WindowSize resolution) { Get()->InitializeImpl(resolution); };
+void OriginalEngine::Finalize() { Get()->FinalizeImpl(); };
+void OriginalEngine::BeginFrame() { Get()->BeginFrameImpl(); };
+void OriginalEngine::EndFrame() { Get()->EndFrameImpl(); };
+bool OriginalEngine::ProcessMessage() { return Get()->ProcessMessageImpl(); };
+Texture OriginalEngine::GetWhite1x1Texture() { return Get()->renderer_.GetWhite1x1Texture(); };
 
-Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().assetsManager_.GetTextureManager()->Load(filePath); };
-Texture OriginalEngine::GetWhite1x1Texture() { return Get().renderer_.GetWhite1x1Texture(); };
 
-void OriginalEngine::SetLight(DirectionalLight& light) { Get().renderer_.SetLight(light); };
-void OriginalEngine::Draw(Model& model) { Get().renderer_.Submit(model); };
-void OriginalEngine::Draw(Sprite& sprite) { Get().renderer_.Submit(sprite); };
+namespace NemoEngine {
+	Sound SoundLoad(const std::string& filename) { return OriginalEngine::Get()->GetSoundManger()->Load(filename); };
+	void SoundPlay(const Sound& sound) { OriginalEngine::Get()->GetSoundManger()->Play(sound); };
 
-void OriginalEngine::DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	color.w = 1.0f;//半透明非対応対応したらなくす
-	Get().renderer_.SubmitTriangle(world,color,texture,uvTransform);
+	Texture TextureLoad(const std::string& filePath) { return OriginalEngine::Get()->GetAssetsManger()->GetTextureManager()->Load(filePath); };
+
+	void SetLight(DirectionalLight& light) { OriginalEngine::Get()->GetRenderer()->SetLight(light); };
+	void SetCamera(Camera* camera) { OriginalEngine::Get()->GetRenderer()->SetCamera(camera); };
+	void SetPSOType(PSOType psoType) { OriginalEngine::Get()->GetRenderer()->SetPSOType(psoType); };
+
+
+	void Draw(Model& model) { OriginalEngine::Get()->GetRenderer()->Submit(model); };
+	void Draw(Sprite& sprite) { OriginalEngine::Get()->GetRenderer()->Submit(sprite); };
+
+	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+		color.w = 1.0f;//半透明非対応対応したらなくす
+		OriginalEngine::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
+	}
+
+	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+		color.w = 1.0f;//半透明非対応対応したらなくす
+		OriginalEngine::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
+	}
+
+	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+		color.w = 1.0f;//半透明非対応対応したらなくす
+		OriginalEngine::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
+	}
+
+
+	float GetDeltaTime() { return OriginalEngine::Get()->GetTimeManger()->GetDeltaTime(); };
+	float GetTotalTime() { return OriginalEngine::Get()->GetTimeManger()->GetTotalTime(); };
+	float GetFPS() { return OriginalEngine::Get()->GetTimeManger()->GetFPS(); };
+
+
+
+	bool IsKeyPress(uint8_t keyNumber) { return OriginalEngine::Get()->GetInput()->IsKeyPress(keyNumber); };
+	bool IsKeyNone(uint8_t keyNumber) { return OriginalEngine::Get()->GetInput()->IsKeyNone(keyNumber); };
+	bool IsKeyTrigger(uint8_t keyNumber) { return OriginalEngine::Get()->GetInput()->IsKeyTrigger(keyNumber); };
+	bool IsKeyRelease(uint8_t keyNumber) { return OriginalEngine::Get()->GetInput()->IsKeyRelease(keyNumber); };
+
+	bool IsComboTrigger(uint8_t key1, uint8_t key2) { return OriginalEngine::Get()->GetInput()->IsComboTrigger(key1, key2); };
+
+	bool IsMousePress(MouseButton button) { return OriginalEngine::Get()->GetInput()->IsMousePress(button); };
+	bool IsMouseNone(MouseButton button) { return OriginalEngine::Get()->GetInput()->IsMouseNone(button); };
+	bool IsMouseTrigger(MouseButton button) { return OriginalEngine::Get()->GetInput()->IsMouseTrigger(button); };
+	bool IsMouseRelease(MouseButton button) { return OriginalEngine::Get()->GetInput()->IsMouseRelease(button); };
+
+	Vector2 GetMousePoint() { return OriginalEngine::Get()->GetInput()->GetMousePoint(); };
+	Vector2 GetMouseMovement() { return OriginalEngine::Get()->GetInput()->GetMouseMovement(); };
+
+	float GetMouseScroll() { return OriginalEngine::Get()->GetInput()->GetMouseScroll(); };
 }
-
-void OriginalEngine::DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	color.w = 1.0f;//半透明非対応対応したらなくす
-	Get().renderer_.SubmitQuad(world, color, texture, uvTransform);
-}
-
-void OriginalEngine::DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	color.w = 1.0f;//半透明非対応対応したらなくす
-	Get().renderer_.SubmitSphere(world, color, texture, uvTransform);
-}
-
-void OriginalEngine::SetCamera(Camera* camera) { Get().renderer_.SetCamera(camera); };
-void OriginalEngine::SetPSOType(PSOType psoType) { Get().renderer_.SetPSOType(psoType); };

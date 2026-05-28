@@ -4,34 +4,33 @@
 
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
+	//解像度
+	WindowSize resolution_ = { 1920,1080 };
+	OriginalEngine::Initialize(resolution_);
 
-	OriginalEngine::Initialize();
-
-	float windowWidth = static_cast<float>(OriginalEngine::GetClientWidth());
-	float windowHeight = static_cast<float>(OriginalEngine::GetClientHeight());
 
 	//光源
 	DirectionalLight directionalLight;
-	OriginalEngine::SetLight(directionalLight);
+	NemoEngine::SetLight(directionalLight);
+	float windowWidth = static_cast<float>(resolution_.width);
+	float windowHeight = static_cast<float>(resolution_.height);
 
 	//デフォルトでセット
 	Camera camera;
-	camera.Initialize(windowWidth, windowHeight);
+	camera.Initialize(static_cast<float>(resolution_.width), static_cast<float>(resolution_.height));
 	Camera* activeCamera = &camera;
 
 #ifdef _DEBUG
 	DebugCamera debugCamera;
-	debugCamera.Initialize(windowWidth, windowHeight);
+	debugCamera.Initialize(static_cast<float>(resolution_.width), static_cast<float>(resolution_.height));
 	activeCamera = &debugCamera;
 #endif // _DEBUG
 
 
-
-
 	//========ゲームシーン変数宣言と初期化========
 
-	Texture uvCheckerTexture = OriginalEngine::TextureLoad("resources/uvChecker.png");
-	Texture monsterBallTexture = OriginalEngine::TextureLoad("resources/monsterBall.png");
+	Texture uvCheckerTexture = NemoEngine::TextureLoad("resources/uvChecker.png");
+	Texture monsterBallTexture = NemoEngine::TextureLoad("resources/monsterBall.png");
 
 	//オブジェクト
 	Model model("resources", "axis.obj");
@@ -47,8 +46,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	bool useMonsterBall = false;
-	Sound sound1 = OriginalEngine::SoundLoad("resources/Alarm01.wav");
-	Sound sound2 = OriginalEngine::SoundLoad("resources/fanfare.wav");
+	Sound sound1 = NemoEngine::SoundLoad("resources/Alarm01.wav");
+	Sound sound2 = NemoEngine::SoundLoad("resources/fanfare.wav");
 
 	Vector3 rotationEuler = QuaternionMath::ToEuler(model.transform_.rotation);
 
@@ -97,17 +96,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::DragFloat("ltIntensity", &directionalLight.intensity_, 0.02f);
 
 		if (ImGui::Button("soundPlay1")) {
-			OriginalEngine::SoundPlay(sound1);
+			NemoEngine::SoundPlay(sound1);
 		}
 		if (ImGui::Button("soundPlay2")) {
-			OriginalEngine::SoundPlay(sound2);
+			NemoEngine::SoundPlay(sound2);
 		}
 
 		ImGui::End();
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
-		if (OriginalEngine::GetInput().IsKeyTrigger(DIK_RETURN)) {
+		if (NemoEngine::IsKeyTrigger(DIK_RETURN)) {
 			if (activeCamera == &debugCamera) {
 				activeCamera = &camera;
 			} else {
@@ -128,14 +127,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///========↓描画処理ここから↓=========
 		///
 
-		OriginalEngine::SetPSOType(PSOType::Object3D);
+		NemoEngine::SetPSOType(PSOType::Object3D);
 
-		OriginalEngine::SetCamera(activeCamera);
+		NemoEngine::SetCamera(activeCamera);
 
-		OriginalEngine::Draw(model);
+		NemoEngine::Draw(model);
 
 		if (showSprite) {
-			OriginalEngine::Draw(sprite);
+			NemoEngine::Draw(sprite);
 		}
 
 		///
@@ -144,7 +143,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		OriginalEngine::EndFrame();
 
-		if (OriginalEngine::GetInput().IsKeyTrigger(DIK_ESCAPE)) {
+		if (NemoEngine::IsKeyTrigger(DIK_ESCAPE)) {
 			break;
 		}
 

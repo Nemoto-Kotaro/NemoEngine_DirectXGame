@@ -101,7 +101,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			short delta =
 				GET_WHEEL_DELTA_WPARAM(wparam);
 
-			OriginalEngine::GetInput().SetWheelDelta(
+			OriginalEngine::GetInput()->SetWheelDelta(
 				static_cast<float>(delta)
 			);
 

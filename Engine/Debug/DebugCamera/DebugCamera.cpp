@@ -18,10 +18,10 @@ void DebugCamera::Update() {
 
 	//MTで使っていたのを移植
 
-	if (OriginalEngine::GetInput().IsMousePress(MouseRight)) {
-		Vector2 mouseMove = OriginalEngine::GetInput().GetMouseMovement();
+	if (NemoEngine::IsMousePress(MouseRight)) {
+		Vector2 mouseMove = NemoEngine::GetMouseMovement();
 
-		if (OriginalEngine::GetInput().IsKeyPress(DIK_LSHIFT)) {
+		if (NemoEngine::IsKeyPress(DIK_LSHIFT)) {
 			if (!isRotating_) {
 				Quaternion qYaw = QuaternionMath::AxisAngle({ 0.0f,1.0f,0.0f }, -mouseMove.x * 0.001f);
 				Quaternion qPitch = QuaternionMath::AxisAngle({ 1.0f,0.0f,0.0f }, -mouseMove.y * 0.001f);
@@ -37,28 +37,28 @@ void DebugCamera::Update() {
 		}
 	}
 
-	float value = OriginalEngine::GetInput().GetMouseScroll();
+	float value = NemoEngine::GetMouseScroll();
 	if (value != 0.0f) {
 		transform_.translate += cameraAxis_.right * float(value) * 0.004f;
 	}
 
 	//XYZと+-で押した方向にくるッと回転
-	if (OriginalEngine::GetInput().IsComboTrigger(DIK_X, DIK_SEMICOLON)) {
+	if (NemoEngine::IsComboTrigger(DIK_X, DIK_SEMICOLON)) {
 		targetRot_ = QuaternionMath::LookRotation({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f });
 		isRotating_ = true;
-	} else if (OriginalEngine::GetInput().IsComboTrigger(DIK_X, DIK_MINUS)) {
+	} else if (NemoEngine::IsComboTrigger(DIK_X, DIK_MINUS)) {
 		targetRot_ = QuaternionMath::LookRotation({ -1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f });
 		isRotating_ = true;
-	} else if (OriginalEngine::GetInput().IsComboTrigger(DIK_Y, DIK_SEMICOLON)) {
+	} else if (NemoEngine::IsComboTrigger(DIK_Y, DIK_SEMICOLON)) {
 		targetRot_ = QuaternionMath::LookRotation({ 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, -1.0f });
 		isRotating_ = true;
-	} else if (OriginalEngine::GetInput().IsComboTrigger(DIK_Y, DIK_MINUS)) {
+	} else if (NemoEngine::IsComboTrigger(DIK_Y, DIK_MINUS)) {
 		targetRot_ = QuaternionMath::LookRotation({ 0.0f,-1.0f, 0.0f }, { 0.0f, 0.0f,1.0f });
 		isRotating_ = true;
-	} else if (OriginalEngine::GetInput().IsComboTrigger(DIK_Z, DIK_SEMICOLON)) {
+	} else if (NemoEngine::IsComboTrigger(DIK_Z, DIK_SEMICOLON)) {
 		targetRot_ = QuaternionMath::LookRotation({ 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f });
 		isRotating_ = true;
-	} else if (OriginalEngine::GetInput().IsComboTrigger(DIK_Z, DIK_MINUS)) {
+	} else if (NemoEngine::IsComboTrigger(DIK_Z, DIK_MINUS)) {
 		targetRot_ = QuaternionMath::LookRotation({ 0.0f, 0.0f,-1.0f }, { 0.0f, 1.0f, 0.0f });
 		isRotating_ = true;
 	}
