@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include <unordered_map>
 #include <string>
 

@@ -3,56 +3,11 @@
 #include <numbers>
 
 void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
-	CreateSpriteMash(graphicsDevice);
 	CreateQuadMash(graphicsDevice);
 	CreateTriangle(graphicsDevice);
 	CreateLine(graphicsDevice);
 	CreateSphere(graphicsDevice);
 }
-
-void MeshManager::CreateSpriteMash(GraphicsDevice* graphicsDevice) {
-	MeshResource spriteMesh;
-
-	//---------スプライト用の頂点リソース---------
-	spriteMesh.vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 4);
-
-	spriteMesh.vertexBufferView_.BufferLocation = spriteMesh.vertexResource_->GetGPUVirtualAddress();
-	spriteMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
-	spriteMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
-
-	spriteMesh.vertexData_ = nullptr;
-	spriteMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&spriteMesh.vertexData_));
-	//Spriteを形作る。
-	spriteMesh.vertexData_[0].position = { -0.5f,  0.5f, 0.0f, 1.0f };
-	spriteMesh.vertexData_[0].texcoord = { 0.0f,1.0f };
-	spriteMesh.vertexData_[0].normal = { 0.0f,0.0f,-1.0f };
-	spriteMesh.vertexData_[1].position = { -0.5f, -0.5f, 0.0f, 1.0f };
-	spriteMesh.vertexData_[1].texcoord = { 0.0f,0.0f };
-	spriteMesh.vertexData_[1].normal = { 0.0f,0.0f,-1.0f };
-	spriteMesh.vertexData_[2].position = { 0.5f,  0.5f, 0.0f, 1.0f };
-	spriteMesh.vertexData_[2].texcoord = { 1.0f,1.0f };
-	spriteMesh.vertexData_[2].normal = { 0.0f,0.0f,-1.0f };
-	spriteMesh.vertexData_[3].position = { 0.5f, -0.5f, 0.0f, 1.0f };
-	spriteMesh.vertexData_[3].texcoord = { 1.0f,0.0f };
-	spriteMesh.vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
-
-	//---------indexリソース---------
-	spriteMesh.indexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
-
-	spriteMesh.indexBufferView_.BufferLocation = spriteMesh.indexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
-	spriteMesh.indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
-	spriteMesh.indexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
-
-	spriteMesh.indexData_ = nullptr;
-	spriteMesh.indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&spriteMesh.indexData_));
-	spriteMesh.indexData_[0] = 0; spriteMesh.indexData_[1] = 1; spriteMesh.indexData_[2] = 2;
-	spriteMesh.indexData_[3] = 1; spriteMesh.indexData_[4] = 3; spriteMesh.indexData_[5] = 2;
-
-	spriteMesh.indexCount = 6;
-
-	meshes_[MeshType::Sprite] = spriteMesh;
-}
-
 
 void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 	MeshResource quadMesh;
@@ -68,16 +23,16 @@ void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 	quadMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&quadMesh.vertexData_));
 	//Spriteを形作る。
 	quadMesh.vertexData_[0].position = { -0.5f,  0.5f, 0.0f, 1.0f };
-	quadMesh.vertexData_[0].texcoord = { 0.0f,1.0f };
+	quadMesh.vertexData_[0].texcoord = { 0.0f,0.0f };
 	quadMesh.vertexData_[0].normal = { 0.0f,0.0f,-1.0f };
 	quadMesh.vertexData_[1].position = { -0.5f, -0.5f, 0.0f, 1.0f };
-	quadMesh.vertexData_[1].texcoord = { 0.0f,0.0f };
+	quadMesh.vertexData_[1].texcoord = { 0.0f,1.0f };
 	quadMesh.vertexData_[1].normal = { 0.0f,0.0f,-1.0f };
 	quadMesh.vertexData_[2].position = { 0.5f,  0.5f, 0.0f, 1.0f };
-	quadMesh.vertexData_[2].texcoord = { 1.0f,1.0f };
+	quadMesh.vertexData_[2].texcoord = { 1.0f,0.0f };
 	quadMesh.vertexData_[2].normal = { 0.0f,0.0f,-1.0f };
 	quadMesh.vertexData_[3].position = { 0.5f, -0.5f, 0.0f, 1.0f };
-	quadMesh.vertexData_[3].texcoord = { 1.0f,0.0f };
+	quadMesh.vertexData_[3].texcoord = { 1.0f,1.0f };
 	quadMesh.vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
 
 	//---------indexリソース---------

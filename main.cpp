@@ -7,24 +7,28 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	OriginalEngine::Initialize();
 
-	uint32_t kClientWidth = OriginalEngine::GetClientWidth();
-	uint32_t kClientHeight = OriginalEngine::GetClientHeight();
+	float windowWidth = static_cast<float>(OriginalEngine::GetClientWidth());
+	float windowHeight = static_cast<float>(OriginalEngine::GetClientHeight());
 
-	//デフォルトカメラ
+	//光源
+	DirectionalLight directionalLight;
+	OriginalEngine::SetLight(directionalLight);
+
+	//デフォルトでセット
 	Camera camera;
+	camera.Initialize(windowWidth, windowHeight);
+	Camera* activeCamera = &camera;
+
+#ifdef _DEBUG
+	DebugCamera debugCamera;
+	debugCamera.Initialize(windowWidth, windowHeight);
+	activeCamera = &debugCamera;
+#endif // _DEBUG
+
+
+
 
 	//========ゲームシーン変数宣言と初期化========
-
-	//カメラ
-	camera.SetPerspective(0.78f, static_cast<float>(kClientWidth) / static_cast<float>(kClientHeight), 0.1f, 100.0f);
-	//UIは1280*720で固定
-	camera.SetOrthographic(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
-	camera.transform_ = Transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
-
-
-	//光源(初期値ライトを利用)
-	DirectionalLight directionalLight;
-
 
 	Texture uvCheckerTexture = OriginalEngine::TextureLoad("resources/uvChecker.png");
 	Texture monsterBallTexture = OriginalEngine::TextureLoad("resources/monsterBall.png");
@@ -32,7 +36,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//オブジェクト
 	Model model("resources", "axis.obj");
 	model.texture_ = uvCheckerTexture;
-	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,{0.0f,0.0f,0.0f} ,{0.0f,0.0f,0.0f} };
+	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,QuaternionMath::Identity() ,{0.0f,0.0f,0.0f} };
 
 	//スプライト
 	Sprite sprite;
@@ -43,10 +47,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	bool useMonsterBall = false;
-
 	Sound sound1 = OriginalEngine::SoundLoad("resources/Alarm01.wav");
 	Sound sound2 = OriginalEngine::SoundLoad("resources/fanfare.wav");
 
+	Vector3 rotationEuler = QuaternionMath::ToEuler(model.transform_.rotation);
 
 
 	//--------------------
@@ -55,9 +59,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	while (OriginalEngine::ProcessMessage()) {
 		OriginalEngine::BeginFrame();
-
-
-
 
 		//========ゲーム処理========
 
@@ -70,21 +71,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Begin("Setting");
 		ImGui::Text("camera");
 		ImGui::DragFloat3("cameraTransform", &camera.transform_.translate.x, 0.05f);
-		ImGui::DragFloat3("cameraRotate", &camera.transform_.rotate.x, 0.05f);
+		ImGui::DragFloat3("cameraRotate", &camera.transform_.rotation.x, 0.05f);
 		ImGui::DragFloat3("cameraScale", &camera.transform_.scale.x, 0.05f);
 
 		ImGui::Text("object");
 		ImGui::DragFloat3("obTransform", &model.transform_.translate.x, 0.05f);
-		ImGui::DragFloat3("obRotate", &model.transform_.rotate.x, 0.05f);
+
+		if (ImGui::DragFloat3("obRotate", &rotationEuler.x, 0.05f) ){
+			model.transform_.rotation = QuaternionMath::FromEuler(rotationEuler);
+		};
+
 		ImGui::DragFloat3("obScale", &model.transform_.scale.x, 0.05f);
 		ImGui::ColorEdit4("obcolor", &model.color_.x);
 
 		ImGui::Text("sprite");
-		ImGui::DragFloat2("spTransform", &sprite.transform_.position.x, 0.5f);
 		ImGui::Checkbox("showSprite", &showSprite);
+		ImGui::DragFloat2("spTransform", &sprite.transform_.position.x, 0.5f);
 		ImGui::DragFloat2("spUVTranslate", &sprite.uvTransform_.position.x, 0.01f);
-		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f);
 		ImGui::SliderAngle("spUVRotate", &sprite.uvTransform_.rotation);
+		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f);
 
 		ImGui::Text("light");
 		ImGui::ColorEdit4("ltColor", &directionalLight.color_.x);
@@ -98,29 +103,36 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			OriginalEngine::SoundPlay(sound2);
 		}
 
-
-		if (OriginalEngine::GetInput().IsKeyTrigger(DIK_RETURN)) {
-			useMonsterBall = !useMonsterBall;
-			Logger::Log("change sprite\n");
-		}
-
 		ImGui::End();
 #endif // USE_IMGUI
 
+#ifdef _DEBUG
+		if (OriginalEngine::GetInput().IsKeyTrigger(DIK_RETURN)) {
+			if (activeCamera == &debugCamera) {
+				activeCamera = &camera;
+			} else {
+				activeCamera = &debugCamera;
+			}
+		}
+#endif // _DEBUG
+
+
+		activeCamera->Update();
 
 		directionalLight.direction_ = Vector3Math::Normalize(directionalLight.direction_);
 		sprite.texture_ = useMonsterBall ? monsterBallTexture : uvCheckerTexture;
+
+
 
 		///
 		///========↓描画処理ここから↓=========
 		///
 
 		OriginalEngine::SetPSOType(PSOType::Object3D);
-		OriginalEngine::SetCamera(camera);
-		OriginalEngine::SetLight(directionalLight);
 
-		//OriginalEngine::Draw(model);
-		OriginalEngine::DrawQuad(model.transform_, model.color_);
+		OriginalEngine::SetCamera(activeCamera);
+
+		OriginalEngine::Draw(model);
 
 		if (showSprite) {
 			OriginalEngine::Draw(sprite);

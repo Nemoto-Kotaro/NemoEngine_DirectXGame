@@ -2,6 +2,26 @@
 #include <cmath>
 
 
+void Vector2::operator+=(const Vector2& rhs) {
+	x += rhs.x;
+	y += rhs.y;
+}
+
+Vector2 Vector2::operator+(const Vector2& rhs) const {
+	return { x + rhs.x, y + rhs.y };
+}
+
+
+void Vector2::operator-=(const Vector2& rhs) {
+	x -= rhs.x;
+	y -= rhs.y;
+}
+
+Vector2 Vector2::operator-(const Vector2& rhs) const {
+	return { x - rhs.x, y- rhs.y };
+}
+
+
 //=======================================
 // SelfVec3
 //=======================================

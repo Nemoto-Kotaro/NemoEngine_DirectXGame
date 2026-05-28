@@ -98,7 +98,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	if (isDebugWindow_) {
 		//ゲーム画面のように貼る
 		ImGui::Begin("Debug Camera Window");
-		ImVec2 size = ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
+		ImVec2 size = ImGuiUtility::ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
 		ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::End();
 	}
@@ -123,7 +123,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
 		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
-		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, directionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
 		commandList->IASetIndexBuffer(&screenIndexBufferView_);
@@ -155,13 +155,15 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//ライトの更新をしておく
+	directionalLight_->UpdateGPUData();
 
 	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
 		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
 		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
-		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, directionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {
@@ -197,16 +199,16 @@ void Renderer::SetPSOType(PSOType psoType) {
 //=================================
 
 
-void Renderer::SetCamera(Camera& camera) {
+void Renderer::SetCamera(Camera* camera) {
 	//カメラを更新しておく
-	camera.UpdateMatrix();
+	camera->UpdateMatrix();
 
 	//引数cameraを検索
-	std::vector<Camera*>::iterator it = std::find(activeCameras_.begin(), activeCameras_.end(), &camera);
+	std::vector<Camera*>::iterator it = std::find(activeCameras_.begin(), activeCameras_.end(), camera);
 
 	//なかったら追加
 	if (it == activeCameras_.end()) {
-		activeCameras_.push_back(&camera);
+		activeCameras_.push_back(camera);
 	}
 }
 
@@ -216,8 +218,7 @@ void Renderer::SetCamera(Camera& camera) {
 //=================================
 
 void Renderer::SetLight(DirectionalLight& light) {
-	renderDirectionalLight_ = &light;
-	renderDirectionalLight_->UpdateGPUData();
+	directionalLight_ = &light;
 }
 
 //=================================

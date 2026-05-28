@@ -1,6 +1,6 @@
 #ifdef USE_IMGUI
 #include "ImGuiManager.h"
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "externals/imgui/imgui_internal.h"
 #include "Engine/Logger/Logger.h"

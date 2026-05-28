@@ -23,7 +23,7 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(GraphicsDevice* graphicsDevice,DirectXCommon* directXCommon) {
+void TextureManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
 	Logger::Log("TextureManager::Initialize START\n");
 	graphicsDevice_ = graphicsDevice;
 	srvDescriptorAllocator_ = graphicsDevice->GetSRVAllocator();
@@ -40,7 +40,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 
 	if (lookup_.contains(filePath)) {
 		Logger::Log(std::format("Texture::Cache hit {}\n", filePath));
-		textureHandle.handle =  lookup_[filePath];
+		textureHandle.handle = lookup_[filePath];
 
 		return textureHandle;
 	}
@@ -48,7 +48,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	DirectX::ScratchImage mipImages = LoadTexture(filePath);
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
 	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = graphicsDevice_->CreateTextureResource(metadata);
-	Logger::Log(std::format("Texture::Upload begin size={}\n",mipImages.GetMetadata().width));
+	Logger::Log(std::format("Texture::Upload begin size={}\n", mipImages.GetMetadata().width));
 	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource, mipImages);
 
 
@@ -62,8 +62,8 @@ Texture TextureManager::Load(const std::string& filePath) {
 	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
 
 	//SRVを作成するディスクリプタヒープの場所を決める
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle( srvIndex);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = srvDescriptorAllocator_->GetGPUDescriptorHandle( srvIndex);
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle(srvIndex);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = srvDescriptorAllocator_->GetGPUDescriptorHandle(srvIndex);
 	//srvの生成
 	graphicsDevice_->CreateShaderResourceView(textureResource.Get(), &srvDesc, textureSrvHandleCPU);
 
@@ -94,7 +94,7 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
 	assert(SUCCEEDED(hr));
 
-	if (image.GetMetadata().width <= 1 ||image.GetMetadata().height <= 1) {
+	if (image.GetMetadata().width <= 1 || image.GetMetadata().height <= 1) {
 		return image; // mip作らない
 	}
 
@@ -109,8 +109,8 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 
 
 [[nodiscard]]
-Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages){
-	Logger::Log(std::format("Texture::Upload begin size={}\n",mipImages.GetMetadata().width));
+Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages) {
+	Logger::Log(std::format("Texture::Upload begin size={}\n", mipImages.GetMetadata().width));
 
 	HRESULT hr = commandAllocator_->Reset();
 	assert(SUCCEEDED(hr));

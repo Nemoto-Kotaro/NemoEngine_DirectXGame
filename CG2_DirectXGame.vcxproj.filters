@@ -31,9 +31,6 @@
     <Filter Include="Engine\Graphics\DirectXCommon">
       <UniqueIdentifier>{7bc6f677-501a-4c20-999e-734acf55ca89}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\GraphicsCommon">
-      <UniqueIdentifier>{a140edff-a7b2-4d34-9de3-c930c8e61a53}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Debug\DebugUtility">
       <UniqueIdentifier>{a7e69fd3-a0fa-46ab-a51d-b1658c577fab}</UniqueIdentifier>
     </Filter>
@@ -97,12 +94,6 @@
     <Filter Include="Engine\Math\Math3D">
       <UniqueIdentifier>{121ba4aa-fc4d-425f-a21a-b29a4208fdd5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Math\SelfVector">
-      <UniqueIdentifier>{49fba9ff-bc34-492c-9330-ef34d55672ff}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Engine\Math\SelfMatrix">
-      <UniqueIdentifier>{84cbc5e2-b50c-4169-9373-6481f1527bb1}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Logger">
       <UniqueIdentifier>{8e014fe9-5dfe-4d44-9c04-03ac3509d310}</UniqueIdentifier>
     </Filter>
@@ -135,6 +126,18 @@
     </Filter>
     <Filter Include="Engine\Graphics\AssetsManager\MeshManager">
       <UniqueIdentifier>{38aa4927-e24b-415c-91e0-ef917f008404}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Quaternion">
+      <UniqueIdentifier>{0bfcabf5-7f3c-4de2-95c1-3a930aa5ae4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Matrix">
+      <UniqueIdentifier>{84cbc5e2-b50c-4169-9373-6481f1527bb1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Vector">
+      <UniqueIdentifier>{49fba9ff-bc34-492c-9330-ef34d55672ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\GraphicsComponent">
+      <UniqueIdentifier>{a140edff-a7b2-4d34-9de3-c930c8e61a53}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -170,22 +173,19 @@
       <Filter>Engine\Math\Math3D</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Matrix\Matrix.cpp">
-      <Filter>Engine\Math\SelfMatrix</Filter>
+      <Filter>Engine\Math\Matrix</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Transform\Transform.cpp">
       <Filter>Engine\Math\Transform</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Vector\Vector.cpp">
-      <Filter>Engine\Math\SelfVector</Filter>
+      <Filter>Engine\Math\Vector</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp">
       <Filter>Engine\Graphics\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp">
       <Filter>Engine\Graphics\DirectXCommon</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.cpp">
-      <Filter>Engine\Graphics\GraphicsCommon</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Input\Input.cpp">
       <Filter>Engine\Input</Filter>
@@ -250,6 +250,12 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp">
       <Filter>Engine\Graphics\AssetsManager\TextureManager</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp">
+      <Filter>Engine\Math\Quaternion</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp">
+      <Filter>Engine\Graphics\GraphicsComponent</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
@@ -286,22 +292,19 @@
       <Filter>Engine\Math\Math3D</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Matrix\Matrix.h">
-      <Filter>Engine\Math\SelfMatrix</Filter>
+      <Filter>Engine\Math\Matrix</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Transform\Transform.h">
       <Filter>Engine\Math\Transform</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Vector\Vector.h">
-      <Filter>Engine\Math\SelfVector</Filter>
+      <Filter>Engine\Math\Vector</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Camera\Camera.h">
       <Filter>Engine\Graphics\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h">
       <Filter>Engine\Graphics\DirectXCommon</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.h">
-      <Filter>Engine\Graphics\GraphicsCommon</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Input\Input.h">
       <Filter>Engine\Input</Filter>
@@ -371,6 +374,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h">
       <Filter>Engine\Graphics\AssetsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Quaternion\Quaternion.h">
+      <Filter>Engine\Math\Quaternion</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.h">
+      <Filter>Engine\Graphics\GraphicsComponent</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

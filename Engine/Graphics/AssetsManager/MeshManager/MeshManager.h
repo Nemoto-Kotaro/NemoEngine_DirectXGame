@@ -1,10 +1,9 @@
 #pragma once
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include <unordered_map>
 class GraphicsDevice;
 
 enum class MeshType : uint32_t {
-	Sprite,
 	Quad,
 	Triangle,
 	Line,

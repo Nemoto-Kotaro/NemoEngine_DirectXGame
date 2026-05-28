@@ -79,7 +79,7 @@ public:
 	void Flush(FrameContext* cureentFrame, Camera* camera);
 
 	void SetPSOType(PSOType psoType);
-	void SetCamera(Camera& camera);
+	void SetCamera(Camera* camera);
 
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model);
@@ -106,13 +106,13 @@ private:
 	void ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
-	void ExecuteDrawCall(const RenderItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	PSOType psoType_ = PSOType::Object3D;
 
 	std::vector<Camera*> activeCameras_;
 
-	DirectionalLight* renderDirectionalLight_;
+	DirectionalLight* directionalLight_;
 
 	//デフォルトのテクスチャ
 	Texture whiteTexture_;

@@ -12,6 +12,7 @@
 #include "Engine/Core/TimeManager/TimeManager.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+#include "Engine/Debug/DebugCamera/DebugCamera.h"
 
 
 #ifdef USE_IMGUI
@@ -68,6 +69,7 @@ public:
 
 	static Renderer* GetRenderer() { return &Get().renderer_; };
 	static AssetsManager* GetAssetsManger() { return &Get().assetsManager_; };
+	static TimeManager* GetTimeManger() { return &Get().timeManager_; };
 	static GraphicsDevice* GetGraphicsDevice() { return &Get().graphicsDevice_; };
 	static uint32_t GetClientWidth() { return Get().resolution_.width; }
 	static uint32_t GetClientHeight() { return Get().resolution_.height; }
@@ -90,7 +92,7 @@ public:
 	static void DrawQuad(Transform& world, Vector4& color, const Texture& texture = Get().GetWhite1x1Texture(), const Transform2D& uvTransform = Transform2D({ 1.0f,1.0f }, 0.0f, { 0.0f,0.0f }));
 	static void DrawSphere(Transform& world,Vector4& color, const Texture& texture = Get().GetWhite1x1Texture(), const Transform2D& uvTransform = Transform2D({ 1.0f,1.0f }, 0.0f, { 0.0f,0.0f }));
 
-	static void SetCamera(Camera& camera);
+	static void SetCamera(Camera* camera);
 	static void SetPSOType(PSOType psoType);
 
 	static Texture TextureLoad(const std::string& filePath);

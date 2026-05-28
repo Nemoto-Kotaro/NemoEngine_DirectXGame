@@ -5,7 +5,7 @@
 #include <dxgi1_6.h>
 #include <wrl.h>
 
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "externals/DirectXTex/DirectXTex.h"
 
 //簡易クラス

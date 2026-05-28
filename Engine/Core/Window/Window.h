@@ -10,8 +10,6 @@ private:
 	int32_t height_;
 	bool isResized_;
 
-
-	//クライアント領域のサイズ
 public:
 
 	void Initialize(int32_t width, int32_t height);

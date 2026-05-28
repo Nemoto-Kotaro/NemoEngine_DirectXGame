@@ -4,7 +4,7 @@
 
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Math/Math.h"
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 //モデルデータ
 struct ModelData {
@@ -31,7 +31,8 @@ public:
 	Model(const std::string& directoryPath, const std::string& filename);
 	Vector4 color_ = { 1.0f,1.0f,1.0f ,1.0f };
 	Transform2D uvTransform_ = { {1.0f,1.0f},0.0f,{0.0f,0.0f} };
-	Transform transform_ = { { 1.0f,1.0f,1.0f }, { 0.0f,0.0f,0.0f }, { 0.0f,0.0f,0.0f } };
+	Transform transform_ = { { 1.0f,1.0f,1.0f },QuaternionMath::Identity(), { 0.0f,0.0f,0.0f } };
+	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 
 	RenderLayer layerMask_ = RenderLayer::Layer_Object;
 	Texture texture_;

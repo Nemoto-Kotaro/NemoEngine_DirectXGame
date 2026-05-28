@@ -1,9 +1,14 @@
 #include "Camera.h"
 #include <cassert>
 
+void Camera::Initialize(float windowWidth, float windowHeight) {
+	SetPerspective(0.80f, windowWidth / windowHeight, 0.1f, 100.0f);
+	SetOrthographic(0.0f, 720.0f, 1280.0f, 0.0f, 0.0f, 100.0f);
+	transform_ = Transform{ {1.0f,1.0f,1.0f},QuaternionMath::Identity(),{0.0f,0.0f,-10.0f}};
+}
 
 void Camera::UpdateMatrix() {
-	cameraMatrix_ = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
+	cameraMatrix_ = MakeAffineMatrix(transform_.scale, transform_.rotation, transform_.translate);
 	viewMatrix_ = MatrixMath::Inverse(cameraMatrix_);
 	projection2DMatrix_ = MakeOrthographicMatrix(camera2d_.left,camera2d_.top,camera2d_.right,camera2d_.bottom,camera2d_.nearClip,camera2d_.farClip);
 	assert(camera3d_.nearClip > 0.0f);

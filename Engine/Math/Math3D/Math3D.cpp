@@ -51,7 +51,40 @@ Matrix4x4 MakeRotatedMatrix(const Vector3& radian) {
 	return MatrixMath::Multiply(result, matrixRotatedZ);
 }
 
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 radian, Vector3 translate) {
+Matrix4x4 MakeRotateMatrix(const Quaternion& q) {
+	Quaternion n = QuaternionMath::Normalize(q);
+
+	float x = n.x;
+	float y = n.y;
+	float z = n.z;
+	float w = n.w;
+
+	Matrix4x4 m{};
+
+	m.m[0][0] = 1.0f - 2.0f * (y * y + z * z);
+	m.m[0][1] = 2.0f * (x * y + z * w);
+	m.m[0][2] = 2.0f * (x * z - y * w);
+	m.m[0][3] = 0.0f;
+
+	m.m[1][0] = 2.0f * (x * y - z * w);
+	m.m[1][1] = 1.0f - 2.0f * (x * x + z * z);
+	m.m[1][2] = 2.0f * (y * z + x * w);
+	m.m[1][3] = 0.0f;
+
+	m.m[2][0] = 2.0f * (x * z + y * w);
+	m.m[2][1] = 2.0f * (y * z - x * w);
+	m.m[2][2] = 1.0f - 2.0f * (x * x + y * y);
+	m.m[2][3] = 0.0f;
+
+	m.m[3][0] = 0.0f;
+	m.m[3][1] = 0.0f;
+	m.m[3][2] = 0.0f;
+	m.m[3][3] = 1.0f;
+
+	return m;
+}
+
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const  Vector3& radian, const  Vector3& translate) {
 	float rotatedXCos = std::cos(radian.x);
 	float rotatedXSin = std::sin(radian.x);
 	float rotatedYCos = std::cos(radian.y);
@@ -71,6 +104,43 @@ Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 radian, Vector3 translate) {
 	return result;
 }
 
+
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const  Quaternion& radian, const Vector3& translate) {
+	Quaternion q = QuaternionMath::Normalize(radian);
+
+	float x = q.x;
+	float y = q.y;
+	float z = q.z;
+	float w = q.w;
+
+	Matrix4x4 m{};
+
+	// --- 回転行列（Quaternion→Matrix）---
+
+	m.m[0][0] = (1.0f - 2.0f * (y * y + z * z)) * scale.x;
+	m.m[0][1] = (2.0f * (x * y + z * w)) * scale.x;
+	m.m[0][2] = (2.0f * (x * z - y * w)) * scale.x;
+	m.m[0][3] = 0.0f;
+
+	m.m[1][0] = (2.0f * (x * y - z * w)) * scale.y;
+	m.m[1][1] = (1.0f - 2.0f * (x * x + z * z)) * scale.y;
+	m.m[1][2] = (2.0f * (y * z + x * w)) * scale.y;
+	m.m[1][3] = 0.0f;
+
+	m.m[2][0] = (2.0f * (x * z + y * w)) * scale.z;
+	m.m[2][1] = (2.0f * (y * z - x * w)) * scale.z;
+	m.m[2][2] = (1.0f - 2.0f * (x * x + y * y)) * scale.z;
+	m.m[2][3] = 0.0f;
+
+	// --- 平行移動 ---
+	m.m[3][0] = translate.x;
+	m.m[3][1] = translate.y;
+	m.m[3][2] = translate.z;
+	m.m[3][3] = 1.0f;
+
+	return m;
+}
+
 Matrix4x4 MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farClip) {
 	Matrix4x4 result = {
 		{
@@ -88,7 +158,7 @@ Matrix4x4 MakeOrthographicMatrix(float left, float top, float right, float botto
 	Matrix4x4 result = {
 		{
 			{2.0f / (right - left),0.0f,0.0f,0.0f},
-			{0.0f,2.0f / ( top - bottom),0.0f,0.0f},
+			{0.0f,2.0f / (top - bottom),0.0f,0.0f},
 			{0.0f,0.0f,1.0f / (farClip - nearClip),0.0f,},
 			{(left + right) / (left - right), (top + bottom) / (bottom - top),nearClip / (nearClip - farClip),1.0f}
 		}

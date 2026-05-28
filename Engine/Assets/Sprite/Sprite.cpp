@@ -6,7 +6,7 @@
 SpriteResource::SpriteResource() {
 	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
 
-	meshResource_ = OriginalEngine::GetAssetsManger()->GetMeshManager()->GetMeshResource(MeshType::Sprite);
+	meshResource_ = OriginalEngine::GetAssetsManger()->GetMeshManager()->GetMeshResource(MeshType::Quad);
 
 	//---------マテリアル用のリソースを作る---------
 	materialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));

@@ -3,6 +3,12 @@
 struct Vector2 {
 	float x;
 	float y;
+
+
+	void operator+=(const Vector2& rhs);
+	Vector2 operator+(const Vector2& rhs) const;
+	void operator-=(const Vector2& rhs);
+	Vector2 operator-(const Vector2& rhs) const;
 };
 
 

@@ -4,7 +4,7 @@
 #include <dxcapi.h>
 #include <string>
 #include <unordered_map>
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 enum RootSlot : uint32_t {
 	kRootMaterial = 0,

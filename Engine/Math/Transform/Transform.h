@@ -1,11 +1,12 @@
 #pragma once
 #include "Engine/Math/Matrix/Matrix.h"
 #include "Engine/Math/Vector/Vector.h"
+#include "Engine/Math/Quaternion/Quaternion.h"
 
 //トランスフォーム,SRT順
 struct Transform {
 	Vector3 scale = { 1.0f,1.0f,1.0f };
-	Vector3 rotate = { 0.0f,0.0f,0.0f };
+	Quaternion rotation = { 0.0f,0.0f,0.0f,1.0f };
 	Vector3 translate = { 0.0f,0.0f,0.0f };
 };
 

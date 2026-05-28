@@ -1,27 +1,32 @@
 #pragma once
 #include "Engine/Math/Math.h"
 #include <cstdint>
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
+
+struct CameraAxis {
+	Vector3 forward;
+	Vector3 up;
+	Vector3 right;
+};
 
 class Camera {
 public:
 	//3d用data
 	struct PerspectiveData {
-		float fovY = 0.45f;
+		float fovY = 0.80f;
 		float aspectRatio = 16.0f / 9.0f;
-		float nearClip = 0.1f;
+		float nearClip = 0.0f;
 		float farClip = 100.0f;
 	};
 
 	//2d用data
 	struct OrthographicData {
 		float left = 0.0f;
-		float top = 0.0f;
+		float top = 720.0f;
 		float right = 1280.0f;
-		float bottom = 720.0f;
-
-		float nearClip = 0.0f;
+		float bottom = 0.0f;
+		float nearClip = 0.1f;
 		float farClip = 100.0f;
 	};
 
@@ -46,9 +51,6 @@ public:
 		camera3d_.farClip = farClip;
 	};
 
-	virtual ~Camera() = default;
-
-	virtual void UpdateMatrix();
 
 	const Matrix4x4& GetCameraMatrix() const {
 		return cameraMatrix_;
@@ -75,8 +77,18 @@ public:
 	}
 
 
-	Transform transform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f } ,{ 0.0f,0.0f,-10.0f } };
+	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
+
+public:
+	//継承していく
+
+	virtual ~Camera() = default;
+
+	virtual void UpdateMatrix();
+	virtual void Initialize(float windowWidth, float windowHeight);
+	virtual void Update(){};
+
 protected:
 	Matrix4x4 cameraMatrix_;
 	Matrix4x4 viewMatrix_;

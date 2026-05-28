@@ -4,7 +4,7 @@
 class GraphicsDevice;
 class DescriptorAllocator;
 
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 class RenderTexture {
 

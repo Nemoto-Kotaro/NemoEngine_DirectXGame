@@ -3,7 +3,7 @@
 
 
 Matrix4x4 MakeAffineMatrix(const Transform& transform) {
-	return  MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+	return  MakeAffineMatrix(transform.scale, transform.rotation, transform.translate);
 }
 
 

@@ -6,7 +6,7 @@
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 class GraphicsDevice;
 

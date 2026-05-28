@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Graphics/GraphicsCommon/GraphicsCommon.h"
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Math/Math.h"
 

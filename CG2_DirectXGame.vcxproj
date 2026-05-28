@@ -29,7 +29,7 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
-    <ClCompile Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.cpp" />
+    <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp" />
@@ -38,6 +38,7 @@
     <ClCompile Include="Engine\Logger\Logger.cpp" />
     <ClCompile Include="Engine\Math\Math3D\Math3D.cpp" />
     <ClCompile Include="Engine\Math\Matrix\Matrix.cpp" />
+    <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp" />
     <ClCompile Include="Engine\Math\Transform\Transform.cpp" />
     <ClCompile Include="Engine\Math\Vector\Vector.cpp" />
     <ClCompile Include="Engine\Utility\stringUtility\StringUtility.cpp" />
@@ -97,7 +98,7 @@
     <ClInclude Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
     <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h" />
-    <ClInclude Include="Engine\Graphics\GraphicsCommon\GraphicsCommon.h" />
+    <ClInclude Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.h" />
     <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h" />
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
@@ -107,6 +108,7 @@
     <ClInclude Include="Engine\Math\Math.h" />
     <ClInclude Include="Engine\Math\Math3D\Math3D.h" />
     <ClInclude Include="Engine\Math\Matrix\Matrix.h" />
+    <ClInclude Include="Engine\Math\Quaternion\Quaternion.h" />
     <ClInclude Include="Engine\Math\Transform\Transform.h" />
     <ClInclude Include="Engine\Math\Vector\Vector.h" />
     <ClInclude Include="Engine\Utility\stringUtility\StringUtility.h" />

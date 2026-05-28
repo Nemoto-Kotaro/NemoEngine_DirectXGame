@@ -78,6 +78,7 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 void OriginalEngine::EndFrameImpl() {
+	input_.EndFrame();
 	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(),directXCommon_.GetDSVHandle());
 
 
@@ -126,5 +127,5 @@ void OriginalEngine::DrawSphere(Transform& world, Vector4& color, const Texture&
 	Get().renderer_.SubmitSphere(world, color, texture, uvTransform);
 }
 
-void OriginalEngine::SetCamera(Camera& camera) { Get().renderer_.SetCamera(camera); };
+void OriginalEngine::SetCamera(Camera* camera) { Get().renderer_.SetCamera(camera); };
 void OriginalEngine::SetPSOType(PSOType psoType) { Get().renderer_.SetPSOType(psoType); };
