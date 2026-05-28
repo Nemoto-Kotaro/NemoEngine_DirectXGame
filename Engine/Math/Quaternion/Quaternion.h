@@ -1,0 +1,29 @@
+#pragma once
+#include "Engine/Math/Vector/Vector.h"
+
+struct Quaternion {
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+namespace QuaternionMath {
+    Quaternion Identity();
+    Quaternion AxisAngle(Vector3 axis, float angle);
+    Quaternion Multiply(const Quaternion& a, const Quaternion& b);
+    Vector3 RotateVector(const Quaternion& q, const Vector3& v);
+
+    Quaternion Normalize(const Quaternion& q);
+    float Length(const Quaternion& q);
+    float LengthSq(const Quaternion& q);
+    Quaternion Conjugate(const Quaternion& q);
+    Quaternion Inverse(const Quaternion& q);
+
+    Quaternion LookRotation(const Vector3& forward, const Vector3& up);
+    Quaternion Slerp(const Quaternion& a, const Quaternion& b, float t);
+    float Dot(const Quaternion& a, const Quaternion& b);
+
+    Quaternion FromEuler(const Vector3& euler);
+    Vector3 ToEuler(const Quaternion& q);
+}

@@ -1,0 +1,64 @@
+#include "ImGuiUtility.h"
+#ifdef USE_IMGUI
+#include <string>
+
+namespace ImGuiUtility {
+
+
+    ImVec2 ImGuiCurrentWindowSizeFromAspect(float aspect) {
+        ImVec2 avail = ImGui::GetContentRegionAvail();
+        ImVec2 size;
+
+        float availAspect = avail.x / avail.y;
+
+        if (availAspect > aspect) {
+            // 横が余る → 縦基準
+            size.y = avail.y;
+            size.x = avail.y * aspect;
+        } else {
+            // 縦が余る → 横基準
+            size.x = avail.x;
+            size.y = avail.x / aspect;
+        }
+
+        return size;
+    }
+
+
+
+    void EditTransform2D(Transform2D& transform, const char* text) {
+        std::string translateLabel = std::string(text) + "Translate";
+        std::string rotationLabel = std::string(text) + "Rotate";
+        std::string scaleLabel = std::string(text) + "Scale";
+
+        ImGui::DragFloat2(translateLabel.c_str(), &transform.position.x, 0.5f);
+        ImGui::SliderAngle(rotationLabel.c_str(), &transform.rotation);
+        ImGui::DragFloat2(scaleLabel.c_str(), &transform.scale.x, 0.5f);
+    }
+
+    void EditUVTransform2D(Transform2D& transform, const char* text) {
+        std::string translateLabel = std::string(text) + "UVTranslate";
+        std::string rotationLabel = std::string(text) + "UVRotate";
+        std::string scaleLabel = std::string(text) + "UVScale";
+
+        ImGui::DragFloat2(translateLabel.c_str(), &transform.position.x, 0.01f);
+        ImGui::SliderAngle(rotationLabel.c_str(), &transform.rotation);
+        ImGui::DragFloat2(scaleLabel.c_str(), &transform.scale.x, 0.01f);
+    }
+
+    void EditTransform(Transform& transform, Vector3& editEuler, const char* text) {
+
+        std::string translateLabel = std::string(text) + "Translate";
+        std::string rotationLabel = std::string(text) + "Rotate";
+        std::string scaleLabel = std::string(text) + "Scale";
+
+        ImGui::DragFloat3(translateLabel.c_str(), &transform.translate.x, 0.05f);
+
+        if (ImGui::DragFloat3(rotationLabel.c_str(), &editEuler.x, 0.05f)) {
+            transform.rotation = QuaternionMath::FromEuler(editEuler);
+        };
+
+        ImGui::DragFloat3(scaleLabel.c_str(), &transform.scale.x, 0.05f);
+    }
+}
+#endif // USE_IMGUI

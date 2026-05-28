@@ -1,0 +1,87 @@
+#pragma once
+#include <cstdint>
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <wrl.h>
+#include <dxcapi.h>
+#include <Windows.h>
+#include <vector>
+#include <string>
+
+#include "Engine/Math/Math.h"
+
+
+//警告出たのでデフォルト値追加
+//頂点データ
+struct VertexData {
+	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
+	Vector2 texcoord = { 0.0f,0.0f };
+	Vector3 normal = { 0.0f,0.0f, 0.0f };
+};
+
+//マテリアル
+struct Material {
+	Vector4 color;
+	int32_t enableLighting;
+	float padding[3];
+	Matrix4x4 uvTransform;
+};
+
+//トランスフォーメーションマトリクス
+struct TransformationMatrix {
+	Matrix4x4 wvp;
+	Matrix4x4 world;
+};
+
+
+//マテリアルデータ
+struct MaterialData {
+	std::string textureFilePath;
+};
+
+
+
+struct MeshResource {
+	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_;
+	D3D12_INDEX_BUFFER_VIEW indexBufferView_;
+	VertexData* vertexData_ = nullptr;
+	uint32_t* indexData_ = nullptr;
+	uint32_t indexCount = 0;
+};
+
+
+struct WindowSize {
+	int32_t width;
+	int32_t height;
+
+};
+
+enum RenderLayer : uint32_t {
+	Layer_None = 0,              //どこにも属さない（非表示）
+	Layer_Object = 1 << 0,      //<-通常の3Dオブジェクト / 背景など
+	Layer_UI = 1 << 1,           //2DのUIやテキスト
+	Layer_ImGuiWindow = 1 << 2,  //ImGuiのサブウィンドウ（レンダーテクスチャ用）使うんか？
+	Layer_Player = 1 << 3,       //プレイヤー（特殊な処理用）
+	Layer_Enemy = 1 << 4,        //敵（特殊な処理用）
+
+	Layer_All = 0xFFFFFFFF //ぜんぶ
+};
+
+struct ShaderCompilerContext {
+	IDxcUtils* dxcUtils = nullptr;
+	IDxcCompiler3* dxcCompiler = nullptr;
+	IDxcIncludeHandler* includeHandler = nullptr;
+};
+
+struct FrameContext {
+	uint32_t index;
+	Microsoft::WRL::ComPtr<ID3D12Resource> backBuffer;
+	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator;
+	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList;
+	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle;
+	uint64_t fenceValue = 0;
+};
+
+

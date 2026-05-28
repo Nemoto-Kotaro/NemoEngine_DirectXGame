@@ -1,0 +1,35 @@
+#pragma once
+#include <memory>
+#include <string>
+#include <vector>
+#include <unordered_map>
+
+#include "Engine/Assets/Texture/Texture.h"
+class DescriptorAllocator;
+class GraphicsDevice;
+class DirectXCommon;
+struct ID3D12GraphicsCommandList;
+struct ID3D12CommandAllocator;
+namespace DirectX {
+	class ScratchImage;
+}
+
+class TextureManager {
+public:
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
+
+	Texture Load(const std::string& filePath);
+
+private:
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages);
+
+	DescriptorAllocator* srvDescriptorAllocator_ = nullptr;
+	GraphicsDevice* graphicsDevice_ = nullptr;
+
+	ID3D12GraphicsCommandList* commandList_ = nullptr;
+	ID3D12CommandAllocator* commandAllocator_ = nullptr;
+
+	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
+	std::vector<std::unique_ptr<TextureResource>> textures_;
+};

@@ -1,0 +1,150 @@
+#pragma once
+#include <d3d12.h>
+#include <vector>
+#include "externals/DirectXTex/DirectXTex.h"
+
+#include "Engine/Graphics/RenderTexture/RenderTexture.h"
+#include "Engine/Graphics/PipelineState/PipelineState.h"
+#include "Engine/Assets/Texture/Texture.h"
+class DirectXCommon;
+class GraphicsDevice;
+class AssetsManager;
+class Model;
+class ModelResource;
+class Sprite;
+class SpriteResource;
+class DirectionalLight;
+class Camera;
+
+
+
+class Renderer {
+public:
+	struct RenderModelItem {
+		PSOType psoType;
+		ModelResource* resource;
+		Texture texture;
+		uint32_t layerMask;
+		Matrix4x4 world;
+	};
+
+	struct RenderSpriteItem {
+		PSOType psoType;
+		SpriteResource* resource;
+		Texture texture;
+		uint32_t layerMask;
+		Matrix4x4 world;
+	};
+
+	struct RenderItem {
+		PSOType psoType;
+		MeshResource* meshResource;
+		Texture texture;
+		uint32_t layerMask;
+		Matrix4x4 world;
+		Vector4 color;
+		int32_t enableLighting;
+		Matrix4x4 uvTransform;
+	};
+
+	//レンダーキュー
+	std::vector<RenderModelItem> renderModelQueue_;
+	std::vector<RenderSpriteItem> renderSpriteQueue_;
+	std::vector<RenderItem> renderPrimitiveQueue_;
+
+	class ConstantBufferPool {
+	public:
+		void Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount);
+		//注意!設計の欠陥でindex++せずに外で別に持って,index++をどこかで手動でしてもらうようになってる。
+		uint8_t* Allocate(uint32_t& outIndex);
+		D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress(uint32_t index) const;
+		void CountReset() { currentIndex_ = 0; };
+	private:
+		Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
+		uint8_t* mapped_ = nullptr;
+		uint32_t elementSize_ = 0;
+		uint32_t maxCount_ = 0;
+		uint32_t stride_ = 0;   // 256アライン済みサイズ
+		uint32_t currentIndex_ = 0;
+	};
+
+public:
+
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, WindowSize resolution, WindowSize clientSize);
+
+	void BeginFrame(ID3D12GraphicsCommandList* commandList);
+	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
+
+
+	void Flush(FrameContext* cureentFrame, Camera* camera);
+
+	void SetPSOType(PSOType psoType);
+	void SetCamera(Camera* camera);
+
+	void SetLight(DirectionalLight& light);
+	void Submit(Model& model);
+	void Submit(Sprite& sprite);
+	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+
+	Texture GetWhite1x1Texture() { return whiteTexture_; };
+
+private:
+	bool isDebugWindow_ = false;
+
+	//========基盤関係========
+
+	PipelineStateManager psoManager_;
+	RenderTexture mainSceneTexture_;
+
+	GraphicsDevice* graphicsDevice_ = nullptr;
+	AssetsManager* assetsManager_ = nullptr;
+
+private:
+	//========Draw関係========
+	void ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+
+	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+
+	PSOType psoType_ = PSOType::Object3D;
+
+	std::vector<Camera*> activeCameras_;
+
+	DirectionalLight* directionalLight_;
+
+	//デフォルトのテクスチャ
+	Texture whiteTexture_;
+
+
+private:
+	WindowSize windowSize_;
+
+	//全画面時に書きこむ画像
+	D3D12_VERTEX_BUFFER_VIEW screenVertexBufferView_;
+	D3D12_INDEX_BUFFER_VIEW screenIndexBufferView_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenVertexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenIndexResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenMaterialResource_;
+	Microsoft::WRL::ComPtr<ID3D12Resource> screenWVPResource_;
+	VertexData* screenVertexData_ = nullptr;
+	Material* screenMaterialData_ = nullptr;
+	uint32_t* screenIndexData_ = nullptr;
+	TransformationMatrix* screenWVPData_ = nullptr;
+
+	void ScreenResource(GraphicsDevice* graphicsDevice);
+
+
+	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
+	static const uint32_t kFrameCount = 2; // swapchain数
+
+	//大きめに確保
+	ConstantBufferPool wvpConstantBuffer_[kFrameCount];
+	uint32_t wvpCurrentIndex_ = 0;
+
+	ConstantBufferPool materialConstantBuffer_[kFrameCount];
+	uint32_t materialCurrentIndex_ = 0;
+
+};
+
