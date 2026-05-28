@@ -108,7 +108,23 @@ Texture OriginalEngine::TextureLoad(const std::string& filePath) { return Get().
 Texture OriginalEngine::GetWhite1x1Texture() { return Get().renderer_.GetWhite1x1Texture(); };
 
 void OriginalEngine::SetLight(DirectionalLight& light) { Get().renderer_.SetLight(light); };
-void OriginalEngine::Submit(Model& model) { Get().renderer_.Submit(model); };
-void OriginalEngine::Submit(Sprite& sprite) { Get().renderer_.Submit(sprite); };
+void OriginalEngine::Draw(Model& model) { Get().renderer_.Submit(model); };
+void OriginalEngine::Draw(Sprite& sprite) { Get().renderer_.Submit(sprite); };
+
+void OriginalEngine::DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	color.w = 1.0f;//半透明非対応対応したらなくす
+	Get().renderer_.SubmitTriangle(world,color,texture,uvTransform);
+}
+
+void OriginalEngine::DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	color.w = 1.0f;//半透明非対応対応したらなくす
+	Get().renderer_.SubmitQuad(world, color, texture, uvTransform);
+}
+
+void OriginalEngine::DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	color.w = 1.0f;//半透明非対応対応したらなくす
+	Get().renderer_.SubmitSphere(world, color, texture, uvTransform);
+}
+
 void OriginalEngine::SetCamera(Camera& camera) { Get().renderer_.SetCamera(camera); };
 void OriginalEngine::SetPSOType(PSOType psoType) { Get().renderer_.SetPSOType(psoType); };

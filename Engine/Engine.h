@@ -84,8 +84,11 @@ public:
 	static void SoundPlay(const Sound& sound);
 
 	static void SetLight(DirectionalLight& light);
-	static void Submit(Model& model);
-	static void Submit(Sprite& sprite);
+	static void Draw(Model& model);
+	static void Draw(Sprite& sprite);
+	static void DrawTriangle(Transform& world,Vector4& color, const Texture& texture = Get().GetWhite1x1Texture(), const Transform2D& uvTransform = Transform2D({ 1.0f,1.0f }, 0.0f, { 0.0f,0.0f }));
+	static void DrawQuad(Transform& world, Vector4& color, const Texture& texture = Get().GetWhite1x1Texture(), const Transform2D& uvTransform = Transform2D({ 1.0f,1.0f }, 0.0f, { 0.0f,0.0f }));
+	static void DrawSphere(Transform& world,Vector4& color, const Texture& texture = Get().GetWhite1x1Texture(), const Transform2D& uvTransform = Transform2D({ 1.0f,1.0f }, 0.0f, { 0.0f,0.0f }));
 
 	static void SetCamera(Camera& camera);
 	static void SetPSOType(PSOType psoType);

@@ -4,6 +4,7 @@
 class GraphicsDevice;
 
 enum class MeshType : uint32_t {
+	Sprite,
 	Quad,
 	Triangle,
 	Line,
@@ -16,7 +17,7 @@ private:
 	std::unordered_map<MeshType, MeshResource> meshes_;
 
 	const uint32_t kSphereSubdivision_ = 16;
-
+	void CreateSpriteMash(GraphicsDevice* graphicsDevice);
 	void CreateQuadMash(GraphicsDevice* graphicsDevice);
 	void CreateTriangle(GraphicsDevice* graphicsDevice);
 	void CreateLine(GraphicsDevice* graphicsDevice);

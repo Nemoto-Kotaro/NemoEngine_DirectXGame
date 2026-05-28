@@ -31,7 +31,6 @@ struct Material {
 struct TransformationMatrix {
 	Matrix4x4 wvp;
 	Matrix4x4 world;
-	float padding[32];
 };
 
 
@@ -49,6 +48,7 @@ struct MeshResource {
 	D3D12_INDEX_BUFFER_VIEW indexBufferView_;
 	VertexData* vertexData_ = nullptr;
 	uint32_t* indexData_ = nullptr;
+	uint32_t indexCount = 0;
 };
 
 

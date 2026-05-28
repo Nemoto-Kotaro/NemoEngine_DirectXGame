@@ -3,15 +3,14 @@
 #include <numbers>
 
 void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
+	CreateSpriteMash(graphicsDevice);
 	CreateQuadMash(graphicsDevice);
 	CreateTriangle(graphicsDevice);
 	CreateLine(graphicsDevice);
 	CreateSphere(graphicsDevice);
 }
 
-
-
-void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
+void MeshManager::CreateSpriteMash(GraphicsDevice* graphicsDevice) {
 	MeshResource spriteMesh;
 
 	//---------スプライト用の頂点リソース---------
@@ -49,7 +48,53 @@ void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 	spriteMesh.indexData_[0] = 0; spriteMesh.indexData_[1] = 1; spriteMesh.indexData_[2] = 2;
 	spriteMesh.indexData_[3] = 1; spriteMesh.indexData_[4] = 3; spriteMesh.indexData_[5] = 2;
 
-	meshes_[MeshType::Quad] = spriteMesh;
+	spriteMesh.indexCount = 6;
+
+	meshes_[MeshType::Sprite] = spriteMesh;
+}
+
+
+void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
+	MeshResource quadMesh;
+
+	//---------スプライト用の頂点リソース---------
+	quadMesh.vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 4);
+
+	quadMesh.vertexBufferView_.BufferLocation = quadMesh.vertexResource_->GetGPUVirtualAddress();
+	quadMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
+	quadMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
+
+	quadMesh.vertexData_ = nullptr;
+	quadMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&quadMesh.vertexData_));
+	//Spriteを形作る。
+	quadMesh.vertexData_[0].position = { -0.5f,  0.5f, 0.0f, 1.0f };
+	quadMesh.vertexData_[0].texcoord = { 0.0f,1.0f };
+	quadMesh.vertexData_[0].normal = { 0.0f,0.0f,-1.0f };
+	quadMesh.vertexData_[1].position = { -0.5f, -0.5f, 0.0f, 1.0f };
+	quadMesh.vertexData_[1].texcoord = { 0.0f,0.0f };
+	quadMesh.vertexData_[1].normal = { 0.0f,0.0f,-1.0f };
+	quadMesh.vertexData_[2].position = { 0.5f,  0.5f, 0.0f, 1.0f };
+	quadMesh.vertexData_[2].texcoord = { 1.0f,1.0f };
+	quadMesh.vertexData_[2].normal = { 0.0f,0.0f,-1.0f };
+	quadMesh.vertexData_[3].position = { 0.5f, -0.5f, 0.0f, 1.0f };
+	quadMesh.vertexData_[3].texcoord = { 1.0f,0.0f };
+	quadMesh.vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
+
+	//---------indexリソース---------
+	quadMesh.indexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
+
+	quadMesh.indexBufferView_.BufferLocation = quadMesh.indexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
+	quadMesh.indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
+	quadMesh.indexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
+
+	quadMesh.indexData_ = nullptr;
+	quadMesh.indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&quadMesh.indexData_));
+	quadMesh.indexData_[0] = 0; quadMesh.indexData_[1] = 2; quadMesh.indexData_[2] = 1;
+	quadMesh.indexData_[3] = 1; quadMesh.indexData_[4] = 2; quadMesh.indexData_[5] = 3;
+	
+	quadMesh.indexCount = 6;
+
+	meshes_[MeshType::Quad] = quadMesh;
 }
 
 
@@ -80,6 +125,7 @@ void MeshManager::CreateTriangle(GraphicsDevice* graphicsDevice) {
 	triangleMesh.indexResource_ = nullptr;
 	triangleMesh.indexBufferView_ = {}; // すべてゼロで初期化
 
+	triangleMesh.indexCount = 3;
 
 	meshes_[MeshType::Triangle] = triangleMesh;
 }
@@ -214,6 +260,8 @@ void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 		}
 	}
 
+
+	sphereMesh.indexCount = vertexIndexCount;
 
 	meshes_[MeshType::Sphere] = sphereMesh;
 }

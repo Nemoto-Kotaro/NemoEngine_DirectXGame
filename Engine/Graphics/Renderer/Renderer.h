@@ -23,7 +23,7 @@ public:
 	struct RenderModelItem {
 		PSOType psoType;
 		ModelResource* resource;
-		Texture* texture;
+		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
 	};
@@ -31,14 +31,42 @@ public:
 	struct RenderSpriteItem {
 		PSOType psoType;
 		SpriteResource* resource;
-		Texture* texture;
+		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
+	};
+
+	struct RenderItem {
+		PSOType psoType;
+		MeshResource* meshResource;
+		Texture texture;
+		uint32_t layerMask;
+		Matrix4x4 world;
+		Vector4 color;
+		int32_t enableLighting;
+		Matrix4x4 uvTransform;
 	};
 
 	//レンダーキュー
 	std::vector<RenderModelItem> renderModelQueue_;
 	std::vector<RenderSpriteItem> renderSpriteQueue_;
+	std::vector<RenderItem> renderPrimitiveQueue_;
+
+	class ConstantBufferPool {
+	public:
+		void Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount);
+		//注意!設計の欠陥でindex++せずに外で別に持って,index++をどこかで手動でしてもらうようになってる。
+		uint8_t* Allocate(uint32_t& outIndex);
+		D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress(uint32_t index) const;
+		void CountReset() { currentIndex_ = 0; };
+	private:
+		Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
+		uint8_t* mapped_ = nullptr;
+		uint32_t elementSize_ = 0;
+		uint32_t maxCount_ = 0;
+		uint32_t stride_ = 0;   // 256アライン済みサイズ
+		uint32_t currentIndex_ = 0;
+	};
 
 public:
 
@@ -56,6 +84,9 @@ public:
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model);
 	void Submit(Sprite& sprite);
+	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 
 	Texture GetWhite1x1Texture() { return whiteTexture_; };
 
@@ -72,9 +103,10 @@ private:
 
 private:
 	//========Draw関係========
-	void Draw(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void DrawFullscreenQuad(ID3D12GraphicsCommandList* cmd, D3D12_GPU_DESCRIPTOR_HANDLE textureSRV);
+	void ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+
+	void ExecuteDrawCall(const RenderItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	PSOType psoType_ = PSOType::Object3D;
 
@@ -88,7 +120,7 @@ private:
 
 private:
 	WindowSize windowSize_;
-	
+
 	//全画面時に書きこむ画像
 	D3D12_VERTEX_BUFFER_VIEW screenVertexBufferView_;
 	D3D12_INDEX_BUFFER_VIEW screenIndexBufferView_;
@@ -104,15 +136,15 @@ private:
 	void ScreenResource(GraphicsDevice* graphicsDevice);
 
 
-	//wvp定数バッファ
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
 	static const uint32_t kFrameCount = 2; // swapchain数
 
 	//大きめに確保
-	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResource_[kFrameCount];
-	TransformationMatrix* wvpData_[kFrameCount] = { nullptr };
+	ConstantBufferPool wvpConstantBuffer_[kFrameCount];
+	uint32_t wvpCurrentIndex_ = 0;
 
-	//フレーム中、何枚描画したかのカウンタ(いまはwvpカウント用)
-	uint32_t currentDrawIndex_ = 0;
+	ConstantBufferPool materialConstantBuffer_[kFrameCount];
+	uint32_t materialCurrentIndex_ = 0;
+
 };
 

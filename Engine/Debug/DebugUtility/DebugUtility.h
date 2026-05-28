@@ -18,8 +18,6 @@ struct D3DResourceLeakChecker {
 	}
 };
 
-//デバック用検証
-bool Validate(bool condition, const std::string& message = "");
 
 //ダンプ出力
 LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);

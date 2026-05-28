@@ -5,21 +5,7 @@
 #pragma comment(lib, "Dbghelp.lib")
 
 #include "Engine/Logger/Logger.h"
-bool Validate(bool condition, const std::string& message) {
 
-
-    if (!condition) {
-
-        if (!message.empty()) {
-            Logger::Log(message);
-        }
-
-        assert(false);
-    }
-
-
-    return condition;
-}
 
 
 LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {

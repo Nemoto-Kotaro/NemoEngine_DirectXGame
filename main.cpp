@@ -32,7 +32,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//オブジェクト
 	Model model("resources", "axis.obj");
 	model.texture_ = uvCheckerTexture;
-	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,{0.0f,3.0f,0.0f} ,{0.0f,0.0f,0.0f} };
+	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,{0.0f,0.0f,0.0f} ,{0.0f,0.0f,0.0f} };
 
 	//スプライト
 	Sprite sprite;
@@ -119,10 +119,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		OriginalEngine::SetCamera(camera);
 		OriginalEngine::SetLight(directionalLight);
 
-		OriginalEngine::Submit(model);
+		//OriginalEngine::Draw(model);
+		OriginalEngine::DrawQuad(model.transform_, model.color_);
 
 		if (showSprite) {
-			OriginalEngine::Submit(sprite);
+			OriginalEngine::Draw(sprite);
 		}
 
 		///

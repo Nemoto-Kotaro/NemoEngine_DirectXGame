@@ -41,8 +41,8 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	//WVP用のリソースをつくる
 	for (uint32_t i = 0; i < kFrameCount; i++) {
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
-		wvpResource_[i] = graphicsDevice_->CreateBufferResource(sizeof(TransformationMatrix) * kMaxDrawCount);
-		wvpResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_[i]));
+		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
+		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(Material), kMaxDrawCount);
 	}
 
 	windowSize_ = windowSize;
@@ -63,7 +63,9 @@ void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 	activeCameras_.clear();
 	renderModelQueue_.clear();
 	renderSpriteQueue_.clear();
-	currentDrawIndex_ = 0;
+	renderPrimitiveQueue_.clear();
+	wvpCurrentIndex_ = 0;
+	materialCurrentIndex_ = 0;
 }
 
 
@@ -158,19 +160,25 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
+		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, renderDirectionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {
 			if (static_cast<uint32_t>(modelItem.psoType) == i) {
-				Draw(modelItem, *camera, commandList, currentFrame->index);
+				ExecuteDrawCall(modelItem, *camera, commandList, currentFrame->index);
 			}
 		}
 
 		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
 			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
-				Draw(spriteItem, *camera, commandList, currentFrame->index);
+				ExecuteDrawCall(spriteItem, *camera, commandList, currentFrame->index);
+			}
+		}
+
+		for (const RenderItem& renderItem : renderPrimitiveQueue_) {
+			if (static_cast<uint32_t>(renderItem.psoType) == i) {
+				ExecuteDrawCall(renderItem, *camera, commandList, currentFrame->index);
 			}
 		}
 	}
@@ -222,24 +230,24 @@ void Renderer::Submit(Model& model) {
 	RenderModelItem modelItem;
 	modelItem.psoType = psoType_;
 	modelItem.resource = &model.resource_;
-	modelItem.texture = &model.texture_;
+	modelItem.texture = model.texture_;
 	modelItem.layerMask = model.layerMask_;
 	modelItem.world = MakeAffineMatrix(model.transform_);
 
 	renderModelQueue_.push_back(modelItem);
 }
 
-void Renderer::Draw(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = &wvpData_[frame][currentDrawIndex_];
+void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
 	wvp->world = model.world;
 	wvp->wvp = MatrixMath::Multiply(model.world, camera.GetViewProjection3DMatrix());
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frame]->GetGPUVirtualAddress() + currentDrawIndex_ * sizeof(TransformationMatrix);
-	currentDrawIndex_++;
-	static_assert(sizeof(TransformationMatrix) == 256);
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
+	wvpCurrentIndex_++;
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
 	commandList->IASetVertexBuffers(0, 1, &model.resource->vertexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resource->materialResource_->GetGPUVirtualAddress());
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture->handle);
+	assert(model.texture.handle.ptr != 0);
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture.handle);
 	assert(UINT(model.resource->modelData_.vertices.size()) != 0);
 	//描画
 	commandList->DrawInstanced(UINT(model.resource->modelData_.vertices.size()), 1, 0, 0);
@@ -256,7 +264,7 @@ void Renderer::Submit(Sprite& sprite) {
 	RenderSpriteItem spriteItem;
 	spriteItem.psoType = psoType_;
 	spriteItem.resource = sprite.GetSpriteResource();
-	spriteItem.texture = &sprite.texture_;
+	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
 
@@ -264,15 +272,13 @@ void Renderer::Submit(Sprite& sprite) {
 }
 
 
-void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = &wvpData_[frame][currentDrawIndex_];
+void Renderer::ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
 	wvp->world = sprite.world;
 	wvp->wvp = MatrixMath::Multiply(sprite.world, camera.GetViewProjection2DMatrix());
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
+	wvpCurrentIndex_++;
 
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpResource_[frame]->GetGPUVirtualAddress();
-	cbvAddress += currentDrawIndex_ * sizeof(TransformationMatrix);
-	currentDrawIndex_++;
-	static_assert(sizeof(TransformationMatrix) == 256);
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
 
 	commandList->IASetVertexBuffers(0, 1, &sprite.resource->meshResource_->vertexBufferView_);
@@ -280,11 +286,9 @@ void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, sprite.resource->materialResource_->GetGPUVirtualAddress());
 
 	//textureが指定されていない場合エラー
-	if (!Validate(sprite.texture->handle.ptr != 0)) {
-		return;
-	}
+	assert(sprite.texture.handle.ptr != 0);
 
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, sprite.texture->handle);
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, sprite.texture.handle);
 
 	//描画
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
@@ -295,10 +299,81 @@ void Renderer::Draw(const RenderSpriteItem& sprite, const Camera& camera, ID3D12
 //プリミティブ
 //=================================
 
+void Renderer::SubmitTriangle(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	RenderItem renderItem;
+	renderItem.psoType = PSOType::Object3D;
+	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Triangle);
+	renderItem.texture = texture;
+	renderItem.layerMask = Layer_Object;
+	renderItem.world = MakeAffineMatrix(world);
+	renderItem.color = color;
+	renderItem.enableLighting = false;
+	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
+
+	renderPrimitiveQueue_.push_back(renderItem);
+}
+
+void SubmitLine(const Transform& world, const Vector4& color) {
+	//未実装
+}
+
+void Renderer::SubmitQuad(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	RenderItem renderItem;
+	renderItem.psoType = PSOType::Object3D;
+	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	renderItem.texture = texture;
+	renderItem.layerMask = Layer_Object;
+	renderItem.world = MakeAffineMatrix(world);
+	renderItem.color = color;
+	renderItem.enableLighting = false;
+	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
+
+	renderPrimitiveQueue_.push_back(renderItem);
+}
+
+void Renderer::SubmitSphere(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
+	RenderItem renderItem;
+	renderItem.psoType = PSOType::Object3D;
+	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Sphere);
+	renderItem.texture = texture;
+	renderItem.layerMask = Layer_Object;
+	renderItem.world = MakeAffineMatrix(world);
+	renderItem.color = color;
+	renderItem.enableLighting = true;
+	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
+
+	renderPrimitiveQueue_.push_back(renderItem);
+}
 
 
+void Renderer::ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
+	wvp->world = primitive.world;
+	wvp->wvp = MatrixMath::Multiply(primitive.world, camera.GetViewProjection3DMatrix());
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
+	wvpCurrentIndex_++;
 
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
+	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	material->color = primitive.color;
+	material->enableLighting = primitive.enableLighting;
+	material->uvTransform = primitive.uvTransform;
+	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
+	materialCurrentIndex_++;
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
 
+	commandList->IASetVertexBuffers(0, 1, &primitive.meshResource->vertexBufferView_);
+	assert(primitive.texture.handle.ptr != 0);
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, primitive.texture.handle);
+
+	//描画
+	if (primitive.meshResource->indexResource_ != nullptr) {
+		commandList->IASetIndexBuffer(&primitive.meshResource->indexBufferView_);
+		commandList->DrawIndexedInstanced(primitive.meshResource->indexCount, 1, 0, 0, 0);
+	} else {
+		commandList->DrawInstanced(primitive.meshResource->indexCount, 1, 0, 0);
+	}
+}
 
 //=================================
 //メインの画面用
@@ -365,3 +440,32 @@ void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
 }
 
 
+//=================================
+//コンスタントバッファ定義
+//=================================
+
+
+void  Renderer::ConstantBufferPool::Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount) {
+	elementSize_ = elementSize;
+	maxCount_ = maxCount;
+
+	// 256バイトアライン（DX12ルール）
+	stride_ = (elementSize + 255) & ~255;
+	uint64_t bufferSize = static_cast<uint64_t>(stride_) * maxCount_;
+
+
+	buffer_ = graphicsDevice->CreateBufferResource(bufferSize);
+	buffer_->Map(0, nullptr, reinterpret_cast<void**>(&mapped_));
+}
+
+uint8_t* Renderer::ConstantBufferPool::Allocate(uint32_t& outIndex) {
+	if (outIndex >= maxCount_) {
+		assert(false && "CBPool overflow");
+	}
+
+	return mapped_ + (outIndex * stride_);
+}
+
+D3D12_GPU_VIRTUAL_ADDRESS Renderer::ConstantBufferPool::GetGPUAddress(uint32_t index) const {
+	return buffer_->GetGPUVirtualAddress() + (index * stride_);
+}
