@@ -78,6 +78,7 @@ public:
 
 
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
+	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
 
 public:

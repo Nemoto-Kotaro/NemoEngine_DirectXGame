@@ -1,6 +1,4 @@
 #include "Engine/Engine.h"
-#include "Engine/Logger/Logger.h"
-#include "Engine/Math/Math.h"
 
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -8,14 +6,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	WindowSize resolution_ = { 1920,1080 };
 	OriginalEngine::Initialize(resolution_);
 
-
 	//光源
 	DirectionalLight directionalLight;
 	NemoEngine::SetLight(directionalLight);
-	float windowWidth = static_cast<float>(resolution_.width);
-	float windowHeight = static_cast<float>(resolution_.height);
 
-	//デフォルトでセット
+	//デフォルトカメラ
 	Camera camera;
 	camera.Initialize(static_cast<float>(resolution_.width), static_cast<float>(resolution_.height));
 	Camera* activeCamera = &camera;
@@ -36,6 +31,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Model model("resources", "axis.obj");
 	model.texture_ = uvCheckerTexture;
 	model.transform_ = Transform{ {1.0f,1.0f,1.0f} ,QuaternionMath::Identity() ,{0.0f,0.0f,0.0f} };
+	model.rotationEdit_ = QuaternionMath::ToEuler(model.transform_.rotation);
 
 	//スプライト
 	Sprite sprite;
@@ -49,7 +45,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Sound sound1 = NemoEngine::SoundLoad("resources/Alarm01.wav");
 	Sound sound2 = NemoEngine::SoundLoad("resources/fanfare.wav");
 
-	Vector3 rotationEuler = QuaternionMath::ToEuler(model.transform_.rotation);
 
 
 	//--------------------
@@ -69,26 +64,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		ImGui::Begin("Setting");
 		ImGui::Text("camera");
-		ImGui::DragFloat3("cameraTransform", &camera.transform_.translate.x, 0.05f);
-		ImGui::DragFloat3("cameraRotate", &camera.transform_.rotation.x, 0.05f);
-		ImGui::DragFloat3("cameraScale", &camera.transform_.scale.x, 0.05f);
+		ImGuiUtility::EditTransform(camera.transform_,camera.rotationEdit_,"camera");
 
 		ImGui::Text("object");
-		ImGui::DragFloat3("obTransform", &model.transform_.translate.x, 0.05f);
-
-		if (ImGui::DragFloat3("obRotate", &rotationEuler.x, 0.05f) ){
-			model.transform_.rotation = QuaternionMath::FromEuler(rotationEuler);
-		};
-
-		ImGui::DragFloat3("obScale", &model.transform_.scale.x, 0.05f);
-		ImGui::ColorEdit4("obcolor", &model.color_.x);
+		ImGuiUtility::EditTransform(model.transform_, model.rotationEdit_, "obj");
+		ImGui::ColorEdit4("objColor", &model.color_.x);
 
 		ImGui::Text("sprite");
 		ImGui::Checkbox("showSprite", &showSprite);
-		ImGui::DragFloat2("spTransform", &sprite.transform_.position.x, 0.5f);
-		ImGui::DragFloat2("spUVTranslate", &sprite.uvTransform_.position.x, 0.01f);
-		ImGui::SliderAngle("spUVRotate", &sprite.uvTransform_.rotation);
-		ImGui::DragFloat2("spUVScale", &sprite.uvTransform_.scale.x, 0.01f);
+		ImGuiUtility::EditTransform2D(sprite.transform_,"sprite");
+		ImGuiUtility::EditUVTransform2D(sprite.uvTransform_,"spriteUV");
+		ImGui::ColorEdit4("spriteColor", &sprite.color_.x);
 
 		ImGui::Text("light");
 		ImGui::ColorEdit4("ltColor", &directionalLight.color_.x);
@@ -128,7 +114,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 
 		NemoEngine::SetPSOType(PSOType::Object3D);
-
 		NemoEngine::SetCamera(activeCamera);
 
 		NemoEngine::Draw(model);

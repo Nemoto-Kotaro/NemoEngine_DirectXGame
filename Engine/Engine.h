@@ -1,6 +1,5 @@
 #pragma once
 #include "Engine/Core/Window/Window.h"
-#include "Engine/Debug/DebugUtility/DebugUtility.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
@@ -13,10 +12,14 @@
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Assets/DirectionalLight/DirectionalLight.h"
 #include "Engine/Debug/DebugCamera/DebugCamera.h"
+#include "Engine/Math/Math.h"
+#include "Engine/Logger/Logger.h"
 
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
+#include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
+#include "Engine/Debug/DebugUtility/DebugUtility.h"
 #endif // USE_IMGUI
 
 class OriginalEngine final {
