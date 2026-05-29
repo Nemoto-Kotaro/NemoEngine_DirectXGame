@@ -8,9 +8,9 @@
 #include "Engine/Graphics/AssetsManager/AssetsManager.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "Engine/Core/TimeManager/TimeManager.h"
+#include "Engine/Core/Clock/Clock.h"
 #include "Engine/Graphics/Camera/Camera.h"
-#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+#include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 #include "Engine/Debug/DebugCamera/DebugCamera.h"
 #include "Engine/Math/Math.h"
 #include "Engine/Logger/Logger.h"
@@ -49,7 +49,7 @@ private:
 
 
 	Window window_;
-	TimeManager timeManager_;
+	Clock timeManager_;
 	GraphicsDevice graphicsDevice_;
 	DirectXCommon directXCommon_;
 	Renderer renderer_;
@@ -80,7 +80,7 @@ public:
 	static Renderer* GetRenderer() { return &Get()->renderer_; };
 	static AssetsManager* GetAssetsManger() { return &Get()->assetsManager_; };
 	static SoundManager* GetSoundManger() { return &Get()->soundManager_; };
-	static TimeManager* GetTimeManger() { return &Get()->timeManager_; };
+	static Clock* GetTimeManger() { return &Get()->timeManager_; };
 	static Input* GetInput() { return &Get()->input_; };
 	static GraphicsDevice* GetGraphicsDevice() { return &Get()->graphicsDevice_; };
 

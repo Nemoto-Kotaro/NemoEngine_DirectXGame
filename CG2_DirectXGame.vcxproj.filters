@@ -61,14 +61,8 @@
     <Filter Include="Engine\Audio">
       <UniqueIdentifier>{5c8796a7-fb40-4434-a288-d5e416e67875}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Audio\SoundManager">
-      <UniqueIdentifier>{4669b3ab-4ce2-436c-ae4b-de1bc0b1ebd1}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Audio\Sound">
       <UniqueIdentifier>{be624a2b-eddd-4a75-8c48-897e8aade614}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Engine\Assets\DirectionalLight">
-      <UniqueIdentifier>{3ffe4fb6-29d4-401e-ac35-0286575f9459}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Utility\StringUtility">
       <UniqueIdentifier>{40f69017-9c0f-4261-a9c8-18b640a687ee}</UniqueIdentifier>
@@ -109,17 +103,11 @@
     <Filter Include="Engine\Debug\ImGuiUtility">
       <UniqueIdentifier>{0c69c473-cc55-4593-82ac-c9e09d40a6c5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Core\TimeManager">
-      <UniqueIdentifier>{40c77cdf-e6b2-4a2f-924c-0657923c3855}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shaders">
       <UniqueIdentifier>{d2ec120c-6d40-474e-9fa3-502ae6f971e7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Graphics\AssetsManager">
       <UniqueIdentifier>{fdeb89c5-22ca-43a1-8a5c-dbe3fce9c400}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Engine\Graphics\AssetsManager\TextureManager">
-      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Graphics\AssetsManager\MaterialManager">
       <UniqueIdentifier>{0651bb5b-366c-46e1-b9ab-c09b075c4f06}</UniqueIdentifier>
@@ -138,6 +126,24 @@
     </Filter>
     <Filter Include="Engine\Graphics\GraphicsComponent">
       <UniqueIdentifier>{a140edff-a7b2-4d34-9de3-c930c8e61a53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core\Clock">
+      <UniqueIdentifier>{40c77cdf-e6b2-4a2f-924c-0657923c3855}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Audio\SoundManager">
+      <UniqueIdentifier>{4669b3ab-4ce2-436c-ae4b-de1bc0b1ebd1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core\Scene">
+      <UniqueIdentifier>{76f0e29a-f608-44e4-99f6-7e1a5b4456d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\AssetsManager\TextureLoader">
+      <UniqueIdentifier>{ef3ca382-2a1f-43a9-8972-fb1962608471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Lighting">
+      <UniqueIdentifier>{9e59b675-e0ef-41ef-98b9-80d975d2f923}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Lighting\DirectionalLight">
+      <UniqueIdentifier>{73b322ea-aee5-4e86-a46d-65d32038b710}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -214,9 +220,6 @@
     <ClCompile Include="Engine\Assets\Model\Model.cpp">
       <Filter>Engine\Assets\Model</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Assets\DirectionalLight\DirectionalLight.cpp">
-      <Filter>Engine\Assets\DirectionalLight</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp">
       <Filter>Engine\Assets\Sprite</Filter>
     </ClCompile>
@@ -235,9 +238,6 @@
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Core\TimeManager\TimeManager.cpp">
-      <Filter>Engine\Core\TimeManager</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp">
       <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
     </ClCompile>
@@ -247,9 +247,6 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp">
       <Filter>Engine\Graphics\AssetsManager</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp">
-      <Filter>Engine\Graphics\AssetsManager\TextureManager</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp">
       <Filter>Engine\Math\Quaternion</Filter>
     </ClCompile>
@@ -258,6 +255,15 @@
     </ClCompile>
     <ClCompile Include="Engine\NemoEngine.cpp">
       <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Core\Clock\Clock.cpp">
+      <Filter>Engine\Core\Clock</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.cpp">
+      <Filter>Engine\Graphics\AssetsManager\TextureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp">
+      <Filter>Engine\Graphics\Lighting\DirectionalLight</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -339,9 +345,6 @@
     <ClInclude Include="Engine\Assets\Model\Model.h">
       <Filter>Engine\Assets\Model</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Assets\DirectionalLight\DirectionalLight.h">
-      <Filter>Engine\Assets\DirectionalLight</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Assets\Sprite\Sprite.h">
       <Filter>Engine\Assets\Sprite</Filter>
     </ClInclude>
@@ -363,17 +366,11 @@
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Core\TimeManager\TimeManager.h">
-      <Filter>Engine\Core\TimeManager</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h">
       <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h">
       <Filter>Engine\Graphics\AssetsManager\MeshManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.h">
-      <Filter>Engine\Graphics\AssetsManager\TextureManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h">
       <Filter>Engine\Graphics\AssetsManager</Filter>
@@ -386,6 +383,15 @@
     </ClInclude>
     <ClInclude Include="Engine\NemoEngine.h">
       <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Core\Clock\Clock.h">
+      <Filter>Engine\Core\Clock</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.h">
+      <Filter>Engine\Graphics\AssetsManager\TextureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.h">
+      <Filter>Engine\Graphics\Lighting\DirectionalLight</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

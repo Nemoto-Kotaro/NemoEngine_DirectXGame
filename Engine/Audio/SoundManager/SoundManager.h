@@ -14,16 +14,12 @@ public:
     void Finalize();
 
     Sound Load(const std::string& filename);
-
     void Play(const Sound& sound);
-
     void Update();
 
 private:
     Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
     IXAudio2MasteringVoice* masterVoice_;
-
     std::vector<IXAudio2SourceVoice*> voices_;
-
     std::vector<std::unique_ptr<Sound>> sounds_;
 };

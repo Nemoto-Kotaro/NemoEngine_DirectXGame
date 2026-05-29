@@ -8,7 +8,7 @@
 #include "Engine/Assets/Texture/Texture.h"
 #include "Engine/Audio/Sound/Sound.h"
 #include "Engine/Graphics/Camera/Camera.h"
-#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+#include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 #include "Engine/Input/Input.h"
 #include "Engine/Math/Math.h"
 #include "Engine/Logger/Logger.h"

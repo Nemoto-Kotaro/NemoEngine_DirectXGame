@@ -11,12 +11,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\Assets\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\Assets\Model\Model.cpp" />
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp" />
     <ClCompile Include="Engine\Assets\Texture\Texture.cpp" />
     <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp" />
-    <ClCompile Include="Engine\Core\TimeManager\TimeManager.cpp" />
+    <ClCompile Include="Engine\Core\Clock\Clock.cpp" />
     <ClCompile Include="Engine\Core\Window\Window.cpp" />
     <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp" />
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
@@ -26,11 +25,12 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp" />
-    <ClCompile Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.cpp" />
+    <ClCompile Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
+    <ClCompile Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp" />
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp" />
@@ -80,13 +80,12 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\Assets\DirectionalLight\DirectionalLight.h" />
     <ClInclude Include="Engine\Assets\Model\Model.h" />
     <ClInclude Include="Engine\Assets\Sprite\Sprite.h" />
     <ClInclude Include="Engine\Assets\Texture\Texture.h" />
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\Audio\Sound\Sound.h" />
-    <ClInclude Include="Engine\Core\TimeManager\TimeManager.h" />
+    <ClInclude Include="Engine\Core\Clock\Clock.h" />
     <ClInclude Include="Engine\Core\Window\Window.h" />
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
@@ -96,11 +95,12 @@
     <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h" />
-    <ClInclude Include="Engine\Graphics\AssetsManager\TextureManager\TextureManager.h" />
+    <ClInclude Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
     <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h" />
     <ClInclude Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.h" />
     <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h" />
+    <ClInclude Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.h" />
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h" />

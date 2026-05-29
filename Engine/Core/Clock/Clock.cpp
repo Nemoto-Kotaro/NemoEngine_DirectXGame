@@ -1,15 +1,15 @@
-#include "TimeManager.h"
+#include "Clock.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui.h"
 #endif // USE_IMGUI
 
 
-void TimeManager::Initialize() {
+void Clock::Initialize() {
 	lastTime_ = std::chrono::steady_clock::now();
 }
 
-void TimeManager::Update() {
+void Clock::Update() {
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 	deltaTime_ = std::chrono::duration<float>(now - lastTime_).count();
 	totalTime_ += deltaTime_;
@@ -28,7 +28,7 @@ void TimeManager::Update() {
 }
 
 
-void TimeManager::ImGuiDebugDraw() {
+void Clock::ImGuiDebugDraw() {
 #ifdef USE_IMGUI
 	ImGui::Begin("TimeCheck");
 	ImGui::Text("deltaTime: %.4f", deltaTime_);

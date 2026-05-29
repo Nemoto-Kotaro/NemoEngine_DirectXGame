@@ -7,7 +7,7 @@
 #include "Engine/Math/Math.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+#include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 
 #include "Engine/Graphics/AssetsManager/AssetsManager.h"
 #include "Engine/Graphics/DirectXCommon/DirectXCommon.h"

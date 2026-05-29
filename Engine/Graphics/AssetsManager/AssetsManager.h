@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine/Graphics/AssetsManager/TextureManager/TextureManager.h"
+#include "Engine/Graphics/AssetsManager/TextureLoader/TextureLoader.h"
 #include "Engine/Graphics/AssetsManager/MeshManager/MeshManager.h"
 #include "Engine/Graphics/AssetsManager/MaterialManager/MaterialManager.h"
 
