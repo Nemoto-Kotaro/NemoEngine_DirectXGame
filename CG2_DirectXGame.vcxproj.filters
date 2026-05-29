@@ -163,7 +163,7 @@
       <Filter>externals\imgui</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Engine\Engine.cpp">
+    <ClCompile Include="Engine\EngineCore.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Utility\stringUtility\StringUtility.cpp">
@@ -256,6 +256,9 @@
     <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp">
       <Filter>Engine\Graphics\GraphicsComponent</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\NemoEngine.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
@@ -282,7 +285,7 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
       <Filter>externals\imgui</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Engine.h">
+    <ClInclude Include="Engine\EngineCore.h">
       <Filter>Engine</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\stringUtility\StringUtility.h">
@@ -380,6 +383,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.h">
       <Filter>Engine\Graphics\GraphicsComponent</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\NemoEngine.h">
+      <Filter>Engine</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

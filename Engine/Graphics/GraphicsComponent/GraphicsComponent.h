@@ -69,6 +69,15 @@ enum RenderLayer : uint32_t {
 	Layer_All = 0xFFFFFFFF //ぜんぶ
 };
 
+
+//長期的には破綻するかもだが、一旦enumで管理
+enum class PSOType : uint32_t {
+	Object3D,
+
+	//カウント用,用途外の使用禁止
+	Count
+};
+
 struct ShaderCompilerContext {
 	IDxcUtils* dxcUtils = nullptr;
 	IDxcCompiler3* dxcCompiler = nullptr;

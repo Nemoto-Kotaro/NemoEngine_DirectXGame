@@ -1,6 +1,6 @@
 #include "Window.h"
 #include "Engine/Logger/Logger.h"
-#include "Engine/Engine.h"
+#include "Engine/EngineCore.h"
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui_impl_win32.h"

@@ -1,10 +1,17 @@
-#include "Engine/Engine.h"
+#include "Engine/NemoEngine.h"
 
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
+	
 	//解像度
 	WindowSize resolution_ = { 1920,1080 };
-	OriginalEngine::Initialize(resolution_);
+	//ウィンドウサイズ
+	WindowSize windowSize = { 1920,1080 };
+	NemoEngine::Initialize(resolution_,windowSize);
+
+
+
+	//========ゲームシーン変数宣言と初期化========
 
 	//光源
 	DirectionalLight directionalLight;
@@ -22,7 +29,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif // _DEBUG
 
 
-	//========ゲームシーン変数宣言と初期化========
+
+
+
+
 
 	Texture uvCheckerTexture = NemoEngine::TextureLoad("resources/uvChecker.png");
 	Texture monsterBallTexture = NemoEngine::TextureLoad("resources/monsterBall.png");
@@ -51,8 +61,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//メインループ
 	//--------------------
 
-	while (OriginalEngine::ProcessMessage()) {
-		OriginalEngine::BeginFrame();
+	while (NemoEngine::ProcessMessage()) {
+		NemoEngine::BeginFrame();
 
 		//========ゲーム処理========
 
@@ -73,7 +83,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Text("sprite");
 		ImGui::Checkbox("showSprite", &showSprite);
 		ImGuiUtility::EditTransform2D(sprite.transform_,"sprite");
-		ImGuiUtility::EditUVTransform2D(sprite.uvTransform_,"spriteUV");
+		ImGuiUtility::EditUVTransform2D(sprite.uvTransform_,"sprite");
 		ImGui::ColorEdit4("spriteColor", &sprite.color_.x);
 
 		ImGui::Text("light");
@@ -113,7 +123,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///========↓描画処理ここから↓=========
 		///
 
+		//これなくしたい
 		NemoEngine::SetPSOType(PSOType::Object3D);
+
 		NemoEngine::SetCamera(activeCamera);
 
 		NemoEngine::Draw(model);
@@ -126,7 +138,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///========↑描画処理ここまで↑=========
 		///
 
-		OriginalEngine::EndFrame();
+		NemoEngine::EndFrame();
 
 		if (NemoEngine::IsKeyTrigger(DIK_ESCAPE)) {
 			break;
@@ -136,7 +148,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//========解放処理=========
 
-	OriginalEngine::Finalize();
+	NemoEngine::Finalize();
 
 #pragma endregion
 

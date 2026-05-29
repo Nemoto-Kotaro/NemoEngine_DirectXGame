@@ -6,7 +6,7 @@
 #include "externals/DirectXTex/d3dx12.h"
 
 #include "Engine/Logger/Logger.h"
-#include "Engine/Engine.h"
+#include "Engine/EngineCore.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 

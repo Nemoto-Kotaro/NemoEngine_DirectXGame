@@ -22,7 +22,7 @@
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp" />
-    <ClCompile Include="Engine\Engine.cpp" />
+    <ClCompile Include="Engine\EngineCore.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp" />
@@ -41,6 +41,7 @@
     <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp" />
     <ClCompile Include="Engine\Math\Transform\Transform.cpp" />
     <ClCompile Include="Engine\Math\Vector\Vector.cpp" />
+    <ClCompile Include="Engine\NemoEngine.cpp" />
     <ClCompile Include="Engine\Utility\stringUtility\StringUtility.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -91,7 +92,7 @@
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
     <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h" />
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h" />
-    <ClInclude Include="Engine\Engine.h" />
+    <ClInclude Include="Engine\EngineCore.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h" />
@@ -111,6 +112,7 @@
     <ClInclude Include="Engine\Math\Quaternion\Quaternion.h" />
     <ClInclude Include="Engine\Math\Transform\Transform.h" />
     <ClInclude Include="Engine\Math\Vector\Vector.h" />
+    <ClInclude Include="Engine\NemoEngine.h" />
     <ClInclude Include="Engine\Utility\stringUtility\StringUtility.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />

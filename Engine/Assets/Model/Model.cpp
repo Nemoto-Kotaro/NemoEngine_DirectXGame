@@ -4,7 +4,7 @@
 #include <fstream>
 
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
-#include "Engine/Engine.h"
+#include "Engine/EngineCore.h"
 #include "Engine/Logger/Logger.h"
 
 

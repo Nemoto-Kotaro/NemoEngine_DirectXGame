@@ -1,5 +1,5 @@
 #include "DirectionalLight.h"
-#include "Engine/Engine.h"
+#include "Engine/EngineCore.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 
 DirectionalLight::DirectionalLight() {

@@ -1,0 +1,83 @@
+#pragma once
+#include <string>
+#include <cstdint>
+
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
+#include "Engine/Assets/Model/Model.h"
+#include "Engine/Assets/Sprite/Sprite.h"
+#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Audio/Sound/Sound.h"
+#include "Engine/Graphics/Camera/Camera.h"
+#include "Engine/Assets/DirectionalLight/DirectionalLight.h"
+#include "Engine/Input/Input.h"
+#include "Engine/Math/Math.h"
+#include "Engine/Logger/Logger.h"
+#include "Engine/Utility/StringUtility/StringUtility.h"
+
+#ifdef USE_IMGUI
+#include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
+#include "externals/imgui/imgui.h"
+#endif // USE_IMGUI
+
+#ifdef _DEBUG
+#include "Engine/Debug/DebugCamera/DebugCamera.h"
+#include "Engine/Debug/DebugUtility/DebugUtility.h"
+#endif // _DEBUG
+
+namespace NemoEngine {
+	void Initialize(WindowSize resolution, WindowSize windowSize);
+	void Finalize();
+	bool ProcessMessage();
+	void BeginFrame();
+	void EndFrame();
+
+
+	//音声をロードする
+	Sound SoundLoad(const std::string& filename);
+
+	//音声を再生
+	void SoundPlay(const Sound& sound);
+
+	//テクスチャをロード
+	Texture TextureLoad(const std::string& filePath);
+
+	//PSOの指定(そのうちなくなる)
+	void SetPSOType(PSOType psoType);
+	//使うカメラを登録
+	void SetCamera(Camera* camera);
+	//ライトを登録
+	void SetLight(DirectionalLight& light);
+
+
+	void Draw(Model& model);
+	void Draw(Sprite& sprite);
+	void DrawTriangle(Transform& world, Vector4& color);
+	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void DrawQuad(Transform& world, Vector4& color);
+	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void DrawSphere(Transform& world, Vector4& color);
+	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+
+
+	float GetDeltaTime();
+	float GetTotalTime();
+	float GetFPS();
+
+
+	bool IsKeyPress(uint8_t keyNumber);
+	bool IsKeyNone(uint8_t keyNumber);
+	bool IsKeyTrigger(uint8_t keyNumber);
+	bool IsKeyRelease(uint8_t keyNumber);
+
+	bool IsComboTrigger(uint8_t key1, uint8_t key2);
+
+	bool IsMousePress(MouseButton button);
+	bool IsMouseNone(MouseButton button);
+	bool IsMouseTrigger(MouseButton button);
+	bool IsMouseRelease(MouseButton button);
+
+	Vector2 GetMousePoint();
+	Vector2 GetMouseMovement();
+
+	float GetMouseScroll();
+}

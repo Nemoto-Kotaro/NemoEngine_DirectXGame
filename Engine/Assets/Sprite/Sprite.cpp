@@ -1,5 +1,5 @@
 #include "Sprite.h"
-#include "Engine/Engine.h"
+#include "Engine/EngineCore.h"
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 
 

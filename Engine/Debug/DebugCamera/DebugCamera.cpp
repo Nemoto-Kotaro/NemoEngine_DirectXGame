@@ -1,5 +1,5 @@
 #include "DebugCamera.h"
-#include "Engine/Engine.h"
+#include "Engine/NemoEngine.h"
 #include "Engine/Logger/Logger.h"
 
 void DebugCamera::Initialize(float windowWidth, float windowHeight) {
@@ -65,7 +65,7 @@ void DebugCamera::Update() {
 
 	//永遠に追従しても困るので
 	if (isRotating_) {
-		float t = 1.0f - exp(-10.0f * OriginalEngine::GetTimeManger()->GetDeltaTime());
+		float t = 1.0f - exp(-10.0f * NemoEngine::GetDeltaTime());
 		transform_.rotation = QuaternionMath::Slerp(transform_.rotation, targetRot_, t);
 
 		if (QuaternionMath::Dot(transform_.rotation, targetRot_) > 0.9999f) {
