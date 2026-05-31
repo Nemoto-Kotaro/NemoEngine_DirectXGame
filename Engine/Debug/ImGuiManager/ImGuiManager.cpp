@@ -7,7 +7,7 @@
 
 
 void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_t bufferCount) {
-	Logger::Log("ImGuiManager::Initialize START\n");
+	Logger::Log("ImGuiManager::SceneInitialize START\n");
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -21,7 +21,7 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 	io.Fonts->Build();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-	Logger::Log("ImGuiManager::Initialize END\n");
+	Logger::Log("ImGuiManager::SceneInitialize END\n");
 }
 
 

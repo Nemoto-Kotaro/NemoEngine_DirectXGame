@@ -8,6 +8,7 @@
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
+#include "Engine/Core/Clock/Clock.h"
 
 #include "Engine/Graphics/AssetsManager/AssetsManager.h"
 #include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
@@ -24,8 +25,8 @@
 //初期化
 //=================================
 
-void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, WindowSize resolution, WindowSize windowSize) {
-	Logger::Log("Renderer::Initialize START\n");
+void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager,Clock* clock, WindowSize resolution, WindowSize windowSize) {
+	Logger::Log("Renderer::SceneInitialize START\n");
 #ifdef _DEBUG
 	isDebugWindow_ = true;
 #endif // _DEBUG
@@ -34,9 +35,17 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	graphicsDevice_ = graphicsDevice;
 	psoManager_.Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
 	assetsManager_ = assetsManager;
+	clock_ = clock;
 
 	//シーンテクスチャの生成
 	mainSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice);
+
+
+	//フレームバッファ初期化
+	frameBufferResource_ = graphicsDevice_->CreateBufferResource(sizeof(FrameBuffer));
+	frameBufferResource_->Map(0, nullptr, reinterpret_cast<void**>(&frameBufferData_));
+	frameBufferData_->time = 0.0f;
+
 
 	//WVP用のリソースをつくる
 	for (uint32_t i = 0; i < kFrameCount; i++) {
@@ -51,7 +60,7 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	whiteTexture_ = assetsManager_->GetTextureManager()->Load("resources/white1x1.png");
 	ScreenResource(graphicsDevice_);
 
-	Logger::Log("Renderer::Initialize END\n");
+	Logger::Log("Renderer::SceneInitialize END\n");
 }
 
 
@@ -123,7 +132,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
 		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
-		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, directionalLight_->directionalLightResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
 		commandList->IASetIndexBuffer(&screenIndexBufferView_);
@@ -150,20 +159,28 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 
 //カメラに描画
 void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
+	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
+
 
 	//=======あとあとここにカリング導入========
 
-	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	//ルートシグネイチャは全て共有
+	commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
+
+
 	//ライトの更新をしておく
-	directionalLight_->UpdateGPUData();
+	frameBufferData_->directionalLight = directionalLight_->GetDirectionalLightData();
+	frameBufferData_->time = clock_->GetTotalTime();
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
+
+	//一旦は三角形のみ
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
 		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
-		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
 		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
-		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootLight, directionalLight_->directionalLightResource_->GetGPUVirtualAddress());
 
 		//セット中のPSOと一致してるなら
 		for (const RenderModelItem& modelItem : renderModelQueue_) {
@@ -190,9 +207,6 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 //使うPSOの切り替え
 //=================================
 
-void Renderer::SetPSOType(PSOType psoType) {
-	psoType_ = psoType;
-}
 
 //=================================
 //カメラ
@@ -229,7 +243,7 @@ void Renderer::SetLight(DirectionalLight& light) {
 void Renderer::Submit(Model& model) {
 	model.MaterialUpdate();
 	RenderModelItem modelItem;
-	modelItem.psoType = psoType_;
+	modelItem.psoType = PSOType::Object3D;
 	modelItem.resource = &model.resource_;
 	modelItem.texture = model.texture_;
 	modelItem.layerMask = model.layerMask_;
@@ -263,7 +277,7 @@ void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camer
 void Renderer::Submit(Sprite& sprite) {
 	sprite.UpdateGPUData();
 	RenderSpriteItem spriteItem;
-	spriteItem.psoType = psoType_;
+	spriteItem.psoType = PSOType::Object3D;
 	spriteItem.resource = sprite.GetSpriteResource();
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;

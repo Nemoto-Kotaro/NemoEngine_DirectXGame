@@ -16,6 +16,8 @@
     <ClCompile Include="Engine\Assets\Texture\Texture.cpp" />
     <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp" />
     <ClCompile Include="Engine\Core\Clock\Clock.cpp" />
+    <ClCompile Include="Engine\Core\Scene\BaseScene\BaseScene.cpp" />
+    <ClCompile Include="Engine\Core\Scene\SceneManager\SceneManager.cpp" />
     <ClCompile Include="Engine\Core\Window\Window.cpp" />
     <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp" />
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
@@ -28,7 +30,6 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
-    <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
     <ClCompile Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
@@ -77,6 +78,7 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Game\Scene1.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -86,6 +88,8 @@
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\Audio\Sound\Sound.h" />
     <ClInclude Include="Engine\Core\Clock\Clock.h" />
+    <ClInclude Include="Engine\Core\Scene\BaseScene\BaseScene.h" />
+    <ClInclude Include="Engine\Core\Scene\SceneManager\SceneManager.h" />
     <ClInclude Include="Engine\Core\Window\Window.h" />
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
@@ -102,6 +106,7 @@
     <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h" />
     <ClInclude Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.h" />
     <ClInclude Include="Engine\Graphics\PipelineState\PipelineState.h" />
+    <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h" />
     <ClInclude Include="Engine\Input\Input.h" />
@@ -122,6 +127,7 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
+    <ClInclude Include="Game\Scene1.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />
@@ -133,6 +139,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
+    <None Include="Shaders\ConstantBuffers.hlsli" />
     <None Include="Shaders\Object3d.hlsli" />
   </ItemGroup>
   <ItemGroup>

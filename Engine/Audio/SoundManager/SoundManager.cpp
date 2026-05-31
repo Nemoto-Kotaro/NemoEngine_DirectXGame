@@ -6,12 +6,12 @@
 
 
 void SoundManager::Initialize() {
-    Logger::Log("SoundManager::Initialize START\n");
+    Logger::Log("SoundManager::SceneInitialize START\n");
     HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
     assert(SUCCEEDED(hr));
     hr = xAudio2_->CreateMasteringVoice(&masterVoice_);
     assert(SUCCEEDED(hr));
-    Logger::Log("SoundManager::Initialize END\n");
+    Logger::Log("SoundManager::SceneInitialize END\n");
 }
 
 void SoundManager::Finalize() {

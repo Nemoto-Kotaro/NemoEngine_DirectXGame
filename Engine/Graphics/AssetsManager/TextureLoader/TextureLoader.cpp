@@ -24,12 +24,12 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 //==========リソース作成==========
 
 void TextureManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
-	Logger::Log("TextureManager::Initialize START\n");
+	Logger::Log("TextureManager::SceneInitialize START\n");
 	graphicsDevice_ = graphicsDevice;
 	srvDescriptorAllocator_ = graphicsDevice->GetSRVAllocator();
 	commandList_ = directXCommon->GetUploadCommandList();
 	commandAllocator_ = directXCommon->GetUploadCommandAllocator();
-	Logger::Log("TextureManager::Initialize END\n");
+	Logger::Log("TextureManager::SceneInitialize END\n");
 }
 
 

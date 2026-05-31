@@ -10,6 +10,17 @@
 
 #include "Engine/Math/Math.h"
 
+struct DirectionalLightData {
+	Vector4 color_ = { 1.0f,1.0f,1.0f,1.0f };
+	Vector3 direction_ = { 0.0f,-1.0f,0.0f };
+	float intensity_ = 1.0f;
+};
+
+struct FrameBuffer {
+	DirectionalLightData directionalLight;//16バイト
+	float time;         // 4バイト
+	float padding[3];   // 12バイト（合計16バイトに合わせる余白）
+};
 
 //警告出たのでデフォルト値追加
 //頂点データ
@@ -55,7 +66,6 @@ struct MeshResource {
 struct WindowSize {
 	int32_t width;
 	int32_t height;
-
 };
 
 enum RenderLayer : uint32_t {
@@ -70,13 +80,6 @@ enum RenderLayer : uint32_t {
 };
 
 
-//長期的には破綻するかもだが、一旦enumで管理
-enum class PSOType : uint32_t {
-	Object3D,
-
-	//カウント用,用途外の使用禁止
-	Count
-};
 
 struct ShaderCompilerContext {
 	IDxcUtils* dxcUtils = nullptr;

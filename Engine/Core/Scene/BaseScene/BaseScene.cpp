@@ -1,0 +1,82 @@
+#include "BaseScene.h"
+#include "Engine/NemoEngine.h"
+
+void BaseScene::SceneInitialize() {
+
+	Vector2 resolution = NemoEngine::GetResolution();
+	defaultCamera_.Initialize(resolution.x, resolution.y);
+	activeCamera_ = &defaultCamera_;
+	followCamera_ = &defaultCamera_;
+	NemoEngine::SetLight(directionalLight_);
+
+
+#ifdef _DEBUG
+	debugCamera_.Initialize(resolution.x, resolution.y);
+	activeCamera_ = &debugCamera_;
+#endif // _DEBUG
+
+	//継承クラスの初期化
+	Initialize();
+}
+
+
+
+void BaseScene::SceneUpdate() {
+
+
+	//継承クラスのアップデート呼び出し
+	Update();
+
+#ifdef USE_IMGUI
+
+	ImGui::Begin("BaseSceneEdit");
+	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
+
+
+	ImGui::Text("light");
+	ImGui::ColorEdit4("ltColor", &directionalLight_.color_.x);
+	ImGui::SliderFloat3("ltDirection", &directionalLight_.direction_.x, -1.0f, 1.0f);
+	ImGui::DragFloat("ltIntensity", &directionalLight_.intensity_, 0.02f);
+
+
+	ImGui::End();
+
+#endif // USE_IMGUI
+
+
+
+
+	//デバックカメラへの切り替え
+#ifdef _DEBUG
+	if (NemoEngine::IsKeyTrigger(DIK_RETURN)) {
+		if (activeCamera_ == &debugCamera_) {
+			activeCamera_ = followCamera_;
+		} else {
+			activeCamera_ = &debugCamera_;
+		}
+	}
+
+	if (activeCamera_ == &debugCamera_) {
+		debugCamera_.Update();
+	}
+
+#endif // _DEBUG
+
+
+
+	directionalLight_.direction_ = Vector3Math::Normalize(directionalLight_.direction_);
+
+}
+
+
+void BaseScene::SceneDraw() {
+	NemoEngine::SetCamera(activeCamera_);
+
+	//継承クラスのDraw呼び出し
+	Draw();
+}
+
+void BaseScene::SetActiveCamera(Camera* camera) {
+	activeCamera_ = camera;
+	followCamera_ = camera;
+};

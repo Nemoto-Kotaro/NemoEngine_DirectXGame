@@ -15,7 +15,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 //==========初期化と終了==========
 
 void Window::Initialize(int32_t width, int32_t height) {
-	Logger::Log("Window::Initialize START\n");
+	Logger::Log("Window::SceneInitialize START\n");
 	//ウィンドウプロシージャ
 	wc_.lpfnWndProc = WindowProc;
 	//ウィンドウクラス名
@@ -54,7 +54,7 @@ void Window::Initialize(int32_t width, int32_t height) {
 	height_ = height;
 	isResized_ = false;
 
-	Logger::Log("Window::Initialize END\n");
+	Logger::Log("Window::SceneInitialize END\n");
 }
 
 
@@ -101,7 +101,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			short delta =
 				GET_WHEEL_DELTA_WPARAM(wparam);
 
-			OriginalEngine::GetInput()->SetWheelDelta(
+			EngineCore::GetInput()->SetWheelDelta(
 				static_cast<float>(delta)
 			);
 

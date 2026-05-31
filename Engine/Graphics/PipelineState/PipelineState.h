@@ -5,12 +5,13 @@
 #include <string>
 #include <unordered_map>
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
+#include "PSOType.h"
 
 enum RootSlot : uint32_t {
 	kRootMaterial = 0,
 	kRootTransform = 1,
 	kRootTexture = 2,
-	kRootLight = 3,
+	kRootFrame = 3,
 };
 
 
