@@ -13,6 +13,8 @@ private:
 	Texture uvCheckerTexture = NemoEngine::TextureLoad("resources/uvChecker.png");
 	Texture monsterBallTexture = NemoEngine::TextureLoad("resources/monsterBall.png");
 
+	Transform transform;
+
 	bool useMonsterBall = false;
 };
 

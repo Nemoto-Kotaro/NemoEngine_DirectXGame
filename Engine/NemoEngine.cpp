@@ -54,6 +54,9 @@ namespace NemoEngine {
 		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
 	}
 
+	void DrawTunnel(Transform& world) {
+		EngineCore::Get()->GetRenderer()->SubmitTunnel(world);
+	}
 
 	float GetDeltaTime() { return EngineCore::Get()->GetTimeManger()->GetDeltaTime(); };
 	float GetTotalTime() { return EngineCore::Get()->GetTimeManger()->GetTotalTime(); };

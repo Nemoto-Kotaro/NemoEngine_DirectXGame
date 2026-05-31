@@ -4,7 +4,7 @@
 //長期的には破綻するかもだが、一旦enumで管理
 enum class PSOType : uint32_t {
 	Object3D,
-
+	SpiralTunnel,
 	//カウント用,用途外の使用禁止
 	Count
 };

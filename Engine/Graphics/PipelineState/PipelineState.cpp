@@ -36,7 +36,9 @@ void PipelineStateManager::InitializeAllPSOs() {
 	desc.psPath = L"Shaders/Object3d.PS.hlsl";
 	CreatePSO(PSOType::Object3D,desc);
 
-
+	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	desc.psPath = L"Shaders/SpiralTunnel.PS.hlsl";
+	CreatePSO(PSOType::SpiralTunnel, desc);
 }
 
 

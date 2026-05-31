@@ -5,6 +5,8 @@ void Scene1::Initialize() {
 
 	sprite.texture_ = uvCheckerTexture;
 	sprite.transform_ = { {1280.0f,720.0f},0.0f,{640.0f,360.0f} };
+
+
 }
 
 
@@ -25,5 +27,7 @@ void Scene1::Update() {
 
 
 void Scene1::Draw() {
-	NemoEngine::Draw(sprite);
+	//NemoEngine::Draw(sprite);
+
+	NemoEngine::DrawTunnel(transform);
 }

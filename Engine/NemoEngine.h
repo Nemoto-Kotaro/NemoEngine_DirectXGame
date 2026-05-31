@@ -57,6 +57,7 @@ namespace NemoEngine {
 	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void DrawSphere(Transform& world, Vector4& color);
 	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void DrawTunnel(Transform& world);
 
 
 	float GetDeltaTime();

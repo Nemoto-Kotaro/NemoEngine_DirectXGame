@@ -87,6 +87,7 @@ public:
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitTunnel(const Transform& world);
 
 	Texture GetWhite1x1Texture() { return whiteTexture_; };
 

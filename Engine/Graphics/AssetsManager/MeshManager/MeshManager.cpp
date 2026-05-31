@@ -3,24 +3,47 @@
 #include <numbers>
 
 void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
+	graphicsDevice_ = graphicsDevice;
 	CreateQuadMash(graphicsDevice);
 	CreateTriangle(graphicsDevice);
 	CreateLine(graphicsDevice);
 	CreateSphere(graphicsDevice);
+	CreateTunnelMesh(graphicsDevice);
+}
+
+
+MeshResource MeshManager::CreateMesh(uint32_t vertexCount, uint32_t vertexIndexCount) {
+	MeshResource mesh;
+	mesh.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexData) * vertexCount);
+	mesh.vertexBufferView_.BufferLocation = mesh.vertexResource_->GetGPUVirtualAddress();
+	mesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * vertexCount;
+	mesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
+	mesh.vertexData_ = nullptr;
+	mesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&mesh.vertexData_));
+
+	if (vertexIndexCount == 0) {
+		mesh.indexResource_ = nullptr;
+		mesh.indexBufferView_ = {}; // すべてゼロで初期化
+		mesh.indexCount = 3;
+
+		return mesh;
+	}
+
+	mesh.indexResource_ = graphicsDevice_->CreateBufferResource(sizeof(uint32_t) * vertexIndexCount);
+	mesh.indexBufferView_.BufferLocation = mesh.indexResource_->GetGPUVirtualAddress();
+	mesh.indexBufferView_.SizeInBytes = sizeof(uint32_t) * vertexIndexCount;
+	mesh.indexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
+
+	mesh.indexData_ = nullptr;
+	mesh.indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&mesh.indexData_));
+	mesh.indexCount = vertexIndexCount;
+
+	return mesh;
 }
 
 void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
-	MeshResource quadMesh;
+	MeshResource quadMesh = CreateMesh(4, 6);
 
-	//---------スプライト用の頂点リソース---------
-	quadMesh.vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * 4);
-
-	quadMesh.vertexBufferView_.BufferLocation = quadMesh.vertexResource_->GetGPUVirtualAddress();
-	quadMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
-	quadMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
-
-	quadMesh.vertexData_ = nullptr;
-	quadMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&quadMesh.vertexData_));
 	//Spriteを形作る。
 	quadMesh.vertexData_[0].position = { -0.5f,  0.5f, 0.0f, 1.0f };
 	quadMesh.vertexData_[0].texcoord = { 0.0f,0.0f };
@@ -36,18 +59,9 @@ void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 	quadMesh.vertexData_[3].normal = { 0.0f,0.0f,-1.0f };
 
 	//---------indexリソース---------
-	quadMesh.indexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * 6);
-
-	quadMesh.indexBufferView_.BufferLocation = quadMesh.indexResource_->GetGPUVirtualAddress();//リソースの先頭アドレスから使う
-	quadMesh.indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;//index6つ分のサイズ
-	quadMesh.indexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
-
-	quadMesh.indexData_ = nullptr;
-	quadMesh.indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&quadMesh.indexData_));
 	quadMesh.indexData_[0] = 0; quadMesh.indexData_[1] = 2; quadMesh.indexData_[2] = 1;
 	quadMesh.indexData_[3] = 1; quadMesh.indexData_[4] = 2; quadMesh.indexData_[5] = 3;
-	
-	quadMesh.indexCount = 6;
+
 
 	meshes_[MeshType::Quad] = quadMesh;
 }
@@ -55,17 +69,8 @@ void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 
 
 void MeshManager::CreateTriangle(GraphicsDevice* graphicsDevice) {
-	MeshResource triangleMesh;
+	MeshResource triangleMesh = CreateMesh(3, 0);
 
-	//---三角形のリソースを作る---
-	triangleMesh.vertexResource_ = graphicsDevice->CreateBufferResource( sizeof(VertexData) * 3);
-
-	triangleMesh.vertexBufferView_.BufferLocation = triangleMesh.vertexResource_->GetGPUVirtualAddress();
-	triangleMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * 3;
-	triangleMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
-
-	triangleMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&triangleMesh.vertexData_));
-	
 	//板なのでnormalは{0.0f,0.0f,-1.0f}
 	triangleMesh.vertexData_[0].position = { -0.5f,-0.5f,0.0f,1.0f };
 	triangleMesh.vertexData_[0].texcoord = { 0.0f,1.0f };
@@ -76,11 +81,6 @@ void MeshManager::CreateTriangle(GraphicsDevice* graphicsDevice) {
 	triangleMesh.vertexData_[2].position = { 0.5f,-0.5f,0.0f,1.0f };
 	triangleMesh.vertexData_[2].texcoord = { 1.0f,1.0f };
 	triangleMesh.vertexData_[2].normal = { 0.0f,0.0f,-1.0f };
-
-	triangleMesh.indexResource_ = nullptr;
-	triangleMesh.indexBufferView_ = {}; // すべてゼロで初期化
-
-	triangleMesh.indexCount = 3;
 
 	meshes_[MeshType::Triangle] = triangleMesh;
 }
@@ -113,31 +113,13 @@ void MeshManager::CreateLine(GraphicsDevice* graphicsDevice) {
 
 void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 
+	const uint32_t kSphereSubdivision_ = 16;
+
 	//==============vertex==============
-	MeshResource sphereMesh; 
 	uint32_t vertexCount = kSphereSubdivision_ * kSphereSubdivision_ * 4;
 	uint32_t vertexIndexCount = kSphereSubdivision_ * kSphereSubdivision_ * 6;
 
-	sphereMesh.vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * vertexCount);
-
-	sphereMesh.vertexBufferView_.BufferLocation = sphereMesh.vertexResource_->GetGPUVirtualAddress();
-	sphereMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * vertexCount;
-	sphereMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
-
-	//書きこむためのアドレスを取得
-	sphereMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&sphereMesh.vertexData_));
-
-
-	//==============index==============
-
-	sphereMesh.indexResource_ = graphicsDevice->CreateBufferResource(sizeof(uint32_t) * vertexIndexCount);
-
-	sphereMesh.indexBufferView_.BufferLocation = sphereMesh.indexResource_->GetGPUVirtualAddress();
-	sphereMesh.indexBufferView_.SizeInBytes = sizeof(uint32_t) * vertexIndexCount;
-	sphereMesh.indexBufferView_.Format = DXGI_FORMAT_R32_UINT;//indexはuint32_tとする
-
-	sphereMesh.indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&sphereMesh.indexData_));
-
+	MeshResource sphereMesh = CreateMesh(vertexCount, vertexIndexCount);
 
 	//==============Dataの埋め込み==============
 
@@ -215,8 +197,122 @@ void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 		}
 	}
 
-
-	sphereMesh.indexCount = vertexIndexCount;
-
 	meshes_[MeshType::Sphere] = sphereMesh;
+}
+
+
+
+
+void MeshManager::CreateTunnelMesh(GraphicsDevice* graphicsDevice) {
+	//三角形を複数並べて頂点を結んでつくる。
+	const float length = 100.0f;
+	const float radius = 5.0f;
+
+	const uint32_t stacks = 64;
+
+	//1枚当たりの回転量と縮小量
+	const float rotateStep = 0.08f;
+	const float scaleRate = 0.92f;
+
+	const uint32_t vertexCount = (stacks + 1) * 3;
+	const uint32_t indexCount = stacks * 18 + 3;
+
+	MeshResource tunnelMesh = CreateMesh(vertexCount, indexCount);
+
+	uint32_t vIndex = 0;
+
+
+	for (uint32_t stack = 0; stack <= stacks; stack++) {
+
+		float t = static_cast<float>(stack);
+
+		float z = (length / static_cast<float>(stacks)) * t;
+		float scale = std::pow(scaleRate, t);
+
+		float angle = rotateStep * t;
+
+		float cosAngle = std::cos(angle);
+		float sinAngle = std::sin(angle);
+
+		//三角形
+		Vector2 base[3] = {
+			{ 0.0f, 1.0f },
+			{ -0.8660254f, -0.5f },
+			{ 0.8660254f, -0.5f }
+		};
+
+		for (uint32_t i = 0; i < 3; i++) {
+
+			float x = base[i].x * radius * scale;
+			float y = base[i].y * radius * scale;
+
+			float rotatedX = x * cosAngle - y * sinAngle;
+			float rotatedY = x * sinAngle + y * cosAngle;
+
+			tunnelMesh.vertexData_[vIndex].position =
+			{
+				rotatedX,
+				rotatedY,
+				z,
+				1.0f
+			};
+
+
+			float u = static_cast<float>(i) / 3.0f;
+			float v = static_cast<float>(stack) / static_cast<float>(stacks);
+
+			tunnelMesh.vertexData_[vIndex].texcoord =
+			{
+				u,
+				v
+			};
+
+			Vector3 normal =
+			{
+				-rotatedX,
+				-rotatedY,
+				0.0f
+			};
+
+			normal = Vector3Math::Normalize(normal);
+
+			tunnelMesh.vertexData_[vIndex].normal = normal;
+
+			vIndex++;
+		}
+	}
+
+	uint32_t iIndex = 0;
+
+	for (uint32_t stack = 0; stack < stacks; stack++) {
+		//今の面と次の面を結ぶ
+		uint32_t current = stack * 3;
+		uint32_t next = (stack + 1) * 3;
+
+		//四角形3面
+		for (uint32_t edge = 0; edge < 3; edge++) {
+
+			uint32_t a = current + edge;
+			uint32_t b = current + ((edge + 1) % 3);
+
+			uint32_t c = next + edge;
+			uint32_t d = next + ((edge + 1) % 3);
+			tunnelMesh.indexData_[iIndex++] = a;
+			tunnelMesh.indexData_[iIndex++] = c;
+			tunnelMesh.indexData_[iIndex++] = b;
+
+			tunnelMesh.indexData_[iIndex++] = d;
+			tunnelMesh.indexData_[iIndex++] = b;
+			tunnelMesh.indexData_[iIndex++] = c;
+		}
+	}
+
+	uint32_t last = stacks * 3;
+
+	tunnelMesh.indexData_[iIndex++] = last + 2;
+	tunnelMesh.indexData_[iIndex++] = last + 1;
+	tunnelMesh.indexData_[iIndex++] = last + 0;
+
+	meshes_[MeshType::Tunnel] = tunnelMesh;
+
 }

@@ -25,7 +25,7 @@
 //初期化
 //=================================
 
-void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager,Clock* clock, WindowSize resolution, WindowSize windowSize) {
+void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize windowSize) {
 	Logger::Log("Renderer::SceneInitialize START\n");
 #ifdef _DEBUG
 	isDebugWindow_ = true;
@@ -356,6 +356,17 @@ void Renderer::SubmitSphere(const Transform& world, const  Vector4& color, const
 	renderItem.color = color;
 	renderItem.enableLighting = true;
 	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
+
+	renderPrimitiveQueue_.push_back(renderItem);
+}
+
+void Renderer::SubmitTunnel(const Transform& world) {
+	RenderItem renderItem;
+	renderItem.psoType = PSOType::SpiralTunnel;
+	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Tunnel);
+	renderItem.texture = whiteTexture_;
+	renderItem.layerMask = Layer_Object;
+	renderItem.world = MakeAffineMatrix(world);
 
 	renderPrimitiveQueue_.push_back(renderItem);
 }
