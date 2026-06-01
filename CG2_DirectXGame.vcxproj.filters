@@ -154,7 +154,7 @@
     <Filter Include="Game">
       <UniqueIdentifier>{70df486b-c353-4d47-9cc3-bb2b5b6e2668}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Scene1">
+    <Filter Include="Game\Scene">
       <UniqueIdentifier>{34005e4b-ad6d-49ef-ae92-4737c7f402af}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -281,7 +281,10 @@
       <Filter>Engine\Core\Scene\BaseScene</Filter>
     </ClCompile>
     <ClCompile Include="Game\Scene1.cpp">
-      <Filter>Game\Scene1</Filter>
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene2.cpp">
+      <Filter>Game\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -418,10 +421,13 @@
       <Filter>Engine\Core\Scene\BaseScene</Filter>
     </ClInclude>
     <ClInclude Include="Game\Scene1.h">
-      <Filter>Game\Scene1</Filter>
+      <Filter>Game\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h">
       <Filter>Engine\Graphics\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene2.h">
+      <Filter>Game\Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

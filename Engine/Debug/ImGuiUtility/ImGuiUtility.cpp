@@ -60,5 +60,6 @@ namespace ImGuiUtility {
 
         ImGui::DragFloat3(scaleLabel.c_str(), &transform.scale.x, 0.05f);
     }
+
 }
 #endif // USE_IMGUI

@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <cstdint>
+#include <memory>
 
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Assets/Model/Model.h"

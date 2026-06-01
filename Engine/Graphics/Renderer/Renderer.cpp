@@ -282,6 +282,9 @@ void Renderer::Submit(Sprite& sprite) {
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
+	spriteItem.color = sprite.color_;
+	spriteItem.enableLighting = false;
+	spriteItem.uvTransform = Make2DAffineMatrix(sprite.uvTransform_);
 
 	renderSpriteQueue_.push_back(spriteItem);
 }
@@ -298,7 +301,14 @@ void Renderer::ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& cam
 
 	commandList->IASetVertexBuffers(0, 1, &sprite.resource->meshResource_->vertexBufferView_);
 	commandList->IASetIndexBuffer(&sprite.resource->meshResource_->indexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, sprite.resource->materialResource_->GetGPUVirtualAddress());
+
+	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	material->color = sprite.color;
+	material->enableLighting = sprite.enableLighting;
+	material->uvTransform = sprite.uvTransform;
+	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
+	materialCurrentIndex_++;
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
 
 	//textureが指定されていない場合エラー
 	assert(sprite.texture.handle.ptr != 0);

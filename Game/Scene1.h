@@ -9,12 +9,19 @@ private:
 	void Draw() override;
 
 private:
-	Sprite sprite;
-	Texture uvCheckerTexture = NemoEngine::TextureLoad("resources/uvChecker.png");
-	Texture monsterBallTexture = NemoEngine::TextureLoad("resources/monsterBall.png");
+	Texture uvCheckerTexture ;
+	Texture monsterBallTexture;
+	Texture treeTexture;
 
-	Transform transform;
+	Transform triangle1;
+	Vector3 rotateEdit1 = {0.0f,0.0f,0.0f};
+	Vector4 color1 = { 1.0f,1.0f,1.0f,1.0f };
+	Texture texture1;
 
-	bool useMonsterBall = false;
+	Transform triangle2;
+	Vector3 rotateEdit2 = { 0.0f,0.0f,0.0f };
+	Vector4 color2 = {1.0f,1.0f,1.0f,1.0f};
+	Texture texture2;
+
 };
 

@@ -30,6 +30,9 @@ void BaseScene::SceneUpdate() {
 #ifdef USE_IMGUI
 
 	ImGui::Begin("BaseSceneEdit");
+#ifdef _DEBUG
+	ImGui::Text("F3 : Debug Camera (%s)", activeCamera_ == &debugCamera_ ? "ON" : "OFF");
+#endif // _DEBUG
 	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
 
 
@@ -48,7 +51,7 @@ void BaseScene::SceneUpdate() {
 
 	//デバックカメラへの切り替え
 #ifdef _DEBUG
-	if (NemoEngine::IsKeyTrigger(DIK_RETURN)) {
+	if (NemoEngine::IsKeyTrigger(DIK_F3)) {
 		if (activeCamera_ == &debugCamera_) {
 			activeCamera_ = followCamera_;
 		} else {

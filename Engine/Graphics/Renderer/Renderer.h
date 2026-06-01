@@ -35,6 +35,9 @@ public:
 		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
+		Vector4 color;
+		int32_t enableLighting;
+		Matrix4x4 uvTransform;
 	};
 
 	struct RenderItem {
