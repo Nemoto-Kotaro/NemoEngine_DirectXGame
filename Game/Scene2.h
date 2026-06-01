@@ -11,6 +11,7 @@ private:
 private:
 
 	Transform transform;
+	float rotateSpeed_ = 0.0f;
 
 };
 

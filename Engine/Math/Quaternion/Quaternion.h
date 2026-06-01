@@ -6,6 +6,9 @@ struct Quaternion {
     float y;
     float z;
     float w;
+
+
+    Quaternion operator*(const Quaternion& quaternion) const;
 };
 
 namespace QuaternionMath {

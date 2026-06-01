@@ -32,6 +32,9 @@ void BaseScene::SceneUpdate() {
 	ImGui::Begin("BaseSceneEdit");
 #ifdef _DEBUG
 	ImGui::Text("F3 : Debug Camera (%s)", activeCamera_ == &debugCamera_ ? "ON" : "OFF");
+	if (ImGui::Button("DebugCameraReset")) {
+		debugCamera_.transform_ = debugCamera_.GetInitialTransform();
+	}
 #endif // _DEBUG
 	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
 
