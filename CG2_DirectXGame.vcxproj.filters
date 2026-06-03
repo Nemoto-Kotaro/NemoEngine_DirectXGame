@@ -157,6 +157,9 @@
     <Filter Include="Game\Scene">
       <UniqueIdentifier>{34005e4b-ad6d-49ef-ae92-4737c7f402af}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\AI">
+      <UniqueIdentifier>{9b4d9609-5f4e-445a-a419-43227b06cb8b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -281,9 +284,6 @@
       <Filter>Engine\Core\Scene\BaseScene</Filter>
     </ClCompile>
     <ClCompile Include="Game\Scene1.cpp">
-      <Filter>Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Scene2.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
   </ItemGroup>
@@ -425,9 +425,6 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h">
       <Filter>Engine\Graphics\PipelineState</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Scene2.h">
-      <Filter>Game\Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
