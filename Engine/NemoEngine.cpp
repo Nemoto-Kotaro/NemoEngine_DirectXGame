@@ -18,8 +18,8 @@ namespace NemoEngine {
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
 
 
-	void Draw(Model& model) { EngineCore::Get()->GetRenderer()->Submit(model); };
-	void Draw(Sprite& sprite) { EngineCore::Get()->GetRenderer()->Submit(sprite); };
+	void Draw(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model,transform); };
+	void Draw(Sprite& sprite, const Transform2D & transform) { EngineCore::Get()->GetRenderer()->Submit(sprite,transform); };
 
 	void DrawTriangle(Transform& world, Vector4& color) {
 		Texture texture = EngineCore::GetWhite1x1Texture();

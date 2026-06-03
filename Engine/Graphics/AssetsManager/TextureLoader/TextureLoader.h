@@ -4,7 +4,7 @@
 #include <vector>
 #include <unordered_map>
 
-#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 class DescriptorAllocator;
 class GraphicsDevice;
 class DirectXCommon;
@@ -13,6 +13,16 @@ struct ID3D12CommandAllocator;
 namespace DirectX {
 	class ScratchImage;
 }
+
+
+class TextureResource {
+public:
+	ID3D12Resource* GetResource() const { return resource_.Get(); };
+private:
+	friend class TextureManager;
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
+};
+
 
 class TextureManager {
 public:

@@ -127,6 +127,7 @@ Qembed
 hlsl
 normals
 texcoords
+texcoord
 wfex
 
 

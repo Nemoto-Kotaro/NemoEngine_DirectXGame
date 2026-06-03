@@ -55,9 +55,6 @@
     <Filter Include="Engine\Assets\Sprite">
       <UniqueIdentifier>{b7535b29-0f75-487c-91a9-e02a89156f11}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Assets\Texture">
-      <UniqueIdentifier>{e25ece19-5e5f-4e7c-9f1c-11c47b4e13cf}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Audio">
       <UniqueIdentifier>{5c8796a7-fb40-4434-a288-d5e416e67875}</UniqueIdentifier>
     </Filter>
@@ -109,9 +106,6 @@
     <Filter Include="Engine\Graphics\AssetsManager">
       <UniqueIdentifier>{fdeb89c5-22ca-43a1-8a5c-dbe3fce9c400}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\AssetsManager\MaterialManager">
-      <UniqueIdentifier>{0651bb5b-366c-46e1-b9ab-c09b075c4f06}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Graphics\AssetsManager\MeshManager">
       <UniqueIdentifier>{38aa4927-e24b-415c-91e0-ef917f008404}</UniqueIdentifier>
     </Filter>
@@ -159,6 +153,15 @@
     </Filter>
     <Filter Include="Engine\AI">
       <UniqueIdentifier>{9b4d9609-5f4e-445a-a419-43227b06cb8b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\json">
+      <UniqueIdentifier>{3a9756be-ad68-4e21-883d-b2e72a85b8f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Assets\AssetsHandle">
+      <UniqueIdentifier>{e25ece19-5e5f-4e7c-9f1c-11c47b4e13cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Character">
+      <UniqueIdentifier>{48093e67-5076-4b1e-af2b-3751cb637a56}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -238,9 +241,6 @@
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp">
       <Filter>Engine\Assets\Sprite</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Assets\Texture\Texture.cpp">
-      <Filter>Engine\Assets\Texture</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Logger\Logger.cpp">
       <Filter>Engine\Logger</Filter>
     </ClCompile>
@@ -252,9 +252,6 @@
     </ClCompile>
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp">
-      <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp">
       <Filter>Engine\Graphics\AssetsManager\MeshManager</Filter>
@@ -285,6 +282,9 @@
     </ClCompile>
     <ClCompile Include="Game\Scene1.cpp">
       <Filter>Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Assets\AssetsHandle\AssetsHandle.cpp">
+      <Filter>Engine\Assets\AssetsHandle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -369,9 +369,6 @@
     <ClInclude Include="Engine\Assets\Sprite\Sprite.h">
       <Filter>Engine\Assets\Sprite</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Assets\Texture\Texture.h">
-      <Filter>Engine\Assets\Texture</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Logger\Logger.h">
       <Filter>Engine\Logger</Filter>
     </ClInclude>
@@ -386,9 +383,6 @@
     </ClInclude>
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h">
       <Filter>Engine\Debug\ImGuiUtility</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h">
-      <Filter>Engine\Graphics\AssetsManager\MaterialManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h">
       <Filter>Engine\Graphics\AssetsManager\MeshManager</Filter>
@@ -425,6 +419,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h">
       <Filter>Engine\Graphics\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\json\nlohmann\json.hpp">
+      <Filter>externals\json</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Assets\AssetsHandle\AssetsHandle.h">
+      <Filter>Engine\Assets\AssetsHandle</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

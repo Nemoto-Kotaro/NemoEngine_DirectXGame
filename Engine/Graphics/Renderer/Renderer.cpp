@@ -51,7 +51,7 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	for (uint32_t i = 0; i < kFrameCount; i++) {
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
 		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
-		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(Material), kMaxDrawCount);
+		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(MaterialData), kMaxDrawCount);
 	}
 
 	windowSize_ = windowSize;
@@ -240,32 +240,41 @@ void Renderer::SetLight(DirectionalLight& light) {
 //=================================
 
 
-void Renderer::Submit(Model& model) {
-	model.MaterialUpdate();
+void Renderer::Submit(Model& model,const Transform& transform) {
 	RenderModelItem modelItem;
 	modelItem.psoType = PSOType::Object3D;
-	modelItem.resource = &model.resource_;
-	modelItem.texture = model.texture_;
-	modelItem.layerMask = model.layerMask_;
-	modelItem.world = MakeAffineMatrix(model.transform_);
+	modelItem.model = model;
+	modelItem.world = MakeAffineMatrix(transform);
 
 	renderModelQueue_.push_back(modelItem);
 }
 
-void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+void Renderer::ExecuteDrawCall(const RenderModelItem& renderItem, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
 	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = model.world;
-	wvp->wvp = MatrixMath::Multiply(model.world, camera.GetViewProjection3DMatrix());
+	wvp->world = renderItem.world;
+	wvp->wvp = MatrixMath::Multiply(renderItem.world, camera.GetViewProjection3DMatrix());
 	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
 	wvpCurrentIndex_++;
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	commandList->IASetVertexBuffers(0, 1, &model.resource->vertexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resource->materialResource_->GetGPUVirtualAddress());
-	assert(model.texture.handle.ptr != 0);
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture.handle);
-	assert(UINT(model.resource->modelData_.vertices.size()) != 0);
+	commandList->IASetVertexBuffers(0, 1, &renderItem.model.meshHandle_.GetHandle()->vertexBufferView_);
+
+	MaterialData* material = reinterpret_cast<MaterialData*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	material->color = renderItem.model.material_.color;
+	material->enableLighting = renderItem.model.material_.enableLighting;
+	material->uvTransform = Make2DAffineMatrix(renderItem.model.material_.uvTransform);
+	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
+	materialCurrentIndex_++;
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
+
+	Texture texture = renderItem.model.texture_;
+	if (renderItem.model.texture_.handle.ptr == 0) {
+		texture = whiteTexture_;
+	}
+
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, texture.handle);
+	assert(renderItem.model.meshHandle_.GetHandle()->indexCount != 0);
 	//描画
-	commandList->DrawInstanced(UINT(model.resource->modelData_.vertices.size()), 1, 0, 0);
+	commandList->DrawInstanced(renderItem.model.meshHandle_.GetHandle()->indexCount, 1, 0, 0);
 }
 
 
@@ -274,17 +283,14 @@ void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camer
 //スプライト
 //=================================
 
-void Renderer::Submit(Sprite& sprite) {
-	sprite.UpdateGPUData();
+void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	RenderSpriteItem spriteItem;
 	spriteItem.psoType = PSOType::Object3D;
-	spriteItem.resource = sprite.GetSpriteResource();
+	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
-	spriteItem.color = sprite.color_;
-	spriteItem.enableLighting = false;
-	spriteItem.uvTransform = Make2DAffineMatrix(sprite.uvTransform_);
 
 	renderSpriteQueue_.push_back(spriteItem);
 }
@@ -299,13 +305,13 @@ void Renderer::ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& cam
 
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
 
-	commandList->IASetVertexBuffers(0, 1, &sprite.resource->meshResource_->vertexBufferView_);
-	commandList->IASetIndexBuffer(&sprite.resource->meshResource_->indexBufferView_);
+	commandList->IASetVertexBuffers(0, 1, &sprite.meshResource->vertexBufferView_);
+	commandList->IASetIndexBuffer(&sprite.meshResource->indexBufferView_);
 
-	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
-	material->color = sprite.color;
-	material->enableLighting = sprite.enableLighting;
-	material->uvTransform = sprite.uvTransform;
+	MaterialData* material = reinterpret_cast<MaterialData*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	material->color = sprite.material.color;
+	material->enableLighting = sprite.material.enableLighting;
+	material->uvTransform = Make2DAffineMatrix(sprite.material.uvTransform);
 	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
 	materialCurrentIndex_++;
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
@@ -390,7 +396,7 @@ void Renderer::ExecuteDrawCall(const RenderItem& primitive, const Camera& camera
 	wvpCurrentIndex_++;
 
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	MaterialData* material = reinterpret_cast<MaterialData*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
 	material->color = primitive.color;
 	material->enableLighting = primitive.enableLighting;
 	material->uvTransform = primitive.uvTransform;
@@ -457,7 +463,7 @@ void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
 
 
 	//---------マテリアル用のリソースを作る---------
-	screenMaterialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
+	screenMaterialResource_ = graphicsDevice->CreateBufferResource(sizeof(MaterialData));
 	//マテリアル用にデータを書き込む
 	screenMaterialData_ = nullptr;
 	//書きこむためのアドレス取得

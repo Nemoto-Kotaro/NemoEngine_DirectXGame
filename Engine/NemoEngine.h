@@ -6,7 +6,7 @@
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Audio/Sound/Sound.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
@@ -18,7 +18,7 @@
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
-#include "externals/imgui/imgui.h"
+#include "imgui.h"
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
@@ -50,8 +50,8 @@ namespace NemoEngine {
 	void SetLight(DirectionalLight& light);
 
 
-	void Draw(Model& model);
-	void Draw(Sprite& sprite);
+	void Draw(Model& model,const Transform& transform);
+	void Draw(Sprite& sprite, const Transform2D& transform);
 	void DrawTriangle(Transform& world, Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void DrawQuad(Transform& world, Vector4& color);

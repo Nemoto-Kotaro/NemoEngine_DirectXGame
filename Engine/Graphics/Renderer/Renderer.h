@@ -5,7 +5,10 @@
 
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
-#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Assets/AssetsHandle/AssetsHandle.h"
+#include "Engine/Assets/Model/Model.h"
+#include "Engine/Assets/Sprite/Sprite.h"
+
 class DirectXCommon;
 class GraphicsDevice;
 class AssetsManager;
@@ -23,21 +26,18 @@ class Renderer {
 public:
 	struct RenderModelItem {
 		PSOType psoType;
-		ModelResource* resource;
-		Texture texture;
+		Model model;
 		uint32_t layerMask;
 		Matrix4x4 world;
 	};
 
 	struct RenderSpriteItem {
 		PSOType psoType;
-		SpriteResource* resource;
+		MeshResource* meshResource;
+		Material material;
 		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
-		Vector4 color;
-		int32_t enableLighting;
-		Matrix4x4 uvTransform;
 	};
 
 	struct RenderItem {
@@ -85,8 +85,8 @@ public:
 	void SetCamera(Camera* camera);
 
 	void SetLight(DirectionalLight& light);
-	void Submit(Model& model);
-	void Submit(Sprite& sprite);
+	void Submit(Model& model, const Transform& transform);
+	void Submit(Sprite& sprite, const Transform2D& transform);
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
@@ -132,7 +132,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Resource> screenMaterialResource_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> screenWVPResource_;
 	VertexData* screenVertexData_ = nullptr;
-	Material* screenMaterialData_ = nullptr;
+	MaterialData* screenMaterialData_ = nullptr;
 	uint32_t* screenIndexData_ = nullptr;
 	TransformationMatrix* screenWVPData_ = nullptr;
 

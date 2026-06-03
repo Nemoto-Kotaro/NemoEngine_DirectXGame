@@ -11,9 +11,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Assets\AssetsHandle\AssetsHandle.cpp" />
     <ClCompile Include="Engine\Assets\Model\Model.cpp" />
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp" />
-    <ClCompile Include="Engine\Assets\Texture\Texture.cpp" />
     <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp" />
     <ClCompile Include="Engine\Core\Clock\Clock.cpp" />
     <ClCompile Include="Engine\Core\Scene\BaseScene\BaseScene.cpp" />
@@ -25,7 +25,6 @@
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp" />
     <ClCompile Include="Engine\EngineCore.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\AssetsManager.cpp" />
-    <ClCompile Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
@@ -82,9 +81,9 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Assets\AssetsHandle\AssetsHandle.h" />
     <ClInclude Include="Engine\Assets\Model\Model.h" />
     <ClInclude Include="Engine\Assets\Sprite\Sprite.h" />
-    <ClInclude Include="Engine\Assets\Texture\Texture.h" />
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\Audio\Sound\Sound.h" />
     <ClInclude Include="Engine\Core\Clock\Clock.h" />
@@ -97,7 +96,6 @@
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h" />
     <ClInclude Include="Engine\EngineCore.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\AssetsManager.h" />
-    <ClInclude Include="Engine\Graphics\AssetsManager\MaterialManager\MaterialManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
@@ -127,6 +125,7 @@
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
+    <ClInclude Include="externals\json\nlohmann\json.hpp" />
     <ClInclude Include="Game\Scene1.h" />
   </ItemGroup>
   <ItemGroup>
@@ -196,7 +195,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)externals/imgui;$(ProjectDir)externals/json;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
