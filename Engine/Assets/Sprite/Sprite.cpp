@@ -4,9 +4,9 @@
 
 
 SpriteResource::SpriteResource() {
-	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
+	GraphicsDevice* graphicsDevice = EngineCore::GetGraphicsDevice();
 
-	meshResource_ = OriginalEngine::GetAssetsManger()->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	meshResource_ = EngineCore::GetAssetsManger()->GetMeshManager()->GetMeshResource(MeshType::Quad);
 
 	//---------マテリアル用のリソースを作る---------
 	materialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
@@ -22,7 +22,7 @@ SpriteResource::SpriteResource() {
 }
 
 Sprite::Sprite() {
-	texture_ = OriginalEngine::GetWhite1x1Texture();
+	texture_ = EngineCore::GetWhite1x1Texture();
 }
 
 void Sprite::UpdateGPUData() {

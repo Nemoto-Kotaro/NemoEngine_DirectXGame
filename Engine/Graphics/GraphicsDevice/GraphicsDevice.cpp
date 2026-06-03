@@ -13,10 +13,10 @@
 //==================================
 
 void GraphicsDevice::Initialize() {
-	Logger::Log("GraphicsDevice::Initialize START\n");
+	Logger::Log("GraphicsDevice::SceneInitialize START\n");
 	InitializeDevice();
 	InitializeFence();
-	Logger::Log("GraphicsDevice::Initialize END\n");
+	Logger::Log("GraphicsDevice::SceneInitialize END\n");
 }
 
 void GraphicsDevice::Finalize() {

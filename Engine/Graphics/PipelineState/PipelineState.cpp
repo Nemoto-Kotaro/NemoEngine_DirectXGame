@@ -11,14 +11,14 @@
 
 
 void PipelineStateManager::Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx) {
-	Logger::Log("PipelineStateManager::Initialize STRAT\n");
+	Logger::Log("PipelineStateManager::SceneInitialize STRAT\n");
 
 	device_ = device;
 	ctx_ = ctx;
 	BuildRootSignature();
 	InitializeAllPSOs();
 
-	Logger::Log("PipelineStateManager::Initialize END\n");
+	Logger::Log("PipelineStateManager::SceneInitialize END\n");
 }
 
 
@@ -36,7 +36,9 @@ void PipelineStateManager::InitializeAllPSOs() {
 	desc.psPath = L"Shaders/Object3d.PS.hlsl";
 	CreatePSO(PSOType::Object3D,desc);
 
-
+	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	desc.psPath = L"Shaders/SpiralTunnel.PS.hlsl";
+	CreatePSO(PSOType::SpiralTunnel, desc);
 }
 
 
@@ -53,43 +55,54 @@ void PipelineStateManager::BuildRootSignature() {
 	//DescriptorRangeで設定
 	D3D12_DESCRIPTOR_RANGE descriptorRange[1] = {};
 	descriptorRange[0].BaseShaderRegister = 0;//0から始まる
-	descriptorRange[0].NumDescriptors = 1;//数は1つ
+	descriptorRange[0].NumDescriptors = 8;//数は1つ
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;//SRVを使う
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;//オフセットを自動計算
 
 	//RootParameter作成,複数設定できるので配列
 	D3D12_ROOT_PARAMETER rootParameters[4] = {};
 	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
-	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
-	rootParameters[0].Descriptor.ShaderRegister = 0;//レジスタ番号0とバインド
+	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;//PixelShaderで使う
+	rootParameters[0].Descriptor.ShaderRegister = 0;//レジスタ番号b0
 
 	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
-	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;//VertexShaderで使う
-	rootParameters[1].Descriptor.ShaderRegister = 0;//レジスタ番号0とバインド
+	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;//VertexShaderで使う
+	rootParameters[1].Descriptor.ShaderRegister = 1;//レジスタ番号b1
 
 	rootParameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;//DescriptorTableを使う
-	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;//PixelShaderで使う
 	rootParameters[2].DescriptorTable.pDescriptorRanges = descriptorRange;//Tableの中身の配列を指定
 	rootParameters[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);//Tableで利用する数
 
 
 	rootParameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;//CBVを使う
-	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
-	rootParameters[3].Descriptor.ShaderRegister = 1;//レジスタ1とバインド
+	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;//PixelShaderで使う
+	rootParameters[3].Descriptor.ShaderRegister = 2;//レジスタ番号b2
 
 	descriptionRootSignature.pParameters = rootParameters;//ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameters);//配列の長さ
 
 	//Samplerの設定
-	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
-	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;//バイリニアフィルタ
+	D3D12_STATIC_SAMPLER_DESC staticSamplers[2] = {};
+	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
 	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 	staticSamplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
 	staticSamplers[0].MaxLOD = D3D12_FLOAT32_MAX;
-	staticSamplers[0].ShaderRegister = 0;
-	staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+	staticSamplers[0].ShaderRegister = 0;                             // register(s0)
+	staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+
+	// s1: ポイントフィルタ（ドット絵やUI、テクスチャの画素をクッキリ出したい用）
+	staticSamplers[1].Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;       // ★POINTフィルタ
+	staticSamplers[1].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[1].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[1].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+	staticSamplers[1].MaxLOD = D3D12_FLOAT32_MAX;
+	staticSamplers[1].ShaderRegister = 1;                             // register(s1)
+	staticSamplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+
 	descriptionRootSignature.pStaticSamplers = staticSamplers;
 	descriptionRootSignature.NumStaticSamplers = _countof(staticSamplers);
 

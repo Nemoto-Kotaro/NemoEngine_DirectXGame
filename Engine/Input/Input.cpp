@@ -6,7 +6,7 @@
 
 //DirectInputの初期化
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
-	Logger::Log("Input::Initialize STRAT\n");
+	Logger::Log("Input::SceneInitialize STRAT\n");
 	hwnd_ = hwnd;
 
 	HRESULT hr = DirectInput8Create(hInstance, DIRECTINPUT_VERSION, IID_IDirectInput8, (void**)&directInput_, nullptr);
@@ -20,7 +20,7 @@ void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
 	//排他制御のレベルセット
 	hr = keyboard_->SetCooperativeLevel(hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
 	assert(SUCCEEDED(hr));
-	Logger::Log("Input::Initialize END\n");
+	Logger::Log("Input::SceneInitialize END\n");
 }
 
 //入力の更新処理

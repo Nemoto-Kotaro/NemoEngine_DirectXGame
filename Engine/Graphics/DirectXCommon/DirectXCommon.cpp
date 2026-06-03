@@ -18,11 +18,11 @@
 //イニシャライズファイナライズ
 //==================================
 
-void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height, GraphicsDevice* graphicsDevice) {
-	Logger::Log("DirectXCommon::Initialize START\n");
+void DirectXCommon::Initialize(HWND hwnd,WindowSize windowSize, GraphicsDevice* graphicsDevice) {
+	Logger::Log("DirectXCommon::SceneInitialize START\n");
 	hwnd_ = hwnd;
-	clientWidth_ = width;
-	clientHeight_ = height;
+	clientWidth_ = windowSize.width;
+	clientHeight_ = windowSize.height;
 	graphicsDevice_ = graphicsDevice;
 	device_ = graphicsDevice->GetDevice();
 	dxgiFactory_ = graphicsDevice->GetDXGIFactory();
@@ -35,7 +35,7 @@ void DirectXCommon::Initialize(HWND hwnd, int32_t width, int32_t height, Graphic
 	InitializeViewport();
 
 	frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
-	Logger::Log("DirectXCommon::Initialize END\n");
+	Logger::Log("DirectXCommon::SceneInitialize END\n");
 }
 
 

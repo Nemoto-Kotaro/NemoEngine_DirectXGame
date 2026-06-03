@@ -1,23 +1,11 @@
 #include "object3d.hlsli"
-
-struct Material {
-    float4 color;
-    int enableLighting;
-    float4x4 uvTransform;
-};
-
-
-struct DirectionalLight {
-    float4 color;
-    float3 direction;
-    float intensity;
-};
+#include "ConstantBuffers.hlsli"
 
 Texture2D<float4> gTexture : register(t0);
 SamplerState gSampler : register(s0);
 
 ConstantBuffer<Material> gMaterial : register(b0);
-ConstantBuffer<DirectionalLight> gDirectionalLight : register(b1);
+ConstantBuffer<FrameBuffer> gFrame : register(b2);
 
 
 struct PixelShaderOutput {
@@ -29,9 +17,9 @@ PixelShaderOutput main(VertexShaderOutput input) {
     float4 transformedUV = mul(float4(input.texcoord.xy, 0.0f, 1.0f), gMaterial.uvTransform);
     float4 textureColor = gTexture.Sample(gSampler, transformedUV.xy);
     if (gMaterial.enableLighting != 0) {
-        float NdotL = dot(normalize(input.normal), -gDirectionalLight.direction);
+        float NdotL = dot(normalize(input.normal), -gFrame.directionalLight.direction);
         float cos = pow(NdotL * 0.5f + 0.5f, 2.0f);
-        output.color = gMaterial.color * textureColor * gDirectionalLight.color * cos * gDirectionalLight.intensity;
+        output.color = gMaterial.color * textureColor * gFrame.directionalLight.color * cos * gFrame.directionalLight.intensity;
         output.color.a = gMaterial.color.a * textureColor.a;
 
     } else {

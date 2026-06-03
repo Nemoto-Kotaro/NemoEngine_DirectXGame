@@ -1,0 +1,33 @@
+#pragma once
+#include "Engine/Debug/DebugCamera/DebugCamera.h"
+#include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
+#include "Engine/Graphics/Camera/Camera.h"
+
+class BaseScene {
+public:
+    virtual ~BaseScene() = default;
+
+    void SceneInitialize();
+    void SceneUpdate();
+    void SceneDraw();
+
+
+protected:
+    Camera* GetActiveCamera() { return activeCamera_; };
+    void SetActiveCamera(Camera* camera);
+
+    virtual void Initialize() = 0;
+    virtual void Update() = 0;
+    virtual void Draw() = 0;
+
+    DirectionalLight directionalLight_;
+    Camera defaultCamera_;
+
+#ifdef _DEBUG
+    DebugCamera debugCamera_;
+#endif // _DEBUG
+
+private:
+    Camera* activeCamera_;
+    Camera* followCamera_;
+};

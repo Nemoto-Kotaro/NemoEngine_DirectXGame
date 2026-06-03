@@ -2,17 +2,23 @@
 #include "Engine/Logger/Logger.h"
 #include <cassert>
 
+///=======================================
+/// エンジン初期化
+///=======================================
 
-void OriginalEngine::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
+void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 	SetUnhandledExceptionFilter(ExportDump);
 	resolution_ = resolution;
+	if (!isFullWindow) {
+		windowSize_ = windowSize;
+	}
 
 	//COMの初期化
 	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
 	assert(SUCCEEDED(hr));
 
 	Logger::Initialize();
-	window_.Initialize(clientWidth_, clientHeight_);
+	window_.Initialize(windowSize_.width, windowSize_.height);
 
 	//===========デバックレイヤ有効化===========
 #ifdef _DEBUG
@@ -27,12 +33,13 @@ void OriginalEngine::InitializeImpl(WindowSize resolution,WindowSize windowSize)
 #endif // _DEBUG
 
 	graphicsDevice_.Initialize();
-	directXCommon_.Initialize(window_.GetHWND(), clientWidth_, clientHeight_, &graphicsDevice_);
-	timeManager_.Initialize();
+	directXCommon_.Initialize(window_.GetHWND(), windowSize_, &graphicsDevice_);
+	clock_.Initialize();
 	assetsManager_.Initialize(&graphicsDevice_, &directXCommon_);
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, resolution_, windowSize_);
+	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, &clock_,resolution_, windowSize_);
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
+
 
 #ifdef USE_IMGUI
 	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_, directXCommon_.GetBufferCount());
@@ -41,23 +48,14 @@ void OriginalEngine::InitializeImpl(WindowSize resolution,WindowSize windowSize)
 }
 
 
-void OriginalEngine::FinalizeImpl() {
-	graphicsDevice_.Flush();
-#ifdef USE_IMGUI
-	imGuiManager_.Finalize();
-#endif // USE_IMGUI
-	soundManager_.Finalize();
-	directXCommon_.Finalize();
-	graphicsDevice_.Finalize();
-	window_.Finalize();
-	//Comの終了処理
-	CoUninitialize();
+///=======================================
+/// フレーム開始処理
+///=======================================
 
-}
 
-void OriginalEngine::BeginFrameImpl() {
+void EngineCore::BeginFrameImpl() {
 	input_.Update();
-	timeManager_.Update();
+	clock_.Update();
 
 	soundManager_.Update();
 	directXCommon_.BeginFrame();
@@ -73,13 +71,40 @@ void OriginalEngine::BeginFrameImpl() {
 
 
 #ifdef USE_IMGUI
-	timeManager_.ImGuiDebugDraw();
+	clock_.ImGuiDebugDraw();
 #endif // USE_IMGUI
 
 }
 
 
-void OriginalEngine::EndFrameImpl() {
+///=======================================
+/// ゲームループ部分
+///=======================================
+
+void EngineCore::RanImpl() {
+	while (window_.ProcessMessage()) {
+		BeginFrameImpl();
+
+		sceneManager_.Update();
+
+
+		sceneManager_.Draw();
+
+		EndFrameImpl();
+
+		if (input_.IsKeyTrigger(DIK_ESCAPE)) {
+			break;
+		}
+	}
+}
+
+
+
+///=======================================
+/// 描画とフレーム終了処理
+///=======================================
+
+void EngineCore::EndFrameImpl() {
 	input_.EndFrame();
 	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(), directXCommon_.GetDSVHandle());
 
@@ -89,7 +114,32 @@ void OriginalEngine::EndFrameImpl() {
 }
 
 
-bool OriginalEngine::ProcessMessageImpl() {
+///=======================================
+/// エンジン終了処理
+///=======================================
+
+void EngineCore::FinalizeImpl() {
+	graphicsDevice_.Flush();
+#ifdef USE_IMGUI
+	imGuiManager_.Finalize();
+#endif // USE_IMGUI
+	soundManager_.Finalize();
+	directXCommon_.Finalize();
+	graphicsDevice_.Finalize();
+	window_.Finalize();
+	//Comの終了処理
+	CoUninitialize();
+
+}
+
+
+///=======================================
+/// エンジン終了処理
+///=======================================
+
+
+
+bool EngineCore::ProcessMessageImpl() {
 	return window_.ProcessMessage();
 }
 
@@ -98,10 +148,8 @@ bool OriginalEngine::ProcessMessageImpl() {
 ///============================
 
 
-void OriginalEngine::Initialize(WindowSize resolution, WindowSize windowSize) { Get()->InitializeImpl(resolution,windowSize); };
-void OriginalEngine::Finalize() { Get()->FinalizeImpl(); };
-void OriginalEngine::BeginFrame() { Get()->BeginFrameImpl(); };
-void OriginalEngine::EndFrame() { Get()->EndFrameImpl(); };
-bool OriginalEngine::ProcessMessage() { return Get()->ProcessMessageImpl(); };
-Texture OriginalEngine::GetWhite1x1Texture() { return Get()->renderer_.GetWhite1x1Texture(); };
+void EngineCore::Initialize(WindowSize resolution, WindowSize windowSize) { Get()->InitializeImpl(resolution,windowSize); };
+void EngineCore::Ran() { Get()->RanImpl(); };
+void EngineCore::Finalize() { Get()->FinalizeImpl(); };
+Texture EngineCore::GetWhite1x1Texture() { return Get()->renderer_.GetWhite1x1Texture(); };
 

@@ -25,7 +25,7 @@ void  ModelResource::CreateModelResource(const std::string& directoryPath, const
 
 	modelData_ = LoadObjFile(directoryPath, filename);
 
-	GraphicsDevice* graphicsDevice = OriginalEngine::GetGraphicsDevice();
+	GraphicsDevice* graphicsDevice = EngineCore::GetGraphicsDevice();
 
 	vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * modelData_.vertices.size());
 
@@ -56,7 +56,7 @@ void  ModelResource::CreateModelResource(const std::string& directoryPath, const
 
 Model::Model(const std::string& directoryPath, const std::string& filename) {
 	resource_.CreateModelResource(directoryPath, filename);
-	texture_ = OriginalEngine::GetWhite1x1Texture();
+	texture_ = EngineCore::GetWhite1x1Texture();
 }
 
 

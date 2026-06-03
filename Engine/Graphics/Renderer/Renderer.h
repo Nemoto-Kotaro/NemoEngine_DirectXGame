@@ -9,6 +9,7 @@
 class DirectXCommon;
 class GraphicsDevice;
 class AssetsManager;
+class Clock;
 class Model;
 class ModelResource;
 class Sprite;
@@ -34,6 +35,9 @@ public:
 		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
+		Vector4 color;
+		int32_t enableLighting;
+		Matrix4x4 uvTransform;
 	};
 
 	struct RenderItem {
@@ -70,7 +74,7 @@ public:
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, WindowSize resolution, WindowSize clientSize);
+	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize clientSize);
 
 	void BeginFrame(ID3D12GraphicsCommandList* commandList);
 	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
@@ -78,7 +82,6 @@ public:
 
 	void Flush(FrameContext* cureentFrame, Camera* camera);
 
-	void SetPSOType(PSOType psoType);
 	void SetCamera(Camera* camera);
 
 	void SetLight(DirectionalLight& light);
@@ -87,6 +90,7 @@ public:
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void SubmitTunnel(const Transform& world);
 
 	Texture GetWhite1x1Texture() { return whiteTexture_; };
 
@@ -100,6 +104,7 @@ private:
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 	AssetsManager* assetsManager_ = nullptr;
+	Clock* clock_ = nullptr;
 
 private:
 	//========Draw関係========
@@ -107,8 +112,6 @@ private:
 	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-
-	PSOType psoType_ = PSOType::Object3D;
 
 	std::vector<Camera*> activeCameras_;
 
@@ -138,6 +141,9 @@ private:
 
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
 	static const uint32_t kFrameCount = 2; // swapchain数
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> frameBufferResource_;
+	FrameBuffer* frameBufferData_ = nullptr;
 
 	//大きめに確保
 	ConstantBufferPool wvpConstantBuffer_[kFrameCount];

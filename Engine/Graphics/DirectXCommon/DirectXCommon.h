@@ -13,7 +13,7 @@ class GraphicsDevice;
 class DirectXCommon {
 public:
 
-	void Initialize(HWND hwnd, int32_t width, int32_t height, GraphicsDevice* graphicsDevice);
+	void Initialize(HWND hwnd,WindowSize windowSize, GraphicsDevice* graphicsDevice);
 
 	void Finalize();
 

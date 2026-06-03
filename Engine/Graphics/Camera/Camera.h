@@ -30,6 +30,10 @@ public:
 		float farClip = 100.0f;
 	};
 
+
+private:
+	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
+
 public:
 
 	PerspectiveData camera3d_;
@@ -76,6 +80,7 @@ public:
 		return viewProjection3DMatrix_;
 	}
 
+	const Transform GetInitialTransform() const { return initialTransform_; };
 
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
@@ -97,5 +102,6 @@ protected:
 	Matrix4x4 projection3DMatrix_;
 	Matrix4x4 viewProjection2DMatrix_;
 	Matrix4x4 viewProjection3DMatrix_;
+
 };
 

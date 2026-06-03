@@ -145,6 +145,21 @@
     <Filter Include="Engine\Graphics\Lighting\DirectionalLight">
       <UniqueIdentifier>{73b322ea-aee5-4e86-a46d-65d32038b710}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Core\Scene\SceneManager">
+      <UniqueIdentifier>{3ea03c21-095f-4b10-8e8a-d62384616253}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core\Scene\BaseScene">
+      <UniqueIdentifier>{eba7837b-7038-4ada-98bd-f07401324c4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game">
+      <UniqueIdentifier>{70df486b-c353-4d47-9cc3-bb2b5b6e2668}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Scene">
+      <UniqueIdentifier>{34005e4b-ad6d-49ef-ae92-4737c7f402af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI">
+      <UniqueIdentifier>{9b4d9609-5f4e-445a-a419-43227b06cb8b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -250,9 +265,6 @@
     <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp">
       <Filter>Engine\Math\Quaternion</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.cpp">
-      <Filter>Engine\Graphics\GraphicsComponent</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\NemoEngine.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
@@ -264,6 +276,15 @@
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp">
       <Filter>Engine\Graphics\Lighting\DirectionalLight</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Core\Scene\SceneManager\SceneManager.cpp">
+      <Filter>Engine\Core\Scene\SceneManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Core\Scene\BaseScene\BaseScene.cpp">
+      <Filter>Engine\Core\Scene\BaseScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene1.cpp">
+      <Filter>Game\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -393,6 +414,18 @@
     <ClInclude Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.h">
       <Filter>Engine\Graphics\Lighting\DirectionalLight</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Core\Scene\SceneManager\SceneManager.h">
+      <Filter>Engine\Core\Scene\SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Core\Scene\BaseScene\BaseScene.h">
+      <Filter>Engine\Core\Scene\BaseScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene1.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h">
+      <Filter>Engine\Graphics\PipelineState</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">
@@ -404,12 +437,18 @@
     <None Include="Shaders\Object3d.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\ConstantBuffers.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Object3d.PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Object3d.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SpiralTunnel.PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

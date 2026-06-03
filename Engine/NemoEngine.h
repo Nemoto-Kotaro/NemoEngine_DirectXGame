@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <cstdint>
+#include <memory>
 
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Assets/Model/Model.h"
@@ -13,6 +14,7 @@
 #include "Engine/Math/Math.h"
 #include "Engine/Logger/Logger.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
+#include "Engine/Core/Scene/SceneManager/SceneManager.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
@@ -24,13 +26,14 @@
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
 #endif // _DEBUG
 
+
 namespace NemoEngine {
 	void Initialize(WindowSize resolution, WindowSize windowSize);
+	void Ran();
 	void Finalize();
-	bool ProcessMessage();
-	void BeginFrame();
-	void EndFrame();
 
+	//シーン切り替え(初期化にも使える)
+	void ChangeScene(std::unique_ptr<BaseScene> scene);
 
 	//音声をロードする
 	Sound SoundLoad(const std::string& filename);
@@ -41,8 +44,6 @@ namespace NemoEngine {
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
 
-	//PSOの指定(そのうちなくなる)
-	void SetPSOType(PSOType psoType);
 	//使うカメラを登録
 	void SetCamera(Camera* camera);
 	//ライトを登録
@@ -57,12 +58,14 @@ namespace NemoEngine {
 	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void DrawSphere(Transform& world, Vector4& color);
 	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
+	void DrawTunnel(Transform& world);
 
 
 	float GetDeltaTime();
 	float GetTotalTime();
 	float GetFPS();
 
+	Vector2 GetResolution();
 
 	bool IsKeyPress(uint8_t keyNumber);
 	bool IsKeyNone(uint8_t keyNumber);
