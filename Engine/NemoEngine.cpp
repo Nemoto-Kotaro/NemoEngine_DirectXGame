@@ -13,6 +13,7 @@ namespace NemoEngine {
 	void SoundPlay(const Sound& sound) { EngineCore::Get()->GetSoundManger()->Play(sound); };
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureManager()->Load(filePath); };
+	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
@@ -28,7 +29,6 @@ namespace NemoEngine {
 	}
 
 	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
 	}
 
@@ -39,7 +39,6 @@ namespace NemoEngine {
 	}
 
 	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
 	}
 
@@ -50,7 +49,6 @@ namespace NemoEngine {
 	}
 
 	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
 	}
 

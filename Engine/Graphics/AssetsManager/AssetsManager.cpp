@@ -37,6 +37,7 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 	std::filesystem::path path(filePath);
 
 	std::ifstream file(filePath);//ファイルを開く
+	Logger::Log(std::format("{}\n", filePath));
 	assert(file.is_open());//開かなかったら止める
 
 	while (std::getline(file, line)) {
@@ -105,6 +106,7 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 	MaterialLoadData materialData;
 	std::string line;
 	std::filesystem::path path(filePath);
+	Logger::Log(std::format("{}\n", filePath));
 	std::ifstream file(filePath);
 	assert(file.is_open());
 

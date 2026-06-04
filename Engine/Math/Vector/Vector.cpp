@@ -77,6 +77,10 @@ namespace Vector3Math {
 		return  std::sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 	}
 
+	float LengthSq(const Vector3& v) {
+		return  v.x * v.x + v.y * v.y + v.z * v.z;
+	}
+
 	Vector3 Normalize(const Vector3& v) {
 		float len = Length(v);
 		if (len != 0.0f) {

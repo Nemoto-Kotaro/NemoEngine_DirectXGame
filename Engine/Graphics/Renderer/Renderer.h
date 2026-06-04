@@ -24,12 +24,6 @@ class Camera;
 
 class Renderer {
 public:
-	struct RenderModelItem {
-		PSOType psoType;
-		Model model;
-		uint32_t layerMask;
-		Matrix4x4 world;
-	};
 
 	struct RenderSpriteItem {
 		PSOType psoType;
@@ -41,20 +35,17 @@ public:
 	};
 
 	struct RenderItem {
-		PSOType psoType;
 		MeshResource* meshResource;
+		Material material;
 		Texture texture;
 		uint32_t layerMask;
-		Matrix4x4 world;
-		Vector4 color;
-		int32_t enableLighting;
-		Matrix4x4 uvTransform;
+		Transform transform;
 	};
 
 	//レンダーキュー
-	std::vector<RenderModelItem> renderModelQueue_;
+	std::vector<RenderItem> renderOpaqueQueue_;
+	std::vector<RenderItem> renderTransparentQueue_;
 	std::vector<RenderSpriteItem> renderSpriteQueue_;
-	std::vector<RenderItem> renderPrimitiveQueue_;
 
 	class ConstantBufferPool {
 	public:
@@ -108,7 +99,6 @@ private:
 
 private:
 	//========Draw関係========
-	void ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);

@@ -30,15 +30,25 @@ void PipelineStateManager::Reset() {
 
 //生み出すPSO
 void PipelineStateManager::InitializeAllPSOs() {
-	PSODesc desc;
+	PSODesc opaqueDesc;
 	//vsとpsだけ変更、あとは大体初期値
-	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
-	desc.psPath = L"Shaders/Object3d.PS.hlsl";
-	CreatePSO(PSOType::Object3D,desc);
+	opaqueDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	opaqueDesc.psPath = L"Shaders/Object3d.PS.hlsl";
+	CreatePSO(PSOType::Opaque, opaqueDesc);
 
-	desc.vsPath = L"Shaders/Object3d.VS.hlsl";
-	desc.psPath = L"Shaders/SpiralTunnel.PS.hlsl";
-	CreatePSO(PSOType::SpiralTunnel, desc);
+	PSODesc transparentDesc;
+	transparentDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	transparentDesc.psPath = L"Shaders/Object3d.PS.hlsl";
+	transparentDesc.isTransparent = true;
+	transparentDesc.blendEnable = true;
+	transparentDesc.depthEnable = true;
+	transparentDesc.depthWrite = true;
+	CreatePSO(PSOType::Transparent, transparentDesc);
+
+	PSODesc spiralTunnelDesc;
+	spiralTunnelDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
+	spiralTunnelDesc.psPath = L"Shaders/SpiralTunnel.PS.hlsl";
+	CreatePSO(PSOType::SpiralTunnel, spiralTunnelDesc);
 }
 
 
@@ -189,7 +199,7 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
 
 		//アルファ値の混ぜ方設定
 		blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
+		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ONE;
 		blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
 	} else {
 		// blendEnable が false の時は、混ぜずに上書き（過去コードと同じ）
@@ -243,6 +253,15 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
 	Logger::Log(std::format("Create PSO ID{} \n", static_cast<int>(psoId)));
 
 	psoTable_[psoId] = pso;
+
+	//設定を記憶しておく
+	PSOInfo psoInfo;
+	psoInfo.isTransparent = psoDesc.isTransparent;
+	psoInfo.blend = psoDesc.blendEnable;
+	psoInfo.depthWrite = psoDesc.depthWrite;
+	psoInfo.isFill = psoDesc.FillMode;
+
+	psoInfo_[psoId] = psoInfo;
 }
 
 //==================================

@@ -43,6 +43,7 @@ namespace NemoEngine {
 
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
+	Model ModelLoad(const std::string& filePath);
 
 	//使うカメラを登録
 	void SetCamera(Camera* camera);

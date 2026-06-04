@@ -17,7 +17,7 @@ public:
 
 	RenderLayer layerMask_ = RenderLayer::Layer_Object;
 
-	Material material_ = { {1.0f,1.0f,1.0f,1.0f},true, {{1.0f,1.0f},0.0f,{0.0f,0.0f}} };
+	Material material_ = { {1.0f,1.0f,1.0f,1.0f},true, {{1.0f,1.0f},0.0f,{0.0f,0.0f}},PSOType::Opaque };
 	Texture texture_;
 	MeshHandle meshHandle_;
 };

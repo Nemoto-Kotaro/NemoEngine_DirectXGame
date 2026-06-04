@@ -7,7 +7,6 @@ SamplerState gSampler : register(s0);
 ConstantBuffer<Material> gMaterial : register(b0);
 ConstantBuffer<FrameBuffer> gFrame : register(b2);
 
-
 struct PixelShaderOutput {
     float4 color : SV_TARGET0;
 };

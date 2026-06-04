@@ -84,7 +84,6 @@ void DirectXCommon::BeginFrame() {
 	frame->commandList->ResourceBarrier(1, &barrier);
 
 
-	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
 
 	ID3D12DescriptorHeap* descriptorHeaps[] = { graphicsDevice_->GetSRVAllocator()->heap.Get() };
 	frame->commandList->SetDescriptorHeaps(1, descriptorHeaps);

@@ -9,7 +9,17 @@ private:
 	void Draw() override;
 
 private:
-	
+	Model model;
+	Transform trans;
+	Vector3 rot;
 
+
+	Model model1;
+	Transform trans1;
+	Vector3 rot1;
+
+	Transform trans2;
+	Vector3 rot2;
+	Vector4 color;
 };
 

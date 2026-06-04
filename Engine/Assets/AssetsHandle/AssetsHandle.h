@@ -3,6 +3,7 @@
 #include <d3d12.h>
 #include <cstdint>
 #include "Engine/Math/Math.h"
+#include "Engine/Graphics/PipelineState/PSOType.h"
 struct MeshResource;
 struct MaterialResource;
 
@@ -20,7 +21,8 @@ private:
 //これだけHandleではない
 //めんどいからここ
 struct Material {
-	Vector4 color;
-	int32_t enableLighting;
+	Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
+	int32_t enableLighting = false;
 	Transform2D uvTransform;
+	PSOType psoType = PSOType::Opaque;
 };

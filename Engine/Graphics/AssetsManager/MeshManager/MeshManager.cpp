@@ -43,7 +43,7 @@ MeshHandle MeshManager::CrateModelMesh(std::vector<VertexData> vertices, const s
 	modelResource.indexResource_ = nullptr;
 	modelResource.indexBufferView_ = {}; // すべてゼロで初期化
 
-	uint32_t indexCount = static_cast<uint32_t>(vertices.size());
+	modelResource.indexCount = static_cast<uint32_t>(vertices.size());
 
 	modelMeshCache_[key] = modelResource;
 	MeshHandle mesh;

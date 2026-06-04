@@ -15,11 +15,11 @@
 #include "Engine/Math/Math.h"
 #include "Engine/Logger/Logger.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
+#include "Engine/Debug/DebugUtility/DebugUtility.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
-#include "Engine/Debug/DebugUtility/DebugUtility.h"
 #endif // USE_IMGUI
 
 class EngineCore final {
