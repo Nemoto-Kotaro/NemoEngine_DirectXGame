@@ -33,12 +33,12 @@ void PipelineStateManager::InitializeAllPSOs() {
 	PSODesc opaqueDesc;
 	//vsとpsだけ変更、あとは大体初期値
 	opaqueDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
-	opaqueDesc.psPath = L"Shaders/Object3d.PS.hlsl";
+	opaqueDesc.psPath = L"Shaders/Opaque.PS.hlsl";
 	CreatePSO(PSOType::Opaque, opaqueDesc);
 
 	PSODesc transparentDesc;
 	transparentDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
-	transparentDesc.psPath = L"Shaders/Object3d.PS.hlsl";
+	transparentDesc.psPath = L"Shaders/Transparent.PS.hlsl";
 	transparentDesc.isTransparent = true;
 	transparentDesc.blendEnable = true;
 	transparentDesc.depthEnable = true;

@@ -442,13 +442,16 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shaders\Object3d.PS.hlsl">
+    <FxCompile Include="Shaders\Opaque.PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Object3d.VS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\SpiralTunnel.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Transparent.PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>
