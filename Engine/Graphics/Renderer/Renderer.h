@@ -42,10 +42,17 @@ public:
 		Transform transform;
 	};
 
+	struct RenderLineItem {
+		Vector3 start;
+		Vector3 end;
+		Vector4 color;
+	};
+
 	//レンダーキュー
 	std::vector<RenderItem> renderOpaqueQueue_;
 	std::vector<RenderItem> renderTransparentQueue_;
 	std::vector<RenderSpriteItem> renderSpriteQueue_;
+	std::vector<RenderLineItem> renderLineQueue_;
 
 	class ConstantBufferPool {
 	public:
@@ -78,6 +85,7 @@ public:
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model, const Transform& transform);
 	void Submit(Sprite& sprite, const Transform2D& transform);
+	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
@@ -102,6 +110,7 @@ private:
 	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteLineDrawCall(const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	std::vector<Camera*> activeCameras_;
 
@@ -142,5 +151,9 @@ private:
 	ConstantBufferPool materialConstantBuffer_[kFrameCount];
 	uint32_t materialCurrentIndex_ = 0;
 
+
+	static const uint32_t kMaxLineDrawCount = 1024;//位置フレームに描画できるlineの数
+	Microsoft::WRL::ComPtr<ID3D12Resource> lineVertexResource_[kFrameCount];
+	LineVertex* lineVertexData_[kFrameCount];
 };
 

@@ -30,6 +30,11 @@ struct VertexData {
 	Vector3 normal = { 0.0f,0.0f, 0.0f };
 };
 
+struct LineVertex {
+	Vector3 position = { 0.0f,0.0f,0.0f };
+	Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
+};
+
 //マテリアル
 struct MaterialData {
 	Vector4 color;

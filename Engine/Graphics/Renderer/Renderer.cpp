@@ -53,6 +53,9 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
 		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
 		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(MaterialData), kMaxDrawCount);
+		uint32_t bufferSize = sizeof(LineVertex) * (kMaxLineDrawCount * 2);
+		lineVertexResource_[i] = graphicsDevice_->CreateBufferResource(bufferSize);
+		lineVertexResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&lineVertexData_[i]));
 	}
 
 	windowSize_ = windowSize;
@@ -74,6 +77,7 @@ void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 	renderSpriteQueue_.clear();
 	renderOpaqueQueue_.clear();
 	renderTransparentQueue_.clear();
+	renderLineQueue_.clear();
 	wvpCurrentIndex_ = 0;
 	materialCurrentIndex_ = 0;
 }
@@ -129,7 +133,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	commandList->RSSetScissorRects(1, scissorRect);
 
 	//画面全体に表示
-	
+
 	if (!isDebugWindow_) {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
@@ -162,8 +166,6 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 //カメラに描画
 void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
-	//始めはどれでもなくしたいのでCount利用
-	PSOType currentPSO = PSOType::Count;
 
 	//=======あとあとここにカリング導入========
 
@@ -177,10 +179,10 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	frameBufferData_->time = clock_->GetTotalTime();
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
 
-	//一旦は三角形のみ
+	ExecuteLineDrawCall(*camera,commandList,currentFrame->index);
+
+	//基本
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-
 
 	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
 		if (psoManager_.GetPSOInfo(static_cast<PSOType>(i)).isTransparent) {
@@ -190,7 +192,6 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
 		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
-		currentPSO = static_cast<PSOType>(i);
 
 		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
 			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
@@ -217,7 +218,8 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	}
 	);
 
-	currentPSO = PSOType::Count;
+	//始めはどれでもなくしたいのでCount利用
+	PSOType currentPSO = PSOType::Count;
 
 	//透明のオブジェクトは順番重要
 	//ソートの順を崩さないためPSO変更回数<描画順を優先
@@ -335,6 +337,16 @@ void Renderer::ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& cam
 //プリミティブ
 //=================================
 
+void Renderer::SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color) {
+	RenderLineItem line;
+	line.start = start;
+	line.end = end;
+	line.color = color;
+	line.color.w = 1.0f;
+	renderLineQueue_.push_back(line);
+}
+
+
 void Renderer::SubmitTriangle(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
 	RenderItem renderItem;
 	renderItem.material.color = color;
@@ -356,9 +368,6 @@ void Renderer::SubmitTriangle(const Transform& world, const Vector4& color, cons
 	renderOpaqueQueue_.push_back(renderItem);
 }
 
-void SubmitLine(const Transform& world, const Vector4& color) {
-	//未実装
-}
 
 void Renderer::SubmitQuad(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
 	RenderItem renderItem;
@@ -443,6 +452,49 @@ void Renderer::ExecuteDrawCall(const RenderItem& item, const Camera& camera, ID3
 	} else {
 		commandList->DrawInstanced(item.meshResource->indexCount, 1, 0, 0);
 	}
+}
+
+
+
+void Renderer::ExecuteLineDrawCall(const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	if (renderLineQueue_.empty()) {
+		return;
+	}
+	
+	commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Line));
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
+
+	uint32_t vertexCount = static_cast<uint32_t>(renderLineQueue_.size()) * 2;
+
+	//使用するバッファの位置
+	LineVertex* vertices = lineVertexData_[frame];
+
+	uint32_t vertexIndex = 0;
+	for (const RenderLineItem& line : renderLineQueue_) {
+		vertices[vertexIndex].position = line.start;
+		vertices[vertexIndex].color = line.color;
+		vertexIndex++;
+
+		vertices[vertexIndex].position = line.end;
+		vertices[vertexIndex].color = line.color;
+		vertexIndex++;
+	}
+
+	D3D12_VERTEX_BUFFER_VIEW vbView{};
+
+	vbView.BufferLocation = lineVertexResource_[frame]->GetGPUVirtualAddress();
+	vbView.SizeInBytes = sizeof(LineVertex) * vertexIndex;
+	vbView.StrideInBytes = sizeof(LineVertex);
+
+	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
+	wvp->world = MatrixMath::MakeIdentity4x4();
+	wvp->wvp = camera.GetViewProjection3DMatrix();
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
+	wvpCurrentIndex_++;
+
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
+	commandList->IASetVertexBuffers(0, 1, &vbView);
+	commandList->DrawInstanced(vertexCount, 1, 0, 0);
 }
 
 //=================================

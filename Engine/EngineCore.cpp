@@ -54,25 +54,19 @@ void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 
 
 void EngineCore::BeginFrameImpl() {
+	directXCommon_.BeginFrame();
 	input_.Update();
 	clock_.Update();
 
 	soundManager_.Update();
-	directXCommon_.BeginFrame();
 
 #ifdef USE_IMGUI
 	imGuiManager_.BeginFrame();
+	clock_.ImGuiDebugDraw();
 #endif // USE_IMGUI
 
 
 	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
-
-
-
-
-#ifdef USE_IMGUI
-	clock_.ImGuiDebugDraw();
-#endif // USE_IMGUI
 
 }
 

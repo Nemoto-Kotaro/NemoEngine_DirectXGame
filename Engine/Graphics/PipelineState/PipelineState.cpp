@@ -34,7 +34,7 @@ void PipelineStateManager::InitializeAllPSOs() {
 	//vsとpsだけ変更、あとは大体初期値
 	opaqueDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
 	opaqueDesc.psPath = L"Shaders/Opaque.PS.hlsl";
-	CreatePSO(PSOType::Opaque, opaqueDesc);
+	CreatePSO(PSOType::Opaque, opaqueDesc, Object3DInputLayout());
 
 	PSODesc transparentDesc;
 	transparentDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
@@ -43,12 +43,18 @@ void PipelineStateManager::InitializeAllPSOs() {
 	transparentDesc.blendEnable = true;
 	transparentDesc.depthEnable = true;
 	transparentDesc.depthWrite = true;
-	CreatePSO(PSOType::Transparent, transparentDesc);
+	CreatePSO(PSOType::Transparent, transparentDesc, Object3DInputLayout());
+
+	PSODesc lineDesc;
+	lineDesc.vsPath = L"Shaders/Line/Line.VS.hlsl";
+	lineDesc.psPath = L"Shaders/Line/Line.PS.hlsl";
+	lineDesc.typologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
+	CreatePSO(PSOType::Line, lineDesc, LineInputLayout());
 
 	PSODesc spiralTunnelDesc;
 	spiralTunnelDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
 	spiralTunnelDesc.psPath = L"Shaders/SpiralTunnel.PS.hlsl";
-	CreatePSO(PSOType::SpiralTunnel, spiralTunnelDesc);
+	CreatePSO(PSOType::SpiralTunnel, spiralTunnelDesc, Object3DInputLayout());
 }
 
 
@@ -140,7 +146,7 @@ void PipelineStateManager::BuildRootSignature() {
 //==================================
 
 
-void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
+void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc, const D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc) {
 
 	if (psoTable_.count(psoId) > 0) {
 		// すでに登録されている場合はログを出してアサートで停止
@@ -150,23 +156,6 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
 
 	//========PSOの設定=========
 
-	//InputLayout
-	D3D12_INPUT_ELEMENT_DESC inputElementDescs[3] = {};
-	inputElementDescs[0].SemanticName = "POSITION";
-	inputElementDescs[0].SemanticIndex = 0;
-	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
-	inputElementDescs[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
-	inputElementDescs[1].SemanticName = "TEXCOORD";
-	inputElementDescs[1].SemanticIndex = 0;
-	inputElementDescs[1].Format = DXGI_FORMAT_R32G32_FLOAT;
-	inputElementDescs[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
-	inputElementDescs[2].SemanticName = "NORMAL";
-	inputElementDescs[2].SemanticIndex = 0;
-	inputElementDescs[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
-	inputElementDescs[2].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
-	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
-	inputLayoutDesc.pInputElementDescs = inputElementDescs;
-	inputLayoutDesc.NumElements = _countof(inputElementDescs);
 
 
 	//シェーダーをコンパイルする
@@ -212,7 +201,7 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc) {
 	//裏面を表示しない
 	rasterizerDesc.CullMode = psoDesc.cullMode;
 	//三角形の中を塗りつぶす
-	rasterizerDesc.FillMode = psoDesc.FillMode ? D3D12_FILL_MODE_SOLID :D3D12_FILL_MODE_WIREFRAME;
+	rasterizerDesc.FillMode = psoDesc.FillMode ? D3D12_FILL_MODE_SOLID : D3D12_FILL_MODE_WIREFRAME;
 
 
 	//DepthStencilStateの設定
@@ -323,4 +312,33 @@ Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::
 	Logger::Log(ConvertString(std::format(L"Compile Succeeded, path:{},profile:{}\n", filePath, profile)));
 
 	return shaderBlob;
+}
+
+
+D3D12_INPUT_LAYOUT_DESC PipelineStateManager::Object3DInputLayout() {
+	//InputLayout
+	static const D3D12_INPUT_ELEMENT_DESC inputElementDescs[] = {
+	{"POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT,  0,D3D12_APPEND_ALIGNED_ELEMENT},
+	{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
+	{"NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT, 0,D3D12_APPEND_ALIGNED_ELEMENT},
+	};
+
+	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
+	inputLayoutDesc.pInputElementDescs = inputElementDescs;
+	inputLayoutDesc.NumElements = _countof(inputElementDescs);
+
+	return inputLayoutDesc;
+}
+
+D3D12_INPUT_LAYOUT_DESC PipelineStateManager::LineInputLayout() {
+	static const D3D12_INPUT_ELEMENT_DESC inputElementDescs[] = {
+		{"POSITION",0,DXGI_FORMAT_R32G32B32_FLOAT,0,D3D12_APPEND_ALIGNED_ELEMENT},
+		{"COLOR",0,DXGI_FORMAT_R32G32B32A32_FLOAT,0,D3D12_APPEND_ALIGNED_ELEMENT},
+	};
+
+	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
+	inputLayoutDesc.pInputElementDescs = inputElementDescs;
+	inputLayoutDesc.NumElements = _countof(inputElementDescs);
+
+	return inputLayoutDesc;
 }

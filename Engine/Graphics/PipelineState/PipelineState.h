@@ -51,7 +51,9 @@ private:
 	void BuildRootSignature();
 
 	void InitializeAllPSOs();
-	void CreatePSO(PSOType psoId, const PSODesc& psoDesc);
+	void CreatePSO(PSOType psoId, const PSODesc& psoDesc, const D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc);
+	D3D12_INPUT_LAYOUT_DESC Object3DInputLayout();
+	D3D12_INPUT_LAYOUT_DESC LineInputLayout();
 
 	//シェーダーのコンパイル
 	Microsoft::WRL::ComPtr<IDxcBlob> CompileShader(const std::wstring& filePath, const wchar_t* profile,

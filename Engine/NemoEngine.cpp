@@ -22,6 +22,8 @@ namespace NemoEngine {
 	void Draw(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model,transform); };
 	void Draw(Sprite& sprite, const Transform2D & transform) { EngineCore::Get()->GetRenderer()->Submit(sprite,transform); };
 
+	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start,end,color); };
+
 	void DrawTriangle(Transform& world, Vector4& color) {
 		Texture texture = EngineCore::GetWhite1x1Texture();
 		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });

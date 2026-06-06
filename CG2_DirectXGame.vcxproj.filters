@@ -163,6 +163,12 @@
     <Filter Include="Game\Character">
       <UniqueIdentifier>{48093e67-5076-4b1e-af2b-3751cb637a56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shaders\Line">
+      <UniqueIdentifier>{06f571c4-cadd-48a9-8961-8b2421173543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree">
+      <UniqueIdentifier>{5215c757-3857-4778-b519-fc3651f3a64b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -440,6 +446,9 @@
     <None Include="Shaders\ConstantBuffers.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\Line\Line.hlsli">
+      <Filter>Shaders\Line</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Opaque.PS.hlsl">
@@ -453,6 +462,12 @@
     </FxCompile>
     <FxCompile Include="Shaders\Transparent.PS.hlsl">
       <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Line\Line.PS.hlsl">
+      <Filter>Shaders\Line</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Line\Line.VS.hlsl">
+      <Filter>Shaders\Line</Filter>
     </FxCompile>
   </ItemGroup>
 </Project>

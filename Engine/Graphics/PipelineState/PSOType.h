@@ -5,6 +5,7 @@
 enum class PSOType : uint32_t {
 	Opaque,
 	Transparent,
+	Line,
 	SpiralTunnel,
 	//カウント用,用途外の使用禁止
 	Count
