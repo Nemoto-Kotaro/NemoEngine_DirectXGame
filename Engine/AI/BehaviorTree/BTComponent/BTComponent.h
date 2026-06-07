@@ -42,6 +42,8 @@ public:
         return actionTable_;
     }
 
+    void LoadBT(const std::string& filePath);
+
     void Tick() {
         if (root_ == nullptr) return;
 
