@@ -32,6 +32,7 @@ void Scene1::Update() {
 
 #endif // USE_IMGUI
 
+	enemy.Update();
 };
 
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/Core/Scene/BaseScene/BaseScene.h"
 #include "Engine/NemoEngine.h"
+#include "Enemy.h"
 
 class Scene1 : public BaseScene{
 private:
@@ -9,6 +10,8 @@ private:
 	void Draw() override;
 
 private:
+	Enemy enemy;
+
 	Model model;
 	Transform trans;
 	Vector3 rot;

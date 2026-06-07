@@ -67,6 +67,8 @@ namespace NemoEngine {
 	float GetTotalTime();
 	float GetFPS();
 
+	float Random(float min, float max);
+
 	Vector2 GetResolution();
 
 	bool IsKeyPress(uint8_t keyNumber);

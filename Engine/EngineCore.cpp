@@ -1,6 +1,7 @@
 #include "EngineCore.h"
 #include "Engine/Logger/Logger.h"
 #include <cassert>
+#include "Engine/Core/Random/Random.h"
 
 ///=======================================
 /// エンジン初期化
@@ -34,9 +35,13 @@ void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 
 	graphicsDevice_.Initialize();
 	directXCommon_.Initialize(window_.GetHWND(), windowSize_, &graphicsDevice_);
-	clock_.Initialize();
+
 	assetsManager_.Initialize(&graphicsDevice_, &directXCommon_);
 	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, &clock_,resolution_, windowSize_);
+
+	clock_.Initialize();
+	std::random_device rd;
+	Random::SetSeed(rd());
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 

@@ -11,11 +11,19 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\AI\BehaviorTree\BehaviorTree.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTNode.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.cpp" />
+    <ClCompile Include="Engine\AI\Blackboard\Blackboard.cpp" />
     <ClCompile Include="Engine\Assets\AssetsHandle\AssetsHandle.cpp" />
     <ClCompile Include="Engine\Assets\Model\Model.cpp" />
     <ClCompile Include="Engine\Assets\Sprite\Sprite.cpp" />
     <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp" />
     <ClCompile Include="Engine\Core\Clock\Clock.cpp" />
+    <ClCompile Include="Engine\Core\Random\Random.cpp" />
     <ClCompile Include="Engine\Core\Scene\BaseScene\BaseScene.cpp" />
     <ClCompile Include="Engine\Core\Scene\SceneManager\SceneManager.cpp" />
     <ClCompile Include="Engine\Core\Window\Window.cpp" />
@@ -77,16 +85,25 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Game\Enemy.cpp" />
     <ClCompile Include="Game\Scene1.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\AI\BehaviorTree\BehaviorTree.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNode.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h" />
+    <ClInclude Include="Engine\AI\Blackboard\Blackboard.h" />
     <ClInclude Include="Engine\Assets\AssetsHandle\AssetsHandle.h" />
     <ClInclude Include="Engine\Assets\Model\Model.h" />
     <ClInclude Include="Engine\Assets\Sprite\Sprite.h" />
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\Audio\Sound\Sound.h" />
     <ClInclude Include="Engine\Core\Clock\Clock.h" />
+    <ClInclude Include="Engine\Core\Random\Random.h" />
     <ClInclude Include="Engine\Core\Scene\BaseScene\BaseScene.h" />
     <ClInclude Include="Engine\Core\Scene\SceneManager\SceneManager.h" />
     <ClInclude Include="Engine\Core\Window\Window.h" />
@@ -126,6 +143,7 @@
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
     <ClInclude Include="externals\json\nlohmann\json.hpp" />
+    <ClInclude Include="Game\Enemy.h" />
     <ClInclude Include="Game\Scene1.h" />
   </ItemGroup>
   <ItemGroup>

@@ -1,5 +1,6 @@
 #include "NemoEngine.h"
 #include "Engine/EngineCore.h"
+#include "Engine/Core/Random/Random.h"
 
 namespace NemoEngine {
 	void Initialize(WindowSize resolution, WindowSize windowSize) { EngineCore::Initialize(resolution, windowSize); }
@@ -19,10 +20,10 @@ namespace NemoEngine {
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
 
 
-	void Draw(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model,transform); };
-	void Draw(Sprite& sprite, const Transform2D & transform) { EngineCore::Get()->GetRenderer()->Submit(sprite,transform); };
+	void Draw(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model, transform); };
+	void Draw(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
 
-	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start,end,color); };
+	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 
 	void DrawTriangle(Transform& world, Vector4& color) {
 		Texture texture = EngineCore::GetWhite1x1Texture();
@@ -62,6 +63,8 @@ namespace NemoEngine {
 	float GetTotalTime() { return EngineCore::Get()->GetTimeManger()->GetTotalTime(); };
 	float GetFPS() { return EngineCore::Get()->GetTimeManger()->GetFPS(); };
 
+
+	float Random(float min, float max) { return Random::Range(min, max); };
 
 	Vector2 GetResolution() { return EngineCore::GetResolution(); };
 

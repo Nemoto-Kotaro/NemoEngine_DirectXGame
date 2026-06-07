@@ -166,8 +166,32 @@
     <Filter Include="Shaders\Line">
       <UniqueIdentifier>{06f571c4-cadd-48a9-8961-8b2421173543}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\AI\Blackboard">
+      <UniqueIdentifier>{e0f6bcac-73a7-4cc6-b674-39ceecb8ccf3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Engine\AI\BehaviorTree">
-      <UniqueIdentifier>{5215c757-3857-4778-b519-fc3651f3a64b}</UniqueIdentifier>
+      <UniqueIdentifier>{ba3f14b2-d799-41ad-bb51-41e030f6a529}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\BTComponent">
+      <UniqueIdentifier>{c0650ae6-6532-4765-a361-42356023b57b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\BTNode">
+      <UniqueIdentifier>{c56b1c27-3cba-445d-be4b-2965a76417ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\CompositeNode">
+      <UniqueIdentifier>{4466be3c-0bce-4585-b464-392113e44721}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\ModifierNode">
+      <UniqueIdentifier>{186540a1-3893-4c06-9af8-97dbe3c1dd1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Core\Random">
+      <UniqueIdentifier>{147335b3-6cc7-4203-9341-2ab94c90d8a9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\LeafNode">
+      <UniqueIdentifier>{2dbf963f-9f5d-4bd2-abad-c1dd5e4ad11a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Character\Enemy">
+      <UniqueIdentifier>{330605bf-f09a-4462-9002-4c95095b3b01}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -291,6 +315,33 @@
     </ClCompile>
     <ClCompile Include="Engine\Assets\AssetsHandle\AssetsHandle.cpp">
       <Filter>Engine\Assets\AssetsHandle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\Blackboard\Blackboard.cpp">
+      <Filter>Engine\AI\Blackboard</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.cpp">
+      <Filter>Engine\AI\BehaviorTree\BTComponent</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTNode.cpp">
+      <Filter>Engine\AI\BehaviorTree\BTNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp">
+      <Filter>Engine\AI\BehaviorTree\CompositeNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.cpp">
+      <Filter>Engine\AI\BehaviorTree\ModifierNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Core\Random\Random.cpp">
+      <Filter>Engine\Core\Random</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Enemy.cpp">
+      <Filter>Game\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp">
+      <Filter>Engine\AI\BehaviorTree\LeafNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BehaviorTree.cpp">
+      <Filter>Engine\AI\BehaviorTree</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -431,6 +482,33 @@
     </ClInclude>
     <ClInclude Include="Engine\Assets\AssetsHandle\AssetsHandle.h">
       <Filter>Engine\Assets\AssetsHandle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\Blackboard\Blackboard.h">
+      <Filter>Engine\AI\Blackboard</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.h">
+      <Filter>Engine\AI\BehaviorTree\BTComponent</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNode.h">
+      <Filter>Engine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h">
+      <Filter>Engine\AI\BehaviorTree\CompositeNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h">
+      <Filter>Engine\AI\BehaviorTree\ModifierNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Core\Random\Random.h">
+      <Filter>Engine\Core\Random</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Enemy.h">
+      <Filter>Game\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BehaviorTree.h">
+      <Filter>Engine\AI\BehaviorTree</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.h">
+      <Filter>Engine\AI\BehaviorTree\LeafNode</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

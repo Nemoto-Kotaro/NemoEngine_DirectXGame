@@ -79,7 +79,7 @@ Sound SoundManager::Load(const std::string& filename) {
         file.read((char*)&data, sizeof(data));
     }
 
-    if (strncmp(data.id, "data", 4) != 0) {
+    if (strncmp(data.id, "data_", 4) != 0) {
         assert(0);
     }
 
