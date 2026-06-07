@@ -1,5 +1,6 @@
 #include "Scene1.h"
 #include "nlohmann/json.hpp"
+#include "imnodes.h"
 
 using json = nlohmann::json;
 
@@ -28,6 +29,20 @@ void Scene1::Update() {
 
 	ImGuiUtility::EditTransform(trans2, rot2, "trans2");
 	ImGui::ColorEdit4("color2", &color.x);
+	ImGui::End();
+
+	ImGui::Begin("BT Editor");
+
+	ImNodes::BeginNodeEditor();
+
+	ImNodes::BeginNode(1);
+	ImNodes::BeginNodeTitleBar();
+	ImGui::TextUnformatted("Attack");
+	ImNodes::EndNodeTitleBar();
+	ImNodes::EndNode();
+
+	ImNodes::EndNodeEditor();
+
 	ImGui::End();
 
 #endif // USE_IMGUI

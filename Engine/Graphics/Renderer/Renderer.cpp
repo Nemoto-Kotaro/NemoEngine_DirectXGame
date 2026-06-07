@@ -113,7 +113,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		//ゲーム画面のように貼る
 		ImGui::Begin("Debug Camera Window");
 		ImVec2 size = ImGuiUtility::ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
-		ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::Image((ImTextureID)mainSceneTexture_.GetSRVGPU()->ptr, size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::End();
 	}
 
@@ -179,7 +179,7 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	frameBufferData_->time = clock_->GetTotalTime();
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
 
-	ExecuteLineDrawCall(*camera,commandList,currentFrame->index);
+	ExecuteLineDrawCall(*camera, commandList, currentFrame->index);
 
 	//基本
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -460,7 +460,7 @@ void Renderer::ExecuteLineDrawCall(const Camera& camera, ID3D12GraphicsCommandLi
 	if (renderLineQueue_.empty()) {
 		return;
 	}
-	
+
 	commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Line));
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 
