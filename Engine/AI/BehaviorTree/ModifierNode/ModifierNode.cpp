@@ -13,7 +13,7 @@ NodeState InverterNode::Tick(BTContext& context) {
 
 
 
-//===========リパートノード===============
+//===========リピートノード===============
 NodeState RepeatNode::Tick(BTContext& context) {
 	while (currentCount_ < repeatCount_) {
 		NodeState state = child_->Tick(context);

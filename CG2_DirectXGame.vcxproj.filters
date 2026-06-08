@@ -193,6 +193,9 @@
     <Filter Include="Game\Character\Enemy">
       <UniqueIdentifier>{330605bf-f09a-4462-9002-4c95095b3b01}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\BTEditor">
+      <UniqueIdentifier>{6f53e4a7-3426-429a-af03-7e8b58bed278}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -340,11 +343,17 @@
     <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp">
       <Filter>Engine\AI\BehaviorTree\LeafNode</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\AI\BehaviorTree\BehaviorTree.cpp">
-      <Filter>Engine\AI\BehaviorTree</Filter>
-    </ClCompile>
     <ClCompile Include="externals\imgui\imnodes.cpp">
       <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_stdlib.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.cpp">
+      <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.cpp">
+      <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -518,6 +527,18 @@
     </ClInclude>
     <ClInclude Include="externals\imgui\imnodes_internal.h">
       <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNodeType.h">
+      <Filter>Engine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui_stdlib.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.h">
+      <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.h">
+      <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

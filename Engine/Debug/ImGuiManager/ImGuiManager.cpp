@@ -21,6 +21,12 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 		graphicsDevice->GetSRVAllocator()->GetCPUDescriptorHandle(srvIndex),
 		graphicsDevice->GetSRVAllocator()->GetGPUDescriptorHandle(srvIndex));
 	ImGuiIO& io = ImGui::GetIO();
+	io.Fonts->AddFontFromFileTTF(
+		"resources/Fonts/NotoSansJP-Regular.ttf",
+		16.0f,
+		nullptr,
+		io.Fonts->GetGlyphRangesJapanese()
+	);
 	io.Fonts->Build();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 

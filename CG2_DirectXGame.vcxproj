@@ -11,8 +11,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\AI\BehaviorTree\BehaviorTree.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
@@ -75,6 +76,7 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_stdlib.cpp" />
     <ClCompile Include="externals\imgui\imgui_tables.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
       </ExcludedFromBuild>
@@ -93,7 +95,10 @@
   <ItemGroup>
     <ClInclude Include="Engine\AI\BehaviorTree\BehaviorTree.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNode.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNodeType.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h" />
@@ -140,6 +145,7 @@
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
     <ClInclude Include="externals\imgui\imgui_impl_win32.h" />
     <ClInclude Include="externals\imgui\imgui_internal.h" />
+    <ClInclude Include="externals\imgui\imgui_stdlib.h" />
     <ClInclude Include="externals\imgui\imnodes.h" />
     <ClInclude Include="externals\imgui\imnodes_internal.h" />
     <ClInclude Include="externals\imgui\imstb_rectpack.h" />

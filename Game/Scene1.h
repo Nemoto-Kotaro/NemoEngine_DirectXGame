@@ -2,6 +2,7 @@
 #include "Engine/Core/Scene/BaseScene/BaseScene.h"
 #include "Engine/NemoEngine.h"
 #include "Enemy.h"
+#include "Engine/AI/BehaviorTree/BehaviorTree.h"
 
 class Scene1 : public BaseScene{
 private:
@@ -16,6 +17,7 @@ private:
 	Transform trans;
 	Vector3 rot;
 
+	float values[3];
 
 	Model model1;
 	Transform trans1;
@@ -24,5 +26,10 @@ private:
 	Transform trans2;
 	Vector3 rot2;
 	Vector4 color;
+#ifdef USE_IMGUI
+	BTEditor bteditor;
+#endif // USE_IMGUI
+
+
 };
 

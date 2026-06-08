@@ -8,10 +8,10 @@ void Scene1::Initialize() {
 
 	model = NemoEngine::ModelLoad("resources/axis.obj");
 	model.material_.psoType = PSOType::Opaque;
-	model.material_.enableLighting = false;
+	model.material_.enableLighting = true;
 	model1 = NemoEngine::ModelLoad("resources/axis.obj");
 	model1.material_.psoType = PSOType::Transparent;
-	model1.material_.enableLighting = false;
+	model1.material_.enableLighting = true;
 	color.w = 0.5f;
 }
 
@@ -31,19 +31,7 @@ void Scene1::Update() {
 	ImGui::ColorEdit4("color2", &color.x);
 	ImGui::End();
 
-	ImGui::Begin("BT Editor");
-
-	ImNodes::BeginNodeEditor();
-
-	ImNodes::BeginNode(1);
-	ImNodes::BeginNodeTitleBar();
-	ImGui::TextUnformatted("Attack");
-	ImNodes::EndNodeTitleBar();
-	ImNodes::EndNode();
-
-	ImNodes::EndNodeEditor();
-
-	ImGui::End();
+	bteditor.Update();
 
 #endif // USE_IMGUI
 
