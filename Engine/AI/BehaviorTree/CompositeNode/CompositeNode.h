@@ -47,3 +47,9 @@ public:
 };
 
 
+//ウェイトセレクター
+//ウェイトの順番に実行
+class WeightSelectorNode : public CompositeNode {
+public:
+	NodeState Tick(BTContext& context) override;
+};

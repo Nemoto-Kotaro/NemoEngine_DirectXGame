@@ -29,13 +29,16 @@ void Scene1::Update() {
 
 	ImGuiUtility::EditTransform(trans2, rot2, "trans2");
 	ImGui::ColorEdit4("color2", &color.x);
+
+	ImGuiUtility::EditTransform(trans3, rot3, "trans2");
+	ImGui::ColorEdit4("color2", &color3.x);
 	ImGui::End();
 
 	bteditor.Update();
 
 #endif // USE_IMGUI
 
-	enemy.Update();
+	//enemy.Update();
 };
 
 

@@ -8,48 +8,32 @@
 
 //============コンストラクタ============
 
-EditorNode::EditorNode(IdGenerator* gen) {
-	nodeId = gen->Generate();
-	inputPinId = gen->Generate();
+EditorNode::EditorNode(IdGenerators gens) {
+	nodeId = gens.nodeGen->Generate();
+	inputPinId = gens.pinGen->Generate();
+
 }
 
-RootEditorNode::RootEditorNode(IdGenerator* gen) : EditorNode(gen) {
-	outputPinId = gen->Generate();
+RootEditorNode::RootEditorNode(IdGenerators gens) : EditorNode(gens) {
+	outputPinId = gens.pinGen->Generate();
 }
 
-SequenceEditorNode::SequenceEditorNode(IdGenerator* gen) : EditorNode(gen), idGenerator_(gen) {
-	outputPinIds.emplace_back(gen->Generate());
-}
 
-SelectorEditorNode::SelectorEditorNode(IdGenerator* gen) : EditorNode(gen), idGenerator_(gen) {
-	outputPinIds.emplace_back(gen->Generate());
-}
-
-RandomSelectorEditorNode::RandomSelectorEditorNode(IdGenerator* gen) : EditorNode(gen), idGenerator_(gen) {
-	RandomSelectorOutputPin pin;
-	pin.pinId = gen->Generate();
+CompositeEditorNode::CompositeEditorNode(IdGenerators gens) : EditorNode(gens), idGenerator_(gens.pinGen) {
+	CompositeOutputPin pin;
+	pin.pinId = gens.pinGen->Generate();
 	outputPins.emplace_back(pin);
 }
 
-InverterEditorNode::InverterEditorNode(IdGenerator* gen) : EditorNode(gen) {
-	outputPinId = gen->Generate();
+
+
+DecoratorEditorNode::DecoratorEditorNode(IdGenerators gens) : EditorNode(gens) {
+	outputPinId = gens.pinGen->Generate();
 }
 
-RepeatEditorNode::RepeatEditorNode(IdGenerator* gen) : EditorNode(gen) {
-	outputPinId = gen->Generate();
-}
 
-CooldownEditorNode::CooldownEditorNode(IdGenerator* gen) : EditorNode(gen) {
-	outputPinId = gen->Generate();
-}
+LeafEditorNode::LeafEditorNode(IdGenerators gens) : EditorNode(gens){}
 
-BlackboardConditionEditorNode::BlackboardConditionEditorNode(IdGenerator* gen) : EditorNode(gen) {
-	outputPinId = gen->Generate();
-}
-
-ActionEditorNode::ActionEditorNode(IdGenerator* gen) : EditorNode(gen) {}
-
-SubTreeEditorNode::SubTreeEditorNode(IdGenerator* gen) : EditorNode(gen) {}
 
 //============ヘルパー関数============
 
@@ -71,7 +55,7 @@ void inputPin(int pinID) {
 	ImNodes::EndInputAttribute();
 }
 
-//============ルートノード============
+//============基底とルートノード============
 
 void RootEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
@@ -82,7 +66,23 @@ void RootEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+
+bool RootEditorNode::HasPin(int pinId) {
+	if (outputPinId == pinId) { return true; };
+	return false;
+}
+
 //=============コンポジットノード================
+
+
+bool CompositeEditorNode::HasPin(int pinId) {
+	if (inputPinId == pinId) { return true; };
+	for (CompositeOutputPin& pin : outputPins) {
+		if (pin.pinId == pinId) { return true; };
+	}
+
+	return false;
+}
 
 //シーケンス
 void SequenceEditorNode::Update() {
@@ -93,23 +93,24 @@ void SequenceEditorNode::Update() {
 	inputPin(inputPinId);
 
 	// Output（複数）
-	for (int pinId : outputPinIds) {
-		outputPin(pinId);
+	for (CompositeOutputPin pin : outputPins) {
+		outputPin(pin.pinId);
 	}
 
-	// 追加ボタン
 	if (ImGui::Button("+")) {
-		outputPinIds.emplace_back(idGenerator_->Generate());
-	}
-	ImGui::SameLine();
-	if (ImGui::Button("-") && outputPinIds.size() > 1) {
-		// 最後のピンを削除（最低1つは残す）
-		outputPinIds.pop_back();
+		CompositeOutputPin pin;
+		pin.pinId = idGenerator_->Generate();
+		outputPins.emplace_back(pin);
 	}
 
+	ImGui::SameLine();
+	if (ImGui::Button("-") && outputPins.size() > 1) {
+		outputPins.pop_back();
+	}
 
 	ImNodes::EndNode();
 }
+
 
 
 //セレクター
@@ -121,19 +122,19 @@ void SelectorEditorNode::Update() {
 	inputPin(inputPinId);
 
 	// Output（複数）
-	for (int pinId : outputPinIds) {
-		outputPin(pinId);
+	for (CompositeOutputPin pin : outputPins) {
+		outputPin(pin.pinId);
 	}
 
-	// 追加ボタン
 	if (ImGui::Button("+")) {
-		outputPinIds.emplace_back(idGenerator_->Generate());
+		CompositeOutputPin pin;
+		pin.pinId = idGenerator_->Generate();
+		outputPins.emplace_back(pin);
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button("-") && outputPinIds.size() > 1) {
-		// 最後のピンを削除（最低1つは残す）
-		outputPinIds.pop_back();
+	if (ImGui::Button("-") && outputPins.size() > 1) {
+		outputPins.pop_back();
 	}
 
 
@@ -147,7 +148,7 @@ void RandomSelectorEditorNode::Update() {
 
 	inputPin(inputPinId);
 
-	for (RandomSelectorOutputPin& pin : outputPins) {
+	for (CompositeOutputPin& pin : outputPins) {
 		ImNodes::BeginOutputAttribute(pin.pinId);
 		ImGui::Text("out");
 		ImGui::SameLine();
@@ -160,10 +161,11 @@ void RandomSelectorEditorNode::Update() {
 	}
 
 	if (ImGui::Button("+")) {
-		RandomSelectorOutputPin pin;
+		CompositeOutputPin pin;
 		pin.pinId = idGenerator_->Generate();
 		outputPins.emplace_back(pin);
 	}
+
 	ImGui::SameLine();
 	if (ImGui::Button("-") && outputPins.size() > 1) {
 		outputPins.pop_back();
@@ -171,6 +173,50 @@ void RandomSelectorEditorNode::Update() {
 
 	ImNodes::EndNode();
 }
+
+
+
+void WeightSelectorEditorNode::Update() {
+	ImNodes::BeginNode(nodeId);
+	NodeTitleBar("WeightSelector");
+
+	inputPin(inputPinId);
+
+	for (CompositeOutputPin& pin : outputPins) {
+		ImNodes::BeginOutputAttribute(pin.pinId);
+		ImGui::Text("out");
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(50.0f);
+		ImGui::InputFloat("##weight", &pin.weight);
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(100.0f);
+		ImGui::InputText("##key", &pin.blackboardKey);
+		ImNodes::EndOutputAttribute();
+	}
+
+	if (ImGui::Button("+")) {
+		CompositeOutputPin pin;
+		pin.pinId = idGenerator_->Generate();
+		outputPins.emplace_back(pin);
+	}
+
+	ImGui::SameLine();
+	if (ImGui::Button("-") && outputPins.size() > 1) {
+		outputPins.pop_back();
+	}
+
+	ImNodes::EndNode();
+}
+
+
+//=============デコレータノード================
+
+bool DecoratorEditorNode::HasPin(int pinId) {
+	if (inputPinId == pinId) { return true; };
+	if (outputPinId == pinId) { return true; };
+	return false;
+}
+
 
 void InverterEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
@@ -181,6 +227,7 @@ void InverterEditorNode::Update() {
 
 	ImNodes::EndNode();
 }
+
 
 void RepeatEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
@@ -195,6 +242,11 @@ void RepeatEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+void RepeatEditorNode::SerializeExtra(nlohmann::json& json) {
+	json["repeatCount"] = repeatCount;
+}
+
+
 void CooldownEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Cooldown");
@@ -207,6 +259,11 @@ void CooldownEditorNode::Update() {
 
 	ImNodes::EndNode();
 }
+
+void CooldownEditorNode::SerializeExtra(nlohmann::json& json) {
+	json["cooldownTime"] = cooldownTime;
+}
+
 
 void BlackboardConditionEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
@@ -221,6 +278,17 @@ void BlackboardConditionEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+void BlackboardConditionEditorNode::SerializeExtra(nlohmann::json& json) {
+	json["key"] = key;
+}
+
+//=============リーフノード================
+
+bool LeafEditorNode::HasPin(int pinId) {
+	if (inputPinId == pinId) { return true; };
+	return false;
+}
+
 void ActionEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Action");
@@ -233,6 +301,11 @@ void ActionEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+void ActionEditorNode::SerializeExtra(nlohmann::json& json) {
+	json["id"] = actionId;
+}
+
+
 void SubTreeEditorNode::Update() {
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("SubTree");
@@ -243,6 +316,10 @@ void SubTreeEditorNode::Update() {
 	ImGui::InputText("File", &filePath);
 
 	ImNodes::EndNode();
+}
+
+void SubTreeEditorNode::SerializeExtra(nlohmann::json& json) {
+	json["path"] = filePath;
 }
 
 #endif // USE_IMGUI

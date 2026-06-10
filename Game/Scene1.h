@@ -26,6 +26,10 @@ private:
 	Transform trans2;
 	Vector3 rot2;
 	Vector4 color;
+
+	Transform trans3;
+	Vector3 rot3;
+	Vector4 color3;
 #ifdef USE_IMGUI
 	BTEditor bteditor;
 #endif // USE_IMGUI

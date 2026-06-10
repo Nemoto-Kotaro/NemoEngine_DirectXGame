@@ -67,6 +67,16 @@ std::unique_ptr<BTNode> BuildNode(const nlohmann::json& json,
         return node;
     }
 
+    if (type == BTNodeType::WeightSelector) {
+        std::unique_ptr<WeightSelectorNode> node = std::make_unique<WeightSelectorNode>();
+        for (const nlohmann::json& child : json["children"]) {
+            float weight = child.value("weight", 1.0f);
+            std::string key = child.value("blackboardKey", "");
+            node->AddChild(BuildNode(child, actionTable), weight, key);
+        }
+        return node;
+    }
+
     if (type == BTNodeType::Inverter) {
         std::unique_ptr<InverterNode> node = std::make_unique<InverterNode>();
         node->SetChild(BuildNode(json["child"], actionTable));

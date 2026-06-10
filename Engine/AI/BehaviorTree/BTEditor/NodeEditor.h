@@ -5,111 +5,163 @@
 #include <functional>
 #include "imgui.h"
 #include "Engine/AI/BehaviorTree/BTNode/BTNodeType.h"
+#include "nlohmann/json.hpp"
 
 class IdGenerator;
 
+struct IdGenerators;
+
 //============ノードの基礎==============
 struct EditorNode {
-    int nodeId;
-    int inputPinId;
-    ImVec2 position = ImVec2(0.0f, 0.0f);
+	int nodeId;
+	int inputPinId;
+	ImVec2 position = ImVec2(0.0f, 0.0f);
 
-    EditorNode(IdGenerator* gen);
+	EditorNode(IdGenerators gens);
 
-    virtual void Update() = 0;
-    virtual std::string GetType() = 0;
-    virtual ~EditorNode() = default;
+	virtual void Update() = 0;
+	virtual std::string GetType() = 0;
+	virtual bool HasPin(int pinId) = 0;
+	virtual ~EditorNode() = default;
+	virtual void SerializeExtra(nlohmann::json& json) {}
+	virtual void DeserializeExtra(const nlohmann::json& json) {}
 };
 
 struct EditorLink {
-    int linkId;
-    int startPinId;
-    int endPinId;
+	int linkId;
+	int startPinId;
+	int endPinId;
 };
 
 //============ルートノード==============
 struct RootEditorNode : EditorNode {
-    int outputPinId;
-    RootEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Root); }
+	int outputPinId;
+	RootEditorNode(IdGenerators gens);
+	void Update() override;
+	bool HasPin(int pinId) override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Root); }
 };
 
 //============コンポジットノード==============
-struct SequenceEditorNode : EditorNode {
-    IdGenerator* idGenerator_;
-    std::vector<int> outputPinIds;
-    SequenceEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Sequence); }
+struct CompositeEditorNode : EditorNode {
+	struct CompositeOutputPin {
+		int pinId;
+		float weight = 1.0f;
+		std::string blackboardKey = "";
+	};
+
+	IdGenerator* idGenerator_;
+	std::vector<CompositeOutputPin> outputPins;
+	CompositeEditorNode(IdGenerators gens);
+
+	bool HasPin(int pinId) override;
+	void Update() override = 0;
+	std::string GetType() override = 0;
+
 };
 
-struct SelectorEditorNode : EditorNode {
-    IdGenerator* idGenerator_;
-    std::vector<int> outputPinIds;
-    SelectorEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Selector); }
+struct SequenceEditorNode : CompositeEditorNode {
+	using CompositeEditorNode::CompositeEditorNode;
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Sequence); }
 };
 
-struct RandomSelectorEditorNode : EditorNode {
-    struct RandomSelectorOutputPin {
-        int pinId;
-        float weight = 1.0f;
-        std::string blackboardKey = "";
-    };
-    IdGenerator* idGenerator_;
-    std::vector<RandomSelectorOutputPin> outputPins;
-    RandomSelectorEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::RandomSelector); }
+struct SelectorEditorNode : CompositeEditorNode {
+	using CompositeEditorNode::CompositeEditorNode;
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Selector); }
+};
+
+struct RandomSelectorEditorNode : CompositeEditorNode {
+	using CompositeEditorNode::CompositeEditorNode;
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::RandomSelector); }
+};
+
+struct WeightSelectorEditorNode : CompositeEditorNode {
+	using CompositeEditorNode::CompositeEditorNode;
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::WeightSelector); }
 };
 
 //============デコレータ==============
-struct InverterEditorNode : EditorNode {
-    int outputPinId;
-    InverterEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Inverter); }
+
+struct DecoratorEditorNode :EditorNode {
+	int outputPinId;
+
+	DecoratorEditorNode(IdGenerators gens);
+
+	bool HasPin(int pinId) override;
+	void Update() override = 0;
+	std::string GetType() override = 0;
+
 };
 
-struct RepeatEditorNode : EditorNode {
-    int outputPinId;
-    int repeatCount = 1;
-    RepeatEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Repeat); }
+struct InverterEditorNode : DecoratorEditorNode {
+	using DecoratorEditorNode::DecoratorEditorNode;
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Inverter); }
 };
 
-struct CooldownEditorNode : EditorNode {
-    int outputPinId;
-    float cooldownTime = 1.0f;
-    CooldownEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Cooldown); }
+struct RepeatEditorNode : DecoratorEditorNode {
+	using DecoratorEditorNode::DecoratorEditorNode;
+
+	int repeatCount = 1;
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Repeat); }
+	void SerializeExtra(nlohmann::json& json) override;
 };
 
-struct BlackboardConditionEditorNode : EditorNode {
-    int outputPinId;
-    std::string key = "";
-    BlackboardConditionEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::BlackboardCondition); }
+struct CooldownEditorNode : DecoratorEditorNode {
+	using DecoratorEditorNode::DecoratorEditorNode;
+
+	float cooldownTime = 1.0f;
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Cooldown); }
+	void SerializeExtra(nlohmann::json& json) override;
+};
+
+struct BlackboardConditionEditorNode : DecoratorEditorNode {
+	using DecoratorEditorNode::DecoratorEditorNode;
+	std::string key = "";
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::BlackboardCondition); }
+	void SerializeExtra(nlohmann::json& json) override;
 };
 
 //===========リーフノード==============
-struct ActionEditorNode : EditorNode {
-    std::string actionId = "";
-    ActionEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::Action); }
+
+
+struct LeafEditorNode : EditorNode {
+	LeafEditorNode(IdGenerators gens);
+
+	bool HasPin(int pinId) override;
+	void Update() override = 0;
+	std::string GetType() override = 0;
 };
 
-struct SubTreeEditorNode : EditorNode {
-    std::string filePath = "";
-    SubTreeEditorNode(IdGenerator* gen);
-    void Update() override;
-    std::string GetType() override { return BTNodeTypeToString(BTNodeType::SubTree); }
+struct ActionEditorNode : LeafEditorNode {
+	using LeafEditorNode::LeafEditorNode;
+	std::string actionId = "";
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Action); }
+	void SerializeExtra(nlohmann::json& json) override;
+};
+
+struct SubTreeEditorNode : LeafEditorNode {
+	using LeafEditorNode::LeafEditorNode;
+	std::string filePath = "";
+
+	void Update() override;
+	std::string GetType() override { return BTNodeTypeToString(BTNodeType::SubTree); }
+	void SerializeExtra(nlohmann::json& json) override;
 };
 
 #endif // USE_IMGUI

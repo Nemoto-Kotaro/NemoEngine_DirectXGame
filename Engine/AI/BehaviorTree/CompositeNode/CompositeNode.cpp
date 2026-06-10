@@ -77,3 +77,39 @@ NodeState RandomSelectorNode::Tick(BTContext& context) {
 
 	return NodeState::Failure;
 }
+
+
+///==============================
+/// ウェイトセレクターノード
+///==============================
+
+
+NodeState WeightSelectorNode:: Tick(BTContext& context){
+	// Blackboardから重みを更新(使ってないならしない)
+	for (WeightedChild& child : children_) {
+		if (!child.blackboardKey.empty()) {
+			child.weight = context.GetBlackboard()->GetValue<float>(child.blackboardKey);
+		}
+	}
+
+	//ソートするために移す。実体は並び変えられれないので。
+	std::vector<WeightedChild*> sorted;
+	for (WeightedChild& child : children_) {
+		sorted.emplace_back(&child);
+	}
+
+	// weightでソート
+	std::sort(sorted.begin(), sorted.end(),
+		[](const WeightedChild* a, const WeightedChild* b) {
+		return a->weight > b->weight; // 降順
+	});
+
+
+	for (WeightedChild* child : sorted) {
+		NodeState state = child->node->Tick(context);
+		if (state == NodeState::Running) return NodeState::Running;
+		if (state == NodeState::Success) return NodeState::Success;
+	}
+
+	return NodeState::Failure;
+}

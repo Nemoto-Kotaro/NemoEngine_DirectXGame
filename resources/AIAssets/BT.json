@@ -1,17 +1,4 @@
 {
-    "type": "Selector",
-    "children": [
-        {
-            "type": "BlackboardCondition",
-            "key": "EnemyNear",
-            "child": {
-                "type": "Action",
-                "id": "Attack"
-            }
-        },
-        {
-            "type": "Action",
-            "id": "Idle"
-        }
-    ]
+    "nodeId": 1,
+    "type": "Root"
 }
