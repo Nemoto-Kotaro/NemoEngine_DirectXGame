@@ -35,21 +35,34 @@ namespace NemoEngine {
 	//シーン切り替え(初期化にも使える)
 	void ChangeScene(std::unique_ptr<BaseScene> scene);
 
+
+	//=================
+	// サウンド系
+	//=================
+
 	//音声をロードする
 	Sound SoundLoad(const std::string& filename);
 
 	//音声を再生
 	void SoundPlay(const Sound& sound);
 
+
+	//=================
+	// アセット系
+	//=================
+
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
 	Model ModelLoad(const std::string& filePath);
+
+	//=================
+	// レンダー系
+	//=================
 
 	//使うカメラを登録
 	void SetCamera(Camera* camera);
 	//ライトを登録
 	void SetLight(DirectionalLight& light);
-
 
 	void Draw(Model& model,const Transform& transform);
 	void Draw(Sprite& sprite, const Transform2D& transform);
@@ -63,6 +76,10 @@ namespace NemoEngine {
 	void DrawTunnel(Transform& world);
 
 
+	//=================
+	// エンジンユーティリティ系
+	//=================
+
 	float GetDeltaTime();
 	float GetTotalTime();
 	float GetFPS();
@@ -70,6 +87,11 @@ namespace NemoEngine {
 	float Random(float min, float max);
 
 	Vector2 GetResolution();
+
+
+	//=================
+	// インプット関係
+	//=================
 
 	bool IsKeyPress(uint8_t keyNumber);
 	bool IsKeyNone(uint8_t keyNumber);
@@ -87,4 +109,14 @@ namespace NemoEngine {
 	Vector2 GetMouseMovement();
 
 	float GetMouseScroll();
+
+
+	//=================
+	// AI関係
+	//=================
+
+	//ビヘイビアツリーに登録
+	void RegisterBehaviorTree(const std::string& name, const std::string& filePath);
+	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name);
+
 }

@@ -84,4 +84,10 @@ namespace NemoEngine {
 	Vector2 GetMouseMovement() { return EngineCore::Get()->GetInput()->GetMouseMovement(); };
 
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
+
+
+	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name,filePath); };
+	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name) {
+		return EngineCore::Get()->GetAISystem()->GetBTRegistry()->GetData(name)->GetFilePath();
+	}
 }

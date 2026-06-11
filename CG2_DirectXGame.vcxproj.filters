@@ -196,6 +196,9 @@
     <Filter Include="Engine\AI\BehaviorTree\BTEditor">
       <UniqueIdentifier>{6f53e4a7-3426-429a-af03-7e8b58bed278}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Initialize">
+      <UniqueIdentifier>{4cb2beeb-3929-42a2-beb1-4f7367579114}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -354,6 +357,18 @@
     </ClCompile>
     <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.cpp">
       <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTData.cpp">
+      <Filter>Engine\AI\BehaviorTree\BTNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\BTRegistry.cpp">
+      <Filter>Engine\AI\BehaviorTree</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\AISystem.cpp">
+      <Filter>Engine\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Initialize\Initialize.cpp">
+      <Filter>Game\Initialize</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -539,6 +554,18 @@
     </ClInclude>
     <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.h">
       <Filter>Engine\AI\BehaviorTree\BTEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTData.h">
+      <Filter>Engine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\BTRegistry.h">
+      <Filter>Engine\AI\BehaviorTree</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\AISystem.h">
+      <Filter>Engine\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Initialize\Initialize.h">
+      <Filter>Game\Initialize</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

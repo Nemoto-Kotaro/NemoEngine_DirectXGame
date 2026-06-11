@@ -46,6 +46,7 @@ inline BTNodeType StringToBTNodeType(const std::string& str) {
     if (str == "BlackboardCondition") return BTNodeType::BlackboardCondition;
     if (str == "Action")              return BTNodeType::Action;
     if (str == "SubTree")             return BTNodeType::SubTree;
+
     return BTNodeType::Root; // デフォルト
 }
 

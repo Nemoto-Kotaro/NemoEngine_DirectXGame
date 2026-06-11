@@ -8,6 +8,11 @@
 
 NodeState SequenceNode::Tick(BTContext& context) {
 	for (WeightedChild& child : children_) {
+		if (!child.node) {
+			Logger::Log("SequenceNode child is nullptr.\n");
+			return NodeState::Failure;
+		}
+
 		NodeState state = child.node->Tick(context);
 
 		if (state == NodeState::Running) {
@@ -30,6 +35,11 @@ NodeState SequenceNode::Tick(BTContext& context) {
 
 NodeState SelectorNode::Tick(BTContext& context) {
 	for (WeightedChild& child : children_) {
+		if (!child.node) {
+			Logger::Log("SelectorNode child is nullptr.\n");
+			return NodeState::Failure;
+		}
+
 		NodeState state = child.node->Tick(context);
 
 		if (state == NodeState::Running) {
@@ -71,6 +81,11 @@ NodeState RandomSelectorNode::Tick(BTContext& context) {
 	for (WeightedChild& child : children_) {
 		cumulative += child.weight;
 		if (random <= cumulative) {
+			if (!child.node) {
+				Logger::Log("RandomSelectorNode child is nullptr.\n");
+				return NodeState::Failure;
+			}
+
 			return child.node->Tick(context);
 		}
 	}
@@ -106,6 +121,11 @@ NodeState WeightSelectorNode:: Tick(BTContext& context){
 
 
 	for (WeightedChild* child : sorted) {
+		if (!child->node) {
+			Logger::Log("WeightSelectorNode child is nullptr.\n");
+			return NodeState::Failure;
+		}
+
 		NodeState state = child->node->Tick(context);
 		if (state == NodeState::Running) return NodeState::Running;
 		if (state == NodeState::Success) return NodeState::Success;

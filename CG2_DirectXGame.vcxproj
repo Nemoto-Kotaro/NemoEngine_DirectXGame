@@ -11,10 +11,13 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\AI\AISystem.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTData.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTNode.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\BTRegistry.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.cpp" />
@@ -76,7 +79,9 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_stdlib.cpp" />
+    <ClCompile Include="externals\imgui\imgui_stdlib.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="externals\imgui\imgui_tables.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
       </ExcludedFromBuild>
@@ -87,18 +92,24 @@
       </ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="externals\imgui\imnodes.cpp" />
+    <ClCompile Include="externals\imgui\imnodes.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Game\Enemy.cpp" />
+    <ClCompile Include="Game\Initialize\Initialize.cpp" />
     <ClCompile Include="Game\Scene1.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\AI\AISystem.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BehaviorTree.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTComponent\BTComponent.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\BTEditor.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTEditor\NodeEditor.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTData.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNodeType.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\BTRegistry.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h" />
@@ -153,6 +164,7 @@
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
     <ClInclude Include="externals\json\nlohmann\json.hpp" />
     <ClInclude Include="Game\Enemy.h" />
+    <ClInclude Include="Game\Initialize\Initialize.h" />
     <ClInclude Include="Game\Scene1.h" />
   </ItemGroup>
   <ItemGroup>

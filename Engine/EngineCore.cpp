@@ -70,6 +70,7 @@ void EngineCore::BeginFrameImpl() {
 	clock_.ImGuiDebugDraw();
 #endif // USE_IMGUI
 
+	aiSystem_.Update();
 
 	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
 

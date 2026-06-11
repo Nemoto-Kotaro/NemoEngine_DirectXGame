@@ -35,6 +35,7 @@ struct EditorLink {
 
 //============ルートノード==============
 struct RootEditorNode : EditorNode {
+	uint32_t rootColor_ = IM_COL32(204, 36, 0, 255);
 	int outputPinId;
 	RootEditorNode(IdGenerators gens);
 	void Update() override;
@@ -50,6 +51,7 @@ struct CompositeEditorNode : EditorNode {
 		std::string blackboardKey = "";
 	};
 
+	uint32_t compositeColor_ = IM_COL32(0, 77, 140, 255);
 	IdGenerator* idGenerator_;
 	std::vector<CompositeOutputPin> outputPins;
 	CompositeEditorNode(IdGenerators gens);
@@ -92,6 +94,7 @@ struct WeightSelectorEditorNode : CompositeEditorNode {
 
 struct DecoratorEditorNode :EditorNode {
 	int outputPinId;
+	uint32_t decoratorColor_ = IM_COL32(30, 4, 67, 255);
 
 	DecoratorEditorNode(IdGenerators gens);
 
@@ -115,6 +118,7 @@ struct RepeatEditorNode : DecoratorEditorNode {
 	void Update() override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Repeat); }
 	void SerializeExtra(nlohmann::json& json) override;
+	void DeserializeExtra(const nlohmann::json& json)override;
 };
 
 struct CooldownEditorNode : DecoratorEditorNode {
@@ -124,6 +128,7 @@ struct CooldownEditorNode : DecoratorEditorNode {
 	void Update() override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Cooldown); }
 	void SerializeExtra(nlohmann::json& json) override;
+	void DeserializeExtra(const nlohmann::json& json)override;
 };
 
 struct BlackboardConditionEditorNode : DecoratorEditorNode {
@@ -133,6 +138,7 @@ struct BlackboardConditionEditorNode : DecoratorEditorNode {
 	void Update() override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::BlackboardCondition); }
 	void SerializeExtra(nlohmann::json& json) override;
+	void DeserializeExtra(const nlohmann::json& json)override;
 };
 
 //===========リーフノード==============
@@ -150,18 +156,22 @@ struct ActionEditorNode : LeafEditorNode {
 	using LeafEditorNode::LeafEditorNode;
 	std::string actionId = "";
 
+	uint32_t actionColor_ = IM_COL32(6, 67, 4, 255);
 	void Update() override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Action); }
 	void SerializeExtra(nlohmann::json& json) override;
+	void DeserializeExtra(const nlohmann::json& json)override;
 };
 
 struct SubTreeEditorNode : LeafEditorNode {
 	using LeafEditorNode::LeafEditorNode;
 	std::string filePath = "";
 
+	uint32_t subTreeColor_ = IM_COL32(113, 103, 0, 255);
 	void Update() override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::SubTree); }
 	void SerializeExtra(nlohmann::json& json) override;
+	void DeserializeExtra(const nlohmann::json& json)override;
 };
 
 #endif // USE_IMGUI

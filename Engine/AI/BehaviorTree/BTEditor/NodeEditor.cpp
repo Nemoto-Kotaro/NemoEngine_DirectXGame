@@ -3,8 +3,7 @@
 #include "imnodes.h"
 #include "imgui_stdlib.h"
 #include "BTEditor.h"
-
-
+#include <algorithm>
 
 //============コンストラクタ============
 
@@ -32,7 +31,7 @@ DecoratorEditorNode::DecoratorEditorNode(IdGenerators gens) : EditorNode(gens) {
 }
 
 
-LeafEditorNode::LeafEditorNode(IdGenerators gens) : EditorNode(gens){}
+LeafEditorNode::LeafEditorNode(IdGenerators gens) : EditorNode(gens) {}
 
 
 //============ヘルパー関数============
@@ -44,23 +43,42 @@ void NodeTitleBar(const char* title) {
 }
 
 void outputPin(int pinID) {
+	ImNodes::PushAttributeFlag(ImNodesAttributeFlags_EnableLinkDetachWithDragClick);
 	ImNodes::BeginOutputAttribute(pinID);
 	ImGui::Text("out");
 	ImNodes::EndOutputAttribute();
 }
 
 void inputPin(int pinID) {
+	ImNodes::PushAttributeFlag(ImNodesAttributeFlags_EnableLinkDetachWithDragClick);
 	ImNodes::BeginInputAttribute(pinID);
 	ImGui::Text("in");
 	ImNodes::EndInputAttribute();
 }
 
+void TitleBarColor(uint32_t color) {
+	ImNodes::PushColorStyle(ImNodesCol_TitleBar, color);
+	int r = (color >> IM_COL32_R_SHIFT) & 0xFF;
+	int g = (color >> IM_COL32_G_SHIFT) & 0xFF;
+	int b = (color >> IM_COL32_B_SHIFT) & 0xFF;
+	int a = (color >> IM_COL32_A_SHIFT) & 0xFF;
+
+	r = std::min(r + 30, 255);
+	g = std::min(g + 30, 255);
+	b = std::min(b + 30, 255);
+
+	ImU32 highlight = IM_COL32(r, g, b, a);
+
+	ImNodes::PushColorStyle(ImNodesCol_TitleBarHovered, highlight);
+	ImNodes::PushColorStyle(ImNodesCol_TitleBarSelected, highlight);
+}
+
 //============基底とルートノード============
 
 void RootEditorNode::Update() {
+	TitleBarColor(rootColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Root");
-
 	outputPin(outputPinId);
 
 	ImNodes::EndNode();
@@ -84,8 +102,9 @@ bool CompositeEditorNode::HasPin(int pinId) {
 	return false;
 }
 
-//シーケンス
+//---更新---
 void SequenceEditorNode::Update() {
+	TitleBarColor(compositeColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Sequence");
 
@@ -111,10 +130,9 @@ void SequenceEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
-
-
-//セレクター
+//---更新---
 void SelectorEditorNode::Update() {
+	TitleBarColor(compositeColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Selector");
 
@@ -142,7 +160,9 @@ void SelectorEditorNode::Update() {
 }
 
 
+//---更新---
 void RandomSelectorEditorNode::Update() {
+	TitleBarColor(compositeColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("RandomSelector");
 
@@ -176,7 +196,9 @@ void RandomSelectorEditorNode::Update() {
 
 
 
+//---更新---
 void WeightSelectorEditorNode::Update() {
+	TitleBarColor(compositeColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("WeightSelector");
 
@@ -218,7 +240,9 @@ bool DecoratorEditorNode::HasPin(int pinId) {
 }
 
 
+//---更新---
 void InverterEditorNode::Update() {
+	TitleBarColor(decoratorColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Inverter");
 
@@ -229,7 +253,9 @@ void InverterEditorNode::Update() {
 }
 
 
+//---更新---
 void RepeatEditorNode::Update() {
+	TitleBarColor(decoratorColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Repeat");
 
@@ -242,12 +268,18 @@ void RepeatEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+//---書きこみ書き出し---
 void RepeatEditorNode::SerializeExtra(nlohmann::json& json) {
 	json["repeatCount"] = repeatCount;
 }
 
+void RepeatEditorNode::DeserializeExtra(const nlohmann::json& json) {
+	repeatCount = json.value("repeatCount", 1);
+}
 
+//---更新---
 void CooldownEditorNode::Update() {
+	TitleBarColor(decoratorColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Cooldown");
 
@@ -260,12 +292,19 @@ void CooldownEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+
+//---書きこみ書き出し---
 void CooldownEditorNode::SerializeExtra(nlohmann::json& json) {
 	json["cooldownTime"] = cooldownTime;
 }
 
+void CooldownEditorNode::DeserializeExtra(const nlohmann::json& json) {
+	cooldownTime = json.value("cooldownTime", 1.0f);
+}
 
+//---更新---
 void BlackboardConditionEditorNode::Update() {
+	TitleBarColor(decoratorColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("BlackboardCondition");
 
@@ -278,9 +317,16 @@ void BlackboardConditionEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+
+//---書きこみ書き出し---
 void BlackboardConditionEditorNode::SerializeExtra(nlohmann::json& json) {
 	json["key"] = key;
 }
+
+void BlackboardConditionEditorNode::DeserializeExtra(const nlohmann::json& json) {
+	key = json.value("key", "");
+}
+
 
 //=============リーフノード================
 
@@ -289,7 +335,9 @@ bool LeafEditorNode::HasPin(int pinId) {
 	return false;
 }
 
+//---更新---
 void ActionEditorNode::Update() {
+	TitleBarColor(actionColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("Action");
 
@@ -301,25 +349,43 @@ void ActionEditorNode::Update() {
 	ImNodes::EndNode();
 }
 
+//---書きこみ書き出し---
 void ActionEditorNode::SerializeExtra(nlohmann::json& json) {
 	json["id"] = actionId;
 }
 
+void ActionEditorNode::DeserializeExtra(const nlohmann::json& json) {
+	actionId = json.value("id", "");
+}
 
+//---更新---
 void SubTreeEditorNode::Update() {
+	TitleBarColor(subTreeColor_);
 	ImNodes::BeginNode(nodeId);
 	NodeTitleBar("SubTree");
 
 	inputPin(inputPinId);
 
 	ImGui::SetNextItemWidth(150.0f);
-	ImGui::InputText("File", &filePath);
+	ImGui::InputText(".json", &filePath);
 
 	ImNodes::EndNode();
 }
 
+//---書きこみ書き出し---
 void SubTreeEditorNode::SerializeExtra(nlohmann::json& json) {
-	json["path"] = filePath;
+	std::string path = filePath;
+
+	// 末尾に.jsonがなければ追加
+	if (path.size() < 5 || path.substr(path.size() - 5) != ".json") {
+		path += ".json";
+	}
+
+	json["path"] = path;
+}
+
+void SubTreeEditorNode::DeserializeExtra(const nlohmann::json& json) {
+	filePath = json.value("path", "");
 }
 
 #endif // USE_IMGUI

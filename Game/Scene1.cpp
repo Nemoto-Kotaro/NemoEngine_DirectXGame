@@ -1,6 +1,10 @@
 #include "Scene1.h"
 #include "nlohmann/json.hpp"
+
+#ifdef USE_IMGUI
 #include "imnodes.h"
+#endif // USE_IMGUI
+
 
 using json = nlohmann::json;
 
@@ -13,6 +17,8 @@ void Scene1::Initialize() {
 	model1.material_.psoType = PSOType::Transparent;
 	model1.material_.enableLighting = true;
 	color.w = 0.5f;
+
+	enemy_ = std::make_unique<Enemy>();
 }
 
 
@@ -32,13 +38,16 @@ void Scene1::Update() {
 
 	ImGuiUtility::EditTransform(trans3, rot3, "trans2");
 	ImGui::ColorEdit4("color2", &color3.x);
-	ImGui::End();
 
-	bteditor.Update();
+	if (ImGui::Button("EnemyReload")) {
+		enemy_ = std::make_unique<Enemy>();
+	}
+
+	ImGui::End();
 
 #endif // USE_IMGUI
 
-	//enemy.Update();
+	enemy_->Update();
 };
 
 

@@ -4,6 +4,11 @@
 
 //=============インバーターノード=============
 NodeState InverterNode::Tick(BTContext& context) {
+	if (!child_) {
+		Logger::Log("InverterNode child is nullptr.\n");
+		return NodeState::Failure;
+	}
+
 	NodeState state = child_->Tick(context);
 
 	if (state == NodeState::Success) { return NodeState::Failure; };
@@ -16,6 +21,11 @@ NodeState InverterNode::Tick(BTContext& context) {
 //===========リピートノード===============
 NodeState RepeatNode::Tick(BTContext& context) {
 	while (currentCount_ < repeatCount_) {
+		if (!child_) {
+			Logger::Log("RepeatNode child is nullptr.\n");
+			return NodeState::Failure;
+		}
+
 		NodeState state = child_->Tick(context);
 
 		if (state == NodeState::Running) return NodeState::Running;
@@ -42,6 +52,11 @@ NodeState CooldownNode::Tick(BTContext& context) {
 		}
 	}
 
+	if (!child_) {
+		Logger::Log("CooldownNode child is nullptr.\n");
+		return NodeState::Failure;
+	}
+
 	NodeState state = child_->Tick(context);
 
 	if (state == NodeState::Success) {
@@ -62,6 +77,11 @@ NodeState BlackboardConditionNode::Tick(BTContext& context) {
 
 	// 条件を満たさなければFailure
 	if (!condition_(bb)) {
+		return NodeState::Failure;
+	}
+
+	if (!child_) {
+		Logger::Log("BlackboardConditionNode child is nullptr.\n");
 		return NodeState::Failure;
 	}
 

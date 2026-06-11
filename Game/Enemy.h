@@ -6,7 +6,7 @@ class Enemy {
 public:
     Enemy() : btComponent_(&blackboard_) {
         RegisterActions();
-        btComponent_.LoadBT("resources/AIAssets/BT.json");
+        btComponent_.LoadBT(NemoEngine::GetBehaviorTreeRegisterFilePath("Enemy"));
     }
 
     void Update() {

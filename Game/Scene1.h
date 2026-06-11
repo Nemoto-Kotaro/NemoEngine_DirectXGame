@@ -11,7 +11,7 @@ private:
 	void Draw() override;
 
 private:
-	Enemy enemy;
+	std::unique_ptr<Enemy> enemy_;
 
 	Model model;
 	Transform trans;
@@ -30,10 +30,5 @@ private:
 	Transform trans3;
 	Vector3 rot3;
 	Vector4 color3;
-#ifdef USE_IMGUI
-	BTEditor bteditor;
-#endif // USE_IMGUI
-
-
 };
 

@@ -1,4 +1,46 @@
 {
-    "nodeId": 1,
-    "type": "Root"
+    "links": [
+        {
+            "endPinId": 3,
+            "linkId": 1,
+            "startPinId": 2
+        },
+        {
+            "endPinId": 7,
+            "linkId": 2,
+            "startPinId": 6
+        },
+        {
+            "endPinId": 5,
+            "linkId": 3,
+            "startPinId": 4
+        }
+    ],
+    "tree": {
+        "child": {
+            "child": {
+                "child": {
+                    "id": "",
+                    "nodeId": 4,
+                    "posX": 988.0,
+                    "posY": 122.0,
+                    "type": "Action"
+                },
+                "cooldownTime": 1.0,
+                "nodeId": 3,
+                "posX": 636.0,
+                "posY": 99.0,
+                "type": "Cooldown"
+            },
+            "cooldownTime": 1.0,
+            "nodeId": 2,
+            "posX": 363.0,
+            "posY": 100.0,
+            "type": "Cooldown"
+        },
+        "nodeId": 1,
+        "posX": 100.0,
+        "posY": 100.0,
+        "type": "Root"
+    }
 }

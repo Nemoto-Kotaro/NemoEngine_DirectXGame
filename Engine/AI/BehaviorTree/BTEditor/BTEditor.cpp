@@ -3,23 +3,45 @@
 #include "imgui.h"
 #include "imnodes.h"
 #include "Engine/NemoEngine.h"
+#include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
+#include <fstream>
+
 
 
 BTEditor::BTEditor() {
+	imnodesContext_ = ImNodes::EditorContextCreate();
+	ImNodes::EditorContextSet(imnodesContext_);
 	nodes_.emplace_back(std::make_unique<RootEditorNode>(GetGenerators()));
 }
 
+
+BTEditor::~BTEditor() {
+	ImNodes::EditorContextFree(imnodesContext_);
+}
+
 void BTEditor::Update() {
-	ImGui::Begin("BT Editor", nullptr, ImGuiWindowFlags_NoBringToFrontOnFocus);
-	DrawNodeList();
-	if (ImGui::Button("SaveJson")) {
-		SaveToJson();
+	if (isBTToolsOpen_) {
+		std::string toolName = editorName_ + std::string(": BT Tools");
+		ImNodes::EditorContextSet(imnodesContext_);
+		ImGui::Begin(toolName.c_str(), &isBTToolsOpen_, ImGuiWindowFlags_NoBringToFrontOnFocus);
+		DrawNodeList();
+		ImGui::Separator();
+		assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
+		if (ImGui::Button("SaveJson")) {
+			SaveToJson(btFile_->GetFilePath());
+		}
+
+		if (ImGui::Button("LoadFromJson")) {
+			LoadFromJson(btFile_->GetFilePath());
+		}
+
+		ImGui::End();
 	}
 
-	ImGui::End();
-
 	// Canvasパネル
-	ImGui::Begin("BT Canvas");
+	std::string canvasName = editorName_ + std::string(": BT Canvas");
+	ImGui::Begin(canvasName.c_str());
+	ImNodes::EditorContextSet(imnodesContext_);
 	ImNodes::BeginNodeEditor();
 	for (std::unique_ptr<EditorNode>& node : nodes_) {
 		node->Update();
@@ -48,55 +70,72 @@ void BTEditor::Update() {
 		RemoveLink(deletedLinkId);
 	}
 
+	int selectedCount = ImNodes::NumSelectedNodes();
+
+	if (!isBTToolsOpen_ && selectedCount == 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+		ImGui::OpenPopup("EditorPanlMenu");
+	}
+
+	if (ImGui::BeginPopup("EditorPanlMenu")) {
+		if (ImGui::MenuItem("Open BT Tools")) {
+			isBTToolsOpen_ = true;
+		}
+
+
+		ImGui::EndPopup();
+	}
+
+
 	ImGui::End();
 }
 
-void BTEditor::AddNode(BTNodeType type) {
+std::unique_ptr<EditorNode> BTEditor::CreateNode(BTNodeType type) {
 	switch (type) {
 		case BTNodeType::Root:
-		return;
+		return nullptr;
 
 		case BTNodeType::Sequence:
-		nodes_.emplace_back(std::make_unique<SequenceEditorNode>(GetGenerators()));
+		return std::make_unique<SequenceEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::Selector:
-		nodes_.emplace_back(std::make_unique<SelectorEditorNode>(GetGenerators()));
+		return std::make_unique<SelectorEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::RandomSelector:
-		nodes_.emplace_back(std::make_unique<RandomSelectorEditorNode>(GetGenerators()));
+		return std::make_unique<RandomSelectorEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::WeightSelector:
-		nodes_.emplace_back(std::make_unique<WeightSelectorEditorNode>(GetGenerators()));
+		return std::make_unique<WeightSelectorEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::Inverter:
-		nodes_.emplace_back(std::make_unique<InverterEditorNode>(GetGenerators()));
+		return std::make_unique<InverterEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::Repeat:
-		nodes_.emplace_back(std::make_unique<RepeatEditorNode>(GetGenerators()));
+		return std::make_unique<RepeatEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::Cooldown:
-		nodes_.emplace_back(std::make_unique<CooldownEditorNode>(GetGenerators()));
+		return std::make_unique<CooldownEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::BlackboardCondition:
-		nodes_.emplace_back(std::make_unique<BlackboardConditionEditorNode>(GetGenerators()));
+		return std::make_unique<BlackboardConditionEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::Action:
-		nodes_.emplace_back(std::make_unique<ActionEditorNode>(GetGenerators()));
+		return std::make_unique<ActionEditorNode>(GetGenerators());
 		break;
 
 		case BTNodeType::SubTree:
-		nodes_.emplace_back(std::make_unique<SubTreeEditorNode>(GetGenerators()));
+		return std::make_unique<SubTreeEditorNode>(GetGenerators());
 		break;
 
 		default:
+		return nullptr;
 		break;
 	}
 }
@@ -108,39 +147,39 @@ void BTEditor::DrawNodeList() {
 	ImGui::Text("CompositeNode");
 	// 追加できるノード一覧
 	if (ImGui::Button("Sequence")) {
-		AddNode(BTNodeType::Sequence);
+		nodes_.emplace_back(CreateNode(BTNodeType::Sequence));
 	}
 	if (ImGui::Button("Selector")) {
-		AddNode(BTNodeType::Selector);
+		nodes_.emplace_back(CreateNode(BTNodeType::Selector));
 	}
 	if (ImGui::Button("RandomSelector")) {
-		AddNode(BTNodeType::RandomSelector);
+		nodes_.emplace_back(CreateNode(BTNodeType::RandomSelector));
 	}
 	if (ImGui::Button("WeightSelector")) {
-		AddNode(BTNodeType::WeightSelector);
+		nodes_.emplace_back(CreateNode(BTNodeType::WeightSelector));
 	}
 	ImGui::Separator();
 	ImGui::Text("DecoratorNode");
 	if (ImGui::Button("Inverter")) {
-		AddNode(BTNodeType::Inverter);
+		nodes_.emplace_back(CreateNode(BTNodeType::Inverter));
 	}
 	if (ImGui::Button("Repeat")) {
-		AddNode(BTNodeType::Repeat);
+		nodes_.emplace_back(CreateNode(BTNodeType::Repeat));
 	}
 	if (ImGui::Button("Cooldown")) {
-		AddNode(BTNodeType::Cooldown);
+		nodes_.emplace_back(CreateNode(BTNodeType::Cooldown));
 	}
 	if (ImGui::Button("BlackboardCondition")) {
-		AddNode(BTNodeType::BlackboardCondition);
+		nodes_.emplace_back(CreateNode(BTNodeType::BlackboardCondition));
 	}
 	ImGui::Separator();
 	ImGui::Text("LeafNode");
 
 	if (ImGui::Button("Action")) {
-		AddNode(BTNodeType::Action);
+		nodes_.emplace_back(CreateNode(BTNodeType::Action));
 	}
 	if (ImGui::Button("SubTree")) {
-		AddNode(BTNodeType::SubTree);
+		nodes_.emplace_back(CreateNode(BTNodeType::SubTree));
 	}
 }
 
@@ -257,33 +296,62 @@ EditorNode* BTEditor::FindChildNode(int outputPinId) {
 }
 
 
-void BTEditor::SaveToJson() {
-	EditorNode* root = nodes_.front().get();
-	nlohmann::json json = SerializeNode(root);
+void BTEditor::SaveToJson(const std::string& filePath) {
+
+	nlohmann::json output;
+	nlohmann::json root = SerializeNode(nodes_.front().get());
+
+	// Linkを別途保存
+	nlohmann::json links = nlohmann::json::array();
+	for (EditorLink& link : links_) {
+		nlohmann::json linkJson;
+		linkJson["linkId"] = link.linkId;
+		linkJson["startPinId"] = link.startPinId;
+		linkJson["endPinId"] = link.endPinId;
+		links.emplace_back(linkJson);
+	}
+
+	output["tree"] = root;
+	output["links"] = links;
 
 	// 未接続ノードの警告
 	// TODO: 実装
 
 	// ファイルに書き出し
-	std::ofstream file("resources/AIAssets/BT.json");
+	std::ofstream file(filePath);
 	if (!file.is_open()) {
 		Logger::Log("SaveToJson: Failed to open file\n");
 		return;
 	}
 
-	file << json.dump(4); // インデント4でフォーマット
+	file << output.dump(4); // インデント4でフォーマット
 	file.close();
 
-	Logger::Log("SaveToJson: Success\n");
+	Logger::Log("BTEditor::SaveToJson: Success\n");
 }
 
 
 nlohmann::json BTEditor::SerializeNode(EditorNode* node) {
+
 	nlohmann::json json;
 	json["type"] = node->GetType();
 	json["nodeId"] = node->nodeId;
+
+	//復元用の位置を持っておく
+	ImVec2 pos = ImNodes::GetNodeGridSpacePos(node->nodeId);
+	json["posX"] = pos.x;
+	json["posY"] = pos.y;
+
 	// 固有データを書き出す
 	node->SerializeExtra(json);
+
+	RootEditorNode* root = dynamic_cast<RootEditorNode*>(node);
+	if (root) {
+		EditorNode* child = FindChildNode(root->outputPinId);
+		if (child) {
+			json["child"] = SerializeNode(child);
+		}
+	}
 
 	// Composite系
 	CompositeEditorNode* composite = dynamic_cast<CompositeEditorNode*>(node);
@@ -315,5 +383,103 @@ nlohmann::json BTEditor::SerializeNode(EditorNode* node) {
 
 	return json;
 }
+
+void BTEditor::LoadFromJson(const std::string& filePath) {
+	std::ifstream file(filePath);
+	if (!file.is_open()) {
+		Logger::Log("LoadFromJson: Failed to open file\n");
+		return;
+	}
+
+	nlohmann::json json;
+	file >> json;
+	file.close();
+
+	// クリア
+	nodes_.clear();
+	links_.clear();
+	nodeIdGenerator_ = IdGenerator();
+	pinIdGenerator_ = IdGenerator();
+	linkIdGenerator_ = IdGenerator();
+
+	std::unique_ptr<RootEditorNode> root =
+		std::make_unique<RootEditorNode>(GetGenerators());
+	RootEditorNode* rootPtr = root.get();
+	nodes_.emplace_back(std::move(root));
+
+	// Rootから再帰的に生成
+	if (json["tree"].contains("child")) {
+		DeserializeNode(json["tree"]["child"], rootPtr->outputPinId);
+	}
+
+
+	Logger::Log("BTEditor::LoadFromJson: Success\n");
+}
+
+EditorNode* BTEditor::DeserializeNode(const nlohmann::json& json, int parentOutputPinId) {
+	BTNodeType type = StringToBTNodeType(json["type"]);
+
+
+	std::unique_ptr<EditorNode> node = CreateNode(type);
+	if (!node) { return nullptr; };
+
+	//jsonからnodeの固有のデータを復元
+	node->DeserializeExtra(json);
+
+	EditorLink link;
+	link.linkId = linkIdGenerator_.Generate();
+	link.startPinId = parentOutputPinId;
+	link.endPinId = node->inputPinId;
+	links_.emplace_back(link);
+
+
+	EditorNode* ptr = node.get();
+	nodes_.emplace_back(std::move(node));
+
+	ImNodes::SetNodeGridSpacePos(ptr->nodeId,
+		ImVec2(json.value("posX", 0.0f), json.value("posY", 0.0f)));
+
+
+	// Decorator系
+	DecoratorEditorNode* decorator = dynamic_cast<DecoratorEditorNode*>(ptr);
+	if (decorator && json.contains("child")) {
+		DeserializeNode(json["child"], decorator->outputPinId);
+	}
+
+	CompositeEditorNode* composite = dynamic_cast<CompositeEditorNode*>(ptr);
+	if (composite && json.contains("children")) {
+		for (const nlohmann::json& childJson : json["children"]) {
+			// OutputPinを1つ追加して子と繋ぐ
+			int outPinId = pinIdGenerator_.Generate();
+			composite->outputPins.back().pinId = outPinId;
+			DeserializeNode(childJson, outPinId);
+
+			// 次の子のためにOutputPinを追加
+			if (&childJson != &json["children"].back()) {
+				CompositeEditorNode::CompositeOutputPin pin;
+				pin.pinId = pinIdGenerator_.Generate();
+				composite->outputPins.emplace_back(pin);
+			}
+		}
+	}
+
+
+
+	return ptr;
+}
+
+void BTEditor::StartDebugMode(BTComponent* target) {
+	assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
+	SaveToJson(btFile_->GetFilePath()); // 必ずSave
+	target->LoadBT(btFile_->GetFilePath()); // 必ずLoad
+	//DistributeIds(target); // ID配布
+	//debugTarget_ = target;
+	editorMode_ = BTEditorMode::Debug;
+}
+
+void BTEditor::EndDebugMode() {
+	editorMode_ = BTEditorMode::Edit;
+}
+
 
 #endif // USE_IMGUI
