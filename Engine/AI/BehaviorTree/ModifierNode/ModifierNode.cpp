@@ -3,7 +3,7 @@
 #include "Engine/NemoEngine.h"
 
 //=============インバーターノード=============
-NodeState InverterNode::Tick(BTContext& context) {
+NodeState InverterNode::TickImpl(BTContext& context) {
 	if (!child_) {
 		Logger::Log("InverterNode child is nullptr.\n");
 		return NodeState::Failure;
@@ -19,7 +19,7 @@ NodeState InverterNode::Tick(BTContext& context) {
 
 
 //===========リピートノード===============
-NodeState RepeatNode::Tick(BTContext& context) {
+NodeState RepeatNode::TickImpl(BTContext& context) {
 	while (currentCount_ < repeatCount_) {
 		if (!child_) {
 			Logger::Log("RepeatNode child is nullptr.\n");
@@ -41,7 +41,7 @@ NodeState RepeatNode::Tick(BTContext& context) {
 //=============クールダウンノード=============
 
 
-NodeState CooldownNode::Tick(BTContext& context) {
+NodeState CooldownNode::TickImpl(BTContext& context) {
 	if (!isReady_) {
 		elapsedTime_ += NemoEngine::GetDeltaTime();
 		if (elapsedTime_ >= cooldownTime_) {
@@ -72,7 +72,7 @@ NodeState CooldownNode::Tick(BTContext& context) {
 //=============ブラックボード判断ノード=============
 
 
-NodeState BlackboardConditionNode::Tick(BTContext& context) {
+NodeState BlackboardConditionNode::TickImpl(BTContext& context) {
 	Blackboard* bb = context.GetBlackboard();
 
 	// 条件を満たさなければFailure

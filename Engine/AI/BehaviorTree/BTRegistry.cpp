@@ -2,6 +2,20 @@
 
 void BTRegistry::Update() {
 #ifdef USE_IMGUI
+	if (isBTToolsOpen_) {
+		if (selectedEditor_) {
+			selectedEditor_->EditorContextSet();
+			ImGui::Begin("BT Tools", &isBTToolsOpen_, ImGuiWindowFlags_NoBringToFrontOnFocus);
+			std::string active = std::string("ActiveCanvas : ") + selectedEditor_->GetEditorName();
+			ImGui::Text(active.c_str());
+
+			selectedEditor_->DrawNodeList();
+			ImGui::Separator();
+			selectedEditor_->DrawToolButtons(); // Save/Loadボタン
+			ImGui::End();
+		}
+	}
+
 	for (auto& editor : editorMap_) {
 		if (editor.second) {
 			editor.second->Update();
@@ -20,6 +34,7 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 	std::unique_ptr<BTEditor> editor = std::make_unique<BTEditor>();
 	editor->SetBTEditorName(name);
 	editor->SetBTFileData(dataMap_[name].get());
+	editor->SetBTRegistry(this);
 	editorMap_[name] = std::move(editor);
 #endif // USE_IMGUI
 }

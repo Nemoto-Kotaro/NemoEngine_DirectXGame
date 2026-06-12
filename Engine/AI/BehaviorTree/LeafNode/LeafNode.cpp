@@ -1,7 +1,7 @@
 #include "LeafNode.h"
 #include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
 
-NodeState ActionNode::Tick(BTContext& context){
+NodeState ActionNode::TickImpl(BTContext& context){
     if (!IsValid()) {
         return NodeState::Failure;
     }
@@ -19,7 +19,7 @@ NodeState ActionNode::Tick(BTContext& context){
 
 
 
-NodeState SubTreeNode::Tick(BTContext& context) {
+NodeState SubTreeNode::TickImpl(BTContext& context) {
     if (root_ == nullptr) { return NodeState::Failure; }
     return root_->Tick(context);
 }

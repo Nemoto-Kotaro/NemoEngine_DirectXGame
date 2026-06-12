@@ -8,6 +8,23 @@
 #include <fstream>
 using json = nlohmann::json;
 
+
+void BTComponent::Tick() {
+	if (root_ == nullptr) return;
+
+	// Runningノードがあれば直行
+	BTNode* runningNode = context_.GetRunningNode();
+	if (runningNode != nullptr) {
+		NodeState state = runningNode->Tick(context_);
+		if (state != NodeState::Running) {
+			context_.ClearRunningNode();
+		}
+		return;
+	}
+
+	root_->Tick(context_);
+}
+
 void BTComponent::LoadBT(const std::string& filePath) {
 	std::unique_ptr<BTNode> root = BehaviorLoad(filePath, actionTable_);
 

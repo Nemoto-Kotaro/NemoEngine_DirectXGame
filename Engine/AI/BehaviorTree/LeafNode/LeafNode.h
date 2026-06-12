@@ -18,7 +18,7 @@ public:
 	}
 
 
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 
 	const std::string& GetActionName() const { return actionName_; }
 	bool IsValid() const { return action_ != nullptr; }
@@ -37,7 +37,7 @@ public:
 		root_(std::move(root)) {
 	}
 
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 
 private:
 	std::unique_ptr<BTNode> root_;

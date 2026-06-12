@@ -1,9 +1,11 @@
 #ifdef USE_IMGUI
 #include "BTEditor.h"
 #include "imgui.h"
-#include "imnodes.h"
 #include "Engine/NemoEngine.h"
 #include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
+#include "Engine/AI/BehaviorTree/CompositeNode/CompositeNode.h"
+#include "Engine/AI/BehaviorTree/ModifierNode/ModifierNode.h"
+#include "Engine/AI/BehaviorTree/BTRegistry.h"
 #include <fstream>
 
 
@@ -20,33 +22,41 @@ BTEditor::~BTEditor() {
 }
 
 void BTEditor::Update() {
-	if (isBTToolsOpen_) {
-		std::string toolName = editorName_ + std::string(": BT Tools");
-		ImNodes::EditorContextSet(imnodesContext_);
-		ImGui::Begin(toolName.c_str(), &isBTToolsOpen_, ImGuiWindowFlags_NoBringToFrontOnFocus);
-		DrawNodeList();
-		ImGui::Separator();
-		assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
-		if (ImGui::Button("SaveJson")) {
-			SaveToJson(btFile_->GetFilePath());
-		}
 
-		if (ImGui::Button("LoadFromJson")) {
-			LoadFromJson(btFile_->GetFilePath());
-		}
-
-		ImGui::End();
-	}
+	bool isSelect = false;
+	bool isCanvasRightClick = false;
 
 	// Canvasパネル
 	std::string canvasName = editorName_ + std::string(": BT Canvas");
-	ImGui::Begin(canvasName.c_str());
 	ImNodes::EditorContextSet(imnodesContext_);
-	ImNodes::BeginNodeEditor();
-	for (std::unique_ptr<EditorNode>& node : nodes_) {
-		node->Update();
+	ImGui::Begin(canvasName.c_str());
+
+	if (ImGui::IsWindowFocused()) {
+		isSelect = true;
 	}
 
+	ImNodes::BeginNodeEditor();
+	if (ImNodes::IsEditorHovered()) {
+		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+			isSelect = true;
+		}
+
+		if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+			isCanvasRightClick = true;
+		}
+	}
+
+
+	switch (editorMode_) {
+		case BTEditorMode::Edit:
+		UpdateEditNode();
+		break;
+		case BTEditorMode::Debug:
+		UpdateDebugNode();
+		break;
+		default:
+		break;
+	}
 
 	for (EditorLink& link : links_) {
 		//Nodesがそれを知る。
@@ -71,22 +81,61 @@ void BTEditor::Update() {
 	}
 
 	int selectedCount = ImNodes::NumSelectedNodes();
-
-	if (!isBTToolsOpen_ && selectedCount == 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+	if (!registry_->GetIsBTToolsOpen_() && selectedCount == 0 && isCanvasRightClick) {
 		ImGui::OpenPopup("EditorPanlMenu");
 	}
 
 	if (ImGui::BeginPopup("EditorPanlMenu")) {
 		if (ImGui::MenuItem("Open BT Tools")) {
-			isBTToolsOpen_ = true;
+			registry_->SetIsBTToolsOpen_(true);
 		}
 
 
 		ImGui::EndPopup();
 	}
 
-
 	ImGui::End();
+
+	//エディターが前面に来る
+	if (isSelect) {
+		registry_->SetSelectedEditor(this);
+	}
+}
+
+
+
+void BTEditor::UpdateEditNode() {
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		node->Update();
+	}
+}
+
+void BTEditor::UpdateDebugNode() {
+	if (!debugTarget_) {
+		UpdateEditNode();
+		return;
+	}
+
+	BTNode* runningNode = debugTarget_->GetRunningNode();
+	if (!runningNode) {
+		UpdateEditNode();
+		return;
+	}
+
+	NodeID runningId = runningNode->GetId();
+
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		if (node->nodeId == runningId) {
+			ImNodes::PushColorStyle(
+				ImNodesCol_NodeBackground,
+				IM_COL32(255, 128, 0, 255) // オレンジ
+			);
+			node->Update();
+			ImNodes::PopColorStyle();
+		} else {
+			node->Update();
+		}
+	}
 }
 
 std::unique_ptr<EditorNode> BTEditor::CreateNode(BTNodeType type) {
@@ -184,6 +233,18 @@ void BTEditor::DrawNodeList() {
 }
 
 
+void BTEditor::DrawToolButtons() {
+	assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
+	if (ImGui::Button("SaveJson")) {
+		SaveToJson(btFile_->GetFilePath());
+	}
+
+	if (ImGui::Button("LoadFromJson")) {
+		LoadFromJson(btFile_->GetFilePath());
+	}
+}
+
+
 void  BTEditor::deleteNode() {
 	//選択中のノードをキー入力で削除
 	if (NemoEngine::IsKeyTrigger(DIK_DELETE)) {
@@ -218,16 +279,25 @@ void  BTEditor::deleteNode() {
 	if (nodes_.front()->nodeId != rightClickedNodeId_) {
 		if (ImGui::BeginPopup("NodeContextMenu")) {
 			if (ImGui::MenuItem("Delete")) {
-				//消すノードのLinkをクリア
-				CleanUpLinks(rightClickedNodeId_);
-				//ノードを精査して一致者を削除
-				nodes_.erase(
-					std::remove_if(nodes_.begin(), nodes_.end(),
-						[this](const std::unique_ptr<EditorNode>& node) {
-					return node->nodeId == rightClickedNodeId_;
-				}),
-					nodes_.end()
-				);
+				//選択中のノードがすべて入る
+				std::vector<int> selectedNodes;
+				selectedNodes.resize(ImNodes::NumSelectedNodes());
+				if (!selectedNodes.empty()) {
+					ImNodes::GetSelectedNodes(selectedNodes.data());
+					for (int selectedId : selectedNodes) {
+						if (nodes_.front()->nodeId == selectedId) continue;
+						//消すノードのLinkをクリア
+						CleanUpLinks(selectedId);
+						//ノードを精査して一致者を削除
+						nodes_.erase(
+							std::remove_if(nodes_.begin(), nodes_.end(),
+								[selectedId](const std::unique_ptr<EditorNode>& node) {
+							return node->nodeId == selectedId;
+						}),
+							nodes_.end()
+						);
+					}
+				}
 			}
 
 			ImGui::EndPopup();
@@ -481,5 +551,44 @@ void BTEditor::EndDebugMode() {
 	editorMode_ = BTEditorMode::Edit;
 }
 
+
+
+void BTEditor::DistributeIds(BTComponent* target) {
+	RootEditorNode* editorRoot = dynamic_cast<RootEditorNode*>(nodes_.front().get());
+	BTNode* btRootChild = dynamic_cast<RootNode*>(target->GetRootNode())->GetChild();
+	EditorNode* editorRootChild = FindChildNode(editorRoot->outputPinId);
+
+	// Rootのid_を配布
+	target->GetRootNode()->SetId(editorRoot->nodeId);
+
+	// 子から再帰的に配布
+	DistributeIdsRecursive(btRootChild, editorRootChild);
+}
+void BTEditor::DistributeIdsRecursive(BTNode* btNode, EditorNode* editorNode) {
+	if (!btNode || !editorNode) return;
+
+	// BTNodeにEditorNodeのnodeIdを配布
+	btNode->SetId(editorNode->nodeId);
+
+	// Composite系
+	CompositeEditorNode* composite = dynamic_cast<CompositeEditorNode*>(editorNode);
+	CompositeNode* compositebt = dynamic_cast<CompositeNode*>(btNode);
+	if (composite && compositebt) {
+		for (int i = 0; i < composite->outputPins.size(); i++) {
+			EditorNode* childEditor = FindChildNode(composite->outputPins[i].pinId);
+			BTNode* childBT = compositebt->GetChild(i);
+			DistributeIdsRecursive(childBT, childEditor);
+		}
+	}
+
+	// Decorator系
+	DecoratorEditorNode* decorator = dynamic_cast<DecoratorEditorNode*>(editorNode);
+	DecoratorNode* modifierBT = dynamic_cast<DecoratorNode*>(btNode);
+	if (decorator && modifierBT) {
+		EditorNode* childEditor = FindChildNode(decorator->outputPinId);
+		BTNode* childBT = modifierBT->GetChild();
+		DistributeIdsRecursive(childBT, childEditor);
+	}
+}
 
 #endif // USE_IMGUI

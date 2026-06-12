@@ -35,7 +35,14 @@ private:
     }
 
     // アクション
+    int count = 0;
     NodeState Attack() {
+        if (count < 120) {
+            count++;
+            return NodeState::Running;
+        }
+
+        count = 0;
         Logger::Log("Attack!");
         return NodeState::Success;
     }

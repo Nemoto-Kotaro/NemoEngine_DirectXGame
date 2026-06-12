@@ -9,7 +9,7 @@
 
 class BTRegistry {
 	BTEditor* selectedEditor_ = nullptr;
-
+	bool isBTToolsOpen_ = false;
 	std::unordered_map<std::string, std::unique_ptr<BTData>> dataMap_;
 
 #ifdef USE_IMGUI
@@ -23,6 +23,11 @@ public:
 #ifdef USE_IMGUI
 	// BTEditor* GetEditor(const std::string& name) {};
 	void Update(); // 全EditorのUpdate()を呼ぶ
+
+	void SetSelectedEditor(BTEditor* editor) { selectedEditor_ = editor; }
+	void SetIsBTToolsOpen_(bool isOpen) { isBTToolsOpen_ = isOpen; };
+	bool GetIsBTToolsOpen_() { return isBTToolsOpen_; };
+	BTEditor* GetSelectedEditor() const { return selectedEditor_; }
 #endif // USE_IMGUI
 };
 

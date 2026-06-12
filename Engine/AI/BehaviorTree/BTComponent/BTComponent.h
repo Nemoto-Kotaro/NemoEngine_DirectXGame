@@ -46,25 +46,14 @@ public:
 
 	void LoadBT(const std::string& filePath);
 
-	void Tick() {
-		if (root_ == nullptr) return;
-
-		// Runningノードがあれば直行
-		BTNode* runningNode = context_.GetRunningNode();
-		if (runningNode != nullptr) {
-			NodeState state = runningNode->Tick(context_);
-			if (state != NodeState::Running) {
-				context_.ClearRunningNode();
-			}
-			return;
-		}
-
-		root_->Tick(context_);
-	}
+	void Tick();
 
 	void ForceAbort() {
 		context_.ClearRunningNode();
 	}
+
+	BTNode* GetRootNode() { return root_.get(); };
+	BTNode* GetRunningNode() const {return context_.GetRunningNode();}
 
 private:
 	std::unique_ptr<BTNode> root_;

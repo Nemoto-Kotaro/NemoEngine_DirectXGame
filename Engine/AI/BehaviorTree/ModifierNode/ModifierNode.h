@@ -11,6 +11,8 @@ public:
 		child_ = std::move(child);
 	}
 
+	BTNode* GetChild() { return child_.get(); }
+
 protected:
 	std::unique_ptr<BTNode> child_;
 };
@@ -22,7 +24,7 @@ protected:
 //結果を逆転するノード
 class InverterNode : public DecoratorNode {
 public:
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 };
 
 //下のアクションを繰り返すノード
@@ -30,7 +32,7 @@ class RepeatNode : public DecoratorNode {
 public:
 	RepeatNode(int repeatCount) : repeatCount_(repeatCount) {}
 
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 
 private:
 	int repeatCount_ = 1;
@@ -45,29 +47,29 @@ private:
 //クールダウンノード
 class CooldownNode : public DecoratorNode {
 public:
-    CooldownNode(float cooldownTime) : cooldownTime_(cooldownTime) {}
+	CooldownNode(float cooldownTime) : cooldownTime_(cooldownTime) {}
 
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 
 private:
-    float cooldownTime_ = 0.0f;
-    float elapsedTime_ = 0.0f;
-    bool isReady_ = true;
+	float cooldownTime_ = 0.0f;
+	float elapsedTime_ = 0.0f;
+	bool isReady_ = true;
 };
 
 //ブラックボードの値を見て判断するノード
 class BlackboardConditionNode : public DecoratorNode {
 public:
-    BlackboardConditionNode(
-        const std::string& key,
-        std::function<bool(Blackboard*)> condition):
-        key_(key),
-        condition_(condition) {
-    }
+	BlackboardConditionNode(
+		const std::string& key,
+		std::function<bool(Blackboard*)> condition) :
+		key_(key),
+		condition_(condition) {
+	}
 
-    NodeState Tick(BTContext& context) override; 
+	NodeState TickImpl(BTContext& context) override;
 
 private:
-    std::string key_;
-    std::function<bool(Blackboard*)> condition_;
+	std::string key_;
+	std::function<bool(Blackboard*)> condition_;
 };

@@ -6,7 +6,7 @@
 /// シーケンスノード
 ///==============================
 
-NodeState SequenceNode::Tick(BTContext& context) {
+NodeState SequenceNode::TickImpl(BTContext& context) {
 	for (WeightedChild& child : children_) {
 		if (!child.node) {
 			Logger::Log("SequenceNode child is nullptr.\n");
@@ -33,7 +33,7 @@ NodeState SequenceNode::Tick(BTContext& context) {
 /// セレクターノード
 ///==============================
 
-NodeState SelectorNode::Tick(BTContext& context) {
+NodeState SelectorNode::TickImpl(BTContext& context) {
 	for (WeightedChild& child : children_) {
 		if (!child.node) {
 			Logger::Log("SelectorNode child is nullptr.\n");
@@ -59,7 +59,7 @@ NodeState SelectorNode::Tick(BTContext& context) {
 /// ランダムセレクターノード
 ///==============================
 
-NodeState RandomSelectorNode::Tick(BTContext& context) {
+NodeState RandomSelectorNode::TickImpl(BTContext& context) {
 	// Blackboardからweightを更新
 	for (WeightedChild& child : children_) {
 		//""の場合は飛ばす
@@ -99,7 +99,7 @@ NodeState RandomSelectorNode::Tick(BTContext& context) {
 ///==============================
 
 
-NodeState WeightSelectorNode:: Tick(BTContext& context){
+NodeState WeightSelectorNode:: TickImpl(BTContext& context){
 	// Blackboardから重みを更新(使ってないならしない)
 	for (WeightedChild& child : children_) {
 		if (!child.blackboardKey.empty()) {

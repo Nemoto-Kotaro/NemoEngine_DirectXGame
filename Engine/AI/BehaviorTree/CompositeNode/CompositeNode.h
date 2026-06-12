@@ -10,6 +10,11 @@ public:
 		children_.emplace_back(WeightedChild{ std::move(child), weight, blackboardKey });
 	}
 
+	BTNode* GetChild(int index) {
+		if (index < children_.size()) { return children_[index].node.get(); }
+		return nullptr;
+	}
+
 protected:
 	struct WeightedChild {
 		std::unique_ptr<BTNode> node;
@@ -26,7 +31,7 @@ protected:
 //子供を順番に実行。成功で継続
 class SequenceNode : public CompositeNode {
 public:
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 };
 
 
@@ -35,7 +40,7 @@ public:
 //子供を順番に実行。1つ成功したら終わる
 class SelectorNode : public CompositeNode {
 public:
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 };
 
 
@@ -43,7 +48,7 @@ public:
 //ランダムな順番に実行
 class RandomSelectorNode : public CompositeNode {
 public:
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 };
 
 
@@ -51,5 +56,5 @@ public:
 //ウェイトの順番に実行
 class WeightSelectorNode : public CompositeNode {
 public:
-	NodeState Tick(BTContext& context) override;
+	NodeState TickImpl(BTContext& context) override;
 };
