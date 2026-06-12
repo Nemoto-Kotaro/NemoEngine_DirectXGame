@@ -113,7 +113,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		//ゲーム画面のように貼る
 		ImGui::Begin("GameView", nullptr,ImGuiWindowFlags_NoBringToFrontOnFocus);
 		ImVec2 size = ImGuiUtility::ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
-		ImGui::Image((ImTextureID)mainSceneTexture_.GetSRVGPU()->ptr, size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::Image((ImTextureID)(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::End();
 	}
 
