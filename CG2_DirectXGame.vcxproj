@@ -19,8 +19,8 @@
     <ClCompile Include="Engine\AI\BehaviorTree\BTNode\BTNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\BTRegistry.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
+    <ClCompile Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp" />
     <ClCompile Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
-    <ClCompile Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.cpp" />
     <ClCompile Include="Engine\AI\Blackboard\Blackboard.cpp" />
     <ClCompile Include="Engine\Assets\AssetsHandle\AssetsHandle.cpp" />
     <ClCompile Include="Engine\Assets\Model\Model.cpp" />
@@ -111,8 +111,8 @@
     <ClInclude Include="Engine\AI\BehaviorTree\BTNode\BTNodeType.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\BTRegistry.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
+    <ClInclude Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h" />
     <ClInclude Include="Engine\AI\BehaviorTree\LeafNode\LeafNode.h" />
-    <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h" />
     <ClInclude Include="Engine\AI\Blackboard\Blackboard.h" />
     <ClInclude Include="Engine\Assets\AssetsHandle\AssetsHandle.h" />
     <ClInclude Include="Engine\Assets\Model\Model.h" />

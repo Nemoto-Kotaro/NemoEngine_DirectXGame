@@ -86,8 +86,13 @@ namespace NemoEngine {
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
 
 
-	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name,filePath); };
+	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name, filePath); };
 	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name) {
 		return EngineCore::Get()->GetAISystem()->GetBTRegistry()->GetData(name)->GetFilePath();
 	}
+
+#ifdef USE_IMGUI
+	void BehaviorTreeDebugModeStart(const std::string& editorName, BTComponent* target) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->StartDebugMode(editorName, target); };
+#endif // USE_IMGUI
+
 }

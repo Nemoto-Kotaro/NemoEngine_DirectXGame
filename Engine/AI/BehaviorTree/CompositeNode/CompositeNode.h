@@ -15,6 +15,11 @@ public:
 		return nullptr;
 	}
 
+	//子供の数
+	uint32_t GetChildCount() const {
+		return static_cast<uint32_t>(children_.size());
+	}
+
 protected:
 	struct WeightedChild {
 		std::unique_ptr<BTNode> node;

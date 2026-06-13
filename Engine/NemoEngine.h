@@ -19,6 +19,7 @@
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
 #include "imgui.h"
+class BTComponent;
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
@@ -118,5 +119,10 @@ namespace NemoEngine {
 	//ビヘイビアツリーに登録
 	void RegisterBehaviorTree(const std::string& name, const std::string& filePath);
 	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name);
+
+#ifdef USE_IMGUI
+	void BehaviorTreeDebugModeStart(const std::string& editorName, BTComponent* target);
+#endif // USE_IMGUI
+
 
 }

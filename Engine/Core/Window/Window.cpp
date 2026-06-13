@@ -49,13 +49,13 @@ void Window::Initialize(int32_t width, int32_t height) {
 
 	ShowWindow(hwnd_, SW_SHOW);
 
-
 	width_ = width;
 	height_ = height;
 	isResized_ = false;
 
 	Logger::Log("Window::SceneInitialize END\n");
 }
+
 
 
 void Window::Finalize() {

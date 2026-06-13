@@ -1,6 +1,7 @@
 #include "BTComponent.h"
 #include "Engine/AI/BehaviorTree/BehaviorTree.h"
 #include "Engine/AI/BehaviorTree/BTNode/BTNodeType.h"
+#include "Engine/EngineCore.h"
 #include "Engine/Logger/Logger.h"
 #include <string>
 #include <memory>
@@ -8,6 +9,9 @@
 #include <fstream>
 using json = nlohmann::json;
 
+BTComponent::~BTComponent() {
+	if (onDestroy_) onDestroy_();
+}
 
 void BTComponent::Tick() {
 	if (root_ == nullptr) return;
@@ -26,6 +30,7 @@ void BTComponent::Tick() {
 }
 
 void BTComponent::LoadBT(const std::string& filePath) {
+	context_.ClearRunningNode();
 	std::unique_ptr<BTNode> root = BehaviorLoad(filePath, actionTable_);
 
 	std::unique_ptr<RootNode> rootNode = std::make_unique<RootNode>();
@@ -160,6 +165,31 @@ std::unique_ptr<BTNode> BuildNode(const nlohmann::json& json,
 			return std::make_unique<ActionNode>(id, nullptr);
 		}
 		return std::make_unique<ActionNode>(id, actionTable[id]);
+	}
+
+	return nullptr;
+}
+
+
+BTNode* BTComponent::FindNodeById(NodeID id) {
+	return FindNodeByIdRecursive(root_.get(), id);
+}
+
+BTNode* BTComponent::FindNodeByIdRecursive(BTNode* node, NodeID id) {
+	if (!node) return nullptr;
+	if (node->GetId() == id) return node;
+
+	CompositeNode* composite = dynamic_cast<CompositeNode*>(node);
+	if (composite) {
+		for (uint32_t i = 0; i < composite->GetChildCount(); i++) {
+			BTNode* found = FindNodeByIdRecursive(composite->GetChild(i), id);
+			if (found) return found;
+		}
+	}
+
+	DecoratorNode* modifier = dynamic_cast<DecoratorNode*>(node);
+	if (modifier) {
+		return FindNodeByIdRecursive(modifier->GetChild(), id);
 	}
 
 	return nullptr;

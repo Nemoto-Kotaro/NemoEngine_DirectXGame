@@ -6,6 +6,7 @@
 #ifdef USE_IMGUI
 #include "BTEditor/BTEditor.h"
 #endif // USE_IMGUI
+class BTComponent;
 
 class BTRegistry {	
 #ifdef USE_IMGUI
@@ -26,7 +27,8 @@ public:
 	void Update(); // 全EditorのUpdate()を呼ぶ
 
 #ifdef USE_IMGUI
-	// BTEditor* GetEditor(const std::string& name) {};
+	BTEditor* GetEditor(const std::string& name) { return editorMap_[name].get(); };
+	void StartDebugMode(const std::string& editorName, BTComponent* target);
 
 	void SetSelectedEditor(BTEditor* editor) { selectedEditor_ = editor; }
 	void SetIsBTToolsOpen_(bool isOpen) { isBTToolsOpen_ = isOpen; };

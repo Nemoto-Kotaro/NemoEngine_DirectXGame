@@ -4,7 +4,7 @@
 #include "BTNode/BTNode.h"
 #include "BTNode/BTData.h"
 #include "CompositeNode/CompositeNode.h"
-#include "ModifierNode/ModifierNode.h"
+#include "DecoratorNode/DecoratorNode.h"
 #include "../Blackboard/Blackboard.h"
 #include "BTRegistry.h"
 

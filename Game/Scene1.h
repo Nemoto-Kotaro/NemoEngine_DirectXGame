@@ -27,8 +27,5 @@ private:
 	Vector3 rot2;
 	Vector4 color;
 
-	Transform trans3;
-	Vector3 rot3;
-	Vector4 color3;
 };
 

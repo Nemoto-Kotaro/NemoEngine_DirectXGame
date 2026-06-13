@@ -12,6 +12,7 @@ void BTRegistry::Update() {
 			selectedEditor_->DrawNodeList();
 			ImGui::Separator();
 			selectedEditor_->DrawToolButtons(); // Save/Loadボタン
+
 			ImGui::End();
 		}
 	}
@@ -31,6 +32,8 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 	dataMap_[name] = std::move(data);
 
 #ifdef USE_IMGUI
+	
+
 	std::unique_ptr<BTEditor> editor = std::make_unique<BTEditor>();
 	editor->SetBTEditorName(name);
 	editor->SetBTFileData(dataMap_[name].get());
@@ -39,4 +42,13 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 #endif // USE_IMGUI
 }
 
+#ifdef USE_IMGUI
+void BTRegistry::StartDebugMode(const std::string& editorName, BTComponent* target) {
+	BTEditor* editor = GetEditor(editorName);
+	if (editor) {
+		editor->StartDebugMode(target);
+	}
+};
+
+#endif // USE_IMGUI
 

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <unordered_set>
 #include "Engine/AI/BehaviorTree/BTNode/BTNodeType.h"
 #include "Engine/AI/BehaviorTree/BTNode/BTData.h"
 #include "Engine/AI/BehaviorTree/BTNode/BTNode.h"
@@ -84,6 +85,14 @@ private:
 
 	//レジスターの参照
 	BTRegistry* registry_ = nullptr;
+
+	//targetからRootまで登っていく。
+	std::vector<EditorNode*> GetPathToRoot(EditorNode* targetNode);
+
+	void UpdateDebugRunning(BTNode* runningNode);
+	void UpdateDebugNormal();
+	void DrawNodes(const std::unordered_set<int>& highlightIds, ImU32 color);
+	void DrawLinks(const std::unordered_set<int>& highlightIds, ImU32 color);
 
 public:
 	BTEditor();

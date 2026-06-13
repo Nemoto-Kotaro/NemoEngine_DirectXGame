@@ -8,10 +8,10 @@
     ],
     "tree": {
         "child": {
-            "id": "Attack",
+            "id": "Idle",
             "nodeId": 2,
-            "posX": 416.0,
-            "posY": 102.0,
+            "posX": 260.0,
+            "posY": 93.0,
             "type": "Action"
         },
         "nodeId": 1,

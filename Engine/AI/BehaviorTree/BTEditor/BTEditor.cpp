@@ -4,7 +4,7 @@
 #include "Engine/NemoEngine.h"
 #include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
 #include "Engine/AI/BehaviorTree/CompositeNode/CompositeNode.h"
-#include "Engine/AI/BehaviorTree/ModifierNode/ModifierNode.h"
+#include "Engine/AI/BehaviorTree/DecoratorNode/DecoratorNode.h"
 #include "Engine/AI/BehaviorTree/BTRegistry.h"
 #include <fstream>
 
@@ -111,32 +111,17 @@ void BTEditor::UpdateEditNode() {
 }
 
 void BTEditor::UpdateDebugNode() {
-	if (!debugTarget_) {
-		UpdateEditNode();
-		return;
-	}
+	if (!debugTarget_) { UpdateEditNode(); return; }
 
 	BTNode* runningNode = debugTarget_->GetRunningNode();
-	if (!runningNode) {
-		UpdateEditNode();
-		return;
-	}
 
-	NodeID runningId = runningNode->GetId();
-
-	for (std::unique_ptr<EditorNode>& node : nodes_) {
-		if (node->nodeId == runningId) {
-			ImNodes::PushColorStyle(
-				ImNodesCol_NodeBackground,
-				IM_COL32(255, 128, 0, 255) // オレンジ
-			);
-			node->Update();
-			ImNodes::PopColorStyle();
-		} else {
-			node->Update();
-		}
+	if (runningNode) {
+		UpdateDebugRunning(runningNode);
+	} else {
+		UpdateDebugNormal();
 	}
 }
+
 
 std::unique_ptr<EditorNode> BTEditor::CreateNode(BTNodeType type) {
 	switch (type) {
@@ -242,6 +227,12 @@ void BTEditor::DrawToolButtons() {
 	if (ImGui::Button("LoadFromJson")) {
 		LoadFromJson(btFile_->GetFilePath());
 	}
+
+	if (editorMode_ == BTEditorMode::Debug) {
+		if (ImGui::Button("EndDebugMode")) {
+			EndDebugMode();
+		}
+	}
 }
 
 
@@ -297,6 +288,10 @@ void  BTEditor::deleteNode() {
 							nodes_.end()
 						);
 					}
+				}
+
+				if () {
+					CleanUpLinks(rightClickedNodeId_);
 				}
 			}
 
@@ -539,18 +534,25 @@ EditorNode* BTEditor::DeserializeNode(const nlohmann::json& json, int parentOutp
 }
 
 void BTEditor::StartDebugMode(BTComponent* target) {
+	ImNodes::EditorContextSet(imnodesContext_);
 	assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
 	SaveToJson(btFile_->GetFilePath()); // 必ずSave
+	LoadFromJson(btFile_->GetFilePath());
 	target->LoadBT(btFile_->GetFilePath()); // 必ずLoad
-	//DistributeIds(target); // ID配布
-	//debugTarget_ = target;
+	DistributeIds(target); // ID配布
+	debugTarget_ = target;
 	editorMode_ = BTEditorMode::Debug;
+
+	// 破棄時のコールバックをセット
+	target->SetOnDestroy([this]() {
+		EndDebugMode();
+	});
 }
 
 void BTEditor::EndDebugMode() {
 	editorMode_ = BTEditorMode::Edit;
+	debugTarget_ = nullptr;;
 }
-
 
 
 void BTEditor::DistributeIds(BTComponent* target) {
@@ -588,6 +590,94 @@ void BTEditor::DistributeIdsRecursive(BTNode* btNode, EditorNode* editorNode) {
 		EditorNode* childEditor = FindChildNode(decorator->outputPinId);
 		BTNode* childBT = modifierBT->GetChild();
 		DistributeIdsRecursive(childBT, childEditor);
+	}
+}
+
+
+
+std::vector<EditorNode*> BTEditor::GetPathToRoot(EditorNode* targetNode) {
+	std::vector<EditorNode*> path;
+	EditorNode* current = targetNode;
+
+	while (current != nullptr) {
+		path.emplace_back(current);
+
+		// このノードのinputPinに繋がってるLinkを探す
+		EditorLink* incomingLink = nullptr;
+		for (EditorLink& link : links_) {
+			if (link.endPinId == current->inputPinId) {
+				incomingLink = &link;
+				break;
+			}
+		}
+
+		if (!incomingLink) break; // Rootに達した
+		current = FindNodeByPinId(incomingLink->startPinId);
+	}
+
+	return path;
+}
+
+void BTEditor::UpdateDebugRunning(BTNode* runningNode) {
+	// RunningNodeのEditorNodeを探す
+	EditorNode* runningEditorNode = nullptr;
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		if (node->nodeId == runningNode->GetId()) {
+			runningEditorNode = node.get();
+			break;
+		}
+	}
+
+	if (!runningEditorNode) { UpdateEditNode(); return; }
+
+	// パスを取得してhighlightIdsを構築
+	std::vector<EditorNode*> path = GetPathToRoot(runningEditorNode);
+	std::unordered_set<int> highlightIds;
+	for (EditorNode* node : path) {
+		highlightIds.insert(node->nodeId);
+	}
+
+	DrawNodes(highlightIds, IM_COL32(255, 128, 0, 255)); // オレンジ
+	DrawLinks(highlightIds, IM_COL32(255, 128, 0, 255));
+}
+
+void BTEditor::UpdateDebugNormal() {
+	// SuccessノードのidをhighlightIdsに追加
+	std::unordered_set<int> highlightIds;
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		BTNode* btNode = debugTarget_->FindNodeById(node->nodeId);
+		if (btNode && btNode->GetLastState() == NodeState::Success) {
+			highlightIds.insert(node->nodeId);
+		}
+	}
+
+	DrawNodes(highlightIds, IM_COL32(0, 255, 0, 255)); // 緑
+	DrawLinks(highlightIds, IM_COL32(0, 255, 0, 255));
+}
+
+// ハイライトするnodeIdのセットと色を渡す
+void BTEditor::DrawNodes(const std::unordered_set<int>& highlightIds, ImU32 color) {
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		if (highlightIds.count(node->nodeId)) {
+			ImNodes::PushColorStyle(ImNodesCol_NodeBackground, color);
+			node->Update();
+			ImNodes::PopColorStyle();
+		} else {
+			node->Update();
+		}
+	}
+}
+
+void BTEditor::DrawLinks(const std::unordered_set<int>& highlightIds, ImU32 color) {
+	for (EditorLink& link : links_) {
+		EditorNode* endNode = FindNodeByPinId(link.endPinId);
+		if (endNode && highlightIds.count(endNode->nodeId)) {
+			ImNodes::PushColorStyle(ImNodesCol_Link, color);
+			ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
+			ImNodes::PopColorStyle();
+		} else {
+			ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
+		}
 	}
 }
 

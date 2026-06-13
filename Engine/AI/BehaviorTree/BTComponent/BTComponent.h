@@ -31,6 +31,8 @@ public:
 		context_(blackboard) {
 	}
 
+	~BTComponent();
+
 	void SetRoot(std::unique_ptr<BTNode> root) {
 		root_ = std::move(root);
 	}
@@ -55,10 +57,26 @@ public:
 	BTNode* GetRootNode() { return root_.get(); };
 	BTNode* GetRunningNode() const {return context_.GetRunningNode();}
 
+	void SetOnDestroy(std::function<void()> callback) {
+		onDestroy_ = callback;
+	}
+
+	//idのノードのポインタを返す
+	BTNode* FindNodeById(NodeID id);
+
+
+private:
+	//再帰的にノードを探す
+	BTNode* FindNodeByIdRecursive(BTNode* node, NodeID id);
+
+
 private:
 	std::unique_ptr<BTNode> root_;
 	BTContext context_;
 	std::unordered_map<std::string, std::function<NodeState()>> actionTable_;
+
+
+	std::function<void()> onDestroy_ = nullptr;
 };
 
 

@@ -181,9 +181,6 @@
     <Filter Include="Engine\AI\BehaviorTree\CompositeNode">
       <UniqueIdentifier>{4466be3c-0bce-4585-b464-392113e44721}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\AI\BehaviorTree\ModifierNode">
-      <UniqueIdentifier>{186540a1-3893-4c06-9af8-97dbe3c1dd1c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Core\Random">
       <UniqueIdentifier>{147335b3-6cc7-4203-9341-2ab94c90d8a9}</UniqueIdentifier>
     </Filter>
@@ -198,6 +195,9 @@
     </Filter>
     <Filter Include="Game\Initialize">
       <UniqueIdentifier>{4cb2beeb-3929-42a2-beb1-4f7367579114}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\AI\BehaviorTree\DecoratorNode">
+      <UniqueIdentifier>{186540a1-3893-4c06-9af8-97dbe3c1dd1c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -334,9 +334,6 @@
     <ClCompile Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.cpp">
       <Filter>Engine\AI\BehaviorTree\CompositeNode</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.cpp">
-      <Filter>Engine\AI\BehaviorTree\ModifierNode</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Core\Random\Random.cpp">
       <Filter>Engine\Core\Random</Filter>
     </ClCompile>
@@ -369,6 +366,9 @@
     </ClCompile>
     <ClCompile Include="Game\Initialize\Initialize.cpp">
       <Filter>Game\Initialize</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp">
+      <Filter>Engine\AI\BehaviorTree\DecoratorNode</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -522,9 +522,6 @@
     <ClInclude Include="Engine\AI\BehaviorTree\CompositeNode\CompositeNode.h">
       <Filter>Engine\AI\BehaviorTree\CompositeNode</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\AI\BehaviorTree\ModifierNode\ModifierNode.h">
-      <Filter>Engine\AI\BehaviorTree\ModifierNode</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Core\Random\Random.h">
       <Filter>Engine\Core\Random</Filter>
     </ClInclude>
@@ -566,6 +563,9 @@
     </ClInclude>
     <ClInclude Include="Game\Initialize\Initialize.h">
       <Filter>Game\Initialize</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h">
+      <Filter>Engine\AI\BehaviorTree\DecoratorNode</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
