@@ -117,7 +117,6 @@ void BTEditor::UpdateEditNode() {
 	}
 
 	for (EditorLink& link : links_) {
-		//Nodesがそれを知る。
 		ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
 	}
 }

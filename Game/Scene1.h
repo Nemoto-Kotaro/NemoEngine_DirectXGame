@@ -12,12 +12,5 @@ private:
 
 private:
 	std::unique_ptr<Enemy> enemy_;
-	struct Link {
-		int id;
-		int start_attr;
-		int end_attr;
-	};
-
-	std::vector<Link> links_;
 };
 
