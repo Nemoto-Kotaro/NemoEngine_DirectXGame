@@ -12,20 +12,12 @@ private:
 
 private:
 	std::unique_ptr<Enemy> enemy_;
+	struct Link {
+		int id;
+		int start_attr;
+		int end_attr;
+	};
 
-	Model model;
-	Transform trans;
-	Vector3 rot;
-
-	float values[3];
-
-	Model model1;
-	Transform trans1;
-	Vector3 rot1;
-
-	Transform trans2;
-	Vector3 rot2;
-	Vector4 color;
-
+	std::vector<Link> links_;
 };
 

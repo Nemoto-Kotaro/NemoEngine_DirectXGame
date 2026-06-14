@@ -11,48 +11,51 @@ public:
 
 	void Update() {
 		// Blackboardに状態を書く
-		blackboard_.SetValue("EnemyNear", IsEnemyNear());
+		blackboard_.SetValue("EnemyNear", isEnemyNear_);
 
 		// BTを実行
 		btComponent_.Tick();
 	}
 
 	BTComponent* GetBehaviorTree() { return &btComponent_; };
+
+	bool isEnemyNear_ = true;
 private:
+
 	void RegisterActions() {
 		btComponent_.RegisterAction("Attack", [this]() -> NodeState { return Attack(); });
 		btComponent_.RegisterAction("Idle", [this]() -> NodeState { return Idle(); });
 	}
 
 
-	// AI判断
-	bool IsEnemyNear() {
-		bool reslut = true;
-		if (NemoEngine::Random(0.0f, 1.0f) < 0.5f) {
-			reslut = false;
-		}
-
-		return reslut;
-	}
 
 	// アクション
-	int count = 0;
+	float countAttack = 0.0f;
 	NodeState Attack() {
-		if (count < 120) {
-			count++;
+		if (countAttack < 0.5f) {
+			countAttack += NemoEngine::GetDeltaTime();
 			return NodeState::Running;
 		}
 
-		count = 0;
+		countAttack = 0.0f;
 		Logger::Log("Attack!");
 		return NodeState::Success;
 	}
 
 
+	float countIdle = 0.0f;
 	NodeState Idle() {
-		Logger::Log("Idle!");
+		if (countIdle < 0.5f) {
+			countIdle += NemoEngine::GetDeltaTime();
+			return NodeState::Running;
+		}
+
+		countIdle = 0.0f;
+		Logger::Log("Idle");
 		return NodeState::Success;
 	}
+
+
 
 	Blackboard blackboard_;
 	BTComponent btComponent_;

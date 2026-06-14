@@ -53,8 +53,7 @@ public:
 
 private:
 	float cooldownTime_ = 0.0f;
-	float elapsedTime_ = 0.0f;
-	bool isReady_ = true;
+	float nextTime_ = 0.0f;
 };
 
 //ブラックボードの値を見て判断するノード

@@ -15,7 +15,6 @@ struct IdGenerators;
 struct EditorNode {
 	int nodeId;
 	int inputPinId;
-	ImVec2 position = ImVec2(0.0f, 0.0f);
 
 	EditorNode(IdGenerators gens);
 

@@ -9,51 +9,84 @@
 using json = nlohmann::json;
 
 void Scene1::Initialize() {
-
-	model = NemoEngine::ModelLoad("resources/axis.obj");
-	model.material_.psoType = PSOType::Opaque;
-	model.material_.enableLighting = true;
-	model1 = NemoEngine::ModelLoad("resources/axis.obj");
-	model1.material_.psoType = PSOType::Transparent;
-	model1.material_.enableLighting = true;
-	color.w = 0.5f;
-
-	enemy_ = std::make_unique<Enemy>();
+	//enemy_ = std::make_unique<Enemy>();
 }
 
 
 void Scene1::Update() {
 
 #ifdef USE_IMGUI
+	ImGui::Begin("Enemy");
+	//ImGui::Checkbox("IsNear", &enemy_->isEnemyNear_);
+	ImGui::End();
 	ImGui::Begin("scene1");
 
-	ImGuiUtility::EditTransform(trans, rot, "trans");
-	ImGui::ColorEdit4("color", &model.material_.color.x);
 
-	ImGuiUtility::EditTransform(trans1, rot1, "trans1");
-	ImGui::ColorEdit4("color1", &model1.material_.color.x);
-
-	ImGuiUtility::EditTransform(trans2, rot2, "trans2");
-	ImGui::ColorEdit4("color2", &color.x);
 
 	if (ImGui::Button("EnemyReload")) {
 		enemy_ = std::make_unique<Enemy>();
 	}
 
-	if (ImGui::Button("EnemyDebug")) {
-		NemoEngine::BehaviorTreeDebugModeStart("Enemy",enemy_->GetBehaviorTree());
+	if (ImGui::Button("Strat : EnemyBTMonitor")) {
+		//NemoEngine::BehaviorTreeDebugModeStart("Enemy",enemy_->GetBehaviorTree());
+	}
+
+	ImGui::End();
+	ImGui::Begin("Editor");
+
+	ImNodes::BeginNodeEditor();
+
+	ImNodes::BeginNode(100);
+
+	ImNodes::BeginNodeTitleBar();
+	ImGui::TextUnformatted("Output Node");
+	ImNodes::EndNodeTitleBar();
+
+	ImNodes::BeginOutputAttribute(101);
+	ImGui::Text("Out");
+	ImNodes::EndOutputAttribute();
+
+	ImNodes::EndNode();
+
+	ImNodes::BeginNode(200);
+
+	ImNodes::BeginNodeTitleBar();
+	ImGui::TextUnformatted("Input Node");
+	ImNodes::EndNodeTitleBar();
+
+	ImNodes::BeginInputAttribute(201);
+	ImGui::Text("In");
+	ImNodes::EndInputAttribute();
+
+	ImNodes::EndNode();
+
+
+
+	// リンク描画
+	for (const Link& link : links_) {
+		ImNodes::Link(link.id, link.start_attr, link.end_attr);
+	}
+
+
+	ImNodes::EndNodeEditor();
+
+	
+	int startPinId, endPinId;
+	//IsLinkCreatedでつながれたoutputpinとinputpinを取得できる。
+	//LinkというLink描画に必要なものをまとめたstructにまとめて保存
+	if (ImNodes::IsLinkCreated(&startPinId, &endPinId)) {
+		Link link = { 0,startPinId, endPinId };
+		links_.emplace_back(link);
 	}
 
 	ImGui::End();
 
 #endif // USE_IMGUI
 
-	enemy_->Update();
+	//enemy_->Update();
 };
 
 
 void Scene1::Draw() {
-	NemoEngine::Draw(model,trans);
-	NemoEngine::Draw(model1,trans1);
-	NemoEngine::DrawTriangle(trans2,color);
+
 }

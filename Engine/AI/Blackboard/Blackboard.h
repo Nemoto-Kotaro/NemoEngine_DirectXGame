@@ -31,4 +31,5 @@ public:
 
 private:
 	std::unordered_map<std::string, std::any> data_;
+
 };

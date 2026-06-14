@@ -11,7 +11,7 @@ class BTComponent;
 class BTRegistry {	
 #ifdef USE_IMGUI
 	BTEditor* selectedEditor_ = nullptr;
-	bool isBTToolsOpen_ = false;
+	bool isBTToolsOpen_ = true;
 #endif // USE_IMGUI
 
 	std::unordered_map<std::string, std::unique_ptr<BTData>> dataMap_;

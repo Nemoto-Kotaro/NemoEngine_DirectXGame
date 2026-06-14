@@ -15,18 +15,22 @@ BTComponent::~BTComponent() {
 
 void BTComponent::Tick() {
 	if (root_ == nullptr) return;
+	ResetAllLastStates(root_.get());
 
-	// Runningノードがあれば直行
 	BTNode* runningNode = context_.GetRunningNode();
+	NodeState state;
+
 	if (runningNode != nullptr) {
-		NodeState state = runningNode->Tick(context_);
+		usedRunningShortcut_ = true;
+		prevRunningNode_ = runningNode; // 保持
+		state = runningNode->Tick(context_);
 		if (state != NodeState::Running) {
 			context_.ClearRunningNode();
 		}
-		return;
+	} else {
+		usedRunningShortcut_ = false;
+		state = root_->Tick(context_);
 	}
-
-	root_->Tick(context_);
 }
 
 void BTComponent::LoadBT(const std::string& filePath) {
@@ -54,6 +58,7 @@ std::unique_ptr<BTNode> BehaviorLoad(const std::string& filePath,
 
 	if (json.contains("tree")) {
 		if (json["tree"].contains("child")) {
+			Logger::Log("has child");
 			return BuildNode(json["tree"]["child"], actionTable);
 		}
 	}
@@ -179,6 +184,13 @@ BTNode* BTComponent::FindNodeByIdRecursive(BTNode* node, NodeID id) {
 	if (!node) return nullptr;
 	if (node->GetId() == id) return node;
 
+	// RootNode系
+	RootNode* root = dynamic_cast<RootNode*>(node);
+	if (root) {
+		return FindNodeByIdRecursive(root->GetChild(), id);
+	}
+
+
 	CompositeNode* composite = dynamic_cast<CompositeNode*>(node);
 	if (composite) {
 		for (uint32_t i = 0; i < composite->GetChildCount(); i++) {
@@ -193,4 +205,22 @@ BTNode* BTComponent::FindNodeByIdRecursive(BTNode* node, NodeID id) {
 	}
 
 	return nullptr;
+}
+
+void BTComponent::ResetAllLastStates(BTNode* node) {
+	if (!node) return;
+	node->ResetLastState();
+
+	RootNode* root = dynamic_cast<RootNode*>(node);
+	if (root) ResetAllLastStates(root->GetChild());
+
+	CompositeNode* composite = dynamic_cast<CompositeNode*>(node);
+	if (composite) {
+		for (uint32_t i = 0; i < composite->GetChildCount(); i++) {
+			ResetAllLastStates(composite->GetChild(i));
+		}
+	}
+
+	DecoratorNode* decorator = dynamic_cast<DecoratorNode*>(node);
+	if (decorator) ResetAllLastStates(decorator->GetChild());
 }

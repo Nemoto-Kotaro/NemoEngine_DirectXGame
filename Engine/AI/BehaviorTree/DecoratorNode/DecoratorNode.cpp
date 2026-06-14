@@ -42,14 +42,9 @@ NodeState RepeatNode::TickImpl(BTContext& context) {
 
 
 NodeState CooldownNode::TickImpl(BTContext& context) {
-	if (!isReady_) {
-		elapsedTime_ += NemoEngine::GetDeltaTime();
-		if (elapsedTime_ >= cooldownTime_) {
-			isReady_ = true;
-			elapsedTime_ = 0.0f;
-		} else {
-			return NodeState::Failure;
-		}
+
+	if (nextTime_ > NemoEngine::GetTotalTime()) {
+		return NodeState::Failure;
 	}
 
 	if (!child_) {
@@ -60,8 +55,7 @@ NodeState CooldownNode::TickImpl(BTContext& context) {
 	NodeState state = child_->Tick(context);
 
 	if (state == NodeState::Success) {
-		isReady_ = false;
-		elapsedTime_ = 0.0f;
+		nextTime_ = NemoEngine::GetTotalTime() + cooldownTime_;
 	}
 
 	return state;

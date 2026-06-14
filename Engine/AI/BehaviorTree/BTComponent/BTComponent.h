@@ -17,7 +17,6 @@ public:
 	void SetRunningNode(BTNode* node) { runningNode_ = node; };
 	void ClearRunningNode() { runningNode_ = nullptr; };
 	BTNode* GetRunningNode() const { return runningNode_; }
-
 private:
 	Blackboard* blackboard_;
 	BTNode* runningNode_ = nullptr;
@@ -56,6 +55,8 @@ public:
 
 	BTNode* GetRootNode() { return root_.get(); };
 	BTNode* GetRunningNode() const {return context_.GetRunningNode();}
+	BTNode* GetPrevRunningNode() const { return prevRunningNode_; }
+	bool GetUsedRunningShortcut()const { return usedRunningShortcut_; }
 
 	void SetOnDestroy(std::function<void()> callback) {
 		onDestroy_ = callback;
@@ -68,6 +69,7 @@ public:
 private:
 	//再帰的にノードを探す
 	BTNode* FindNodeByIdRecursive(BTNode* node, NodeID id);
+	void ResetAllLastStates(BTNode* node);
 
 
 private:
@@ -76,7 +78,10 @@ private:
 	std::unordered_map<std::string, std::function<NodeState()>> actionTable_;
 
 
+	BTNode* prevRunningNode_ = nullptr; // 前フレームのRunningNode
+
 	std::function<void()> onDestroy_ = nullptr;
+	bool usedRunningShortcut_ = false;
 };
 
 

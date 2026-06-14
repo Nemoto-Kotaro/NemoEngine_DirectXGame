@@ -4,15 +4,54 @@
             "endPinId": 3,
             "linkId": 1,
             "startPinId": 2
+        },
+        {
+            "endPinId": 6,
+            "linkId": 2,
+            "startPinId": 5
+        },
+        {
+            "endPinId": 8,
+            "linkId": 3,
+            "startPinId": 7
+        },
+        {
+            "endPinId": 11,
+            "linkId": 4,
+            "startPinId": 10
         }
     ],
     "tree": {
         "child": {
-            "id": "Idle",
+            "children": [
+                {
+                    "child": {
+                        "id": "Attack",
+                        "nodeId": 4,
+                        "posX": 702.0,
+                        "posY": 124.0,
+                        "type": "Action"
+                    },
+                    "key": "EnemyNear",
+                    "nodeId": 3,
+                    "posX": 449.0,
+                    "posY": 103.0,
+                    "type": "BlackboardCondition",
+                    "weight": 1.0
+                },
+                {
+                    "id": "Idle",
+                    "nodeId": 5,
+                    "posX": 512.0,
+                    "posY": 356.0,
+                    "type": "Action",
+                    "weight": 1.0
+                }
+            ],
             "nodeId": 2,
-            "posX": 260.0,
-            "posY": 93.0,
-            "type": "Action"
+            "posX": 240.0,
+            "posY": 138.0,
+            "type": "Selector"
         },
         "nodeId": 1,
         "posX": 100.0,

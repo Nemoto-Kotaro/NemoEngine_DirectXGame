@@ -73,6 +73,12 @@ void TitleBarColor(uint32_t color) {
 	ImNodes::PushColorStyle(ImNodesCol_TitleBarSelected, highlight);
 }
 
+void EndColor() {
+	ImNodes::PopColorStyle();
+	ImNodes::PopColorStyle();
+	ImNodes::PopColorStyle();
+}
+
 //============基底とルートノード============
 
 void RootEditorNode::Update() {
@@ -82,6 +88,7 @@ void RootEditorNode::Update() {
 	outputPin(outputPinId);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -128,6 +135,7 @@ void SequenceEditorNode::Update() {
 	}
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 //---更新---
@@ -157,6 +165,7 @@ void SelectorEditorNode::Update() {
 
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -192,6 +201,7 @@ void RandomSelectorEditorNode::Update() {
 	}
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -228,6 +238,7 @@ void WeightSelectorEditorNode::Update() {
 	}
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -250,6 +261,7 @@ void InverterEditorNode::Update() {
 	outputPin(outputPinId);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -266,6 +278,7 @@ void RepeatEditorNode::Update() {
 	ImGui::InputInt("Count", &repeatCount);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 //---書きこみ書き出し---
@@ -290,6 +303,7 @@ void CooldownEditorNode::Update() {
 	ImGui::InputFloat("Time", &cooldownTime);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -315,6 +329,7 @@ void BlackboardConditionEditorNode::Update() {
 	ImGui::InputText("Key", &key);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 
@@ -347,6 +362,7 @@ void ActionEditorNode::Update() {
 	ImGui::InputText("Action", &actionId);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 //---書きこみ書き出し---
@@ -370,6 +386,7 @@ void SubTreeEditorNode::Update() {
 	ImGui::InputText(".json", &filePath);
 
 	ImNodes::EndNode();
+	EndColor();
 }
 
 //---書きこみ書き出し---

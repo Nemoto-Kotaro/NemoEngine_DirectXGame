@@ -9,6 +9,18 @@ void BTRegistry::Update() {
 			std::string active = std::string("ActiveCanvas : ") + selectedEditor_->GetEditorName();
 			ImGui::Text(active.c_str());
 
+
+			switch (selectedEditor_->GetEditorMode()) {
+				case BTEditorMode::Edit:
+				ImGui::Text("EditorMode : Edit");
+					break;
+				case BTEditorMode::Debug:
+				ImGui::Text("EditorMode : Monitor");
+				break;
+				default:
+				break;
+			}
+
 			selectedEditor_->DrawNodeList();
 			ImGui::Separator();
 			selectedEditor_->DrawToolButtons(); // Save/Loadボタン
@@ -38,6 +50,7 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 	editor->SetBTEditorName(name);
 	editor->SetBTFileData(dataMap_[name].get());
 	editor->SetBTRegistry(this);
+	editor->LoadFromJson(filePath);
 	editorMap_[name] = std::move(editor);
 #endif // USE_IMGUI
 }

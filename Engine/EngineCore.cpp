@@ -70,7 +70,6 @@ void EngineCore::BeginFrameImpl() {
 	clock_.ImGuiDebugDraw();
 #endif // USE_IMGUI
 
-	aiSystem_.Update();
 
 	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
 
@@ -105,6 +104,9 @@ void EngineCore::RanImpl() {
 ///=======================================
 
 void EngineCore::EndFrameImpl() {
+	aiSystem_.Update();
+	Logger::ImGuiLogPush();
+
 	input_.EndFrame();
 	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(), directXCommon_.GetDSVHandle());
 

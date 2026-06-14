@@ -7,6 +7,7 @@ class BTContext;
 using NodeID = uint64_t;
 
 enum class NodeState {
+	Idle,
 	Success,
 	Failure,
 	Running
@@ -22,6 +23,10 @@ public:
 		return result;
 	}
 
+	void ResetLastState() {
+		nodeResult_ = NodeState::Idle;
+	}
+
 	virtual NodeState TickImpl(BTContext& context) = 0;
 	void SetId(NodeID id) { id_ = id; }
 	NodeID GetId() const { return id_; }
@@ -31,12 +36,10 @@ public:
 	virtual ~BTNode() = default;
 protected:
 
-	NodeState nodeResult_ = NodeState::Failure; // ノードの状態
+	NodeState nodeResult_ = NodeState::Idle; // ノードの状態
 	NodeID id_;
 };
-
-
-
+ 
 //ルートノード
 class RootNode : public BTNode {
 public:

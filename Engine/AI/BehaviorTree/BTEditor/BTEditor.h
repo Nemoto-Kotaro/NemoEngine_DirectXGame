@@ -114,6 +114,7 @@ public:
 	void SetBTEditorName(const std::string& name) { editorName_ = name; };
 	void SetBTRegistry(BTRegistry* registry) { registry_ = registry; };
 	void EditorContextSet() { ImNodes::EditorContextSet(imnodesContext_); };
+	BTEditorMode GetEditorMode() { return editorMode_; };
 
 	const std::string& GetEditorName() { return editorName_; };
 

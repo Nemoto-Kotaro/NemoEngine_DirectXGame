@@ -7,7 +7,7 @@
 #include "Engine/AI/BehaviorTree/DecoratorNode/DecoratorNode.h"
 #include "Engine/AI/BehaviorTree/BTRegistry.h"
 #include <fstream>
-
+#include <filesystem>
 
 
 BTEditor::BTEditor() {
@@ -26,6 +26,7 @@ void BTEditor::Update() {
 	bool isSelect = false;
 	bool isCanvasRightClick = false;
 
+
 	// Canvasパネル
 	std::string canvasName = editorName_ + std::string(": BT Canvas");
 	ImNodes::EditorContextSet(imnodesContext_);
@@ -33,6 +34,13 @@ void BTEditor::Update() {
 
 	if (ImGui::IsWindowFocused()) {
 		isSelect = true;
+	}
+
+	if (editorMode_ == BTEditorMode::Debug) {
+		ImNodes::PushColorStyle(ImNodesCol_GridBackground,
+			IM_COL32(20, 20, 20, 255)); // 暗い背景
+		ImNodes::PushColorStyle(ImNodesCol_GridLine,
+			IM_COL32(40, 40, 40, 255)); // 暗いグリッド線
 	}
 
 	ImNodes::BeginNodeEditor();
@@ -58,14 +66,13 @@ void BTEditor::Update() {
 		break;
 	}
 
-	for (EditorLink& link : links_) {
-		//Nodesがそれを知る。
-		ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
-	}
 
 	ImNodes::EndNodeEditor();
 
-
+	if (editorMode_ == BTEditorMode::Debug) {
+		ImNodes::PopColorStyle();
+		ImNodes::PopColorStyle();
+	}
 
 	//ノードの削除処理
 	deleteNode();
@@ -108,14 +115,19 @@ void BTEditor::UpdateEditNode() {
 	for (std::unique_ptr<EditorNode>& node : nodes_) {
 		node->Update();
 	}
+
+	for (EditorLink& link : links_) {
+		//Nodesがそれを知る。
+		ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
+	}
 }
 
 void BTEditor::UpdateDebugNode() {
 	if (!debugTarget_) { UpdateEditNode(); return; }
 
-	BTNode* runningNode = debugTarget_->GetRunningNode();
 
-	if (runningNode) {
+	if (debugTarget_->GetUsedRunningShortcut()) {
+		BTNode* runningNode = debugTarget_->GetPrevRunningNode();
 		UpdateDebugRunning(runningNode);
 	} else {
 		UpdateDebugNormal();
@@ -175,6 +187,10 @@ std::unique_ptr<EditorNode> BTEditor::CreateNode(BTNodeType type) {
 }
 
 void BTEditor::DrawNodeList() {
+	if (editorMode_ == BTEditorMode::Debug) {
+		ImGui::BeginDisabled();
+	};
+
 	ImGui::Text("Nodes");
 	ImGui::Separator();
 
@@ -215,10 +231,19 @@ void BTEditor::DrawNodeList() {
 	if (ImGui::Button("SubTree")) {
 		nodes_.emplace_back(CreateNode(BTNodeType::SubTree));
 	}
+
+
+	if (editorMode_ == BTEditorMode::Debug) {
+		ImGui::EndDisabled();
+	};
 }
 
 
 void BTEditor::DrawToolButtons() {
+	if (editorMode_ == BTEditorMode::Debug) {
+		ImGui::BeginDisabled();
+	};
+
 	assert(btFile_ != nullptr && "BTEditorのFileDataが未設定です");
 	if (ImGui::Button("SaveJson")) {
 		SaveToJson(btFile_->GetFilePath());
@@ -228,15 +253,22 @@ void BTEditor::DrawToolButtons() {
 		LoadFromJson(btFile_->GetFilePath());
 	}
 
+
 	if (editorMode_ == BTEditorMode::Debug) {
-		if (ImGui::Button("EndDebugMode")) {
+		ImGui::EndDisabled();
+	};
+
+	if (editorMode_ == BTEditorMode::Debug) {
+		if (ImGui::Button("End : MonitorMode")) {
 			EndDebugMode();
 		}
 	}
+
 }
 
 
 void  BTEditor::deleteNode() {
+	if (editorMode_ == BTEditorMode::Debug) return;
 	//選択中のノードをキー入力で削除
 	if (NemoEngine::IsKeyTrigger(DIK_DELETE)) {
 		std::vector<int> selectedNodes;
@@ -273,6 +305,7 @@ void  BTEditor::deleteNode() {
 				//選択中のノードがすべて入る
 				std::vector<int> selectedNodes;
 				selectedNodes.resize(ImNodes::NumSelectedNodes());
+				bool isRightClickNodeClear = false;
 				if (!selectedNodes.empty()) {
 					ImNodes::GetSelectedNodes(selectedNodes.data());
 					for (int selectedId : selectedNodes) {
@@ -287,11 +320,24 @@ void  BTEditor::deleteNode() {
 						}),
 							nodes_.end()
 						);
+
+						if (rightClickedNodeId_ == selectedId) {
+							isRightClickNodeClear = true;
+						}
 					}
 				}
 
-				if () {
+				if (!isRightClickNodeClear) {
+					//消すノードのLinkをクリア
 					CleanUpLinks(rightClickedNodeId_);
+					//ノードを精査して一致者を削除
+					nodes_.erase(
+						std::remove_if(nodes_.begin(), nodes_.end(),
+							[this](const std::unique_ptr<EditorNode>& node) {
+						return node->nodeId == rightClickedNodeId_;
+					}),
+						nodes_.end()
+					);
 				}
 			}
 
@@ -303,6 +349,7 @@ void  BTEditor::deleteNode() {
 
 
 void BTEditor::AddLink(int startPinId, int endPinId) {
+	if (editorMode_ == BTEditorMode::Debug) return;
 	EditorLink link;
 	link.linkId = linkIdGenerator_.Generate();
 	link.startPinId = startPinId;
@@ -311,7 +358,8 @@ void BTEditor::AddLink(int startPinId, int endPinId) {
 
 }
 
-void BTEditor::RemoveLink(int linkId) {
+void BTEditor::RemoveLink(int linkId){
+	if (editorMode_ == BTEditorMode::Debug) return;
 	links_.erase(
 		std::remove_if(links_.begin(), links_.end(),
 			[linkId](const EditorLink& link) {
@@ -362,6 +410,9 @@ EditorNode* BTEditor::FindChildNode(int outputPinId) {
 
 
 void BTEditor::SaveToJson(const std::string& filePath) {
+	// フォルダが存在しない場合は作成
+	std::filesystem::path path(filePath);
+	std::filesystem::create_directories(path.parent_path());
 
 	nlohmann::json output;
 	nlohmann::json root = SerializeNode(nodes_.front().get());
@@ -380,7 +431,7 @@ void BTEditor::SaveToJson(const std::string& filePath) {
 	output["links"] = links;
 
 	// 未接続ノードの警告
-	// TODO: 実装
+	// 忘れなければ実装
 
 	// ファイルに書き出し
 	std::ofstream file(filePath);
@@ -389,7 +440,7 @@ void BTEditor::SaveToJson(const std::string& filePath) {
 		return;
 	}
 
-	file << output.dump(4); // インデント4でフォーマット
+	file << output.dump(4);
 	file.close();
 
 	Logger::Log("BTEditor::SaveToJson: Success\n");
@@ -551,7 +602,7 @@ void BTEditor::StartDebugMode(BTComponent* target) {
 
 void BTEditor::EndDebugMode() {
 	editorMode_ = BTEditorMode::Edit;
-	debugTarget_ = nullptr;;
+	debugTarget_ = nullptr;
 }
 
 
@@ -659,8 +710,12 @@ void BTEditor::UpdateDebugNormal() {
 void BTEditor::DrawNodes(const std::unordered_set<int>& highlightIds, ImU32 color) {
 	for (std::unique_ptr<EditorNode>& node : nodes_) {
 		if (highlightIds.count(node->nodeId)) {
-			ImNodes::PushColorStyle(ImNodesCol_NodeBackground, color);
+			ImNodes::PushColorStyle(ImNodesCol_NodeBackground, IM_COL32(255, 128, 0, 255));
+			ImNodes::PushColorStyle(ImNodesCol_NodeBackgroundHovered, IM_COL32(255, 128, 0, 255));
+			ImNodes::PushColorStyle(ImNodesCol_NodeBackgroundSelected, IM_COL32(255, 128, 0, 255));
 			node->Update();
+			ImNodes::PopColorStyle();
+			ImNodes::PopColorStyle();
 			ImNodes::PopColorStyle();
 		} else {
 			node->Update();
@@ -669,10 +724,11 @@ void BTEditor::DrawNodes(const std::unordered_set<int>& highlightIds, ImU32 colo
 }
 
 void BTEditor::DrawLinks(const std::unordered_set<int>& highlightIds, ImU32 color) {
+	color = color;
 	for (EditorLink& link : links_) {
 		EditorNode* endNode = FindNodeByPinId(link.endPinId);
 		if (endNode && highlightIds.count(endNode->nodeId)) {
-			ImNodes::PushColorStyle(ImNodesCol_Link, color);
+			ImNodes::PushColorStyle(ImNodesCol_Link, IM_COL32(255, 128, 0, 255));
 			ImNodes::Link(link.linkId, link.startPinId, link.endPinId);
 			ImNodes::PopColorStyle();
 		} else {
