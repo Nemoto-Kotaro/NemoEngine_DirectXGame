@@ -22,90 +22,90 @@ BTEditor::~BTEditor() {
 }
 
 void BTEditor::Update() {
-
-	bool isSelect = false;
-	bool isCanvasRightClick = false;
+	if (isEditorOpen_) {
 
 
-	// Canvasパネル
-	std::string canvasName = editorName_ + std::string(": BT Canvas");
-	ImNodes::EditorContextSet(imnodesContext_);
-	ImGui::Begin(canvasName.c_str());
+		bool isSelect = false;
+		bool isCanvasRightClick = false;
+		std::string canvasName = editorName_ + std::string(": BT Canvas");
+		ImNodes::EditorContextSet(imnodesContext_);
+		ImGui::Begin(canvasName.c_str(), &isEditorOpen_, ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-	if (ImGui::IsWindowFocused()) {
-		isSelect = true;
-	}
-
-	if (editorMode_ == BTEditorMode::Debug) {
-		ImNodes::PushColorStyle(ImNodesCol_GridBackground,
-			IM_COL32(20, 20, 20, 255)); // 暗い背景
-		ImNodes::PushColorStyle(ImNodesCol_GridLine,
-			IM_COL32(40, 40, 40, 255)); // 暗いグリッド線
-	}
-
-	ImNodes::BeginNodeEditor();
-	if (ImNodes::IsEditorHovered()) {
-		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+		if (ImGui::IsWindowFocused()) {
 			isSelect = true;
 		}
 
-		if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-			isCanvasRightClick = true;
+		if (editorMode_ == BTEditorMode::Debug) {
+			ImNodes::PushColorStyle(ImNodesCol_GridBackground,
+				IM_COL32(20, 20, 20, 255)); // 暗い背景
+			ImNodes::PushColorStyle(ImNodesCol_GridLine,
+				IM_COL32(40, 40, 40, 255)); // 暗いグリッド線
 		}
-	}
 
+		ImNodes::BeginNodeEditor();
+		if (ImNodes::IsEditorHovered()) {
+			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+				isSelect = true;
+			}
 
-	switch (editorMode_) {
-		case BTEditorMode::Edit:
-		UpdateEditNode();
-		break;
-		case BTEditorMode::Debug:
-		UpdateDebugNode();
-		break;
-		default:
-		break;
-	}
-
-
-	ImNodes::EndNodeEditor();
-
-	if (editorMode_ == BTEditorMode::Debug) {
-		ImNodes::PopColorStyle();
-		ImNodes::PopColorStyle();
-	}
-
-	//ノードの削除処理
-	deleteNode();
-
-	// 接続検知
-	int startPinId, endPinId;
-	if (ImNodes::IsLinkCreated(&startPinId, &endPinId)) {
-		AddLink(startPinId, endPinId);
-	}
-	int deletedLinkId;
-	if (ImNodes::IsLinkDestroyed(&deletedLinkId)) {
-		RemoveLink(deletedLinkId);
-	}
-
-	int selectedCount = ImNodes::NumSelectedNodes();
-	if (!registry_->GetIsBTToolsOpen_() && selectedCount == 0 && isCanvasRightClick) {
-		ImGui::OpenPopup("EditorPanlMenu");
-	}
-
-	if (ImGui::BeginPopup("EditorPanlMenu")) {
-		if (ImGui::MenuItem("Open BT Tools")) {
-			registry_->SetIsBTToolsOpen_(true);
+			if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+				isCanvasRightClick = true;
+			}
 		}
 
 
-		ImGui::EndPopup();
-	}
+		switch (editorMode_) {
+			case BTEditorMode::Edit:
+			UpdateEditNode();
+			break;
+			case BTEditorMode::Debug:
+			UpdateDebugNode();
+			break;
+			default:
+			break;
+		}
 
-	ImGui::End();
 
-	//エディターが前面に来る
-	if (isSelect) {
-		registry_->SetSelectedEditor(this);
+		ImNodes::EndNodeEditor();
+
+		if (editorMode_ == BTEditorMode::Debug) {
+			ImNodes::PopColorStyle();
+			ImNodes::PopColorStyle();
+		}
+
+		//ノードの削除処理
+		deleteNode();
+
+		// 接続検知
+		int startPinId, endPinId;
+		if (ImNodes::IsLinkCreated(&startPinId, &endPinId)) {
+			AddLink(startPinId, endPinId);
+		}
+		int deletedLinkId;
+		if (ImNodes::IsLinkDestroyed(&deletedLinkId)) {
+			RemoveLink(deletedLinkId);
+		}
+
+		int selectedCount = ImNodes::NumSelectedNodes();
+		if (!registry_->GetIsBTToolsOpen_() && selectedCount == 0 && isCanvasRightClick) {
+			ImGui::OpenPopup("EditorPanlMenu");
+		}
+
+		if (ImGui::BeginPopup("EditorPanlMenu")) {
+			if (ImGui::MenuItem("Open BT Tools")) {
+				registry_->SetIsBTToolsOpen_(true);
+			}
+
+
+			ImGui::EndPopup();
+		}
+
+		ImGui::End();
+
+		//エディターが前面に来る
+		if (isSelect) {
+			registry_->SetSelectedEditor(this);
+		}
 	}
 }
 

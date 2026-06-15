@@ -39,20 +39,30 @@ void BTRegistry::Update() {
 }
 
 void  BTRegistry::RegisterData(const std::string& name, const std::string& filePath) {
-	std::unique_ptr<BTData> data = std::make_unique<BTData>();
-	data->SetFilePath(filePath);
-	dataMap_[name] = std::move(data);
+	if (dataMap_.contains(name)) {
+#ifdef USE_IMGUI
+		//ロードだけする
+		editorMap_[name]->LoadFromJson(filePath);
+		editorMap_[name]->SetEditorIsOpen(true);
+#endif // USE_IMGUI
+
+	} else {
+		//新しく作成
+		std::unique_ptr<BTData> data = std::make_unique<BTData>();
+		data->SetFilePath(filePath);
+		dataMap_[name] = std::move(data);
 
 #ifdef USE_IMGUI
-	
 
-	std::unique_ptr<BTEditor> editor = std::make_unique<BTEditor>();
-	editor->SetBTEditorName(name);
-	editor->SetBTFileData(dataMap_[name].get());
-	editor->SetBTRegistry(this);
-	editor->LoadFromJson(filePath);
-	editorMap_[name] = std::move(editor);
+
+		std::unique_ptr<BTEditor> editor = std::make_unique<BTEditor>();
+		editor->SetBTEditorName(name);
+		editor->SetBTFileData(dataMap_[name].get());
+		editor->SetBTRegistry(this);
+		editor->LoadFromJson(filePath);
+		editorMap_[name] = std::move(editor);
 #endif // USE_IMGUI
+	}
 }
 
 #ifdef USE_IMGUI

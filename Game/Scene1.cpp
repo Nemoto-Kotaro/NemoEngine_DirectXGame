@@ -29,6 +29,30 @@ void Scene1::Update() {
 		NemoEngine::BehaviorTreeDebugModeStart("Enemy",enemy_->GetBehaviorTree());
 	}
 
+    static char editorNameBuf[256] = "";
+    static char filePathBuf[256] = "";
+    ImGui::InputText("Editor Name", editorNameBuf, sizeof(editorNameBuf));
+    ImGui::InputText("File Path", filePathBuf, sizeof(filePathBuf));
+
+    if (ImGui::Button("Add Editor")) {
+        std::string name(editorNameBuf);
+        std::string path(filePathBuf);
+
+        // .jsonが末尾になければ追加
+        if (path.size() < 5 || path.substr(path.size() - 5) != ".json") {
+            path += ".json";
+        }
+
+        if (!name.empty() && !path.empty()) {
+            // BTRegistryに登録
+            NemoEngine::RegisterBehaviorTree(name, path);
+
+            // 入力をクリア
+            editorNameBuf[0] = '\0';
+            filePathBuf[0] = '\0';
+        }
+    }
+
 	ImGui::End();
 
 #endif // USE_IMGUI

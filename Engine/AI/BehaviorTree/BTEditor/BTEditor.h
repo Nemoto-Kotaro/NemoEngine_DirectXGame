@@ -89,6 +89,8 @@ private:
 	//targetからRootまで登っていく。
 	std::vector<EditorNode*> GetPathToRoot(EditorNode* targetNode);
 
+	bool isEditorOpen_ = true;
+
 	void UpdateDebugRunning(BTNode* runningNode);
 	void UpdateDebugNormal();
 	void DrawNodes(const std::unordered_set<int>& highlightIds, ImU32 color);
@@ -117,6 +119,8 @@ public:
 	BTEditorMode GetEditorMode() { return editorMode_; };
 
 	const std::string& GetEditorName() { return editorName_; };
+	bool GetEditorIsOpen() { return isEditorOpen_; };
+	void SetEditorIsOpen(bool isOpen) { isEditorOpen_ = isOpen; };
 
 	void StartDebugMode(BTComponent* target);
 	void EndDebugMode();
