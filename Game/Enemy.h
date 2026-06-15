@@ -11,7 +11,7 @@ public:
 
 	void Update() {
 		// Blackboardに状態を書く
-		blackboard_.SetValue("EnemyNear", isEnemyNear_);
+		blackboard_.SetValue("IsNear", isEnemyNear_);
 
 		// BTを実行
 		btComponent_.Tick();

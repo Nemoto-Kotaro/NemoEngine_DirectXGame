@@ -357,7 +357,7 @@ void BTEditor::AddLink(int startPinId, int endPinId) {
 
 }
 
-void BTEditor::RemoveLink(int linkId){
+void BTEditor::RemoveLink(int linkId) {
 	if (editorMode_ == BTEditorMode::Debug) return;
 	links_.erase(
 		std::remove_if(links_.begin(), links_.end(),
@@ -369,16 +369,35 @@ void BTEditor::RemoveLink(int linkId){
 }
 
 void BTEditor::CleanUpLinks(int deletedNodeId) {
+	EditorNode* deletedNode = nullptr;
+	for (std::unique_ptr<EditorNode>& node : nodes_) {
+		if (node->nodeId == deletedNodeId) {
+			deletedNode = node.get();
+			break;
+		}
+	}
+
+	if (deletedNode == nullptr) {
+		return;
+	}
+
+	std::vector<int> pins;
+	deletedNode->CollectPins(pins);
+
+
 	// 削除されたノードに関連するLinkを全部消す
 	links_.erase(
 		std::remove_if(links_.begin(), links_.end(),
-			[deletedNodeId, this](const EditorLink& link) {
-		//Linkをすべて精査。自分の持ち主を探す
-		//見つけた持ち主のIDが消すものと一致で削除
-		EditorNode* node = FindNodeByPinId(link.startPinId);
-		if (node && node->nodeId == deletedNodeId) { return true; };
-		node = FindNodeByPinId(link.endPinId);
-		if (node && node->nodeId == deletedNodeId) { return true; };
+			[pins, this](const EditorLink& link) {
+		for (int pin : pins) {
+			if (link.startPinId == pin) {
+				return true;
+			}
+
+			if (link.endPinId == pin) {
+				return true;
+			}
+		}
 
 		return false;
 	}),
@@ -450,7 +469,6 @@ nlohmann::json BTEditor::SerializeNode(EditorNode* node) {
 
 	nlohmann::json json;
 	json["type"] = node->GetType();
-	json["nodeId"] = node->nodeId;
 
 	//復元用の位置を持っておく
 	ImVec2 pos = ImNodes::GetNodeGridSpacePos(node->nodeId);

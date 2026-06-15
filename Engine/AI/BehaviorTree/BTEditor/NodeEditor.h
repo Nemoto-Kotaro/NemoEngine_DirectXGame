@@ -21,6 +21,7 @@ struct EditorNode {
 	virtual void Update() = 0;
 	virtual std::string GetType() = 0;
 	virtual bool HasPin(int pinId) = 0;
+	virtual void CollectPins(std::vector<int>& pins) = 0;
 	virtual ~EditorNode() = default;
 	virtual void SerializeExtra(nlohmann::json& json) {}
 	virtual void DeserializeExtra(const nlohmann::json& json) {}
@@ -40,6 +41,9 @@ struct RootEditorNode : EditorNode {
 	void Update() override;
 	bool HasPin(int pinId) override;
 	std::string GetType() override { return BTNodeTypeToString(BTNodeType::Root); }
+	void CollectPins(std::vector<int>& pins) override {
+		pins.push_back(outputPinId);
+	};
 };
 
 //============コンポジットノード==============
@@ -58,7 +62,12 @@ struct CompositeEditorNode : EditorNode {
 	bool HasPin(int pinId) override;
 	void Update() override = 0;
 	std::string GetType() override = 0;
-
+	void CollectPins(std::vector<int>& pins) override {
+		pins.push_back(inputPinId);
+		for (CompositeOutputPin outputPin : outputPins) {
+			pins.push_back(outputPin.pinId);
+		}
+	};
 };
 
 struct SequenceEditorNode : CompositeEditorNode {
@@ -100,7 +109,10 @@ struct DecoratorEditorNode :EditorNode {
 	bool HasPin(int pinId) override;
 	void Update() override = 0;
 	std::string GetType() override = 0;
-
+	void CollectPins(std::vector<int>& pins) override {
+		pins.push_back(inputPinId);
+		pins.push_back(outputPinId);
+	};
 };
 
 struct InverterEditorNode : DecoratorEditorNode {
@@ -149,6 +161,9 @@ struct LeafEditorNode : EditorNode {
 	bool HasPin(int pinId) override;
 	void Update() override = 0;
 	std::string GetType() override = 0;
+	void CollectPins(std::vector<int>& pins) override {
+		pins.push_back(inputPinId);
+	};
 };
 
 struct ActionEditorNode : LeafEditorNode {

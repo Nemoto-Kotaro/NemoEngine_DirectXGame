@@ -27,33 +27,28 @@
                 {
                     "child": {
                         "id": "Attack",
-                        "nodeId": 4,
-                        "posX": 702.0,
-                        "posY": 124.0,
+                        "posX": 937.587646484375,
+                        "posY": 45.14996337890625,
                         "type": "Action"
                     },
-                    "key": "EnemyNear",
-                    "nodeId": 3,
-                    "posX": 449.0,
-                    "posY": 103.0,
+                    "key": "IsNear",
+                    "posX": 537.0,
+                    "posY": 28.0,
                     "type": "BlackboardCondition",
                     "weight": 1.0
                 },
                 {
                     "id": "Idle",
-                    "nodeId": 5,
-                    "posX": 512.0,
-                    "posY": 356.0,
+                    "posX": 683.0,
+                    "posY": 230.0,
                     "type": "Action",
                     "weight": 1.0
                 }
             ],
-            "nodeId": 2,
-            "posX": 240.0,
-            "posY": 138.0,
+            "posX": 378.0,
+            "posY": 99.0,
             "type": "Selector"
         },
-        "nodeId": 1,
         "posX": 100.0,
         "posY": 100.0,
         "type": "Root"
