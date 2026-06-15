@@ -193,15 +193,15 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 		//PSOをセット
 		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
 
-		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
-			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
-				ExecuteDrawCall(spriteItem, *camera, commandList, currentFrame->index);
-			}
-		}
-
 		for (const RenderItem& renderItem : renderOpaqueQueue_) {
 			if (static_cast<uint32_t>(renderItem.material.psoType) == i) {
 				ExecuteDrawCall(renderItem, *camera, commandList, currentFrame->index);
+			}
+		}
+
+		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
+			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
+				ExecuteDrawCall(spriteItem, *camera, commandList, currentFrame->index);
 			}
 		}
 	}

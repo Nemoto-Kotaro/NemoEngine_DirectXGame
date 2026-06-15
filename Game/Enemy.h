@@ -9,7 +9,7 @@ private:
 
 
 	Transform2D transform_ = { {100.0f,100.0f},0.0f,{50.0f,50.0f} };
-	Texture texture = NemoEngine::TextureLoad("resources/Textures/samurai.png");
+	Texture texture = NemoEngine::TextureLoad("resources/uvChecker.png");
 	Sprite sprite_;
 
 	Camera* camera_;
