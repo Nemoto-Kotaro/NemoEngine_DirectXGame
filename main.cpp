@@ -20,7 +20,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//開始するシーンを指定
 	NemoEngine::ChangeScene(std::make_unique<Scene1>());
 
-	Initialize();
+	InitializeGame();
 
 	NemoEngine::Ran();
 

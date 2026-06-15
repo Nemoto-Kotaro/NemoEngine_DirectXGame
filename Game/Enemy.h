@@ -1,27 +1,37 @@
 #pragma once
+#include "Engine/NemoEngine.h"
 #include "Engine/AI/BehaviorTree/BehaviorTree.h"
 #include "Engine/Logger/Logger.h"
 
 class Enemy {
+
+private:
+
+
+	Transform2D transform_ = { {100.0f,100.0f},0.0f,{50.0f,50.0f} };
+	Texture texture = NemoEngine::TextureLoad("resources/Textures/samurai.png");
+	Sprite sprite_;
+
+	Camera* camera_;
 public:
 	Enemy() : btComponent_(&blackboard_) {
 		RegisterActions();
 		btComponent_.LoadBT(NemoEngine::GetBehaviorTreeRegisterFilePath("Enemy"));
 	}
 
-	void Update() {
-		// Blackboardに状態を書く
-		blackboard_.SetValue("IsNear", isEnemyNear_);
+	void Initialize(Camera* camera);
 
-		// BTを実行
-		btComponent_.Tick();
-	}
+	void Update();
 
-	BTComponent* GetBehaviorTree() { return &btComponent_; };
+	void Draw();
 
 	bool isEnemyNear_ = true;
+
+
+	BTComponent* GetBehaviorTree() { return &btComponent_; };
 private:
 
+	//アクションの登録
 	void RegisterActions() {
 		btComponent_.RegisterAction("Attack", [this]() -> NodeState { return Attack(); });
 		btComponent_.RegisterAction("Idle", [this]() -> NodeState { return Idle(); });

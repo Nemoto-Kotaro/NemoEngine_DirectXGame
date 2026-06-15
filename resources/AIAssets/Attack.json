@@ -1,0 +1,20 @@
+{
+    "links": [
+        {
+            "endPinId": 3,
+            "linkId": 1,
+            "startPinId": 2
+        }
+    ],
+    "tree": {
+        "child": {
+            "id": "Attack",
+            "posX": 254.0,
+            "posY": 110.0,
+            "type": "Action"
+        },
+        "posX": 100.0,
+        "posY": 100.0,
+        "type": "Root"
+    }
+}

@@ -58,8 +58,11 @@ void Scene1::Update() {
 #endif // USE_IMGUI
 
 	enemy_->Update();
+
+    
 };
 
 
 void Scene1::Draw() {
+    enemy_->Draw();
 }
