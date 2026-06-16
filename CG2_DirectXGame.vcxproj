@@ -99,6 +99,7 @@
     <ClCompile Include="Game\Initialize\Initialize.cpp" />
     <ClCompile Include="Game\Scene1.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Player.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\AI\AISystem.h" />
@@ -166,6 +167,7 @@
     <ClInclude Include="Game\Enemy.h" />
     <ClInclude Include="Game\Initialize\Initialize.h" />
     <ClInclude Include="Game\Scene1.h" />
+    <ClInclude Include="Player.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

@@ -19,6 +19,21 @@
             "endPinId": 11,
             "linkId": 4,
             "startPinId": 10
+        },
+        {
+            "endPinId": 14,
+            "linkId": 5,
+            "startPinId": 13
+        },
+        {
+            "endPinId": 16,
+            "linkId": 6,
+            "startPinId": 15
+        },
+        {
+            "endPinId": 19,
+            "linkId": 7,
+            "startPinId": 18
         }
     ],
     "tree": {
@@ -26,27 +41,48 @@
             "children": [
                 {
                     "child": {
-                        "id": "Attack",
-                        "posX": 937.587646484375,
-                        "posY": 45.14996337890625,
+                        "id": "Shot",
+                        "posX": 714.0,
+                        "posY": 69.0,
                         "type": "Action"
                     },
-                    "key": "IsNear",
-                    "posX": 537.0,
-                    "posY": 28.0,
+                    "key": "isShotRange",
+                    "posX": 461.0,
+                    "posY": 68.0,
                     "type": "BlackboardCondition",
                     "weight": 1.0
                 },
                 {
-                    "id": "Idle",
-                    "posX": 683.0,
-                    "posY": 230.0,
-                    "type": "Action",
+                    "children": [
+                        {
+                            "child": {
+                                "id": "Attack",
+                                "posX": 912.587646484375,
+                                "posY": 236.14996337890625,
+                                "type": "Action"
+                            },
+                            "key": "IsNear",
+                            "posX": 599.0,
+                            "posY": 189.0,
+                            "type": "BlackboardCondition",
+                            "weight": 1.0
+                        },
+                        {
+                            "id": "Idle",
+                            "posX": 574.0,
+                            "posY": 455.0,
+                            "type": "Action",
+                            "weight": 1.0
+                        }
+                    ],
+                    "posX": 454.0,
+                    "posY": 233.0,
+                    "type": "Selector",
                     "weight": 1.0
                 }
             ],
-            "posX": 378.0,
-            "posY": 99.0,
+            "posX": 256.0,
+            "posY": 100.0,
             "type": "Selector"
         },
         "posX": 100.0,

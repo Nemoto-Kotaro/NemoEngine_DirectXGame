@@ -6,10 +6,13 @@
 class Enemy {
 
 private:
+	Vector2 size_ = { 100.0f,100.0f };
 
 
-	Transform2D transform_ = { {100.0f,100.0f},0.0f,{50.0f,50.0f} };
-	Texture texture = NemoEngine::TextureLoad("resources/uvChecker.png");
+	Transform2D transform_ = { {size_.x,size_.y},0.0f,{1050.0f,100.0f} };
+	Texture attackTexture = NemoEngine::TextureLoad("resources/Textures/samurai.png");
+	Texture shotTexture = NemoEngine::TextureLoad("resources/Textures/gun.png");
+	Texture idleTexture = NemoEngine::TextureLoad("resources/Textures/taka.png");
 	Sprite sprite_;
 
 	Camera* camera_;
@@ -21,11 +24,12 @@ public:
 
 	void Initialize(Camera* camera);
 
-	void Update();
+	void Update(float posX);
 
 	void Draw();
 
-	bool isEnemyNear_ = true;
+	bool isNear_ = true;
+	bool isShotRange = false;
 
 
 	BTComponent* GetBehaviorTree() { return &btComponent_; };
@@ -35,35 +39,18 @@ private:
 	void RegisterActions() {
 		btComponent_.RegisterAction("Attack", [this]() -> NodeState { return Attack(); });
 		btComponent_.RegisterAction("Idle", [this]() -> NodeState { return Idle(); });
+		btComponent_.RegisterAction("Shot", [this]() -> NodeState { return Shot(); });
 	}
 
-
+	float countShot = 0.0f;
+	NodeState Shot();
 
 	// アクション
 	float countAttack = 0.0f;
-	NodeState Attack() {
-		if (countAttack < 0.5f) {
-			countAttack += NemoEngine::GetDeltaTime();
-			return NodeState::Running;
-		}
-
-		countAttack = 0.0f;
-		Logger::Log("Attack!");
-		return NodeState::Success;
-	}
+	NodeState Attack();
 
 
-	float countIdle = 0.0f;
-	NodeState Idle() {
-		if (countIdle < 0.5f) {
-			countIdle += NemoEngine::GetDeltaTime();
-			return NodeState::Running;
-		}
-
-		countIdle = 0.0f;
-		Logger::Log("Idle");
-		return NodeState::Success;
-	}
+	NodeState Idle();
 
 
 

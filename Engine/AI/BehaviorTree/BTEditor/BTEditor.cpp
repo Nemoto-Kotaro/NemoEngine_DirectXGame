@@ -634,6 +634,7 @@ void BTEditor::DistributeIds(BTComponent* target) {
 	// 子から再帰的に配布
 	DistributeIdsRecursive(btRootChild, editorRootChild);
 }
+
 void BTEditor::DistributeIdsRecursive(BTNode* btNode, EditorNode* editorNode) {
 	if (!btNode || !editorNode) return;
 

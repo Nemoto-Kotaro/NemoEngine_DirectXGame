@@ -297,7 +297,7 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
-	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
+	spriteItem.world = Make2DAffineMatrix(transform);
 
 	renderSpriteQueue_.push_back(spriteItem);
 }

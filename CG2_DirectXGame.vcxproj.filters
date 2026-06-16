@@ -199,6 +199,9 @@
     <Filter Include="Engine\AI\BehaviorTree\DecoratorNode">
       <UniqueIdentifier>{186540a1-3893-4c06-9af8-97dbe3c1dd1c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Character\Player">
+      <UniqueIdentifier>{6e5dcb6b-dd69-4d11-8b2a-1ff83f9fef58}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -369,6 +372,9 @@
     </ClCompile>
     <ClCompile Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp">
       <Filter>Engine\AI\BehaviorTree\DecoratorNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Game\Character\Player</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -566,6 +572,9 @@
     </ClInclude>
     <ClInclude Include="Engine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h">
       <Filter>Engine\AI\BehaviorTree\DecoratorNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>Game\Character\Player</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
