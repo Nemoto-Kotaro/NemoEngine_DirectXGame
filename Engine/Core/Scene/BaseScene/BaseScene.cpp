@@ -77,6 +77,7 @@ void BaseScene::SceneUpdate() {
 
 void BaseScene::SceneDraw() {
 	NemoEngine::SetCamera(activeCamera_);
+	activeCamera_->DrawAxis();
 
 	//継承クラスのDraw呼び出し
 	Draw();

@@ -5,7 +5,7 @@
 #include "Player.h"
 #include "Engine/AI/BehaviorTree/BehaviorTree.h"
 
-class Scene1 : public BaseScene{
+class Scene1 : public BaseScene {
 private:
 	void Initialize() override;
 	void Update() override;
@@ -13,5 +13,7 @@ private:
 private:
 	Model model = NemoEngine::ModelLoad("resources/axis/axis.obj");
 	Transform transform = {};
+	Vector3 rotation = {};
+	Texture texture = NemoEngine::TextureLoad("resources/Textures/uvChecker.png");
 };
 

@@ -314,13 +314,16 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	renderOpaque2DQueue_.push_back(spriteItem);
 }
 
-void Renderer::Submit2D(Model& model, const Transform2D& transform) {
+//本来は専用Viewport用意するべきらしいが現状はAxisくらいなのでこれで十分
+//必要になったら追加
+void Renderer::Submit2D(Model& model, Transform& transform) {
 	RenderItem model2DItem;
 	model2DItem.meshResource = model.meshHandle_.GetHandle();
 	model2DItem.material = model.material_;
 	model2DItem.texture = model.texture_;
 	model2DItem.layerMask = model.layerMask_;
-	model2DItem.world = Make2DAffineMatrix(transform);
+	transform.translate.z = 0.0f;
+	model2DItem.world = MakeAffineMatrix(transform);
 
 	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
 		renderTransparent2DQueue_.push_back(model2DItem);

@@ -2,6 +2,7 @@
 #include "Engine/Math/Math.h"
 #include <cstdint>
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
+#include "Engine/Assets/Model/Model.h"
 
 
 struct CameraAxis {
@@ -32,6 +33,10 @@ public:
 
 
 private:
+	Model axisModel;
+	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,640.0f,0.0f} };
+
+
 	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
 	PerspectiveData camera3d_;
@@ -93,6 +98,7 @@ public:
 public:
 
 	void UpdateAxis();
+	void DrawAxis();
 
 	//継承していく
 
@@ -100,7 +106,7 @@ public:
 
 	virtual void UpdateMatrix();
 	virtual void Initialize(float windowWidth, float windowHeight);
-	virtual void Update(){};
+	virtual void Update() {};
 
 protected:
 	Matrix4x4 cameraMatrix_;

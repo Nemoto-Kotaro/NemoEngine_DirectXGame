@@ -1,10 +1,12 @@
 #include "Camera.h"
 #include <cassert>
+#include "Engine/NemoEngine.h"
 
 void Camera::Initialize(float windowWidth, float windowHeight) {
 	SetPerspective(0.80f, windowWidth / windowHeight, 0.1f, 100.0f);
-	SetOrthographic(0.0f, 720.0f, 1280.0f, 0.0f, 0.0f, 100.0f);
+	SetOrthographic(0.0f, 720.0f, 1280.0f, 0.0f, -100.0f, 100.0f);
 	transform_ = Transform{ {1.0f,1.0f,1.0f},QuaternionMath::Identity(),{0.0f,0.0f,-10.0f}};
+	axisModel = NemoEngine::ModelLoad("resources/axis/axis.obj");
 }
 
 void Camera::UpdateMatrix() {
@@ -16,6 +18,11 @@ void Camera::UpdateMatrix() {
 	projection3DMatrix_ = MakePerspectiveFovMatrix(camera3d_.fovY,camera3d_.aspectRatio,camera3d_.nearClip,camera3d_.farClip);
 	viewProjection2DMatrix_ = projection2DMatrix_;
 	viewProjection3DMatrix_ = MatrixMath::Multiply(viewMatrix_,projection3DMatrix_);
+}
+
+void Camera::DrawAxis(){
+	axisTransform.rotation = transform_.rotation;
+	NemoEngine::DrawModel2D(axisModel,axisTransform);
 }
 
 

@@ -61,13 +61,9 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 			normal.x *= -1.0f;
 			normals.push_back(normal);
 		} else if (identifier == "f") {
-			//面情報から三角形をつくる(三角形限定)
-			VertexData triangle[3];
-
-			for (int32_t faceVertex = 0; faceVertex < 3; ++faceVertex) {
-				std::string vertexDefinition;
-				s >> vertexDefinition;
-				//頂点への要素へのIndexは[位置,UV,法線]で格納、分解してIndexを取り出す
+			std::vector<VertexData> faceVertices;
+			std::string vertexDefinition;
+			while (s >> vertexDefinition) {
 				std::istringstream v(vertexDefinition);
 				uint32_t elementIndices[3];
 				for (int32_t element = 0; element < 3; ++element) {
@@ -79,13 +75,14 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 				Vector4 position = positions[elementIndices[0] - 1];
 				Vector2 texCoord = texCoords[elementIndices[1] - 1];
 				Vector3 normal = normals[elementIndices[2] - 1];
-				triangle[faceVertex] = { position,texCoord,normal };
+				faceVertices.push_back({ position, texCoord, normal });
 			}
 
-			//左手系にするため逆に
-			modelData.vertices.push_back(triangle[2]);
-			modelData.vertices.push_back(triangle[1]);
-			modelData.vertices.push_back(triangle[0]);
+			for (size_t i = 1; i + 1 < faceVertices.size(); ++i) {
+				modelData.vertices.push_back(faceVertices[i + 1]);
+				modelData.vertices.push_back(faceVertices[i]);
+				modelData.vertices.push_back(faceVertices[0]);
+			}
 		} else if (identifier == "mtllib") {
 			std::string materialFilename;
 			s >> materialFilename;
