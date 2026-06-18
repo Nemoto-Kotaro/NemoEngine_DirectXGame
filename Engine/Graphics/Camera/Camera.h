@@ -33,8 +33,6 @@ public:
 
 
 private:
-	Model axisModel;
-	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,640.0f,0.0f} };
 
 
 	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
@@ -95,10 +93,21 @@ public:
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
 
+#ifdef _DEBUG
+
+private:
+
+	Model axisModel;
+	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,640.0f,0.0f} };
+
 public:
 
 	void UpdateAxis();
 	void DrawAxis();
+
+#endif // _DEBUG
+
+public:
 
 	//継承していく
 
