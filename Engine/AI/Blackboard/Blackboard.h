@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <unordered_map>
+#include "Engine/Logger/Logger.h"
 #include <any>
 #include <cassert>
 
@@ -20,7 +21,7 @@ public:
 			return std::any_cast<T>(it->second);
 		}
 
-		assert(false&&"Blackboard key not found");
+		Logger::Log("Blackboard key not found");
 		return T{};
 	}
 

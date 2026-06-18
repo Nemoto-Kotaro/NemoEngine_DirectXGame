@@ -10,10 +10,8 @@ private:
 	void Initialize() override;
 	void Update() override;
 	void Draw() override;
-	Sprite sprite_;
-	Sprite spriteGround_;
 private:
-	std::unique_ptr<Enemy> enemy_;
-	std::unique_ptr<Player> player_;
+	Model model = NemoEngine::ModelLoad("resources/axis/axis.obj");
+	Transform transform = {};
 };
 

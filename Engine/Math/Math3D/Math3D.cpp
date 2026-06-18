@@ -201,3 +201,8 @@ Vector3 TransformCoord(const Vector3& v, const Matrix4x4& m) {
 Matrix4x4 MakeWorldViewProjectionMatrix(const Matrix4x4& worldMatrix, const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix) {
 	return MatrixMath::Multiply(worldMatrix, MatrixMath::Multiply(viewMatrix, projectionMatrix));
 }
+
+
+Vector3 GetWorldPosition(const Matrix4x4& m) {
+	return Vector3(m.m[3][0], m.m[3][1], m.m[3][2]);
+}

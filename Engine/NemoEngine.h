@@ -66,6 +66,7 @@ namespace NemoEngine {
 	void SetLight(DirectionalLight& light);
 
 	void DrawModel(Model& model,const Transform& transform);
+	void DrawModel2D(Model& model, const Transform2D& transform2d);
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color);

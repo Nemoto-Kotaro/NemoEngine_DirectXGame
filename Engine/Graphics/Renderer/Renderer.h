@@ -25,21 +25,12 @@ class Camera;
 class Renderer {
 public:
 
-	struct RenderSpriteItem {
-		PSOType psoType;
-		MeshResource* meshResource;
-		Material material;
-		Texture texture;
-		uint32_t layerMask;
-		Matrix4x4 world;
-	};
-
 	struct RenderItem {
 		MeshResource* meshResource;
 		Material material;
 		Texture texture;
 		uint32_t layerMask;
-		Transform transform;
+		Matrix4x4 world;
 	};
 
 	struct RenderLineItem {
@@ -51,7 +42,8 @@ public:
 	//レンダーキュー
 	std::vector<RenderItem> renderOpaqueQueue_;
 	std::vector<RenderItem> renderTransparentQueue_;
-	std::vector<RenderSpriteItem> renderSpriteQueue_;
+	std::vector<RenderItem> renderOpaque2DQueue_;
+	std::vector<RenderItem> renderTransparent2DQueue_;
 	std::vector<RenderLineItem> renderLineQueue_;
 
 	class ConstantBufferPool {
@@ -85,6 +77,7 @@ public:
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model, const Transform& transform);
 	void Submit(Sprite& sprite, const Transform2D& transform);
+	void Submit2D(Model& model, const Transform2D& transform);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
@@ -106,11 +99,14 @@ private:
 	Clock* clock_ = nullptr;
 
 private:
-	//========Draw関係========
-	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
-	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void ExecuteLineDrawCall(const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+
+	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+
+	//========Draw関係========
+	void ExecuteDrawCall(const RenderItem& sprite, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	std::vector<Camera*> activeCameras_;
 

@@ -15,6 +15,8 @@ PixelShaderOutput main(VertexShaderOutput input) {
     PixelShaderOutput output;
     float4 transformedUV = mul(float4(input.texcoord.xy, 0.0f, 1.0f), gMaterial.uvTransform);
     float4 textureColor = gTexture.Sample(gSampler, transformedUV.xy);
+    
+    clip(textureColor.a - 0.5f); // アルファ0.5未満は描画しない
     if (gMaterial.enableLighting != 0) {
         float NdotL = dot(normalize(input.normal), -gFrame.directionalLight.direction);
         float cos = pow(NdotL * 0.5f + 0.5f, 2.0f);

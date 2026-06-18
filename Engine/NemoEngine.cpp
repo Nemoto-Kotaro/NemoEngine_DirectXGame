@@ -21,6 +21,7 @@ namespace NemoEngine {
 
 
 	void DrawModel(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model, transform); };
+	void DrawModel2D(Model& model, const Transform2D& transform2d) { EngineCore::Get()->GetRenderer()->Submit2D(model, transform2d); };
 	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };

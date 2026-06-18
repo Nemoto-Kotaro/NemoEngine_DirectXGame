@@ -34,10 +34,10 @@ public:
 private:
 	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
-public:
-
 	PerspectiveData camera3d_;
 	OrthographicData camera2d_;
+	CameraAxis axis_;
+public:
 
 	void SetOrthographic(float left, float top, float right, float bottom, float nearClip = 0.0f, float farClip = 100.0f) {
 		camera2d_.left = left;
@@ -80,6 +80,10 @@ public:
 		return viewProjection3DMatrix_;
 	}
 
+	const CameraAxis& GetAxis() const {
+		return axis_;
+	}
+
 	const Transform GetInitialTransform() const { return initialTransform_; };
 
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
@@ -87,6 +91,9 @@ public:
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
 
 public:
+
+	void UpdateAxis();
+
 	//継承していく
 
 	virtual ~Camera() = default;
