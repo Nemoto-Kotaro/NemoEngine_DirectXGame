@@ -11,9 +11,5 @@ private:
 	void Update() override;
 	void Draw() override;
 private:
-	Model model = NemoEngine::ModelLoad("resources/axis/axis.obj");
-	Transform transform = {};
-	Vector3 rotation = {};
-	Texture texture = NemoEngine::TextureLoad("resources/Textures/uvChecker.png");
 };
 
