@@ -15,6 +15,7 @@ public:
 protected:
     Camera* GetActiveCamera() { return activeCamera_; };
     void SetActiveCamera(Camera* camera);
+    void AxisDraw();
 
     virtual void Initialize() = 0;
     virtual void Update() = 0;

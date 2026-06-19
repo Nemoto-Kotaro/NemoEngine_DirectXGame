@@ -95,11 +95,11 @@
     <ClCompile Include="externals\imgui\imnodes.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="Game\Enemy.cpp" />
-    <ClCompile Include="Game\Initialize\Initialize.cpp" />
-    <ClCompile Include="Game\Scene1.cpp" />
+    <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
+    <ClCompile Include="Game\Object\GameObject.cpp" />
+    <ClCompile Include="Game\Object\Player.cpp" />
+    <ClCompile Include="Game\Scene\GameScene.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Player.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\AI\AISystem.h" />
@@ -164,10 +164,10 @@
     <ClInclude Include="externals\imgui\imstb_textedit.h" />
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
     <ClInclude Include="externals\json\nlohmann\json.hpp" />
-    <ClInclude Include="Game\Enemy.h" />
-    <ClInclude Include="Game\Initialize\Initialize.h" />
-    <ClInclude Include="Game\Scene1.h" />
-    <ClInclude Include="Player.h" />
+    <ClInclude Include="Game\Initialize\InitializeGame.h" />
+    <ClInclude Include="Game\Object\GameObject.h" />
+    <ClInclude Include="Game\Object\Player.h" />
+    <ClInclude Include="Game\Scene\GameScene.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />
