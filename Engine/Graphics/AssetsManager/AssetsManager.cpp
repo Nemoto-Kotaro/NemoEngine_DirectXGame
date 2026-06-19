@@ -19,7 +19,9 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 	ModelData modelData = LoadObjFile(filePath);
 	model.meshHandle_ = meshManager_.CrateModelMesh(modelData.vertices, filePath);
 	model.material_.color = modelData.material.color;
-	model.texture_ = textureManager_.Load(modelData.material.textureFilePath);
+	if (!modelData.material.textureFilePath.empty()) {
+		model.texture_ = textureManager_.Load(modelData.material.textureFilePath);
+	}
 
 	return model;
 }
