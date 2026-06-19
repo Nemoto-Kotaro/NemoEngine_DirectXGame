@@ -11,10 +11,7 @@
 class Model {
 	friend class Renderer;
 public:
-
-	Transform transform_ = { { 1.0f,1.0f,1.0f },QuaternionMath::Identity(), { 0.0f,0.0f,0.0f } };
-	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
-
+	Model();
 	RenderLayer layerMask_ = RenderLayer::Layer_Object;
 
 	Material material_ = { {1.0f,1.0f,1.0f,1.0f},true, {{1.0f,1.0f},0.0f,{0.0f,0.0f}},PSOType::Opaque };
