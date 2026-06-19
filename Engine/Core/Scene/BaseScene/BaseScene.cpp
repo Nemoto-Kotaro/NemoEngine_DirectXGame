@@ -77,9 +77,6 @@ void BaseScene::SceneUpdate() {
 
 void BaseScene::SceneDraw() {
 	NemoEngine::SetCamera(activeCamera_);
-#ifdef _DEBUG
-	activeCamera_->DrawAxis();
-#endif // _DEBUG
 
 
 	//継承クラスのDraw呼び出し
@@ -90,3 +87,10 @@ void BaseScene::SetActiveCamera(Camera* camera) {
 	activeCamera_ = camera;
 	followCamera_ = camera;
 };
+
+
+void BaseScene::AxisDraw() {
+#ifdef _DEBUG
+	activeCamera_->DrawAxis();
+#endif // _DEBUG
+}
