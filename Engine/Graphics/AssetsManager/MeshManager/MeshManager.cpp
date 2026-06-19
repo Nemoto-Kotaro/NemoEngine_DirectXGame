@@ -12,6 +12,45 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 }
 
 
+
+MeshHandle MeshManager::CrateModelMesh(std::vector<VertexData> vertices, const std::string& key) {
+
+	std::unordered_map<std::string, MeshResource>::iterator it
+		= modelMeshCache_.find(key);
+
+	if (it != modelMeshCache_.end()) {
+		MeshHandle mesh;
+		mesh.handle = &it->second;
+		return mesh;
+	}
+
+	MeshResource modelResource;
+	modelResource.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexData) * vertices.size());
+
+	assert(!vertices.empty());
+
+	//頂点バッファビューを作成
+	modelResource.vertexBufferView_.BufferLocation = modelResource.vertexResource_->GetGPUVirtualAddress();//リソースの先頭をアドレスから使う
+	modelResource.vertexBufferView_.SizeInBytes = UINT(sizeof(VertexData) * vertices.size());//使用するリソースのサイズは頂点の数
+	modelResource.vertexBufferView_.StrideInBytes = sizeof(VertexData);//1頂点あたりのサイズ
+
+	//Resourceにデータを1書きこむ
+	//書きこむためのアドレスを取得
+	modelResource.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&modelResource.vertexData_));
+	std::memcpy(modelResource.vertexData_, vertices.data(), sizeof(VertexData) * vertices.size());
+
+	//使ってないのでnullptr
+	modelResource.indexResource_ = nullptr;
+	modelResource.indexBufferView_ = {}; // すべてゼロで初期化
+
+	modelResource.indexCount = static_cast<uint32_t>(vertices.size());
+
+	modelMeshCache_[key] = modelResource;
+	MeshHandle mesh;
+	mesh.handle = &modelMeshCache_[key];
+	return mesh;
+}
+
 MeshResource MeshManager::CreateMesh(uint32_t vertexCount, uint32_t vertexIndexCount) {
 	MeshResource mesh;
 	mesh.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexData) * vertexCount);

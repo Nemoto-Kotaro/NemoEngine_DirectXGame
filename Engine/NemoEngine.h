@@ -6,7 +6,7 @@
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
-#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Audio/Sound/Sound.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
@@ -18,7 +18,8 @@
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
-#include "externals/imgui/imgui.h"
+#include "imgui.h"
+class BTComponent;
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
@@ -35,23 +36,39 @@ namespace NemoEngine {
 	//シーン切り替え(初期化にも使える)
 	void ChangeScene(std::unique_ptr<BaseScene> scene);
 
+
+	//=================
+	// サウンド系
+	//=================
+
 	//音声をロードする
 	Sound SoundLoad(const std::string& filename);
 
 	//音声を再生
 	void SoundPlay(const Sound& sound);
 
+
+	//=================
+	// アセット系
+	//=================
+
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
+	Model ModelLoad(const std::string& filePath);
+
+	//=================
+	// レンダー系
+	//=================
 
 	//使うカメラを登録
 	void SetCamera(Camera* camera);
 	//ライトを登録
 	void SetLight(DirectionalLight& light);
 
-
-	void Draw(Model& model);
-	void Draw(Sprite& sprite);
+	void DrawModel(Model& model,const Transform& transform);
+	void DrawModel2D(Model& model, Transform& transform);
+	void DrawSprite(Sprite& sprite, const Transform2D& transform);
+	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void DrawQuad(Transform& world, Vector4& color);
@@ -61,11 +78,22 @@ namespace NemoEngine {
 	void DrawTunnel(Transform& world);
 
 
+	//=================
+	// エンジンユーティリティ系
+	//=================
+
 	float GetDeltaTime();
 	float GetTotalTime();
 	float GetFPS();
 
+	float Random(float min, float max);
+
 	Vector2 GetResolution();
+
+
+	//=================
+	// インプット関係
+	//=================
 
 	bool IsKeyPress(uint8_t keyNumber);
 	bool IsKeyNone(uint8_t keyNumber);
@@ -83,4 +111,19 @@ namespace NemoEngine {
 	Vector2 GetMouseMovement();
 
 	float GetMouseScroll();
+
+
+	//=================
+	// AI関係
+	//=================
+
+	//ビヘイビアツリーに登録
+	void RegisterBehaviorTree(const std::string& name, const std::string& filePath);
+	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name);
+
+#ifdef USE_IMGUI
+	void BehaviorTreeDebugModeStart(const std::string& editorName, BTComponent* target);
+#endif // USE_IMGUI
+
+
 }

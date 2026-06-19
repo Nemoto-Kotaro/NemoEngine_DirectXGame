@@ -3,6 +3,8 @@
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "externals/imgui/imgui_internal.h"
+#include "externals/imgui/imnodes.h"
+#include "externals/imgui/imnodes_internal.h"
 #include "Engine/Logger/Logger.h"
 
 
@@ -11,6 +13,7 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
+	ImNodes::CreateContext();
 	ImGui::StyleColorsDark();
 	ImGui_ImplWin32_Init(hwnd);
 	uint32_t srvIndex = graphicsDevice->GetSRVAllocator()->Allocate();
@@ -18,6 +21,12 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 		graphicsDevice->GetSRVAllocator()->GetCPUDescriptorHandle(srvIndex),
 		graphicsDevice->GetSRVAllocator()->GetGPUDescriptorHandle(srvIndex));
 	ImGuiIO& io = ImGui::GetIO();
+	io.Fonts->AddFontFromFileTTF(
+		"resources/Fonts/NotoSansJP-Regular.ttf",
+		16.0f,
+		nullptr,
+		io.Fonts->GetGlyphRangesJapanese()
+	);
 	io.Fonts->Build();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
@@ -28,6 +37,7 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 void ImGuiManager::Finalize() {
 	ImGui_ImplDX12_Shutdown();
 	ImGui_ImplWin32_Shutdown();
+	ImNodes::DestroyContext();
 	ImGui::DestroyContext();
 }
 
@@ -36,7 +46,7 @@ void ImGuiManager::BeginFrame() {
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
-	ImGui::DockSpaceOverViewport(ImGui::GetMainViewport()->ID, nullptr, ImGuiDockNodeFlags_PassthruCentralNode);
+	ImGui::DockSpaceOverViewport(ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode, nullptr);
 }
 
 

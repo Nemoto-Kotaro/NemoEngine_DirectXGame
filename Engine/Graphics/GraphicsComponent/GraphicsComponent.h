@@ -30,8 +30,13 @@ struct VertexData {
 	Vector3 normal = { 0.0f,0.0f, 0.0f };
 };
 
+struct LineVertex {
+	Vector3 position = { 0.0f,0.0f,0.0f };
+	Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
+};
+
 //マテリアル
-struct Material {
+struct MaterialData {
 	Vector4 color;
 	int32_t enableLighting;
 	float padding[3];
@@ -46,8 +51,9 @@ struct TransformationMatrix {
 
 
 //マテリアルデータ
-struct MaterialData {
+struct MaterialLoadData {
 	std::string textureFilePath;
+	Vector4 color;
 };
 
 
@@ -60,6 +66,13 @@ struct MeshResource {
 	VertexData* vertexData_ = nullptr;
 	uint32_t* indexData_ = nullptr;
 	uint32_t indexCount = 0;
+};
+
+struct MaterialResource {
+	Microsoft::WRL::ComPtr<ID3D12Resource> materialResource;
+	MaterialData* materialData = nullptr;
+	MaterialData materialCPUData;
+	bool isDirty;
 };
 
 

@@ -3,10 +3,12 @@
 #include <filesystem>
 #include <cassert>
 #include <Windows.h>
+#include "imgui.h"
 
 
 std::ofstream Logger::gLogStream_;
-
+std::deque<std::string> Logger::logs_;
+size_t Logger::lastLogCount = 0;
 
 void Logger::Initialize() {
 	//現在時刻を取得し、コンマ秒は不必要なので秒にする
@@ -31,4 +33,34 @@ void Logger::Log(const std::string& message) {
 	}
 
 	OutputDebugStringA(message.c_str());
+
+	logs_.push_back(message);
+
+	if (logs_.size() > kMaxLogs) {
+		logs_.pop_front();
+	}
+}
+
+void Logger::ImGuiLogPush() {
+#ifdef USE_IMGUI
+	ImGui::Begin("Logs");
+
+	ImGui::BeginChild("LogArea");
+
+	bool wasAtBottom =
+		ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 5.0f;
+
+	for (const std::string& log : logs_) {
+		ImGui::TextUnformatted(log.c_str());
+	}
+
+	if (wasAtBottom && lastLogCount != logs_.size()) {
+		ImGui::SetScrollHereY(1.0f);
+		lastLogCount = logs_.size();
+	}
+
+	ImGui::EndChild();
+	ImGui::End();
+#endif // USE_IMGUI
+
 }

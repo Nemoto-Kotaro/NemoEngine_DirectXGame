@@ -2,6 +2,7 @@
 #include "Engine/Math/Math.h"
 #include <cstdint>
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
+#include "Engine/Assets/Model/Model.h"
 
 
 struct CameraAxis {
@@ -32,12 +33,14 @@ public:
 
 
 private:
-	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
-public:
+
+	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
 	PerspectiveData camera3d_;
 	OrthographicData camera2d_;
+	CameraAxis axis_;
+public:
 
 	void SetOrthographic(float left, float top, float right, float bottom, float nearClip = 0.0f, float farClip = 100.0f) {
 		camera2d_.left = left;
@@ -80,20 +83,39 @@ public:
 		return viewProjection3DMatrix_;
 	}
 
+	const CameraAxis& GetAxis() const {
+		return axis_;
+	}
+
 	const Transform GetInitialTransform() const { return initialTransform_; };
 
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
 
+#ifdef _DEBUG
+
+private:
+
+	Model axisModel;
+	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,640.0f,0.0f} };
+
 public:
+
+	void UpdateAxis();
+	void DrawAxis();
+
+#endif // _DEBUG
+
+public:
+
 	//継承していく
 
 	virtual ~Camera() = default;
 
 	virtual void UpdateMatrix();
 	virtual void Initialize(float windowWidth, float windowHeight);
-	virtual void Update(){};
+	virtual void Update() {};
 
 protected:
 	Matrix4x4 cameraMatrix_;

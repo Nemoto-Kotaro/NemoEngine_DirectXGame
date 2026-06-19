@@ -1,13 +1,24 @@
 #include "Camera.h"
 #include <cassert>
+#include "Engine/NemoEngine.h"
 
 void Camera::Initialize(float windowWidth, float windowHeight) {
 	SetPerspective(0.80f, windowWidth / windowHeight, 0.1f, 100.0f);
-	SetOrthographic(0.0f, 720.0f, 1280.0f, 0.0f, 0.0f, 100.0f);
+	SetOrthographic(0.0f, 720.0f, 1280.0f, 0.0f, -100.0f, 100.0f);
 	transform_ = Transform{ {1.0f,1.0f,1.0f},QuaternionMath::Identity(),{0.0f,0.0f,-10.0f}};
+
+#ifdef _DEBUG
+	axisModel = NemoEngine::ModelLoad("resources/axis/axis.obj");
+#endif // _DEBUG
+
 }
 
 void Camera::UpdateMatrix() {
+
+#ifdef _DEBUG
+	UpdateAxis();
+#endif // _DEBUG
+
 	cameraMatrix_ = MakeAffineMatrix(transform_.scale, transform_.rotation, transform_.translate);
 	viewMatrix_ = MatrixMath::Inverse(cameraMatrix_);
 	projection2DMatrix_ = MakeOrthographicMatrix(camera2d_.left,camera2d_.top,camera2d_.right,camera2d_.bottom,camera2d_.nearClip,camera2d_.farClip);
@@ -17,3 +28,19 @@ void Camera::UpdateMatrix() {
 	viewProjection3DMatrix_ = MatrixMath::Multiply(viewMatrix_,projection3DMatrix_);
 }
 
+#ifdef _DEBUG
+
+void Camera::DrawAxis() {
+	axisTransform.rotation = transform_.rotation;
+	NemoEngine::DrawModel2D(axisModel, axisTransform);
+}
+
+
+void Camera::UpdateAxis() {
+	Quaternion q = QuaternionMath::Normalize(transform_.rotation);
+	axis_.forward = QuaternionMath::RotateVector(q, { 0.0f, 0.0f, 1.0f });
+	axis_.right = QuaternionMath::RotateVector(q, { 1.0f, 0.0f, 0.0f });
+	axis_.up = QuaternionMath::RotateVector(q, { 0.0f, 1.0f, 0.0f });
+}
+
+#endif // _DEBUG

@@ -1,5 +1,6 @@
 #include "NemoEngine.h"
 #include "Engine/EngineCore.h"
+#include "Engine/Core/Random/Random.h"
 
 namespace NemoEngine {
 	void Initialize(WindowSize resolution, WindowSize windowSize) { EngineCore::Initialize(resolution, windowSize); }
@@ -13,13 +14,17 @@ namespace NemoEngine {
 	void SoundPlay(const Sound& sound) { EngineCore::Get()->GetSoundManger()->Play(sound); };
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureManager()->Load(filePath); };
+	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
 
 
-	void Draw(Model& model) { EngineCore::Get()->GetRenderer()->Submit(model); };
-	void Draw(Sprite& sprite) { EngineCore::Get()->GetRenderer()->Submit(sprite); };
+	void DrawModel(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model, transform); };
+	void DrawModel2D(Model& model, Transform& transform) { EngineCore::Get()->GetRenderer()->Submit2D(model, transform); };
+	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
+
+	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 
 	void DrawTriangle(Transform& world, Vector4& color) {
 		Texture texture = EngineCore::GetWhite1x1Texture();
@@ -28,7 +33,6 @@ namespace NemoEngine {
 	}
 
 	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
 	}
 
@@ -39,7 +43,6 @@ namespace NemoEngine {
 	}
 
 	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
 	}
 
@@ -50,7 +53,6 @@ namespace NemoEngine {
 	}
 
 	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		color.w = 1.0f;//半透明非対応対応したらなくす
 		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
 	}
 
@@ -62,6 +64,8 @@ namespace NemoEngine {
 	float GetTotalTime() { return EngineCore::Get()->GetTimeManger()->GetTotalTime(); };
 	float GetFPS() { return EngineCore::Get()->GetTimeManger()->GetFPS(); };
 
+
+	float Random(float min, float max) { return Random::Range(min, max); };
 
 	Vector2 GetResolution() { return EngineCore::GetResolution(); };
 
@@ -81,4 +85,15 @@ namespace NemoEngine {
 	Vector2 GetMouseMovement() { return EngineCore::Get()->GetInput()->GetMouseMovement(); };
 
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
+
+
+	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name, filePath); };
+	const std::string& GetBehaviorTreeRegisterFilePath(const std::string& name) {
+		return EngineCore::Get()->GetAISystem()->GetBTRegistry()->GetData(name)->GetFilePath();
+	}
+
+#ifdef USE_IMGUI
+	void BehaviorTreeDebugModeStart(const std::string& editorName, BTComponent* target) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->StartDebugMode(editorName, target); };
+#endif // USE_IMGUI
+
 }

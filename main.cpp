@@ -1,5 +1,6 @@
 #include "Engine/NemoEngine.h"
 #include "Game/Scene1.h"
+#include "Game/Initialize/Initialize.h"
 
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -9,7 +10,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//解像度
 	WindowSize resolution_ = { 1920,1080 };
 	//OSウィンドウサイズ
-	WindowSize windowSize = { 1920,1080 };
+	WindowSize windowSize = { 2400,1350 };
 
 
 	NemoEngine::Initialize(resolution_, windowSize);
@@ -18,6 +19,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//開始するシーンを指定
 	NemoEngine::ChangeScene(std::make_unique<Scene1>());
+
+	InitializeGame();
 
 	NemoEngine::Ran();
 

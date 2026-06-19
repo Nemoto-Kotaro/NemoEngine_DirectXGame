@@ -6,20 +6,15 @@
 #include "Engine/Input/Input.h"
 #include "Engine/Audio/SoundManager/SoundManager.h"
 #include "Engine/Graphics/AssetsManager/AssetsManager.h"
-#include "Engine/Assets/Model/Model.h"
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Core/Clock/Clock.h"
-#include "Engine/Graphics/Camera/Camera.h"
-#include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
-#include "Engine/Debug/DebugCamera/DebugCamera.h"
 #include "Engine/Math/Math.h"
-#include "Engine/Logger/Logger.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
+#include "Engine/Debug/DebugUtility/DebugUtility.h"
+#include "Engine/AI/AISystem.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
-#include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
-#include "Engine/Debug/DebugUtility/DebugUtility.h"
 #endif // USE_IMGUI
 
 class EngineCore final {
@@ -55,6 +50,8 @@ private:
 	Input input_;
 	SoundManager soundManager_;
 
+	AISystem aiSystem_;
+
 	SceneManager sceneManager_;
 
 #ifdef USE_IMGUI
@@ -86,6 +83,7 @@ public:
 	static GraphicsDevice* GetGraphicsDevice() { return &Get()->graphicsDevice_; };
 	static Vector2 GetResolution() { return  { static_cast<float>(Get()->resolution_.width),static_cast<float>(Get()->resolution_.height) }; };
 	static SceneManager* GetSceneManager() { return &Get()->sceneManager_; };
+	static AISystem* GetAISystem() { return &Get()->aiSystem_; };
 
 	static void Initialize(WindowSize resolution, WindowSize windowSize);
 	static void Ran();

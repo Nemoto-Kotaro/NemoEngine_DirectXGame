@@ -5,7 +5,10 @@
 
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
-#include "Engine/Assets/Texture/Texture.h"
+#include "Engine/Assets/AssetsHandle/AssetsHandle.h"
+#include "Engine/Assets/Model/Model.h"
+#include "Engine/Assets/Sprite/Sprite.h"
+
 class DirectXCommon;
 class GraphicsDevice;
 class AssetsManager;
@@ -21,40 +24,27 @@ class Camera;
 
 class Renderer {
 public:
-	struct RenderModelItem {
-		PSOType psoType;
-		ModelResource* resource;
-		Texture texture;
-		uint32_t layerMask;
-		Matrix4x4 world;
-	};
-
-	struct RenderSpriteItem {
-		PSOType psoType;
-		SpriteResource* resource;
-		Texture texture;
-		uint32_t layerMask;
-		Matrix4x4 world;
-		Vector4 color;
-		int32_t enableLighting;
-		Matrix4x4 uvTransform;
-	};
 
 	struct RenderItem {
-		PSOType psoType;
 		MeshResource* meshResource;
+		Material material;
 		Texture texture;
 		uint32_t layerMask;
 		Matrix4x4 world;
+	};
+
+	struct RenderLineItem {
+		Vector3 start;
+		Vector3 end;
 		Vector4 color;
-		int32_t enableLighting;
-		Matrix4x4 uvTransform;
 	};
 
 	//レンダーキュー
-	std::vector<RenderModelItem> renderModelQueue_;
-	std::vector<RenderSpriteItem> renderSpriteQueue_;
-	std::vector<RenderItem> renderPrimitiveQueue_;
+	std::vector<RenderItem> renderOpaqueQueue_;
+	std::vector<RenderItem> renderTransparentQueue_;
+	std::vector<RenderItem> renderOpaque2DQueue_;
+	std::vector<RenderItem> renderTransparent2DQueue_;
+	std::vector<RenderLineItem> renderLineQueue_;
 
 	class ConstantBufferPool {
 	public:
@@ -85,8 +75,10 @@ public:
 	void SetCamera(Camera* camera);
 
 	void SetLight(DirectionalLight& light);
-	void Submit(Model& model);
-	void Submit(Sprite& sprite);
+	void Submit(Model& model, const Transform& transform);
+	void Submit(Sprite& sprite, const Transform2D& transform);
+	void Submit2D(Model& model, Transform& transform);
+	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
@@ -107,11 +99,14 @@ private:
 	Clock* clock_ = nullptr;
 
 private:
-	//========Draw関係========
-	void ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
-	void ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+
+	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+
+	//========Draw関係========
+	void ExecuteDrawCall(const RenderItem& sprite, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	std::vector<Camera*> activeCameras_;
 
@@ -132,7 +127,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Resource> screenMaterialResource_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> screenWVPResource_;
 	VertexData* screenVertexData_ = nullptr;
-	Material* screenMaterialData_ = nullptr;
+	MaterialData* screenMaterialData_ = nullptr;
 	uint32_t* screenIndexData_ = nullptr;
 	TransformationMatrix* screenWVPData_ = nullptr;
 
@@ -152,5 +147,9 @@ private:
 	ConstantBufferPool materialConstantBuffer_[kFrameCount];
 	uint32_t materialCurrentIndex_ = 0;
 
+
+	static const uint32_t kMaxLineDrawCount = 1024;//位置フレームに描画できるlineの数
+	Microsoft::WRL::ComPtr<ID3D12Resource> lineVertexResource_[kFrameCount];
+	LineVertex* lineVertexData_[kFrameCount];
 };
 

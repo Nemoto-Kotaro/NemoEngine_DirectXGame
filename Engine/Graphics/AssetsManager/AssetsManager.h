@@ -2,22 +2,34 @@
 
 #include "Engine/Graphics/AssetsManager/TextureLoader/TextureLoader.h"
 #include "Engine/Graphics/AssetsManager/MeshManager/MeshManager.h"
-#include "Engine/Graphics/AssetsManager/MaterialManager/MaterialManager.h"
+#include "Engine/Assets/Model/Model.h"
 
 class DirectXCommon;
 class GraphicsDevice;
+
+
+//モデルデータ
+struct ModelData {
+	std::vector<VertexData> vertices;
+	MaterialLoadData material;
+};
+
 
 class AssetsManager {
 private:
 	TextureManager textureManager_;
 	MeshManager meshManager_;
+	GraphicsDevice* graphicsDevice_;
+
+	MaterialLoadData LoadMaterialTemplateFile(const std::string& filePath);
+	ModelData LoadObjFile(const std::string& filePath);
 
 public:
 	TextureManager* GetTextureManager() { return &textureManager_; };
 	MeshManager* GetMeshManager() { return &meshManager_; };
 
 	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
-
+	Model LoadModel(const std::string& filePath);
 
 	Texture Load(const std::string& filePath);
 };

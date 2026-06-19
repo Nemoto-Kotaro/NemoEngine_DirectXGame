@@ -1,6 +1,7 @@
 #include "Renderer.h"
 #include <d3d12.h>
 #include <cassert>
+#include <algorithm>
 #include "externals/DirectXTex/d3dx12.h"
 
 #include "Engine/Debug/DebugUtility/DebugUtility.h"
@@ -51,7 +52,10 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	for (uint32_t i = 0; i < kFrameCount; i++) {
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
 		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
-		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(Material), kMaxDrawCount);
+		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(MaterialData), kMaxDrawCount);
+		uint32_t bufferSize = sizeof(LineVertex) * (kMaxLineDrawCount * 2);
+		lineVertexResource_[i] = graphicsDevice_->CreateBufferResource(bufferSize);
+		lineVertexResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&lineVertexData_[i]));
 	}
 
 	windowSize_ = windowSize;
@@ -70,9 +74,10 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 
 void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 	activeCameras_.clear();
-	renderModelQueue_.clear();
-	renderSpriteQueue_.clear();
-	renderPrimitiveQueue_.clear();
+	renderOpaque2DQueue_.clear();
+	renderOpaqueQueue_.clear();
+	renderTransparentQueue_.clear();
+	renderLineQueue_.clear();
 	wvpCurrentIndex_ = 0;
 	materialCurrentIndex_ = 0;
 }
@@ -106,9 +111,9 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 
 	if (isDebugWindow_) {
 		//ゲーム画面のように貼る
-		ImGui::Begin("Debug Camera Window");
+		ImGui::Begin("GameView", nullptr, ImGuiWindowFlags_NoBringToFrontOnFocus);
 		ImVec2 size = ImGuiUtility::ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
-		ImGui::Image(static_cast<ImTextureID>(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::Image((ImTextureID)(mainSceneTexture_.GetSRVGPU()->ptr), size, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f), ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::End();
 	}
 
@@ -128,10 +133,11 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	commandList->RSSetScissorRects(1, scissorRect);
 
 	//画面全体に表示
+
 	if (!isDebugWindow_) {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Object3D));
+		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Transparent));
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
@@ -161,9 +167,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 
-
 	//=======あとあとここにカリング導入========
-
 
 	//ルートシグネイチャは全て共有
 	commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
@@ -174,39 +178,74 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	frameBufferData_->time = clock_->GetTotalTime();
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
 
-	//一旦は三角形のみ
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+	//基本
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	
+	RenderOpaque(renderOpaqueQueue_, camera->GetViewProjection3DMatrix(), currentFrame);
+	RenderTransparent(renderTransparentQueue_, camera, camera->GetViewProjection3DMatrix(), currentFrame);
+
+	//line描画
+	ExecuteLineDrawCall(camera, commandList, currentFrame->index);
+
+	RenderOpaque(renderOpaque2DQueue_, camera->GetViewProjection2DMatrix(), currentFrame);
+	RenderTransparent(renderTransparent2DQueue_, camera, camera->GetViewProjection2DMatrix(), currentFrame);
+
+
+}
+
+void Renderer::RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix,FrameContext* currentFrame) {
+	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
+		if (psoManager_.GetPSOInfo(static_cast<PSOType>(i)).isTransparent) {
+			continue;
+		}
+
 		assert(i != static_cast<uint32_t>(PSOType::Count));
 		//PSOをセット
 		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
 
-		//セット中のPSOと一致してるなら
-		for (const RenderModelItem& modelItem : renderModelQueue_) {
-			if (static_cast<uint32_t>(modelItem.psoType) == i) {
-				ExecuteDrawCall(modelItem, *camera, commandList, currentFrame->index);
-			}
-		}
-
-		for (const RenderSpriteItem& spriteItem : renderSpriteQueue_) {
-			if (static_cast<uint32_t>(spriteItem.psoType) == i) {
-				ExecuteDrawCall(spriteItem, *camera, commandList, currentFrame->index);
-			}
-		}
-
-		for (const RenderItem& renderItem : renderPrimitiveQueue_) {
-			if (static_cast<uint32_t>(renderItem.psoType) == i) {
-				ExecuteDrawCall(renderItem, *camera, commandList, currentFrame->index);
+		for (const RenderItem& renderItem : queue) {
+			if (static_cast<uint32_t>(renderItem.material.psoType) == i) {
+				ExecuteDrawCall(renderItem, cameraMatrix, commandList, currentFrame->index);
 			}
 		}
 	}
 }
 
-//=================================
-//使うPSOの切り替え
-//=================================
+void Renderer::RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera,const Matrix4x4& cameraMatrix, FrameContext* currentFrame) {
+	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
+	// 視線方向への奥行き(view-space depth)を事前計算してソートキーにする
+	// comparator内で毎回GetWorldPositionを呼び直すとO(n log n)回分の冗長な計算になるため
+	Vector3 cameraPos = camera->transform_.translate;
+	Vector3 cameraForward = camera->GetAxis().forward;
 
+	std::vector<std::pair<float, const RenderItem*>> sortKeys;
+	sortKeys.reserve(queue.size());
+	for (const RenderItem& item : queue) {
+		Vector3 toItem = GetWorldPosition(item.world) - cameraPos;
+		float depth = Vector3Math::Dot(toItem, cameraForward);
+		sortKeys.emplace_back(depth, &item);
+	}
+
+	std::sort(sortKeys.begin(), sortKeys.end(),
+		[](const auto& a, const auto& b) {
+		return a.first > b.first; // 奥(depthが大きい)ものから先に描画
+	});
+
+	PSOType currentPSO = PSOType::Count;
+
+	// 透明のオブジェクトは順番重要
+	// ソートの順を崩さないためPSO変更回数<描画順を優先
+	for (const auto& [depth, itemPtr] : sortKeys) {
+		const RenderItem& renderItem = *itemPtr;
+		if (renderItem.material.psoType != currentPSO) {
+			currentPSO = renderItem.material.psoType;
+			commandList->SetPipelineState(psoManager_.GetPSO(currentPSO));
+		}
+		ExecuteDrawCall(renderItem, cameraMatrix, commandList, currentFrame->index);
+	}
+}
 
 //=================================
 //カメラ
@@ -239,33 +278,19 @@ void Renderer::SetLight(DirectionalLight& light) {
 //モデル
 //=================================
 
-
-void Renderer::Submit(Model& model) {
-	model.MaterialUpdate();
-	RenderModelItem modelItem;
-	modelItem.psoType = PSOType::Object3D;
-	modelItem.resource = &model.resource_;
+void Renderer::Submit(Model& model, const Transform& transform) {
+	RenderItem modelItem;
+	modelItem.meshResource = model.meshHandle_.GetHandle();
+	modelItem.material = model.material_;
 	modelItem.texture = model.texture_;
 	modelItem.layerMask = model.layerMask_;
-	modelItem.world = MakeAffineMatrix(model.transform_);
+	modelItem.world = MakeAffineMatrix(transform);
+	if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
+		renderTransparentQueue_.push_back(modelItem);
+		return;
+	}
 
-	renderModelQueue_.push_back(modelItem);
-}
-
-void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = model.world;
-	wvp->wvp = MatrixMath::Multiply(model.world, camera.GetViewProjection3DMatrix());
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
-	wvpCurrentIndex_++;
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	commandList->IASetVertexBuffers(0, 1, &model.resource->vertexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, model.resource->materialResource_->GetGPUVirtualAddress());
-	assert(model.texture.handle.ptr != 0);
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, model.texture.handle);
-	assert(UINT(model.resource->modelData_.vertices.size()) != 0);
-	//描画
-	commandList->DrawInstanced(UINT(model.resource->modelData_.vertices.size()), 1, 0, 0);
+	renderOpaqueQueue_.push_back(modelItem);
 }
 
 
@@ -274,141 +299,210 @@ void Renderer::ExecuteDrawCall(const RenderModelItem& model, const Camera& camer
 //スプライト
 //=================================
 
-void Renderer::Submit(Sprite& sprite) {
-	sprite.UpdateGPUData();
-	RenderSpriteItem spriteItem;
-	spriteItem.psoType = PSOType::Object3D;
-	spriteItem.resource = sprite.GetSpriteResource();
+void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
+	RenderItem spriteItem;
+	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
-	spriteItem.world = Make2DAffineMatrix(sprite.transform_);
-	spriteItem.color = sprite.color_;
-	spriteItem.enableLighting = false;
-	spriteItem.uvTransform = Make2DAffineMatrix(sprite.uvTransform_);
+	spriteItem.world = Make2DAffineMatrix(transform);
+	if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+		renderTransparent2DQueue_.push_back(spriteItem);
+		return;
+	}
 
-	renderSpriteQueue_.push_back(spriteItem);
+	renderOpaque2DQueue_.push_back(spriteItem);
 }
 
+//本来は専用Viewport用意するべきらしいが現状はAxisくらいなのでこれで十分
+//必要になったら追加
+void Renderer::Submit2D(Model& model, Transform& transform) {
+	RenderItem model2DItem;
+	model2DItem.meshResource = model.meshHandle_.GetHandle();
+	model2DItem.material = model.material_;
+	model2DItem.texture = model.texture_;
+	model2DItem.layerMask = model.layerMask_;
+	transform.translate.z = 0.0f;
+	model2DItem.world = MakeAffineMatrix(transform);
 
-void Renderer::ExecuteDrawCall(const RenderSpriteItem& sprite, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = sprite.world;
-	wvp->wvp = MatrixMath::Multiply(sprite.world, camera.GetViewProjection2DMatrix());
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
-	wvpCurrentIndex_++;
+	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
+		renderTransparent2DQueue_.push_back(model2DItem);
+		return;
+	}
 
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-
-	commandList->IASetVertexBuffers(0, 1, &sprite.resource->meshResource_->vertexBufferView_);
-	commandList->IASetIndexBuffer(&sprite.resource->meshResource_->indexBufferView_);
-
-	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
-	material->color = sprite.color;
-	material->enableLighting = sprite.enableLighting;
-	material->uvTransform = sprite.uvTransform;
-	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
-	materialCurrentIndex_++;
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
-
-	//textureが指定されていない場合エラー
-	assert(sprite.texture.handle.ptr != 0);
-
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, sprite.texture.handle);
-
-	//描画
-	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
+	renderOpaque2DQueue_.push_back(model2DItem);
 }
+
 
 
 //=================================
 //プリミティブ
 //=================================
 
+void Renderer::SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color) {
+	RenderLineItem line;
+	line.start = start;
+	line.end = end;
+	line.color = color;
+	line.color.w = 1.0f;
+	renderLineQueue_.push_back(line);
+}
+
+
 void Renderer::SubmitTriangle(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
 	RenderItem renderItem;
-	renderItem.psoType = PSOType::Object3D;
+	renderItem.material.color = color;
+	renderItem.material.enableLighting = false;
+	renderItem.material.uvTransform = uvTransform;
 	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Triangle);
 	renderItem.texture = texture;
 	renderItem.layerMask = Layer_Object;
 	renderItem.world = MakeAffineMatrix(world);
-	renderItem.color = color;
-	renderItem.enableLighting = false;
-	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
 
-	renderPrimitiveQueue_.push_back(renderItem);
+	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
+	if (color.w < 1.0f) {
+		renderItem.material.psoType = PSOType::Transparent;
+		renderTransparentQueue_.push_back(renderItem);
+		return;
+	}
+
+	renderItem.material.psoType = PSOType::Opaque;
+	renderOpaqueQueue_.push_back(renderItem);
 }
 
-void SubmitLine(const Transform& world, const Vector4& color) {
-	//未実装
-}
 
 void Renderer::SubmitQuad(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
 	RenderItem renderItem;
-	renderItem.psoType = PSOType::Object3D;
+	renderItem.material.color = color;
+	renderItem.material.enableLighting = false;
+	renderItem.material.uvTransform = uvTransform;
 	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
 	renderItem.texture = texture;
 	renderItem.layerMask = Layer_Object;
 	renderItem.world = MakeAffineMatrix(world);
-	renderItem.color = color;
-	renderItem.enableLighting = false;
-	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
 
-	renderPrimitiveQueue_.push_back(renderItem);
+	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
+	if (color.w < 1.0f) {
+		renderItem.material.psoType = PSOType::Transparent;
+		renderTransparentQueue_.push_back(renderItem);
+		return;
+	}
+
+	renderItem.material.psoType = PSOType::Opaque;
+	renderOpaqueQueue_.push_back(renderItem);
 }
 
 void Renderer::SubmitSphere(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
 	RenderItem renderItem;
-	renderItem.psoType = PSOType::Object3D;
+	renderItem.material.color = color;
+	renderItem.material.enableLighting = false;
+	renderItem.material.uvTransform = uvTransform;
 	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Sphere);
 	renderItem.texture = texture;
 	renderItem.layerMask = Layer_Object;
 	renderItem.world = MakeAffineMatrix(world);
-	renderItem.color = color;
-	renderItem.enableLighting = true;
-	renderItem.uvTransform = Make2DAffineMatrix(uvTransform);
 
-	renderPrimitiveQueue_.push_back(renderItem);
+	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
+	if (color.w < 1.0f) {
+		renderItem.material.psoType = PSOType::Transparent;
+		renderTransparentQueue_.push_back(renderItem);
+		return;
+	}
+
+	renderItem.material.psoType = PSOType::Opaque;
+	renderOpaqueQueue_.push_back(renderItem);
 }
 
 void Renderer::SubmitTunnel(const Transform& world) {
 	RenderItem renderItem;
-	renderItem.psoType = PSOType::SpiralTunnel;
+	renderItem.material.psoType = PSOType::SpiralTunnel;
+	renderItem.material.enableLighting = false;
 	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Tunnel);
 	renderItem.texture = whiteTexture_;
 	renderItem.layerMask = Layer_Object;
 	renderItem.world = MakeAffineMatrix(world);
 
-	renderPrimitiveQueue_.push_back(renderItem);
+
+	renderOpaqueQueue_.push_back(renderItem);
 }
 
 
-void Renderer::ExecuteDrawCall(const RenderItem& primitive, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+
+void Renderer::ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
 	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = primitive.world;
-	wvp->wvp = MatrixMath::Multiply(primitive.world, camera.GetViewProjection3DMatrix());
+	wvp->world = item.world;
+	wvp->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
 	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
 	wvpCurrentIndex_++;
 
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	Material* material = reinterpret_cast<Material*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
-	material->color = primitive.color;
-	material->enableLighting = primitive.enableLighting;
-	material->uvTransform = primitive.uvTransform;
+	MaterialData* material = reinterpret_cast<MaterialData*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
+	material->color = item.material.color;
+	material->enableLighting = item.material.enableLighting;
+	material->uvTransform = Make2DAffineMatrix(item.material.uvTransform);
 	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
 	materialCurrentIndex_++;
 	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
 
-	commandList->IASetVertexBuffers(0, 1, &primitive.meshResource->vertexBufferView_);
-	assert(primitive.texture.handle.ptr != 0);
-	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, primitive.texture.handle);
+	//textureが指定されていない場合エラー
+	assert(item.texture.handle.ptr != 0);
+
+	commandList->SetGraphicsRootDescriptorTable(RootSlot::kRootTexture, item.texture.handle);
+	commandList->IASetVertexBuffers(0, 1, &item.meshResource->vertexBufferView_);
+	commandList->IASetIndexBuffer(&item.meshResource->indexBufferView_);
 
 	//描画
-	if (primitive.meshResource->indexResource_ != nullptr) {
-		commandList->IASetIndexBuffer(&primitive.meshResource->indexBufferView_);
-		commandList->DrawIndexedInstanced(primitive.meshResource->indexCount, 1, 0, 0, 0);
+	if (item.meshResource->indexResource_ != nullptr) {
+		commandList->IASetIndexBuffer(&item.meshResource->indexBufferView_);
+		commandList->DrawIndexedInstanced(item.meshResource->indexCount, 1, 0, 0, 0);
 	} else {
-		commandList->DrawInstanced(primitive.meshResource->indexCount, 1, 0, 0);
+		commandList->DrawInstanced(item.meshResource->indexCount, 1, 0, 0);
 	}
+}
+
+
+void Renderer::ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	if (renderLineQueue_.empty()) {
+		return;
+	}
+
+	commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Line));
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
+
+	uint32_t vertexCount = static_cast<uint32_t>(renderLineQueue_.size()) * 2;
+
+	//使用するバッファの位置
+	LineVertex* vertices = lineVertexData_[frame];
+
+	uint32_t vertexIndex = 0;
+	for (const RenderLineItem& line : renderLineQueue_) {
+		vertices[vertexIndex].position = line.start;
+		vertices[vertexIndex].color = line.color;
+		vertexIndex++;
+
+		vertices[vertexIndex].position = line.end;
+		vertices[vertexIndex].color = line.color;
+		vertexIndex++;
+	}
+
+	D3D12_VERTEX_BUFFER_VIEW vbView{};
+
+	vbView.BufferLocation = lineVertexResource_[frame]->GetGPUVirtualAddress();
+	vbView.SizeInBytes = sizeof(LineVertex) * vertexIndex;
+	vbView.StrideInBytes = sizeof(LineVertex);
+
+	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
+	wvp->world = MatrixMath::MakeIdentity4x4();
+	wvp->wvp = camera->GetViewProjection3DMatrix();
+	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
+	wvpCurrentIndex_++;
+
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
+	commandList->IASetVertexBuffers(0, 1, &vbView);
+	commandList->DrawInstanced(vertexCount, 1, 0, 0);
+
+
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);//基本形はTRIANGLELISTなので直しておく
 }
 
 //=================================
@@ -457,7 +551,7 @@ void Renderer::ScreenResource(GraphicsDevice* graphicsDevice) {
 
 
 	//---------マテリアル用のリソースを作る---------
-	screenMaterialResource_ = graphicsDevice->CreateBufferResource(sizeof(Material));
+	screenMaterialResource_ = graphicsDevice->CreateBufferResource(sizeof(MaterialData));
 	//マテリアル用にデータを書き込む
 	screenMaterialData_ = nullptr;
 	//書きこむためのアドレス取得

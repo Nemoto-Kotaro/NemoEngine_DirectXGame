@@ -38,9 +38,14 @@ Texture TextureManager::Load(const std::string& filePath) {
 
 	Texture textureHandle;
 
-	if (lookup_.contains(filePath)) {
+	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE>::iterator it
+		= lookup_.find(filePath);
+
+	if (it != lookup_.end()) {
 		Logger::Log(std::format("Texture::Cache hit {}\n", filePath));
-		textureHandle.handle = lookup_[filePath];
+
+		Texture textureHandle;
+		textureHandle.handle = it->second;
 
 		return textureHandle;
 	}
