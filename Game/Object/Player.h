@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "Engine/NemoEngine.h"
 #include "Bullet/PlayerBullet.h"
+#include <list>
 
 class Player :public GameObject {
 public:
@@ -39,6 +40,6 @@ private:
 
 
 	//======弾======
-	std::unique_ptr<PlayerBullet> bullet_;
+	std::list< std::unique_ptr<PlayerBullet>> bullets_;
 };
 
