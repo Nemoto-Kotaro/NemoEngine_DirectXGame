@@ -199,6 +199,12 @@
     <Filter Include="Game\Object\Player">
       <UniqueIdentifier>{8085bacf-09cf-4beb-b31a-2fcb47cdcc29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Setting">
+      <UniqueIdentifier>{5c5a4316-30e0-4c84-b3e3-cb916c97920d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Debug\GlobalVariables">
+      <UniqueIdentifier>{00d54672-18f9-4e1b-9a1f-152009ee2849}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -372,6 +378,9 @@
     </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Debug\GlobalVariables\GlobalVariables.cpp">
+      <Filter>Engine\Debug\GlobalVariables</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -572,6 +581,9 @@
     </ClInclude>
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Debug\GlobalVariables\GlobalVariables.h">
+      <Filter>Engine\Debug\GlobalVariables</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

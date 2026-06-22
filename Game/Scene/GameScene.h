@@ -13,5 +13,8 @@ private:
 private:
 	
 	std::unique_ptr<Player> player_;
+
+	void RegisterGlobalVariables();
+	void ApplyGlobalVariables();
 };
 

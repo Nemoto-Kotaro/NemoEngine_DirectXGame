@@ -7,10 +7,37 @@ void Player::Initialize() {
 
 
 void Player::Update() {
+	Vector3 move = { 0.0f,0.0f,0.0f };
 
+	if (NemoEngine::IsKeyPress(DIK_A)) {
+		move.x -= kCharacterSpeed;
+	} else if (NemoEngine::IsKeyPress(DIK_D)) {
+		move.x += kCharacterSpeed;
+	}
+
+	if (NemoEngine::IsKeyPress(DIK_W)) {
+		move.y += kCharacterSpeed;
+	} else if (NemoEngine::IsKeyPress(DIK_S)) {
+		move.y -= kCharacterSpeed;
+	}
+
+	transform_.translate += move * NemoEngine::GetDeltaTime();
 }
 
 
 void Player::Draw() {
-	NemoEngine::DrawModel(model_,transform_);
+	NemoEngine::DrawModel(model_, transform_);
+}
+
+
+
+
+void Player::RegisterGlobalVariables() {
+	NemoEngine::GetGlobalVariables()->CreatGroup(className);
+
+	NemoEngine::GetGlobalVariables()->AddItem(className,"kCharacterSpeed", kCharacterSpeed);
+}
+
+void Player::ApplyGlobalVariables() {
+	kCharacterSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
 }
