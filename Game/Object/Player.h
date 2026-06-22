@@ -19,6 +19,7 @@ private:
 	void Move();
 	void Rotate();
 	void Attack();
+	void BulletUpdate();
 
 private:
 	static const inline char* className = "Player";
@@ -41,5 +42,7 @@ private:
 
 	//======弾======
 	std::list< std::unique_ptr<PlayerBullet>> bullets_;
+	static inline float kBulletSpeed = 3.0f;
+	Vector3 bulletVelocity_ = {0.0f,0.0f,kBulletSpeed};
 };
 
