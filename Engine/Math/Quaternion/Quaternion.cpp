@@ -26,6 +26,12 @@ namespace QuaternionMath {
 		return q;
 	}
 
+	Quaternion RotateX(float angle) { return AxisAngle({ 1.0f,0.0f,0.0f }, angle); }
+
+	Quaternion RotateY(float angle) { return AxisAngle({ 0.0f,1.0f,0.0f }, angle); }
+
+	Quaternion RotateZ(float angle) { return AxisAngle({ 0.0f,0.0f,1.0f }, angle); }
+
 
 	// クォータニオンの合成（回転の掛け算）
 	// (注意)順番で結果が変わる
