@@ -208,6 +208,9 @@
     <Filter Include="Engine\Graphics\Viewport3D">
       <UniqueIdentifier>{f399d3bc-c1e5-4a62-a55d-801b76938933}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Object\Bullet">
+      <UniqueIdentifier>{dcdf88b5-b880-4ac7-ad40-1e56208faa8a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -387,6 +390,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Viewport3d\Viewport3d.cpp">
       <Filter>Engine\Graphics\Viewport3D</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Bullet\PlayerBullet.cpp">
+      <Filter>Game\Object\Bullet</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -593,6 +599,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Viewport3d\Viewport3d.h">
       <Filter>Engine\Graphics\Viewport3D</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Bullet\PlayerBullet.h">
+      <Filter>Game\Object\Bullet</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

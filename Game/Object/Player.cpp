@@ -1,6 +1,10 @@
 #include "Player.h"
 #include <algorithm>
 
+//====================================================
+//初期化:更新:描画
+//====================================================
+
 void Player::Initialize() {
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
 }
@@ -12,6 +16,54 @@ void Player::Update() {
 	ImGui::DragFloat3("taraslete", &transform_.translate.x, 0.1f);
 	ImGui::End();
 
+	Rotate();
+	Move();
+
+	Attack();
+
+	if (bullet_) {
+		bullet_->Update();
+	}
+
+
+	transform_.translate.x = std::clamp(transform_.translate.x, -kMoveLimitX + GetHalfSize().x, kMoveLimitX - GetHalfSize().x);
+	transform_.translate.y = std::clamp(transform_.translate.y, -kMoveLimitY + GetHalfSize().y, kMoveLimitY - GetHalfSize().y);
+
+
+}
+
+
+void Player::Draw() {
+	NemoEngine::DrawModel(model_, transform_);
+
+	if (bullet_) {
+		bullet_->Draw();
+	}
+}
+
+
+//====================================================
+//調整値の登録と適応関数
+//====================================================
+
+
+void Player::RegisterGlobalVariables() {
+	NemoEngine::GetGlobalVariables()->CreatGroup(className);
+
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
+}
+
+void Player::ApplyGlobalVariables() {
+	kCharacterSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
+}
+
+
+
+//====================================================
+//更新の内部関数
+//====================================================
+
+void Player::Move() {
 	Vector3 move = { 0.0f,0.0f,0.0f };
 
 	if (NemoEngine::IsKeyPress(DIK_A)) {
@@ -27,26 +79,21 @@ void Player::Update() {
 	}
 
 	transform_.translate += move * NemoEngine::GetDeltaTime();
-	transform_.translate.x = std::clamp(transform_.translate.x, -kMoveLimitX + GetHelfSize().x, kMoveLimitX - GetHelfSize().x);
-	transform_.translate.y = std::clamp(transform_.translate.y, -kMoveLimitY + GetHelfSize().y, kMoveLimitY - GetHelfSize().y);
-
-
 }
 
-
-void Player::Draw() {
-	NemoEngine::DrawModel(model_, transform_);
+void Player::Rotate() {
+	if (NemoEngine::IsKeyPress(DIK_LEFT)) {
+		Quaternion rotate = QuaternionMath::RotateY(-kRotSpeed * NemoEngine::GetDeltaTime());
+		transform_.rotation = QuaternionMath::Multiply(transform_.rotation, rotate);
+	} else if (NemoEngine::IsKeyPress(DIK_RIGHT)) {
+		Quaternion rotate = QuaternionMath::RotateY(kRotSpeed * NemoEngine::GetDeltaTime());
+		transform_.rotation = QuaternionMath::Multiply(transform_.rotation, rotate);
+	}
 }
 
-
-
-
-void Player::RegisterGlobalVariables() {
-	NemoEngine::GetGlobalVariables()->CreatGroup(className);
-
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
-}
-
-void Player::ApplyGlobalVariables() {
-	kCharacterSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
+void Player::Attack() {
+	if (NemoEngine::IsKeyTrigger(DIK_SPACE)) {
+		bullet_ = std::make_unique<PlayerBullet>();
+		bullet_->Initialize(transform_.translate);
+	}
 }

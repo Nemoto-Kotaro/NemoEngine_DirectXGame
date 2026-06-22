@@ -14,6 +14,10 @@ struct Quaternion {
 namespace QuaternionMath {
     Quaternion Identity();
     Quaternion AxisAngle(Vector3 axis, float angle);
+    Quaternion RotateX(float angle);
+    Quaternion RotateY(float angle);
+    Quaternion RotateZ(float angle);
+
     Quaternion Multiply(const Quaternion& a, const Quaternion& b);
     Vector3 RotateVector(const Quaternion& q, const Vector3& v);
 

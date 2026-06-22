@@ -1,6 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "Engine/NemoEngine.h"
+#include "Bullet/PlayerBullet.h"
 
 class Player :public GameObject {
 public:
@@ -14,20 +15,30 @@ public:
 	static void ApplyGlobalVariables();
 
 private:
+	void Move();
+	void Rotate();
+	void Attack();
+
+private:
 	static const inline char* className = "Player";
 
 	Model model_;
 	Texture texture_;
 	Transform transform_;
+	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
+	static Vector3 GetHalfSize() { return kSize / 2.0f; };
 
+	//======基礎行動移動など======
 
 	static inline float kCharacterSpeed = 0.2f;
-	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
-	static Vector3 GetHelfSize() { return kSize / 2.0f; };
 
 	const float kMoveLimitX = 7.0f;
 	const float kMoveLimitY = 4.0f;
 
+	static inline float kRotSpeed = 1.0f;
 
+
+	//======弾======
+	std::unique_ptr<PlayerBullet> bullet_;
 };
 
