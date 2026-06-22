@@ -6,7 +6,16 @@ void Enemy::Initialize() {
 
 
 void Enemy::Update() {
-	transform_.translate += velocity_ * NemoEngine::GetDeltaTime();
+	switch (phase_) {
+		case Enemy::Phase::Approach:
+		default:
+		ApproachUpdate();
+
+		break;
+		case Enemy::Phase::Leave:
+		LeaveUpdate();
+		break;
+	}
 
 }
 
@@ -26,4 +35,23 @@ void Enemy::RegisterGlobalVariables() {
 }
 
 void Enemy::ApplyGlobalVariables() {
+}
+
+
+//====================================================
+//更新処理関数
+//====================================================
+
+
+void Enemy::ApproachUpdate() {
+	transform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
+
+	if (transform_.translate.z < 0.0f) {
+		phase_ = Phase::Leave;
+	}
+}
+
+void Enemy::LeaveUpdate() {
+	transform_.translate += leaveVelocity_ * NemoEngine::GetDeltaTime();
+
 }
