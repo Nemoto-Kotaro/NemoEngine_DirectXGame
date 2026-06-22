@@ -21,8 +21,10 @@ void Player::Update() {
 
 	Attack();
 
-	if (bullet_) {
-		bullet_->Update();
+	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
+		if (bullet) {
+			bullet->Update();
+		}
 	}
 
 
@@ -36,11 +38,12 @@ void Player::Update() {
 void Player::Draw() {
 	NemoEngine::DrawModel(model_, transform_);
 
-	if (bullet_) {
-		bullet_->Draw();
+	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
+		if (bullet) {
+			bullet->Draw();
+		}
 	}
 }
-
 
 //====================================================
 //調整値の登録と適応関数
@@ -93,7 +96,8 @@ void Player::Rotate() {
 
 void Player::Attack() {
 	if (NemoEngine::IsKeyTrigger(DIK_SPACE)) {
-		bullet_ = std::make_unique<PlayerBullet>();
-		bullet_->Initialize(transform_.translate);
+		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
+		bullet->Initialize(transform_.translate);
+		bullets_.push_back(std::move(bullet));
 	}
 }
