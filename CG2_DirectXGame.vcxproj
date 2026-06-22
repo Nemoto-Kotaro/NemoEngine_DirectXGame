@@ -33,6 +33,7 @@
     <ClCompile Include="Engine\Core\Window\Window.cpp" />
     <ClCompile Include="Engine\Debug\DebugCamera\DebugCamera.cpp" />
     <ClCompile Include="Engine\Debug\DebugUtility\DebugUtility.cpp" />
+    <ClCompile Include="Engine\Debug\GlobalVariables\GlobalVariables.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp" />
     <ClCompile Include="Engine\Debug\ImGuiUtility\ImGuiUtility.cpp" />
     <ClCompile Include="Engine\EngineCore.cpp" />
@@ -46,6 +47,7 @@
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp" />
     <ClCompile Include="Engine\Graphics\RenderTexture\RenderTexture.cpp" />
+    <ClCompile Include="Engine\Graphics\Viewport3d\Viewport3d.cpp" />
     <ClCompile Include="Engine\Input\Input.cpp" />
     <ClCompile Include="Engine\Logger\Logger.cpp" />
     <ClCompile Include="Engine\Math\Math3D\Math3D.cpp" />
@@ -127,6 +129,7 @@
     <ClInclude Include="Engine\Core\Window\Window.h" />
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
+    <ClInclude Include="Engine\Debug\GlobalVariables\GlobalVariables.h" />
     <ClInclude Include="Engine\Debug\ImGuiManager\ImGuiManager.h" />
     <ClInclude Include="Engine\Debug\ImGuiUtility\ImGuiUtility.h" />
     <ClInclude Include="Engine\EngineCore.h" />
@@ -142,6 +145,7 @@
     <ClInclude Include="Engine\Graphics\PipelineState\PSOType.h" />
     <ClInclude Include="Engine\Graphics\Renderer\Renderer.h" />
     <ClInclude Include="Engine\Graphics\RenderTexture\RenderTexture.h" />
+    <ClInclude Include="Engine\Graphics\Viewport3d\Viewport3d.h" />
     <ClInclude Include="Engine\Input\Input.h" />
     <ClInclude Include="Engine\Logger\Logger.h" />
     <ClInclude Include="Engine\Math\Math.h" />
@@ -257,6 +261,12 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(ProjectDir)externals/json/nlohmann;$(ProjectDir)externals/imgui;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(ProjectDir)externals/json/nlohmann;$(ProjectDir)externals/imgui;$(IncludePath)</IncludePath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -296,7 +306,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)externals/imgui;$(ProjectDir)externals/json;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)externals/imgui;$(ProjectDir)externals/json;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

@@ -15,6 +15,7 @@
 #include "Engine/Logger/Logger.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
+#include "Engine/Debug/GlobalVariables/GlobalVariables.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
@@ -65,7 +66,7 @@ namespace NemoEngine {
 	//ライトを登録
 	void SetLight(DirectionalLight& light);
 
-	void DrawModel(Model& model,const Transform& transform);
+	void DrawModel(Model& model, const Transform& transform);
 	void DrawModel2D(Model& model, Transform& transform);
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
@@ -90,7 +91,6 @@ namespace NemoEngine {
 
 	Vector2 GetResolution();
 
-
 	//=================
 	// インプット関係
 	//=================
@@ -112,6 +112,12 @@ namespace NemoEngine {
 
 	float GetMouseScroll();
 
+
+	//=================
+	// セッティング関係
+	//=================
+
+	GlobalVariables* GetGlobalVariables();
 
 	//=================
 	// AI関係

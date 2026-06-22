@@ -12,7 +12,6 @@ void BaseScene::SceneInitialize() {
 
 #ifdef _DEBUG
 	debugCamera_.Initialize(resolution.x, resolution.y);
-	activeCamera_ = &debugCamera_;
 #endif // _DEBUG
 
 	//継承クラスの初期化
@@ -22,7 +21,9 @@ void BaseScene::SceneInitialize() {
 
 
 void BaseScene::SceneUpdate() {
-
+#ifdef _DEBUG
+	NemoEngine::GetGlobalVariables()->Update();
+#endif // _DEBUG
 
 	//継承クラスのアップデート呼び出し
 	Update();
@@ -30,12 +31,11 @@ void BaseScene::SceneUpdate() {
 #ifdef USE_IMGUI
 
 	ImGui::Begin("BaseSceneEdit");
-#ifdef _DEBUG
 	ImGui::Text("F3 : Debug Camera (%s)", activeCamera_ == &debugCamera_ ? "ON" : "OFF");
 	if (ImGui::Button("DebugCameraReset")) {
-		debugCamera_.transform_ = debugCamera_.GetInitialTransform();
+		debugCamera_.Reset();
 	}
-#endif // _DEBUG
+
 	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
 
 
@@ -52,8 +52,8 @@ void BaseScene::SceneUpdate() {
 
 
 
-	//デバックカメラへの切り替え
 #ifdef _DEBUG
+	//デバックカメラへの切り替え
 	if (NemoEngine::IsKeyTrigger(DIK_F3)) {
 		if (activeCamera_ == &debugCamera_) {
 			activeCamera_ = followCamera_;
