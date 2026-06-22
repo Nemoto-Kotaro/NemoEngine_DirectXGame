@@ -12,7 +12,6 @@ void BaseScene::SceneInitialize() {
 
 #ifdef _DEBUG
 	debugCamera_.Initialize(resolution.x, resolution.y);
-	activeCamera_ = &debugCamera_;
 #endif // _DEBUG
 
 	//継承クラスの初期化

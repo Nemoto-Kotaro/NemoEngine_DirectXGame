@@ -1,5 +1,5 @@
 #include "Player.h"
-
+#include <algorithm>
 
 void Player::Initialize() {
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
@@ -7,6 +7,11 @@ void Player::Initialize() {
 
 
 void Player::Update() {
+
+	ImGui::Begin("Player");
+	ImGui::DragFloat3("taraslete", &transform_.translate.x, 0.1f);
+	ImGui::End();
+
 	Vector3 move = { 0.0f,0.0f,0.0f };
 
 	if (NemoEngine::IsKeyPress(DIK_A)) {
@@ -22,6 +27,10 @@ void Player::Update() {
 	}
 
 	transform_.translate += move * NemoEngine::GetDeltaTime();
+	transform_.translate.x = std::clamp(transform_.translate.x, -kMoveLimitX + GetHelfSize().x, kMoveLimitX - GetHelfSize().x);
+	transform_.translate.y = std::clamp(transform_.translate.y, -kMoveLimitY + GetHelfSize().y, kMoveLimitY - GetHelfSize().y);
+
+
 }
 
 
@@ -35,7 +44,7 @@ void Player::Draw() {
 void Player::RegisterGlobalVariables() {
 	NemoEngine::GetGlobalVariables()->CreatGroup(className);
 
-	NemoEngine::GetGlobalVariables()->AddItem(className,"kCharacterSpeed", kCharacterSpeed);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
 }
 
 void Player::ApplyGlobalVariables() {

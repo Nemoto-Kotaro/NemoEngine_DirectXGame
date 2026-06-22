@@ -205,6 +205,9 @@
     <Filter Include="Engine\Debug\GlobalVariables">
       <UniqueIdentifier>{00d54672-18f9-4e1b-9a1f-152009ee2849}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Graphics\Viewport3D">
+      <UniqueIdentifier>{f399d3bc-c1e5-4a62-a55d-801b76938933}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -381,6 +384,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Debug\GlobalVariables\GlobalVariables.cpp">
       <Filter>Engine\Debug\GlobalVariables</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Viewport3d\Viewport3d.cpp">
+      <Filter>Engine\Graphics\Viewport3D</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -584,6 +590,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Debug\GlobalVariables\GlobalVariables.h">
       <Filter>Engine\Debug\GlobalVariables</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Viewport3d\Viewport3d.h">
+      <Filter>Engine\Graphics\Viewport3D</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
