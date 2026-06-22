@@ -18,14 +18,10 @@ void Player::Update() {
 
 	Rotate();
 	Move();
-
 	Attack();
+	BulletUpdate();
 
-	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
-		if (bullet) {
-			bullet->Update();
-		}
-	}
+	
 
 
 	transform_.translate.x = std::clamp(transform_.translate.x, -kMoveLimitX + GetHalfSize().x, kMoveLimitX - GetHalfSize().x);
@@ -97,7 +93,26 @@ void Player::Rotate() {
 void Player::Attack() {
 	if (NemoEngine::IsKeyTrigger(DIK_SPACE)) {
 		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		bullet->Initialize(transform_.translate);
+		Vector3 velocity = QuaternionMath::RotateVector(transform_.rotation, bulletVelocity_);
+
+		bullet->Initialize(transform_.translate, velocity);
 		bullets_.push_back(std::move(bullet));
+	}
+}
+
+
+void Player::BulletUpdate() {
+	bullets_.remove_if([](const std::unique_ptr<PlayerBullet>& bullet) {
+		if (bullet->IsDead()) {
+			return true;
+		}
+
+		return false;
+	});
+
+	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
+		if (bullet) {
+			bullet->Update();
+		}
 	}
 }

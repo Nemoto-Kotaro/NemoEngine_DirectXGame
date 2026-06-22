@@ -2,6 +2,7 @@
 #include "Engine/Math/Math3D/Math3D.h"
 
 
+
 Matrix4x4 MakeAffineMatrix(const Transform& transform) {
 	return  MakeAffineMatrix(transform.scale, transform.rotation, transform.translate);
 }

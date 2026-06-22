@@ -17,6 +17,7 @@ struct Transform2D {
 	Vector2 position = { 0.0f,0.0f };
 };
 
+
 Matrix4x4 MakeAffineMatrix(const Transform& transform);
 
 Matrix4x4 Make2DAffineMatrix(const Transform2D& spriteTransform);
