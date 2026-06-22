@@ -99,6 +99,7 @@
     </ClCompile>
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
     <ClCompile Include="Game\Object\Bullet\PlayerBullet.cpp" />
+    <ClCompile Include="Game\Object\Enemy\Enemy.cpp" />
     <ClCompile Include="Game\Object\GameObject.cpp" />
     <ClCompile Include="Game\Object\Player.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
@@ -171,6 +172,7 @@
     <ClInclude Include="externals\json\nlohmann\json.hpp" />
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
     <ClInclude Include="Game\Object\Bullet\PlayerBullet.h" />
+    <ClInclude Include="Game\Object\Enemy\Enemy.h" />
     <ClInclude Include="Game\Object\GameObject.h" />
     <ClInclude Include="Game\Object\Player.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
