@@ -1,11 +1,14 @@
 #include "Player.h"
 #include <algorithm>
+#include "../../System/BulletManager.h"
+#include "../Bullet/PlayerBullet.h"
 
 //====================================================
 //初期化:更新:描画
 //====================================================
 
-void Player::Initialize() {
+void Player::Initialize(BulletManager* bulletManger) {
+	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
 }
 
@@ -19,7 +22,6 @@ void Player::Update() {
 	Rotate();
 	Move();
 	Attack();
-	BulletUpdate();
 
 	
 
@@ -33,12 +35,6 @@ void Player::Update() {
 
 void Player::Draw() {
 	NemoEngine::DrawModel(model_, transform_);
-
-	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
-		if (bullet) {
-			bullet->Draw();
-		}
-	}
 }
 
 //====================================================
@@ -96,23 +92,6 @@ void Player::Attack() {
 		Vector3 velocity = QuaternionMath::RotateVector(transform_.rotation, bulletVelocity_);
 
 		bullet->Initialize(transform_.translate, velocity);
-		bullets_.push_back(std::move(bullet));
-	}
-}
-
-
-void Player::BulletUpdate() {
-	bullets_.remove_if([](const std::unique_ptr<PlayerBullet>& bullet) {
-		if (bullet->IsDead()) {
-			return true;
-		}
-
-		return false;
-	});
-
-	for (std::unique_ptr<PlayerBullet>& bullet : bullets_) {
-		if (bullet) {
-			bullet->Update();
-		}
+		bulletManger_->AddPlayerBullet(std::move(bullet));
 	}
 }

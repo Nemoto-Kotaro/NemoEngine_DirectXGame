@@ -1,6 +1,9 @@
 #include "Enemy.h"
+#include "../../System/BulletManager.h"
+#include "../Bullet/EnemyBullet.h"
 
-void Enemy::Initialize() {
+void Enemy::Initialize(BulletManager* bulletManger) {
+	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
 }
 
@@ -10,7 +13,7 @@ void Enemy::Update() {
 		case Enemy::Phase::Approach:
 		default:
 		ApproachUpdate();
-
+		Shot();
 		break;
 		case Enemy::Phase::Leave:
 		LeaveUpdate();
@@ -35,6 +38,7 @@ void Enemy::RegisterGlobalVariables() {
 }
 
 void Enemy::ApplyGlobalVariables() {
+
 }
 
 
@@ -43,10 +47,22 @@ void Enemy::ApplyGlobalVariables() {
 //====================================================
 
 
+void Enemy::Shot() {
+	fireTimer_ += NemoEngine::GetDeltaTime();
+
+	if (fireTimer_ >= kFireInterval) {
+		fireTimer_ = 0;
+		std::unique_ptr<EnemyBullet> bullet = std::make_unique<EnemyBullet>();
+		Vector3 dir = Vector3Math::Normalize(playerData_.transform.translate - transform_.translate);
+		bullet->Initialize(transform_.translate, dir * kBulletSpeed);
+		bulletManger_->AddEnemyBullet(std::move(bullet));
+	}
+}
+
 void Enemy::ApproachUpdate() {
 	transform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
 
-	if (transform_.translate.z < 0.0f) {
+	if (transform_.translate.z < kLeaveLineZ_) {
 		phase_ = Phase::Leave;
 	}
 }

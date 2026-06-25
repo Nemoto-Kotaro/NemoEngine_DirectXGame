@@ -98,11 +98,14 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
+    <ClCompile Include="Game\Object\Bullet\Bullet.cpp" />
+    <ClCompile Include="Game\Object\Bullet\EnemyBullet.cpp" />
     <ClCompile Include="Game\Object\Bullet\PlayerBullet.cpp" />
     <ClCompile Include="Game\Object\Enemy\Enemy.cpp" />
     <ClCompile Include="Game\Object\GameObject.cpp" />
-    <ClCompile Include="Game\Object\Player.cpp" />
+    <ClCompile Include="Game\Object\Player\Player.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Game\System\BulletManager.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -171,11 +174,15 @@
     <ClInclude Include="externals\imgui\imstb_truetype.h" />
     <ClInclude Include="externals\json\nlohmann\json.hpp" />
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
+    <ClInclude Include="Game\Object\Bullet\Bullet.h" />
+    <ClInclude Include="Game\Object\Bullet\EnemyBullet.h" />
     <ClInclude Include="Game\Object\Bullet\PlayerBullet.h" />
     <ClInclude Include="Game\Object\Enemy\Enemy.h" />
     <ClInclude Include="Game\Object\GameObject.h" />
-    <ClInclude Include="Game\Object\Player.h" />
+    <ClInclude Include="Game\Object\Player\Player.h" />
+    <ClInclude Include="Game\Object\Player\PlayerContext.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
+    <ClInclude Include="Game\System\BulletManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

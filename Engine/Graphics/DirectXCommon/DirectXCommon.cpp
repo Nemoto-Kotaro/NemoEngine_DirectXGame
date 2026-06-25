@@ -148,7 +148,6 @@ void DirectXCommon::InitializeCommand() {
 /// スワップチェイン作成
 /// </summary>
 void DirectXCommon::InitializeSwapChain() {
-
 	DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
 	swapChainDesc.Width = clientWidth_;//画面のサイズ
 	swapChainDesc.Height = clientHeight_;
@@ -160,7 +159,6 @@ void DirectXCommon::InitializeSwapChain() {
 	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;//モニタに移したら中身を破棄
 	HRESULT hr = dxgiFactory_->CreateSwapChainForHwnd(graphicsDevice_->GetCommandQueue(), hwnd_, &swapChainDesc, nullptr, nullptr, reinterpret_cast<IDXGISwapChain1**>(swapChain_.GetAddressOf()));
 	assert(SUCCEEDED(hr));
-
 }
 
 void DirectXCommon::InitializeFrameContext() {

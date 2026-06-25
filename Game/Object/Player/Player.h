@@ -1,13 +1,13 @@
 #pragma once
-#include "GameObject.h"
+#include "../GameObject.h"
 #include "Engine/NemoEngine.h"
-#include "Bullet/PlayerBullet.h"
 #include <list>
+class BulletManager;
 
 class Player :public GameObject {
 public:
 
-	void Initialize() override;
+	void Initialize(BulletManager* bulletManger);
 	void Update() override;
 	void Draw() override;
 
@@ -15,11 +15,14 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
+
 private:
 	void Move();
 	void Rotate();
 	void Attack();
-	void BulletUpdate();
+
+private:
+	BulletManager* bulletManger_ = nullptr;
 
 private:
 	static const inline char* className = "Player";
@@ -41,8 +44,12 @@ private:
 
 
 	//======弾======
-	std::list< std::unique_ptr<PlayerBullet>> bullets_;
 	static inline float kBulletSpeed = 3.0f;
 	Vector3 bulletVelocity_ = {0.0f,0.0f,kBulletSpeed};
+
+
+public:
+	const Transform& GetTransform() const { return transform_; };
+	const Vector3& GetSize() const { return kSize; };
 };
 
