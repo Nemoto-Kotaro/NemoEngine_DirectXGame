@@ -1,6 +1,7 @@
 #pragma once
 #include "../GameObject.h"
 #include "Engine/NemoEngine.h"
+#include "Game/Collision/Collider.h"
 #include <list>
 class BulletManager;
 
@@ -10,7 +11,7 @@ public:
 	void Initialize(BulletManager* bulletManger);
 	void Update() override;
 	void Draw() override;
-
+	void OnCollision() override;
 
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
@@ -29,9 +30,12 @@ private:
 
 	Model model_;
 	Texture texture_;
-	Transform transform_;
 	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
 	static Vector3 GetHalfSize() { return kSize / 2.0f; };
+	static inline float kColliderRadius = 0.5f;
+
+	Collider collider_;
+	bool isDead_ = false;
 
 	//======基礎行動移動など======
 
@@ -45,11 +49,13 @@ private:
 
 	//======弾======
 	static inline float kBulletSpeed = 3.0f;
-	Vector3 bulletVelocity_ = {0.0f,0.0f,kBulletSpeed};
+	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };
 
 
 public:
 	const Transform& GetTransform() const { return transform_; };
 	const Vector3& GetSize() const { return kSize; };
+	Collider* GetColliderPtr() { return &collider_; };
+	bool IsDead() const { return isDead_; };
 };
 

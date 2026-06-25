@@ -26,46 +26,82 @@ Vector2 Vector2::operator-(const Vector2& rhs) const {
 // SelfVec3
 //=======================================
 
-void Vector3::operator+=(const Vector3& rhs) {
-	x += rhs.x;
-	y += rhs.y;
-	z += rhs.z;
+Vector3 operator-(const Vector3& v) {
+	return {
+		-v.x,
+		-v.y,
+		-v.z
+	};
 }
 
-Vector3 Vector3::operator+(const Vector3& rhs) const { return { x + rhs.x, y + rhs.y, z + rhs.z }; }
-
-void Vector3::operator-=(const Vector3& rhs) {
-	x -= rhs.x;
-	y -= rhs.y;
-	z -= rhs.z;
+Vector3 operator+(const Vector3& lhs, const Vector3& rhs) {
+	return {
+		lhs.x + rhs.x,
+		lhs.y + rhs.y,
+		lhs.z + rhs.z
+	};
 }
 
-Vector3 Vector3::operator-(const Vector3& rhs) const { return { x - rhs.x, y - rhs.y, z - rhs.z }; }
-
-void Vector3::operator*=(const float& num) {
-	x *= num;
-	y *= num;
-	z *= num;
+Vector3 operator-(const Vector3& lhs, const Vector3& rhs) {
+	return {
+		lhs.x - rhs.x,
+		lhs.y - rhs.y,
+		lhs.z - rhs.z
+	};
 }
 
-Vector3 Vector3::operator*(const float& num) const { return { x * num, y * num, z * num }; }
-
-void Vector3::operator/=(const float& num) {
-	if (num == 0.0f) {
-		x = y = z = 0.0f;
-		return;
-	}
-	x /= num;
-	y /= num;
-	z /= num;
+Vector3 operator*(const Vector3& v, float num) {
+	return {
+		v.x * num,
+		v.y * num,
+		v.z * num
+	};
 }
 
-Vector3 Vector3::operator/(const float& num) const {
-	if (num == 0.0f) {
-		return { 0.0f, 0.0f, 0.0f };
-	}
-	return { x / num, y / num, z / num };
+Vector3 operator*(float num, const Vector3& v) {
+	return {
+		v.x * num,
+		v.y * num,
+		v.z * num
+	};
 }
+
+Vector3 operator/(const Vector3& v, float num) {
+	return {
+		v.x / num,
+		v.y / num,
+		v.z / num
+	};
+}
+
+Vector3& operator+=(Vector3& lhs, const Vector3& rhs) {
+	lhs.x += rhs.x;
+	lhs.y += rhs.y;
+	lhs.z += rhs.z;
+	return lhs;
+}
+
+Vector3& operator-=(Vector3& lhs, const Vector3& rhs) {
+	lhs.x -= rhs.x;
+	lhs.y -= rhs.y;
+	lhs.z -= rhs.z;
+	return lhs;
+}
+
+Vector3& operator*=(Vector3& v, float num) {
+	v.x *= num;
+	v.y *= num;
+	v.z *= num;
+	return v;
+}
+
+Vector3& operator/=(Vector3& v, float num) {
+	v.x /= num;
+	v.y /= num;
+	v.z /= num;
+	return v;
+}
+
 
 
 namespace Vector3Math {

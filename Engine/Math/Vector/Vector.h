@@ -18,19 +18,23 @@ struct Vector3 {
 	float z;
 
 	Vector3(float vx = 0.0f, float vy = 0.0f, float vz = 0.0f) : x(vx), y(vy), z(vz) {};
-
-	void operator+=(const Vector3& rhs);
-	Vector3 operator+(const Vector3& rhs) const;
-
-	void operator-=(const Vector3& rhs);
-	Vector3 operator-(const Vector3& rhs) const;
-
-	void operator*=(const float& num);
-	Vector3 operator*(const float& num) const;
-
-	void operator/=(const float& num);
-	Vector3 operator/(const float& num) const;
 };
+
+
+Vector3 operator-(const Vector3& v);
+Vector3 operator+(const Vector3& lhs, const Vector3& rhs);
+Vector3 operator-(const Vector3& lhs, const Vector3& rhs);
+
+Vector3 operator*(const Vector3& v, float num);
+Vector3 operator*(float num, const Vector3& v);
+
+Vector3 operator/(const Vector3& v, float num);
+
+Vector3& operator+=(Vector3& lhs, const Vector3& rhs);
+Vector3& operator-=(Vector3& lhs, const Vector3& rhs);
+
+Vector3& operator*=(Vector3& v, float num);
+Vector3& operator/=(Vector3& v, float num);
 
 namespace Vector3Math{
 	float Dot(const Vector3& v1, const Vector3& v2);

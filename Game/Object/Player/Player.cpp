@@ -8,6 +8,11 @@
 //====================================================
 
 void Player::Initialize(BulletManager* bulletManger) {
+	collider_.SetOwner(this);
+	collider_.SetRadius(kColliderRadius);
+	collider_.SetLayer(CollisionLayer_Player);
+	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
+
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
 }
@@ -35,6 +40,10 @@ void Player::Update() {
 
 void Player::Draw() {
 	NemoEngine::DrawModel(model_, transform_);
+}
+
+void Player::OnCollision() {
+	isDead_ = true;
 }
 
 //====================================================
