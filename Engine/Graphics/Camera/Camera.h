@@ -17,8 +17,8 @@ public:
 	struct PerspectiveData {
 		float fovY = 0.80f;
 		float aspectRatio = 16.0f / 9.0f;
-		float nearClip = 0.0f;
-		float farClip = 100.0f;
+		float nearClip = 0.1f;
+		float farClip = 1000.0f;
 	};
 
 	//2d用data

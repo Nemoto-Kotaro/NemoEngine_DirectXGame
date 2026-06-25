@@ -1,3 +1,4 @@
+#define FIX_CAMERA_PROJECTION_TRANSPOSE
 #include "Camera.h"
 #include <cassert>
 #include "Engine/NemoEngine.h"

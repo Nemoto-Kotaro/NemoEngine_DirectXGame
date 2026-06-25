@@ -223,6 +223,12 @@
     <Filter Include="Engine\Utility\Geometry">
       <UniqueIdentifier>{c4f53709-551a-4be2-80e2-c4e1fa07b058}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\World">
+      <UniqueIdentifier>{d588a4be-0317-4fc1-92e0-5d2c1eddfa51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\World\SkyDome">
+      <UniqueIdentifier>{8a1aed1b-0455-4c67-8926-32ae14f4e600}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -429,6 +435,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Utility\Geometry\Geometry.cpp">
       <Filter>Engine\Utility\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\SkyDome.cpp">
+      <Filter>Game\World\SkyDome</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -668,6 +677,9 @@
     </ClInclude>
     <ClInclude Include="Game\Collision\CollisionConfig.h">
       <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\SkyDome.h">
+      <Filter>Game\World\SkyDome</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

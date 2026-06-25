@@ -2,6 +2,7 @@
 
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
+	skyDome_.Initialize();
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize(&bulletManger_);
@@ -39,6 +40,8 @@ void GameScene::Update() {
 
 void GameScene::Draw() {
 	AxisDraw();
+	skyDome_.Draw();
+
 	bulletManger_.Draw();
 	player_->Draw();
 	if (enemy_) {

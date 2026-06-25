@@ -6,6 +6,7 @@
 #include "../Object/Enemy/Enemy.h"
 #include "../System/BulletManager.h"
 #include "../Collision/CollisionManager.h"
+#include "../World/SkyDome.h"
 #include <memory>
 #include <list>
 
@@ -17,6 +18,8 @@ private:
 
 private:
 	
+	SkyDome skyDome_;
+
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Enemy> enemy_;
 	BulletManager bulletManger_;

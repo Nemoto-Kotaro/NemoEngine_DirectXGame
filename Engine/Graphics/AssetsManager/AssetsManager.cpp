@@ -108,7 +108,7 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 	Logger::Log(std::format("{}\n", filePath));
 	std::ifstream file(filePath);
 	assert(file.is_open());
-
+	bool hasTexture = false;
 	while (std::getline(file, line)) {
 		std::string identifier;
 		std::istringstream s(line);
@@ -122,6 +122,7 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 			std::filesystem::path texturePath = path.parent_path() / textureFilename;
 
 			materialData.textureFilePath = texturePath.string();
+			hasTexture = true;
 		} else if (identifier == "Kd") {
 			s >> materialData.color.x
 				>> materialData.color.y
@@ -129,6 +130,10 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 
 			materialData.color.w = 1.0f;
 		}
+	}
+
+	if (hasTexture) {
+		materialData.color = { 1.0f,1.0f,1.0f,1.0f };
 	}
 
 	return materialData;
