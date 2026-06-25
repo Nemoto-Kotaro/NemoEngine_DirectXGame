@@ -214,6 +214,9 @@
     <Filter Include="Game\Object\Enemy">
       <UniqueIdentifier>{f9066145-fd64-4459-adea-e92b973e5292}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\System">
+      <UniqueIdentifier>{0455234f-1564-4bd5-bb18-78ee6b19a195}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -382,9 +385,6 @@
     <ClCompile Include="Game\Object\GameObject.cpp">
       <Filter>Game\Object</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object\Player.cpp">
-      <Filter>Game\Object\Player</Filter>
-    </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
@@ -399,6 +399,18 @@
     </ClCompile>
     <ClCompile Include="Game\Object\Enemy\Enemy.cpp">
       <Filter>Game\Object\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Bullet\Bullet.cpp">
+      <Filter>Game\Object\Bullet</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Bullet\EnemyBullet.cpp">
+      <Filter>Game\Object\Bullet</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\System\BulletManager.cpp">
+      <Filter>Game\System</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Player\Player.cpp">
+      <Filter>Game\Object\Player</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -594,9 +606,6 @@
     <ClInclude Include="Game\Object\GameObject.h">
       <Filter>Game\Object</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\Player.h">
-      <Filter>Game\Object\Player</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
@@ -611,6 +620,21 @@
     </ClInclude>
     <ClInclude Include="Game\Object\Enemy\Enemy.h">
       <Filter>Game\Object\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Bullet\Bullet.h">
+      <Filter>Game\Object\Bullet</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Bullet\EnemyBullet.h">
+      <Filter>Game\Object\Bullet</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\System\BulletManager.h">
+      <Filter>Game\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Player\Player.h">
+      <Filter>Game\Object\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Player\PlayerContext.h">
+      <Filter>Game\Object\Player</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
