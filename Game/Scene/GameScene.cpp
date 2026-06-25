@@ -16,8 +16,24 @@ void GameScene::Update() {
 	bulletManger_.Update();
 	player_->Update();
 	PlayerContextData playerData = CreatePlayerContext();
-	enemy_->SetPlayerData(playerData);
-	enemy_->Update();
+	if (enemy_) {
+		enemy_->SetPlayerData(playerData);
+		enemy_->Update();
+	}
+
+	ResolveCollisions();
+
+	if (enemy_) {
+		if (enemy_->IsDead()) {
+			enemy_.reset();
+		}
+	}
+
+	if (player_) {
+		if (player_->IsDead()) {
+			//デバックで面倒だから消さないでおく
+		}
+	}
 };
 
 
@@ -25,11 +41,31 @@ void GameScene::Draw() {
 	AxisDraw();
 	bulletManger_.Draw();
 	player_->Draw();
-	enemy_->Draw();
+	if (enemy_) {
+		enemy_->Draw();
+	}
 }
 
 
+void GameScene::ResolveCollisions() {
+	//当たり判定
+	collisionManager_.ClearColliders();
 
+	if (enemy_) {
+		collisionManager_.AddColliders(enemy_->GetColliderPtr());
+	}
+
+	collisionManager_.AddColliders(player_->GetColliderPtr());
+	for (auto& bullet : bulletManger_.GetPlayerBullets()) {
+		collisionManager_.AddColliders(bullet->GetColliderPtr());
+	}
+
+	for (auto& bullet : bulletManger_.GetEnemyBullets()) {
+		collisionManager_.AddColliders(bullet->GetColliderPtr());
+	}
+
+	collisionManager_.CheckAllCollisions();
+}
 
 
 void GameScene::RegisterGlobalVariables() {
@@ -45,3 +81,6 @@ PlayerContextData GameScene::CreatePlayerContext() const {
 	PlayerContextData playerData = { player_->GetTransform() ,player_->GetSize() };
 	return playerData;
 }
+
+
+

@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/NemoEngine.h"
 #include "../GameObject.h"
+#include "Game/Collision/Collider.h"
 
 class Bullet : public GameObject {
 public:
@@ -9,9 +10,10 @@ public:
 	virtual void Draw() override;
 
 	bool IsDead() const { return isDead_; };
+	Collider* GetColliderPtr() { return &collider_; };
 protected:
 	Model model_;
-	Transform transform_;
+	Collider collider_;
 
 	//消えるまでの時間
 	float deathTimer_;

@@ -3,8 +3,14 @@
 #include "../Bullet/EnemyBullet.h"
 
 void Enemy::Initialize(BulletManager* bulletManger) {
+	collider_.SetOwner(this);
+	collider_.SetRadius(kColliderRadius);
+	collider_.SetLayer(CollisionLayer_Enemy);
+	collider_.SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
+
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
+	transform_ = { .translate{ 0.0f,0.0f,20.0f } };
 }
 
 
@@ -25,6 +31,11 @@ void Enemy::Update() {
 
 void Enemy::Draw() {
 	NemoEngine::DrawModel(model_, transform_);
+}
+
+
+void Enemy::OnCollision() {
+	isDead_ = true;
 }
 
 //====================================================

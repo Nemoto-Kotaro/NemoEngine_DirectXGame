@@ -16,4 +16,7 @@ public:
 private:
 	std::list<std::unique_ptr<PlayerBullet>> playerBullets_;
 	std::list<std::unique_ptr<EnemyBullet>> enemyBullets_;
+public:
+	const std::list<std::unique_ptr<PlayerBullet>>& GetPlayerBullets() const {return playerBullets_;}
+	const std::list<std::unique_ptr<EnemyBullet>>& GetEnemyBullets() const {return enemyBullets_;}
 };

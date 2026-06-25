@@ -217,6 +217,12 @@
     <Filter Include="Game\System">
       <UniqueIdentifier>{0455234f-1564-4bd5-bb18-78ee6b19a195}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Collision">
+      <UniqueIdentifier>{5c0d9f08-fa15-490f-8acf-5d1c98e6e832}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Utility\Geometry">
+      <UniqueIdentifier>{c4f53709-551a-4be2-80e2-c4e1fa07b058}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -411,6 +417,18 @@
     </ClCompile>
     <ClCompile Include="Game\Object\Player\Player.cpp">
       <Filter>Game\Object\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Collision\Collider.cpp">
+      <Filter>Game\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Collision\CollisionManager.cpp">
+      <Filter>Game\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Utility\Geometry\CollisionCheck.cpp">
+      <Filter>Engine\Utility\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Utility\Geometry\Geometry.cpp">
+      <Filter>Engine\Utility\Geometry</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -635,6 +653,21 @@
     </ClInclude>
     <ClInclude Include="Game\Object\Player\PlayerContext.h">
       <Filter>Game\Object\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\Collider.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionManager.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Utility\Geometry\CollisionCheck.h">
+      <Filter>Engine\Utility\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Utility\Geometry\Geometry.h">
+      <Filter>Engine\Utility\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionConfig.h">
+      <Filter>Game\Collision</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
