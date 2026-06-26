@@ -42,14 +42,13 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	mainSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice);
 
 
-	//フレームバッファ初期化
-	frameBufferResource_ = graphicsDevice_->CreateBufferResource(sizeof(FrameBuffer));
-	frameBufferResource_->Map(0, nullptr, reinterpret_cast<void**>(&frameBufferData_));
-	frameBufferData_->time = 0.0f;
-
-
 	//WVP用のリソースをつくる
 	for (uint32_t i = 0; i < kFrameCount; i++) {
+		//フレームバッファ初期化
+		frameBufferResource_[i] = graphicsDevice_->CreateBufferResource(sizeof(FrameBuffer));
+		frameBufferResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&frameBufferData_[i]));
+		frameBufferData_[i]->time = 0.0f;
+
 		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
 		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
 		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(MaterialData), kMaxDrawCount);
@@ -138,7 +137,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
 		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Transparent));
-		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
 		commandList->IASetIndexBuffer(&screenIndexBufferView_);
@@ -174,9 +173,9 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
 
 	//ライトの更新をしておく
-	frameBufferData_->directionalLight = directionalLight_->GetDirectionalLightData();
-	frameBufferData_->time = clock_->GetTotalTime();
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_->GetGPUVirtualAddress());
+	frameBufferData_[currentFrame->index]->directionalLight = directionalLight_->GetDirectionalLightData();
+	frameBufferData_[currentFrame->index]->time = clock_->GetTotalTime();
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
 
 
 	//基本

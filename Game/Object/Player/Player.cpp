@@ -7,39 +7,44 @@
 //初期化:更新:描画
 //====================================================
 
-void Player::Initialize(BulletManager* bulletManger) {
+void Player::Initialize(BulletManager* bulletManger, Transform* parent) {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
 	collider_.SetLayer(CollisionLayer_Player);
 	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
 
+	localTransform_.translate.z = 8.0f;
+
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
+	parent_.Initialize(parent);
 }
 
 
 void Player::Update() {
 
 	ImGui::Begin("Player");
-	ImGui::DragFloat3("taraslete", &transform_.translate.x, 0.1f);
+	ImGui::DragFloat3("taraslete", &localTransform_.translate.x, 0.1f);
 	ImGui::End();
 
 	Rotate();
 	Move();
 	Attack();
 
-	
 
 
-	transform_.translate.x = std::clamp(transform_.translate.x, -kMoveLimitX + GetHalfSize().x, kMoveLimitX - GetHalfSize().x);
-	transform_.translate.y = std::clamp(transform_.translate.y, -kMoveLimitY + GetHalfSize().y, kMoveLimitY - GetHalfSize().y);
 
+	localTransform_.translate.x = std::clamp(localTransform_.translate.x, -kMoveLimitX + GetHalfSize().x, kMoveLimitX - GetHalfSize().x);
+	localTransform_.translate.y = std::clamp(localTransform_.translate.y, -kMoveLimitY + GetHalfSize().y, kMoveLimitY - GetHalfSize().y);
+}
 
+void Player::PostUpdate() {
+	worldTransform_ = parent_.EvaluateParentTransform() * localTransform_;
 }
 
 
 void Player::Draw() {
-	NemoEngine::DrawModel(model_, transform_);
+	NemoEngine::DrawModel(model_, worldTransform_);
 }
 
 void Player::OnCollision() {
@@ -82,25 +87,25 @@ void Player::Move() {
 		move.y -= kCharacterSpeed;
 	}
 
-	transform_.translate += move * NemoEngine::GetDeltaTime();
+	localTransform_.translate += move * NemoEngine::GetDeltaTime();
 }
 
 void Player::Rotate() {
 	if (NemoEngine::IsKeyPress(DIK_LEFT)) {
 		Quaternion rotate = QuaternionMath::RotateY(-kRotSpeed * NemoEngine::GetDeltaTime());
-		transform_.rotation = QuaternionMath::Multiply(transform_.rotation, rotate);
+		localTransform_.rotation = QuaternionMath::Multiply(localTransform_.rotation, rotate);
 	} else if (NemoEngine::IsKeyPress(DIK_RIGHT)) {
 		Quaternion rotate = QuaternionMath::RotateY(kRotSpeed * NemoEngine::GetDeltaTime());
-		transform_.rotation = QuaternionMath::Multiply(transform_.rotation, rotate);
+		localTransform_.rotation = QuaternionMath::Multiply(localTransform_.rotation, rotate);
 	}
 }
 
 void Player::Attack() {
 	if (NemoEngine::IsKeyTrigger(DIK_SPACE)) {
 		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		Vector3 velocity = QuaternionMath::RotateVector(transform_.rotation, bulletVelocity_);
+		Vector3 velocity = QuaternionMath::RotateVector(worldTransform_.rotation, { 0.0f,0.0f,1.0f }) * kBulletSpeed;
 
-		bullet->Initialize(transform_.translate, velocity);
+		bullet->Initialize(worldTransform_.translate, velocity);
 		bulletManger_->AddPlayerBullet(std::move(bullet));
 	}
 }

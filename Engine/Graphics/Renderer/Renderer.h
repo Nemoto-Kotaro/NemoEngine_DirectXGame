@@ -137,8 +137,8 @@ private:
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
 	static const uint32_t kFrameCount = 2; // swapchain数
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> frameBufferResource_;
-	FrameBuffer* frameBufferData_ = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> frameBufferResource_[kFrameCount];
+	FrameBuffer* frameBufferData_[kFrameCount] = {};
 
 	//大きめに確保
 	ConstantBufferPool wvpConstantBuffer_[kFrameCount];

@@ -15,6 +15,7 @@ protected:
 	Model model_;
 	Collider collider_;
 
+
 	//消えるまでの時間
 	float deathTimer_;
 	bool isDead_ = false;

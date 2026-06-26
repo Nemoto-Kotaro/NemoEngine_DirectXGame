@@ -1,7 +1,9 @@
 #include "Hierarchy.h"
 
-Hierarchy::Hierarchy(Transform* requiredParent, Hierarchy* optionalParentNode)
-	: parentTransform(requiredParent), parentNode(optionalParentNode) {
+
+void Hierarchy::Initialize(Transform* requiredParent, Hierarchy* optionalParentNode) {
+	parentTransform = requiredParent;
+	parentNode = optionalParentNode;
 }
 
 Transform Hierarchy::EvaluateParentTransform() {

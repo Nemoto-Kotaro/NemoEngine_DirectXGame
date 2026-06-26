@@ -49,7 +49,7 @@ void BaseScene::SceneUpdate() {
 
 #endif // USE_IMGUI
 
-
+	activeCamera_->Update();
 
 
 #ifdef _DEBUG
@@ -62,15 +62,14 @@ void BaseScene::SceneUpdate() {
 		}
 	}
 
-	if (activeCamera_ == &debugCamera_) {
-		debugCamera_.Update();
-	}
-
 #endif // _DEBUG
 
 
 
 	directionalLight_.direction_ = Vector3Math::Normalize(directionalLight_.direction_);
+
+	PostUpdate();
+
 
 }
 

@@ -83,7 +83,6 @@ namespace NemoEngine {
 
 	Vector2 GetMousePoint() { return EngineCore::Get()->GetInput()->GetMousePoint(); };
 	Vector2 GetMouseMovement() { return EngineCore::Get()->GetInput()->GetMouseMovement(); };
-
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
 
 

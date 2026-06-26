@@ -6,19 +6,17 @@ void GameScene::Initialize() {
 	ground_.Initialize();
 
 	Vector2 resolution = NemoEngine::GetResolution();
-	gameCamera_.Initialize(resolution.x, resolution.y);
+	railCamera_.Initialize(resolution.x, resolution.y);
 
-	SetActiveCamera(&gameCamera_);
+	SetActiveCamera(&railCamera_);
 #ifdef _DEBUG
 	debugCamera_.SetFarZ(500.0f);
 #endif // _DEBUG
 
-
 	player_ = std::make_unique<Player>();
-	player_->Initialize(&bulletManger_);
+	player_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
 	enemy_ = std::make_unique<Enemy>();
-	enemy_->Initialize(&bulletManger_);
-
+	enemy_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
 }
 
 
@@ -31,6 +29,15 @@ void GameScene::Update() {
 		enemy_->SetPlayerData(playerData);
 		enemy_->Update();
 	}
+};
+
+
+void GameScene::PostUpdate() {
+	player_->PostUpdate();
+	if (enemy_) {
+	enemy_->PostUpdate();
+	}
+
 
 	ResolveCollisions();
 
@@ -45,8 +52,7 @@ void GameScene::Update() {
 			//デバックで面倒だから消さないでおく
 		}
 	}
-};
-
+}
 
 void GameScene::Draw() {
 	AxisDraw();
@@ -92,7 +98,7 @@ void GameScene::ApplyGlobalVariables() {
 
 
 PlayerContextData GameScene::CreatePlayerContext() const {
-	PlayerContextData playerData = { player_->GetTransform() ,player_->GetSize() };
+	PlayerContextData playerData = { player_->GetWorldTransform() ,player_->GetSize() };
 	return playerData;
 }
 

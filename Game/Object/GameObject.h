@@ -6,12 +6,13 @@ class GameObject {
 public:
 	virtual ~GameObject() = default;
 	virtual void Update() = 0;
+	virtual void PostUpdate() {};
 	virtual void Draw() {};
 	virtual void OnCollision() {}
 
-	const Transform& GetTransform() const { return transform_; };
+	const Transform& GetTransform() const { return worldTransform_; };
 protected:
-	Transform transform_;
+	Transform worldTransform_;
 	bool isActive_ = true;
 	bool isDead_ = false;
 };
