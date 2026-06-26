@@ -1,7 +1,5 @@
 #include "Bullet.h"
 
-
-
 void Bullet::Draw() {
-	NemoEngine::DrawModel(model_, transform_);
+	NemoEngine::DrawModel(model_, worldTransform_);
 }

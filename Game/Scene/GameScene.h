@@ -6,7 +6,7 @@
 #include "../Object/Enemy/Enemy.h"
 #include "../System/BulletManager.h"
 #include "../Collision/CollisionManager.h"
-#include "../Setting/GameCamera/GameCamera.h"
+#include "../System/RailCamera.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -19,7 +19,9 @@ private:
 	void Draw() override;
 
 private:
-	GameCamera gameCamera_;
+	void PostUpdate() override;
+
+	RailCamera railCamera_;
 	
 	SkyDome skyDome_;
 	Ground ground_;

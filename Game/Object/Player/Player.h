@@ -8,8 +8,9 @@ class BulletManager;
 class Player :public GameObject {
 public:
 
-	void Initialize(BulletManager* bulletManger);
+	void Initialize(BulletManager* bulletManger, Transform* parent);
 	void Update() override;
+	void PostUpdate() override;
 	void Draw() override;
 	void OnCollision() override;
 
@@ -27,6 +28,9 @@ private:
 
 private:
 	static const inline char* className = "Player";
+
+	Transform localTransform_;
+	Hierarchy parent_;
 
 	Model model_;
 	Texture texture_;
@@ -48,12 +52,11 @@ private:
 
 
 	//======弾======
-	static inline float kBulletSpeed = 3.0f;
-	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };
+	static inline float kBulletSpeed = 10.0f;
 
 
 public:
-	const Transform& GetTransform() const { return transform_; };
+	const Transform& GetWorldTransform() const { return worldTransform_; };
 	const Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };

@@ -2,7 +2,7 @@
 #include "../../System/BulletManager.h"
 #include "../Bullet/EnemyBullet.h"
 
-void Enemy::Initialize(BulletManager* bulletManger) {
+void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
 	collider_.SetLayer(CollisionLayer_Enemy);
@@ -10,7 +10,8 @@ void Enemy::Initialize(BulletManager* bulletManger) {
 
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
-	transform_ = { .translate{ 0.0f,0.0f,20.0f } };
+	localTransform_ = { .translate{ 0.0f,0.0f,30.0f } };
+	parent_.Initialize(parent);
 }
 
 
@@ -28,9 +29,13 @@ void Enemy::Update() {
 
 }
 
+void Enemy::PostUpdate() {
+	worldTransform_ = parent_.EvaluateParentTransform() * localTransform_;
+}
+
 
 void Enemy::Draw() {
-	NemoEngine::DrawModel(model_, transform_);
+	NemoEngine::DrawModel(model_, worldTransform_);
 }
 
 
@@ -64,21 +69,21 @@ void Enemy::Shot() {
 	if (fireTimer_ >= kFireInterval) {
 		fireTimer_ = 0;
 		std::unique_ptr<EnemyBullet> bullet = std::make_unique<EnemyBullet>();
-		Vector3 dir = Vector3Math::Normalize(playerData_.transform.translate - transform_.translate);
-		bullet->Initialize(transform_.translate, dir * kBulletSpeed);
+		Vector3 velocity = Vector3Math::Normalize(playerData_.transform.translate - worldTransform_.translate) * kBulletSpeed;
+		bullet->Initialize(worldTransform_.translate, velocity);
 		bulletManger_->AddEnemyBullet(std::move(bullet));
 	}
 }
 
 void Enemy::ApproachUpdate() {
-	transform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
+	localTransform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
 
-	if (transform_.translate.z < kLeaveLineZ_) {
+	if (localTransform_.translate.z < kLeaveLineZ_) {
 		phase_ = Phase::Leave;
 	}
 }
 
 void Enemy::LeaveUpdate() {
-	transform_.translate += leaveVelocity_ * NemoEngine::GetDeltaTime();
+	localTransform_.translate += leaveVelocity_ * NemoEngine::GetDeltaTime();
 
 }

@@ -13,8 +13,9 @@ public:
 		Leave
 	};
 
-	void Initialize(BulletManager* bulletManger);
+	void Initialize(BulletManager* bulletManger, Transform* parent);
 	void Update() override;
+	void PostUpdate() override;
 	void Draw() override;
 	void OnCollision() override;
 
@@ -32,6 +33,10 @@ private:
 
 	static const inline char* className = "Enemy";
 
+
+	Transform localTransform_;
+	Hierarchy parent_;
+
 	Model model_;
 	Phase phase_ = Phase::Approach;
 
@@ -45,14 +50,14 @@ private:
 	static inline Vector3 approachVelocity_ = { 0.0f,0.0f,-3.0f };
 
 	//Leave
-	static inline float kLeaveLineZ_ = 1.0f;
+	static inline float kLeaveLineZ_ = 11.0f;
 	static inline Vector3 leaveVelocity_ = { -3.0f,5.0f, 1.0f };
 
 	//=======弾の発射=======
 	static inline float kFireInterval = 1.0f;
 	float fireTimer_ = 0.0f;
 
-	static inline float kBulletSpeed = 7.0f;
+	static inline float kBulletSpeed = 10.0f;
 	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };
 
 public:
