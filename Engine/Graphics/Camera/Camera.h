@@ -17,8 +17,8 @@ public:
 	struct PerspectiveData {
 		float fovY = 0.80f;
 		float aspectRatio = 16.0f / 9.0f;
-		float nearClip = 0.0f;
-		float farClip = 100.0f;
+		float nearClip = 0.1f;
+		float farClip = 1000.0f;
 	};
 
 	//2d用data
@@ -42,7 +42,7 @@ private:
 	CameraAxis axis_;
 public:
 
-	void SetOrthographic(float left, float top, float right, float bottom, float nearClip = 0.0f, float farClip = 100.0f) {
+	void SetOrthographic(float left, float top, float right, float bottom, float nearClip = 0.1f, float farClip = 100.0f) {
 		camera2d_.left = left;
 		camera2d_.top = top;
 		camera2d_.right = right;
@@ -116,6 +116,10 @@ public:
 	virtual void UpdateMatrix();
 	virtual void Initialize(float windowWidth, float windowHeight);
 	virtual void Update() {};
+
+
+public:
+	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }
 
 protected:
 	Matrix4x4 cameraMatrix_;

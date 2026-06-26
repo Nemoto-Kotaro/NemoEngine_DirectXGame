@@ -202,6 +202,7 @@ void  PipelineStateManager::CreatePSO(PSOType psoId, const PSODesc& psoDesc, con
 	rasterizerDesc.CullMode = psoDesc.cullMode;
 	//三角形の中を塗りつぶす
 	rasterizerDesc.FillMode = psoDesc.FillMode ? D3D12_FILL_MODE_SOLID : D3D12_FILL_MODE_WIREFRAME;
+	rasterizerDesc.DepthClipEnable = true;
 
 
 	//DepthStencilStateの設定

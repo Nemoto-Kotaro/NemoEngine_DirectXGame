@@ -6,6 +6,9 @@
 #include "../Object/Enemy/Enemy.h"
 #include "../System/BulletManager.h"
 #include "../Collision/CollisionManager.h"
+#include "../Setting/GameCamera/GameCamera.h"
+#include "../World/SkyDome.h"
+#include "../World/Ground.h"
 #include <memory>
 #include <list>
 
@@ -16,7 +19,11 @@ private:
 	void Draw() override;
 
 private:
+	GameCamera gameCamera_;
 	
+	SkyDome skyDome_;
+	Ground ground_;
+
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Enemy> enemy_;
 	BulletManager bulletManger_;
