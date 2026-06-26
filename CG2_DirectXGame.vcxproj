@@ -50,6 +50,7 @@
     <ClCompile Include="Engine\Graphics\Viewport3d\Viewport3d.cpp" />
     <ClCompile Include="Engine\Input\Input.cpp" />
     <ClCompile Include="Engine\Logger\Logger.cpp" />
+    <ClCompile Include="Engine\Math\Hierarchy\Hierarchy.cpp" />
     <ClCompile Include="Engine\Math\Math3D\Math3D.cpp" />
     <ClCompile Include="Engine\Math\Matrix\Matrix.cpp" />
     <ClCompile Include="Engine\Math\Quaternion\Quaternion.cpp" />
@@ -109,7 +110,9 @@
     <ClCompile Include="Game\Object\GameObject.cpp" />
     <ClCompile Include="Game\Object\Player\Player.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Game\Setting\GameCamera\GameCamera.cpp" />
     <ClCompile Include="Game\System\BulletManager.cpp" />
+    <ClCompile Include="Game\World\Ground.cpp" />
     <ClCompile Include="Game\World\SkyDome.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
@@ -158,6 +161,7 @@
     <ClInclude Include="Engine\Graphics\Viewport3d\Viewport3d.h" />
     <ClInclude Include="Engine\Input\Input.h" />
     <ClInclude Include="Engine\Logger\Logger.h" />
+    <ClInclude Include="Engine\Math\Hierarchy\Hierarchy.h" />
     <ClInclude Include="Engine\Math\Math.h" />
     <ClInclude Include="Engine\Math\Math3D\Math3D.h" />
     <ClInclude Include="Engine\Math\Matrix\Matrix.h" />
@@ -192,7 +196,9 @@
     <ClInclude Include="Game\Object\Player\Player.h" />
     <ClInclude Include="Game\Object\Player\PlayerContext.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
+    <ClInclude Include="Game\Setting\GameCamera\GameCamera.h" />
     <ClInclude Include="Game\System\BulletManager.h" />
+    <ClInclude Include="Game\World\Ground.h" />
     <ClInclude Include="Game\World\SkyDome.h" />
   </ItemGroup>
   <ItemGroup>

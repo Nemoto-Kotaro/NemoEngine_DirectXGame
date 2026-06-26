@@ -229,6 +229,15 @@
     <Filter Include="Game\World\SkyDome">
       <UniqueIdentifier>{8a1aed1b-0455-4c67-8926-32ae14f4e600}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Math\Hierarchy">
+      <UniqueIdentifier>{51512a11-9ff8-4e32-b751-d547d80337eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\World\Ground">
+      <UniqueIdentifier>{c2c98358-0e1d-4a89-9348-983412199353}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Setting\GameCamera">
+      <UniqueIdentifier>{b837da21-9b78-4ac2-964f-a891b447701d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -438,6 +447,15 @@
     </ClCompile>
     <ClCompile Include="Game\World\SkyDome.cpp">
       <Filter>Game\World\SkyDome</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\Hierarchy\Hierarchy.cpp">
+      <Filter>Engine\Math\Hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\Ground.cpp">
+      <Filter>Game\World\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Setting\GameCamera\GameCamera.cpp">
+      <Filter>Game\Setting\GameCamera</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -680,6 +698,15 @@
     </ClInclude>
     <ClInclude Include="Game\World\SkyDome.h">
       <Filter>Game\World\SkyDome</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Hierarchy\Hierarchy.h">
+      <Filter>Engine\Math\Hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\Ground.h">
+      <Filter>Game\World\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Setting\GameCamera\GameCamera.h">
+      <Filter>Game\Setting\GameCamera</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -3,6 +3,16 @@
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
 	skyDome_.Initialize();
+	ground_.Initialize();
+
+	Vector2 resolution = NemoEngine::GetResolution();
+	gameCamera_.Initialize(resolution.x, resolution.y);
+
+	SetActiveCamera(&gameCamera_);
+#ifdef _DEBUG
+	debugCamera_.SetFarZ(500.0f);
+#endif // _DEBUG
+
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize(&bulletManger_);
@@ -41,6 +51,7 @@ void GameScene::Update() {
 void GameScene::Draw() {
 	AxisDraw();
 	skyDome_.Draw();
+	ground_.Draw();
 
 	bulletManger_.Draw();
 	player_->Draw();

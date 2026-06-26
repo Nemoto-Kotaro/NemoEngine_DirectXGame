@@ -5,3 +5,4 @@
 #include "Engine/Math/Vector/Vector.h"
 #include "Engine/Math/Quaternion/Quaternion.h"
 #include "Engine/Math/Transform/Transform.h"
+#include "Engine/Math/Hierarchy/Hierarchy.h"
