@@ -22,6 +22,20 @@ Vector2 Vector2::operator-(const Vector2& rhs) const {
 }
 
 
+namespace Vector2Math {
+	float Distance(const Vector2& a, const Vector2& b) {
+		float dx = a.x - b.x;
+		float dy = a.y - b.y;
+		return std::sqrt(dx * dx + dy * dy);
+	}
+
+	float DistanceSq(const Vector2& a, const Vector2& b) {
+		float dx = a.x - b.x;
+		float dy = a.y - b.y;
+		return dx * dx + dy * dy;
+	}
+}
+
 //=======================================
 // SelfVec3
 //=======================================
@@ -128,5 +142,19 @@ namespace Vector3Math {
 
 	Vector3 Cross(const Vector3& v1, const Vector3& v2) {
 		return { v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x };
+	}
+
+	float Distance(const Vector3& a, const Vector3& b) {
+		float dx = a.x - b.x;
+		float dy = a.y - b.y;
+		float dz = a.z - b.z;
+		return std::sqrt(dx * dx + dy * dy + dz * dz);
+	}
+
+	float DistanceSq(const Vector3& a, const Vector3& b) {
+		float dx = a.x - b.x;
+		float dy = a.y - b.y;
+		float dz = a.z - b.z;
+		return dx * dx + dy * dy + dz * dz;
 	}
 }

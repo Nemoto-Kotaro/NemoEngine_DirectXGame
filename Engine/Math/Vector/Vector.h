@@ -11,6 +11,11 @@ struct Vector2 {
 	Vector2 operator-(const Vector2& rhs) const;
 };
 
+namespace Vector2Math {
+	float Distance(const Vector2& a, const Vector2& b);
+	float DistanceSq(const Vector2& a, const Vector2& b);
+
+}// namespace Vector2Math
 
 struct Vector3 {
 	float x;
@@ -42,7 +47,9 @@ namespace Vector3Math{
 	float LengthSq(const Vector3& v);
 	Vector3 Normalize(const Vector3& v);
 	Vector3 Cross(const Vector3& v1, const Vector3& v2);
-}// namespace VectorMath
+	float Distance(const Vector3& a, const Vector3& b);
+	float DistanceSq(const Vector3& a, const Vector3& b);
+}// namespace Vector3Math
 
 struct Vector4 {
 	float x;
