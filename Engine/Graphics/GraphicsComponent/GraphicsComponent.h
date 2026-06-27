@@ -10,6 +10,11 @@
 
 #include "Engine/Math/Math.h"
 
+enum class RenderDimension {
+	Render2D,
+	Render3D
+};
+
 struct DirectionalLightData {
 	Vector4 color_ = { 1.0f,1.0f,1.0f,1.0f };
 	Vector3 direction_ = { 0.0f,-1.0f,0.0f };
@@ -91,6 +96,8 @@ enum RenderLayer : uint32_t {
 
 	Layer_All = 0xFFFFFFFF //ぜんぶ
 };
+
+
 
 
 

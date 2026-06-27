@@ -21,8 +21,10 @@ namespace NemoEngine {
 
 
 	void DrawModel(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model, transform); };
+	void DrawModel(Model& model, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(model, world, dimension); };
 	void DrawModel2D(Model& model, Transform& transform) { EngineCore::Get()->GetRenderer()->Submit2D(model, transform); };
 	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
+	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(sprite, world, dimension); };
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 
@@ -86,6 +88,11 @@ namespace NemoEngine {
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
 
 
+	bool IsPadPress(WORD button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
+	bool IsPadTrigger(WORD button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
+	bool IsPadRelease(WORD button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
+
+	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
 
 	GlobalVariables* GetGlobalVariables() { return GlobalVariables::GetInstance(); };
 

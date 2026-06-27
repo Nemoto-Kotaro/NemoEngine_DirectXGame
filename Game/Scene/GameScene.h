@@ -11,6 +11,7 @@
 #include "../World/Ground.h"
 #include <memory>
 #include <list>
+#include <sstream>
 
 class GameScene : public BaseScene{
 private:
@@ -27,7 +28,7 @@ private:
 	Ground ground_;
 
 	std::unique_ptr<Player> player_;
-	std::unique_ptr<Enemy> enemy_;
+	std::list<std::unique_ptr<Enemy>> enemies_;
 	BulletManager bulletManger_;
 	CollisionManager collisionManager_;
 
@@ -37,5 +38,14 @@ private:
 	void ResolveCollisions();
 
 	PlayerContextData CreatePlayerContext() const;
+
+
+	std::stringstream enemyPopCommands;
+
+	void LoadEnemyPopData();
+	void UpdateEnemyPopCommands();
+
+	bool isWait_ = false;
+	float waitCount = 0.0f;
 };
 

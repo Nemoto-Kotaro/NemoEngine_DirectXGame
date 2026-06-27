@@ -63,14 +63,17 @@ namespace NemoEngine {
 	// レンダー系
 	//=================
 
+
 	//使うカメラを登録
 	void SetCamera(Camera* camera);
 	//ライトを登録
 	void SetLight(DirectionalLight& light);
 
 	void DrawModel(Model& model, const Transform& transform);
+	void DrawModel(Model& model, const Matrix4x4& world, RenderDimension dimension);
 	void DrawModel2D(Model& model, Transform& transform);
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
+	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color);
 	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
@@ -114,6 +117,11 @@ namespace NemoEngine {
 
 	float GetMouseScroll();
 
+	bool IsPadPress(WORD button);
+	bool IsPadTrigger(WORD button);
+	bool IsPadRelease(WORD button);
+
+	Vector2 GetLeftStick();
 
 	//=================
 	// セッティング関係

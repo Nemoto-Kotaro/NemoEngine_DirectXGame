@@ -43,6 +43,15 @@ void Input::Update() {
 	mouseButton_[MouseCenter] = GetAsyncKeyState(VK_MBUTTON) & 0x8000;
 
 
+	// XInput更新
+	prePad_ = pad_;
+
+	DWORD result = XInputGetState(0, &pad_);
+
+	if (result != ERROR_SUCCESS) {
+		pad_ = {};
+	}
+
 }
 
 
@@ -100,4 +109,40 @@ bool Input::IsMouseTrigger(MouseButton button) {
 
 bool Input::IsMouseRelease(MouseButton button) {
 	return !mouseButton_[button] && preMouseButton_[button];
+}
+
+
+bool Input::IsPadPress(WORD button) {
+	return (pad_.Gamepad.wButtons & button) != 0;
+}
+
+
+bool Input::IsPadTrigger(WORD button) {
+	return
+		(pad_.Gamepad.wButtons & button) &&
+		!(prePad_.Gamepad.wButtons & button);
+}
+
+
+bool Input::IsPadRelease(WORD button) {
+	return
+		!(pad_.Gamepad.wButtons & button) &&
+		(prePad_.Gamepad.wButtons & button);
+}
+
+
+Vector2 Input::GetLeftStick() {
+
+	float x = pad_.Gamepad.sThumbLX / 32767.0f;
+	float y = pad_.Gamepad.sThumbLY / 32767.0f;
+
+	if (std::abs(pad_.Gamepad.sThumbLX) < XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
+		x = 0.0f;
+	}
+
+	if (std::abs(pad_.Gamepad.sThumbLY) < XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
+		y = 0.0f;
+	}
+
+	return { x,y };
 }

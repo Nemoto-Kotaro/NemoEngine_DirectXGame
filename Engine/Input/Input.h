@@ -4,6 +4,9 @@
 #include <Windows.h>
 #include <cstdint>
 #include "Engine/Math/Math.h"
+#include <Xinput.h>
+
+#pragma comment(lib, "xinput9_1_0.lib")
 
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
@@ -38,8 +41,15 @@ public:
 
 	float GetMouseScroll() { return wheelDelta_; };
 
-
 	void SetWheelDelta(float delta) { wheelDelta_ += delta; };
+
+
+	bool IsPadPress(WORD button);
+	bool IsPadTrigger(WORD button);
+	bool IsPadRelease(WORD button);
+
+	Vector2 GetLeftStick();
+
 private:
 	Microsoft::WRL::ComPtr<IDirectInput8> directInput_ = nullptr;
 	Microsoft::WRL::ComPtr<IDirectInputDevice8> keyboard_ = nullptr;
@@ -55,5 +65,9 @@ private:
 	bool preMouseButton_[3] = {};
 
 	float wheelDelta_ = 0.0f;
+
+
+	XINPUT_STATE pad_{};
+	XINPUT_STATE prePad_{};
 };
 

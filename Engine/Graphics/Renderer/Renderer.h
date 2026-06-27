@@ -76,7 +76,9 @@ public:
 
 	void SetLight(DirectionalLight& light);
 	void Submit(Model& model, const Transform& transform);
+	void Submit(Model& model, const Matrix4x4& world, RenderDimension dimension);
 	void Submit(Sprite& sprite, const Transform2D& transform);
+	void Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void Submit2D(Model& model, Transform& transform);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
