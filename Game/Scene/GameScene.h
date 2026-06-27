@@ -7,6 +7,7 @@
 #include "../System/BulletManager.h"
 #include "../Collision/CollisionManager.h"
 #include "../System/RailCamera.h"
+#include "../System/LockOn.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -31,6 +32,7 @@ private:
 	std::list<std::unique_ptr<Enemy>> enemies_;
 	BulletManager bulletManger_;
 	CollisionManager collisionManager_;
+	LockOn lockOn_;
 
 	void RegisterGlobalVariables();
 	void ApplyGlobalVariables();

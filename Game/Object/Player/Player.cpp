@@ -1,6 +1,8 @@
 #include "Player.h"
 #include <algorithm>
 #include "../../System/BulletManager.h"
+#include "../../System/LockOn.h"
+#include "../Enemy/Enemy.h"
 #include "../Bullet/PlayerBullet.h"
 
 //====================================================
@@ -18,8 +20,6 @@ void Player::Initialize(BulletManager* bulletManger, Transform* parent, Camera* 
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
 	reticleModel_ = NemoEngine::ModelLoad("resources/Models/Reticle/Reticle.obj");
-	reticleSprite_.texture_ = NemoEngine::TextureLoad("resources/Textures/reticle2D.png");
-	reticleSprite_.material_.color = { 1.0f,1.0f,1.0f,1.0f };
 	parent_.Initialize(parent);
 
 	camera_ = camera;
@@ -55,7 +55,7 @@ void Player::PostUpdate() {
 	}
 
 	Vector3 positionReticle = TransformCoord(TransformCoord(reticleTransform_[0].translate, camera_->GetViewProjection3DMatrix()), camera_->Get2DViewportMatrix());
-	reticle2dTransform_.position = { positionReticle.x,positionReticle.y };
+	reticle2dPosition_ = { positionReticle.x,positionReticle.y };
 }
 
 
@@ -64,8 +64,6 @@ void Player::Draw() {
 	for (uint32_t i = 0; i < kReticleCount; i++) {
 		NemoEngine::DrawModel(reticleModel_, reticleTransform_[i]);
 	}
-
-	NemoEngine::DrawSprite(reticleSprite_, reticle2dTransform_);
 }
 
 void Player::OnCollision() {
@@ -123,7 +121,15 @@ void Player::Attack() {
 
 	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_SHOULDER)) {
 		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		Vector3 velocity = Vector3Math::Normalize(reticleTransform_[0].translate - worldTransform_.translate) * kBulletSpeed;
+		Vector3 velocity;
+
+		if (lockOn_->GetTarget_()) {
+			Enemy* target = lockOn_->GetTarget_();
+			velocity = Vector3Math::Normalize(target->GetTransform().translate - worldTransform_.translate) * kBulletSpeed;
+		}else{
+			velocity = Vector3Math::Normalize(reticleTransform_[0].translate - worldTransform_.translate) * kBulletSpeed;
+
+		}
 
 		bullet->Initialize(worldTransform_.translate, velocity);
 		bulletManger_->AddPlayerBullet(std::move(bullet));

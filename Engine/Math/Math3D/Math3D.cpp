@@ -215,3 +215,9 @@ Matrix4x4 MakeWorldViewProjectionMatrix(const Matrix4x4& worldMatrix, const Matr
 Vector3 GetWorldPosition(const Matrix4x4& m) {
 	return Vector3(m.m[3][0], m.m[3][1], m.m[3][2]);
 }
+
+
+Vector3 Project(const Vector3& worldPos, float viewportX, float viewportY, float viewportWidth, float viewportHeight, const Matrix4x4& viewProjection) {
+	Matrix4x4 viewportMat = MakeViewportMatrix(viewportX, viewportY, viewportWidth, viewportHeight, 0.0f, 1.0f);
+	return TransformCoord(TransformCoord(worldPos, viewProjection), viewportMat);
+}

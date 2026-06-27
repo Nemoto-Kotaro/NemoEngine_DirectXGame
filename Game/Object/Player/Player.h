@@ -4,6 +4,7 @@
 #include "Game/Collision/Collider.h"
 #include <list>
 class BulletManager;
+class LockOn;
 
 class Player :public GameObject {
 public:
@@ -17,6 +18,9 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
+public:
+	void SetLockOn(LockOn* lockOn) { lockOn_ = lockOn; };
+
 
 private:
 	void Move();
@@ -24,7 +28,8 @@ private:
 	void Attack();
 
 private:
-	BulletManager* bulletManger_ = nullptr;
+	BulletManager* bulletManger_ = nullptr; 
+	LockOn* lockOn_ = nullptr;
 
 private:
 	static const inline char* className = "Player";
@@ -58,7 +63,7 @@ private:
 
 	//======3dレティクル======
 
-	static inline float kDistancePlayerTo3DReticle = 20.0f;
+	static inline float kDistancePlayerTo3DReticle = 8.0f;
 	Model reticleModel_;
 	static constexpr uint32_t kReticleCount = 3;
 	Transform reticleTransform_[kReticleCount];
@@ -66,8 +71,7 @@ private:
 
 	//======2dレティクル======
 
-	Sprite reticleSprite_;
-	Transform2D reticle2dTransform_ = { {100.0f,100.0f},0.0f,{0.0f,0.0f} };
+	Vector2 reticle2dPosition_;
 
 
 public:
@@ -75,5 +79,7 @@ public:
 	const Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
+
+	Vector2 Get2DReticlePosition() const { return reticle2dPosition_; };
 };
 

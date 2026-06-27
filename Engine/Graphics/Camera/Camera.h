@@ -79,7 +79,7 @@ public:
 	const Matrix4x4& GetViewProjection2DMatrix() const {
 		return viewProjection2DMatrix_;
 	}
-	
+
 	const Matrix4x4& GetViewProjection3DMatrix() const {
 		return viewProjection3DMatrix_;
 	}
@@ -126,7 +126,8 @@ public:
 public:
 	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }
 	void SetTransform(const Transform& transform) { transform_ = transform; };
-	const Transform& GetTransform() const { return transform_ ; };
+	const Transform& GetTransform() const { return transform_; };
+	const Vector2& Get2DTargetScreenSize()const { return kTargetResolution; };
 protected:
 	Matrix4x4 cameraMatrix_;
 	Matrix4x4 viewMatrix_;

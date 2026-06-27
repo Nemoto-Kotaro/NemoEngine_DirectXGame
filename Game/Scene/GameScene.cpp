@@ -8,6 +8,7 @@ void GameScene::Initialize() {
 
 	Vector2 resolution = NemoEngine::GetResolution();
 	railCamera_.Initialize(resolution.x, resolution.y);
+	lockOn_.Initialize();
 
 	SetActiveCamera(&railCamera_);
 #ifdef _DEBUG
@@ -16,6 +17,7 @@ void GameScene::Initialize() {
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr(),&railCamera_);
+	player_->SetLockOn(&lockOn_);
 
 	LoadEnemyPopData();
 }
@@ -33,6 +35,8 @@ void GameScene::Update() {
 		enemy->SetPlayerData(playerData);
 		enemy->Update();
 	}
+
+	lockOn_.Update(player_.get(), enemies_, railCamera_);
 };
 
 
@@ -65,6 +69,7 @@ void GameScene::Draw() {
 	AxisDraw();
 	skyDome_.Draw();
 	ground_.Draw();
+	lockOn_.Draw();
 
 	bulletManger_.Draw();
 	player_->Draw();
