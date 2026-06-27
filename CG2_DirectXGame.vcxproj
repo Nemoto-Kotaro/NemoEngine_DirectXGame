@@ -103,16 +103,10 @@
     <ClCompile Include="Game\Collision\Collider.cpp" />
     <ClCompile Include="Game\Collision\CollisionManager.cpp" />
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
-    <ClCompile Include="Game\Object\Bullet\Bullet.cpp" />
-    <ClCompile Include="Game\Object\Bullet\EnemyBullet.cpp" />
-    <ClCompile Include="Game\Object\Bullet\PlayerBullet.cpp" />
-    <ClCompile Include="Game\Object\Enemy\Enemy.cpp" />
     <ClCompile Include="Game\Object\GameObject.cpp" />
     <ClCompile Include="Game\Object\Player\Player.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
-    <ClCompile Include="Game\System\BulletManager.cpp" />
-    <ClCompile Include="Game\System\LockOn.cpp" />
-    <ClCompile Include="Game\System\RailCamera.cpp" />
+    <ClCompile Include="Game\System\FollowCamera\FollowCamera.cpp" />
     <ClCompile Include="Game\World\Ground.cpp" />
     <ClCompile Include="Game\World\SkyDome.cpp" />
     <ClCompile Include="main.cpp" />
@@ -189,17 +183,11 @@
     <ClInclude Include="Game\Collision\CollisionConfig.h" />
     <ClInclude Include="Game\Collision\CollisionManager.h" />
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
-    <ClInclude Include="Game\Object\Bullet\Bullet.h" />
-    <ClInclude Include="Game\Object\Bullet\EnemyBullet.h" />
-    <ClInclude Include="Game\Object\Bullet\PlayerBullet.h" />
-    <ClInclude Include="Game\Object\Enemy\Enemy.h" />
     <ClInclude Include="Game\Object\GameObject.h" />
     <ClInclude Include="Game\Object\Player\Player.h" />
     <ClInclude Include="Game\Object\Player\PlayerContext.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
-    <ClInclude Include="Game\System\BulletManager.h" />
-    <ClInclude Include="Game\System\LockOn.h" />
-    <ClInclude Include="Game\System\RailCamera.h" />
+    <ClInclude Include="Game\System\FollowCamera\FollowCamera.h" />
     <ClInclude Include="Game\World\Ground.h" />
     <ClInclude Include="Game\World\SkyDome.h" />
   </ItemGroup>

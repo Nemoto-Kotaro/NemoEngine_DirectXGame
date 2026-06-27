@@ -9,7 +9,7 @@ class LockOn;
 class Player :public GameObject {
 public:
 
-	void Initialize(BulletManager* bulletManger, Transform* parent, Camera* camera);
+	void Initialize();
 	void Update() override;
 	void PostUpdate() override;
 	void Draw() override;
@@ -19,17 +19,12 @@ public:
 	static void ApplyGlobalVariables();
 
 public:
-	void SetLockOn(LockOn* lockOn) { lockOn_ = lockOn; };
 
 
 private:
 	void Move();
-	void Rotate();
-	void Attack();
 
 private:
-	BulletManager* bulletManger_ = nullptr; 
-	LockOn* lockOn_ = nullptr;
 
 private:
 	static const inline char* className = "Player";
@@ -51,27 +46,6 @@ private:
 
 	static inline float kCharacterSpeed = 0.2f;
 
-	const float kMoveLimitX = 7.0f;
-	const float kMoveLimitY = 4.0f;
-
-	static inline float kRotSpeed = 1.0f;
-
-
-	//======弾======
-	static inline float kBulletSpeed = 10.0f;
-
-
-	//======3dレティクル======
-
-	static inline float kDistancePlayerTo3DReticle = 8.0f;
-	Model reticleModel_;
-	static constexpr uint32_t kReticleCount = 3;
-	Transform reticleTransform_[kReticleCount];
-
-
-	//======2dレティクル======
-
-	Vector2 reticle2dPosition_;
 
 
 public:
@@ -79,7 +53,5 @@ public:
 	const Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
-
-	Vector2 Get2DReticlePosition() const { return reticle2dPosition_; };
 };
 

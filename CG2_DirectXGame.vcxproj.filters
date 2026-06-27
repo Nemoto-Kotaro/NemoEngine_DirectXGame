@@ -208,12 +208,6 @@
     <Filter Include="Engine\Graphics\Viewport3D">
       <UniqueIdentifier>{f399d3bc-c1e5-4a62-a55d-801b76938933}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Object\Bullet">
-      <UniqueIdentifier>{dcdf88b5-b880-4ac7-ad40-1e56208faa8a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\Object\Enemy">
-      <UniqueIdentifier>{f9066145-fd64-4459-adea-e92b973e5292}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Game\System">
       <UniqueIdentifier>{0455234f-1564-4bd5-bb18-78ee6b19a195}</UniqueIdentifier>
     </Filter>
@@ -235,14 +229,8 @@
     <Filter Include="Game\World\Ground">
       <UniqueIdentifier>{c2c98358-0e1d-4a89-9348-983412199353}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\System\RailCameraController">
-      <UniqueIdentifier>{7ffea8fb-246a-4bd7-b87c-46ffac1dae7f}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\System\BulletManager">
-      <UniqueIdentifier>{10cf66d6-84f8-4c07-b68f-ad11ed3ccaa5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\System\LockOn">
-      <UniqueIdentifier>{290c2f3c-3be8-4298-a1ec-7595988f27c7}</UniqueIdentifier>
+    <Filter Include="Game\System\FollowCamera">
+      <UniqueIdentifier>{e6a90f70-179a-4ea9-918b-97ce4b8c1fd3}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -421,18 +409,6 @@
     <ClCompile Include="Engine\Graphics\Viewport3d\Viewport3d.cpp">
       <Filter>Engine\Graphics\Viewport3D</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object\Bullet\PlayerBullet.cpp">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\Enemy\Enemy.cpp">
-      <Filter>Game\Object\Enemy</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\Bullet\Bullet.cpp">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\Bullet\EnemyBullet.cpp">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClCompile>
     <ClCompile Include="Game\Object\Player\Player.cpp">
       <Filter>Game\Object\Player</Filter>
     </ClCompile>
@@ -457,14 +433,8 @@
     <ClCompile Include="Game\World\Ground.cpp">
       <Filter>Game\World\Ground</Filter>
     </ClCompile>
-    <ClCompile Include="Game\System\BulletManager.cpp">
-      <Filter>Game\System\BulletManager</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\System\RailCamera.cpp">
-      <Filter>Game\System\RailCameraController</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\System\LockOn.cpp">
-      <Filter>Game\System\LockOn</Filter>
+    <ClCompile Include="Game\System\FollowCamera\FollowCamera.cpp">
+      <Filter>Game\System\FollowCamera</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -669,18 +639,6 @@
     <ClInclude Include="Engine\Graphics\Viewport3d\Viewport3d.h">
       <Filter>Engine\Graphics\Viewport3D</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\Bullet\PlayerBullet.h">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Object\Enemy\Enemy.h">
-      <Filter>Game\Object\Enemy</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Object\Bullet\Bullet.h">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Object\Bullet\EnemyBullet.h">
-      <Filter>Game\Object\Bullet</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Object\Player\Player.h">
       <Filter>Game\Object\Player</Filter>
     </ClInclude>
@@ -711,14 +669,8 @@
     <ClInclude Include="Game\World\Ground.h">
       <Filter>Game\World\Ground</Filter>
     </ClInclude>
-    <ClInclude Include="Game\System\BulletManager.h">
-      <Filter>Game\System\BulletManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\System\RailCamera.h">
-      <Filter>Game\System\RailCameraController</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\System\LockOn.h">
-      <Filter>Game\System\LockOn</Filter>
+    <ClInclude Include="Game\System\FollowCamera\FollowCamera.h">
+      <Filter>Game\System\FollowCamera</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
