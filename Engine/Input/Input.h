@@ -49,6 +49,7 @@ public:
 	bool IsPadRelease(WORD button);
 
 	Vector2 GetLeftStick();
+	bool IsPadConnected() { return isPadConnect_; };
 
 private:
 	Microsoft::WRL::ComPtr<IDirectInput8> directInput_ = nullptr;
@@ -69,5 +70,6 @@ private:
 
 	XINPUT_STATE pad_{};
 	XINPUT_STATE prePad_{};
+	bool isPadConnect_ = false;
 };
 

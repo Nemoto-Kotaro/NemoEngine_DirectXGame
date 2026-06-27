@@ -15,7 +15,7 @@ void GameScene::Initialize() {
 #endif // _DEBUG
 
 	player_ = std::make_unique<Player>();
-	player_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
+	player_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr(),&railCamera_);
 
 	LoadEnemyPopData();
 }

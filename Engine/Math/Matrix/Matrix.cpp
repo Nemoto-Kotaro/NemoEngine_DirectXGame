@@ -10,6 +10,8 @@ void Matrix4x4::operator-=(const Matrix4x4& rhs) { *this = MatrixMath::Subtract(
 
 Matrix4x4 Matrix4x4::operator-(const Matrix4x4& rhs) const { return MatrixMath::Subtract(*this, rhs); }
 
+Matrix4x4 Matrix4x4::operator*(const Matrix4x4& rhs) const { return MatrixMath::Multiply(*this, rhs); }
+
 Matrix4x4 MatrixMath::Add(const Matrix4x4& m1, const Matrix4x4& m2) {
 	Matrix4x4 result;
 	for (int i = 0; i < 4; i++) {

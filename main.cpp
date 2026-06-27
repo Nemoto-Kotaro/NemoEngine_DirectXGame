@@ -9,6 +9,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//解像度
 	WindowSize resolution_ = { 1920,1080 };
+
 	//OSウィンドウサイズ
 	WindowSize windowSize = { 2400,1350 };
 

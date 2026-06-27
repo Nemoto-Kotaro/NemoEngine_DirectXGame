@@ -34,6 +34,7 @@ void PipelineStateManager::InitializeAllPSOs() {
 	//vsとpsだけ変更、あとは大体初期値
 	opaqueDesc.vsPath = L"Shaders/Object3d.VS.hlsl";
 	opaqueDesc.psPath = L"Shaders/Opaque.PS.hlsl";
+	opaqueDesc.cullMode = D3D12_CULL_MODE_BACK;
 	CreatePSO(PSOType::Opaque, opaqueDesc, Object3DInputLayout());
 
 	PSODesc transparentDesc;
