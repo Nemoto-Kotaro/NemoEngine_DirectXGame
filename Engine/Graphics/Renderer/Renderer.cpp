@@ -292,7 +292,55 @@ void Renderer::Submit(Model& model, const Transform& transform) {
 	renderOpaqueQueue_.push_back(modelItem);
 }
 
+//本来は専用Viewport用意するべきらしいが現状はAxisくらいなのでこれで十分
+//必要になったら追加
+void Renderer::Submit2D(Model& model, Transform& transform) {
+	RenderItem model2DItem;
+	model2DItem.meshResource = model.meshHandle_.GetHandle();
+	model2DItem.material = model.material_;
+	model2DItem.texture = model.texture_;
+	model2DItem.layerMask = model.layerMask_;
+	transform.translate.z = 0.0f;
+	model2DItem.world = MakeAffineMatrix(transform);
 
+	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
+		renderTransparent2DQueue_.push_back(model2DItem);
+		return;
+	}
+
+	renderOpaque2DQueue_.push_back(model2DItem);
+}
+
+
+void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dimension) {
+	RenderItem modelItem;
+	modelItem.meshResource = model.meshHandle_.GetHandle();
+	modelItem.material = model.material_;
+	modelItem.texture = model.texture_;
+	modelItem.layerMask = model.layerMask_;
+	modelItem.world = world;
+
+	switch (dimension) {
+		case RenderDimension::Render2D:
+		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
+			renderTransparent2DQueue_.push_back(modelItem);
+			return;
+		}
+
+		renderOpaque2DQueue_.push_back(modelItem);
+		break;
+		case RenderDimension::Render3D:
+		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
+			renderTransparentQueue_.push_back(modelItem);
+			return;
+		}
+
+		renderOpaqueQueue_.push_back(modelItem);
+		break;
+		default:
+		break;
+	}
+}
 
 //=================================
 //スプライト
@@ -313,25 +361,37 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	renderOpaque2DQueue_.push_back(spriteItem);
 }
 
-//本来は専用Viewport用意するべきらしいが現状はAxisくらいなのでこれで十分
-//必要になったら追加
-void Renderer::Submit2D(Model& model, Transform& transform) {
-	RenderItem model2DItem;
-	model2DItem.meshResource = model.meshHandle_.GetHandle();
-	model2DItem.material = model.material_;
-	model2DItem.texture = model.texture_;
-	model2DItem.layerMask = model.layerMask_;
-	transform.translate.z = 0.0f;
-	model2DItem.world = MakeAffineMatrix(transform);
 
-	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
-		renderTransparent2DQueue_.push_back(model2DItem);
-		return;
+
+void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) {
+	RenderItem spriteItem;
+	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	spriteItem.material = sprite.material_;
+	spriteItem.texture = sprite.texture_;
+	spriteItem.layerMask = sprite.layerMask_;
+	spriteItem.world = world;
+
+	switch (dimension) {
+		case RenderDimension::Render2D:
+		if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+			renderTransparent2DQueue_.push_back(spriteItem);
+			return;
+		}
+
+		renderOpaque2DQueue_.push_back(spriteItem);
+		break;
+		case RenderDimension::Render3D:
+		if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+			renderTransparentQueue_.push_back(spriteItem);
+			return;
+		}
+
+		renderOpaqueQueue_.push_back(spriteItem);
+		break;
+		default:
+		break;
 	}
-
-	renderOpaque2DQueue_.push_back(model2DItem);
 }
-
 
 
 //=================================

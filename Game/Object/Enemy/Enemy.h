@@ -61,6 +61,8 @@ private:
 	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };
 
 public:
+	void SetTranslate(const Vector3& translate) { localTransform_.translate = translate; };
+
 	void SetPlayerData(const PlayerContextData& playerData) { playerData_ = playerData; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };

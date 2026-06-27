@@ -10,8 +10,8 @@ public:
 	Transform* GetCameraTransformPtr() { return &transform_; };
 
 private:
-	static inline float kRotateSpeed = 0.15f;
-	static inline float kMoveSpeed = 5.5f;
+	static inline float kRotateSpeed = 0.01f;
+	static inline float kMoveSpeed = 3.0f;
 };
 
 

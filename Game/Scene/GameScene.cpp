@@ -1,4 +1,5 @@
 #include "GameScene.h"
+#include <fstream>
 
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
@@ -15,37 +16,43 @@ void GameScene::Initialize() {
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
-	enemy_ = std::make_unique<Enemy>();
-	enemy_->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
+
+	LoadEnemyPopData();
 }
 
 
 void GameScene::Update() {
 	ApplyGlobalVariables();
+	UpdateEnemyPopCommands();
+
 	bulletManger_.Update();
 	player_->Update();
 	PlayerContextData playerData = CreatePlayerContext();
-	if (enemy_) {
-		enemy_->SetPlayerData(playerData);
-		enemy_->Update();
+
+	for (auto& enemy : enemies_) {
+		enemy->SetPlayerData(playerData);
+		enemy->Update();
 	}
 };
 
 
 void GameScene::PostUpdate() {
 	player_->PostUpdate();
-	if (enemy_) {
-	enemy_->PostUpdate();
+
+	for (auto& enemy : enemies_) {
+		enemy->PostUpdate();
 	}
 
 
 	ResolveCollisions();
 
-	if (enemy_) {
-		if (enemy_->IsDead()) {
-			enemy_.reset();
+	enemies_.remove_if([](const std::unique_ptr<Enemy>& enemy) {
+		if (enemy->IsDead()) {
+			return true;
 		}
-	}
+
+		return false;
+	});
 
 	if (player_) {
 		if (player_->IsDead()) {
@@ -61,8 +68,9 @@ void GameScene::Draw() {
 
 	bulletManger_.Draw();
 	player_->Draw();
-	if (enemy_) {
-		enemy_->Draw();
+
+	for (auto& enemy : enemies_) {
+		enemy->Draw();
 	}
 }
 
@@ -71,8 +79,8 @@ void GameScene::ResolveCollisions() {
 	//当たり判定
 	collisionManager_.ClearColliders();
 
-	if (enemy_) {
-		collisionManager_.AddColliders(enemy_->GetColliderPtr());
+	for (auto& enemy : enemies_) {
+		collisionManager_.AddColliders(enemy->GetColliderPtr());
 	}
 
 	collisionManager_.AddColliders(player_->GetColliderPtr());
@@ -104,3 +112,63 @@ PlayerContextData GameScene::CreatePlayerContext() const {
 
 
 
+//====================================================
+//敵の読み込み
+//====================================================
+
+void GameScene::LoadEnemyPopData() {
+	std::ifstream file;
+	file.open("resources/GameAsset/enemyPop.csv");
+	assert(file.is_open());
+	enemyPopCommands << file.rdbuf();
+	file.close();
+}
+
+
+void GameScene::UpdateEnemyPopCommands() {
+	if (isWait_) {
+		waitCount -= NemoEngine::GetDeltaTime();
+		if (waitCount <= 0.0f) {
+			isWait_ = false;
+		}
+
+		return;
+	}
+
+	std::string line;
+	while (getline(enemyPopCommands, line)) {
+		std::istringstream line_stream(line);
+		std::string word;
+		getline(line_stream, word, ',');
+
+		if (word.find("//") == 0) {
+			continue;
+		}
+
+		Vector3 spawnPos;
+
+		if (word.find("POP") == 0) {
+			getline(line_stream, word, ',');
+			spawnPos.x = static_cast<float>(std::atof(word.c_str()));
+			getline(line_stream, word, ',');
+			spawnPos.y = static_cast<float>(std::atof(word.c_str()));
+			getline(line_stream, word, ',');
+			spawnPos.z = static_cast<float>(std::atof(word.c_str()));
+
+			std::unique_ptr<Enemy> enemy = std::make_unique<Enemy>();
+			enemy->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
+			enemy->SetTranslate(spawnPos);
+
+			enemies_.push_back(std::move(enemy));
+		} else if(word.find("WAIT") == 0) {
+			getline(line_stream,word,',');
+
+			float waitTime = static_cast<float>(std::atof(word.c_str()));
+
+			isWait_ = true;
+			waitCount = waitTime;
+			break;
+		}
+
+	}
+}

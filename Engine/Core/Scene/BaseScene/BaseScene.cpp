@@ -36,6 +36,10 @@ void BaseScene::SceneUpdate() {
 		debugCamera_.Reset();
 	}
 
+	if (ImGui::Button("DebugCamera:SetGameCamera")) {
+		debugCamera_.SetTransform(followCamera_->GetTransform());
+	}
+
 	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
 
 

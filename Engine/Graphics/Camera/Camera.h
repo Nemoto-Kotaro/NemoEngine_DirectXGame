@@ -120,7 +120,8 @@ public:
 
 public:
 	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }
-
+	void SetTransform(const Transform& transform) { transform_ = transform; };
+	const Transform& GetTransform() const { return transform_ ; };
 protected:
 	Matrix4x4 cameraMatrix_;
 	Matrix4x4 viewMatrix_;
