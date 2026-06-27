@@ -189,8 +189,6 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
 	RenderOpaque(renderOpaque2DQueue_, camera->GetViewProjection2DMatrix(), currentFrame);
 	RenderTransparent(renderTransparent2DQueue_, camera, camera->GetViewProjection2DMatrix(), currentFrame);
-
-
 }
 
 void Renderer::RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix,FrameContext* currentFrame) {
@@ -300,8 +298,10 @@ void Renderer::Submit2D(Model& model, Transform& transform) {
 	model2DItem.material = model.material_;
 	model2DItem.texture = model.texture_;
 	model2DItem.layerMask = model.layerMask_;
-	transform.translate.z = 0.0f;
 	model2DItem.world = MakeAffineMatrix(transform);
+
+
+	model2DItem.world = MakeFlipYMatrix()* model2DItem.world ;
 
 	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
 		renderTransparent2DQueue_.push_back(model2DItem);
@@ -322,6 +322,7 @@ void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dime
 
 	switch (dimension) {
 		case RenderDimension::Render2D:
+		modelItem.world = MakeFlipYMatrix()* modelItem.world ;
 		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
 			renderTransparent2DQueue_.push_back(modelItem);
 			return;
@@ -353,6 +354,9 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(transform);
+
+
+	spriteItem.world = MakeFlipYMatrix() * spriteItem.world ;
 	if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
 		renderTransparent2DQueue_.push_back(spriteItem);
 		return;
@@ -373,6 +377,7 @@ void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension d
 
 	switch (dimension) {
 		case RenderDimension::Render2D:
+		spriteItem.world = MakeFlipYMatrix() * spriteItem.world;
 		if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
 			renderTransparent2DQueue_.push_back(spriteItem);
 			return;

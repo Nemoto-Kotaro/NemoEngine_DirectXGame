@@ -24,16 +24,17 @@ public:
 	//2d用data
 	struct OrthographicData {
 		float left = 0.0f;
-		float top = 720.0f;
+		float top = 0.0f;
 		float right = 1280.0f;
-		float bottom = 0.0f;
+		float bottom = 720.0f;
 		float nearClip = 0.1f;
 		float farClip = 100.0f;
 	};
 
 
 private:
-
+	//基準となる2d空間のサイズ
+	const Vector2 kTargetResolution = { 1280.0f, 720.0f };
 
 	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
@@ -78,13 +79,17 @@ public:
 	const Matrix4x4& GetViewProjection2DMatrix() const {
 		return viewProjection2DMatrix_;
 	}
-
+	
 	const Matrix4x4& GetViewProjection3DMatrix() const {
 		return viewProjection3DMatrix_;
 	}
 
 	const CameraAxis& GetAxis() const {
 		return axis_;
+	}
+
+	const Matrix4x4& Get2DViewportMatrix() const {
+		return viewport2DMatrix_;
 	}
 
 	const Transform GetInitialTransform() const { return initialTransform_; };
@@ -98,7 +103,7 @@ public:
 private:
 
 	Model axisModel;
-	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,640.0f,0.0f} };
+	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,80.0f,0.0f} };
 
 public:
 
@@ -129,6 +134,7 @@ protected:
 	Matrix4x4 projection3DMatrix_;
 	Matrix4x4 viewProjection2DMatrix_;
 	Matrix4x4 viewProjection3DMatrix_;
-
+	Matrix4x4 viewport2DMatrix_;
+	Vector2 windowSize_;
 };
 

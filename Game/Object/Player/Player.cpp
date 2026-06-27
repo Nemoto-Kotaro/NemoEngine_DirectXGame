@@ -7,7 +7,7 @@
 //初期化:更新:描画
 //====================================================
 
-void Player::Initialize(BulletManager* bulletManger, Transform* parent) {
+void Player::Initialize(BulletManager* bulletManger, Transform* parent, Camera* camera) {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
 	collider_.SetLayer(CollisionLayer_Player);
@@ -17,7 +17,12 @@ void Player::Initialize(BulletManager* bulletManger, Transform* parent) {
 
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
+	reticleModel_ = NemoEngine::ModelLoad("resources/Models/Reticle/Reticle.obj");
+	reticleSprite_.texture_ = NemoEngine::TextureLoad("resources/Textures/reticle2D.png");
+	reticleSprite_.material_.color = { 1.0f,1.0f,1.0f,1.0f };
 	parent_.Initialize(parent);
+
+	camera_ = camera;
 }
 
 
@@ -40,11 +45,27 @@ void Player::Update() {
 
 void Player::PostUpdate() {
 	worldTransform_ = parent_.EvaluateParentTransform() * localTransform_;
+	for (uint32_t i = 0; i < kReticleCount; i++) {
+		Vector3 offset = { 0.0f,0.0f,kDistancePlayerTo3DReticle * static_cast<float>(i + 1) };
+		//実質的にはプレイヤーを親に持つ&offsetだけ位置がずれてるだけ
+		Transform local{};
+		local.translate = offset;
+
+		reticleTransform_[i] = worldTransform_ * local;
+	}
+
+	Vector3 positionReticle = TransformCoord(TransformCoord(reticleTransform_[0].translate, camera_->GetViewProjection3DMatrix()), camera_->Get2DViewportMatrix());
+	reticle2dTransform_.position = { positionReticle.x,positionReticle.y };
 }
 
 
 void Player::Draw() {
 	NemoEngine::DrawModel(model_, worldTransform_);
+	for (uint32_t i = 0; i < kReticleCount; i++) {
+		NemoEngine::DrawModel(reticleModel_, reticleTransform_[i]);
+	}
+
+	NemoEngine::DrawSprite(reticleSprite_, reticle2dTransform_);
 }
 
 void Player::OnCollision() {
@@ -73,19 +94,14 @@ void Player::ApplyGlobalVariables() {
 //====================================================
 
 void Player::Move() {
+	if (!NemoEngine::IsPadConnected()) {
+		return;
+	}
+
 	Vector3 move = { 0.0f,0.0f,0.0f };
 
-	if (NemoEngine::IsKeyPress(DIK_A)) {
-		move.x -= kCharacterSpeed;
-	} else if (NemoEngine::IsKeyPress(DIK_D)) {
-		move.x += kCharacterSpeed;
-	}
-
-	if (NemoEngine::IsKeyPress(DIK_W)) {
-		move.y += kCharacterSpeed;
-	} else if (NemoEngine::IsKeyPress(DIK_S)) {
-		move.y -= kCharacterSpeed;
-	}
+	move.x += NemoEngine::GetLeftStick().x * kCharacterSpeed;
+	move.y += NemoEngine::GetLeftStick().y * kCharacterSpeed;
 
 	localTransform_.translate += move * NemoEngine::GetDeltaTime();
 }
@@ -101,9 +117,13 @@ void Player::Rotate() {
 }
 
 void Player::Attack() {
-	if (NemoEngine::IsKeyTrigger(DIK_SPACE)) {
+	if (!NemoEngine::IsPadConnected()) {
+		return;
+	}
+
+	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_SHOULDER)) {
 		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		Vector3 velocity = QuaternionMath::RotateVector(worldTransform_.rotation, { 0.0f,0.0f,1.0f }) * kBulletSpeed;
+		Vector3 velocity = Vector3Math::Normalize(reticleTransform_[0].translate - worldTransform_.translate) * kBulletSpeed;
 
 		bullet->Initialize(worldTransform_.translate, velocity);
 		bulletManger_->AddPlayerBullet(std::move(bullet));

@@ -91,6 +91,7 @@ namespace NemoEngine {
 	bool IsPadPress(WORD button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
 	bool IsPadTrigger(WORD button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
 	bool IsPadRelease(WORD button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
+	bool IsPadConnected() { return EngineCore::Get()->GetInput()->IsPadConnected(); };
 
 	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
 

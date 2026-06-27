@@ -49,7 +49,9 @@ void Input::Update() {
 	DWORD result = XInputGetState(0, &pad_);
 
 	if (result != ERROR_SUCCESS) {
-		pad_ = {};
+		pad_ = {}; isPadConnect_ = false;
+	} else {
+		isPadConnect_ = true;
 	}
 
 }
@@ -90,7 +92,7 @@ bool Input::IsKeyRelease(uint8_t keyNumber) {
 bool Input::IsComboTrigger(uint8_t key1, uint8_t key2) {
 	return (IsKeyTrigger(key1) && IsKeyPress(key2)) ||
 		(IsKeyTrigger(key2) && IsKeyPress(key1) ||
-		(IsKeyTrigger(key1) && IsKeyTrigger(key2)));
+			(IsKeyTrigger(key1) && IsKeyTrigger(key2)));
 }
 
 

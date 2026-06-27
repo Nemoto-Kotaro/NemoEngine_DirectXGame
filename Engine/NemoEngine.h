@@ -120,6 +120,7 @@ namespace NemoEngine {
 	bool IsPadPress(WORD button);
 	bool IsPadTrigger(WORD button);
 	bool IsPadRelease(WORD button);
+	bool IsPadConnected();
 
 	Vector2 GetLeftStick();
 

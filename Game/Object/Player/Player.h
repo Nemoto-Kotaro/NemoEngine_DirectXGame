@@ -8,7 +8,7 @@ class BulletManager;
 class Player :public GameObject {
 public:
 
-	void Initialize(BulletManager* bulletManger, Transform* parent);
+	void Initialize(BulletManager* bulletManger, Transform* parent, Camera* camera);
 	void Update() override;
 	void PostUpdate() override;
 	void Draw() override;
@@ -31,6 +31,7 @@ private:
 
 	Transform localTransform_;
 	Hierarchy parent_;
+	Camera* camera_;
 
 	Model model_;
 	Texture texture_;
@@ -53,6 +54,20 @@ private:
 
 	//======弾======
 	static inline float kBulletSpeed = 10.0f;
+
+
+	//======3dレティクル======
+
+	static inline float kDistancePlayerTo3DReticle = 20.0f;
+	Model reticleModel_;
+	static constexpr uint32_t kReticleCount = 3;
+	Transform reticleTransform_[kReticleCount];
+
+
+	//======2dレティクル======
+
+	Sprite reticleSprite_;
+	Transform2D reticle2dTransform_ = { {100.0f,100.0f},0.0f,{0.0f,0.0f} };
 
 
 public:
