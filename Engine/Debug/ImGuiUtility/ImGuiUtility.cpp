@@ -46,19 +46,19 @@ namespace ImGuiUtility {
         ImGui::DragFloat2(scaleLabel.c_str(), &transform.scale.x, 0.01f);
     }
 
-    void EditTransform(Transform& transform, Vector3& editEuler, const char* text) {
+    void EditTransform(Transform& transform, Vector3& editEuler, const char* text,float editSpeed) {
 
         std::string translateLabel = std::string(text) + "Translate";
         std::string rotationLabel = std::string(text) + "Rotate";
         std::string scaleLabel = std::string(text) + "Scale";
 
-        ImGui::DragFloat3(translateLabel.c_str(), &transform.translate.x, 0.05f);
+        ImGui::DragFloat3(translateLabel.c_str(), &transform.translate.x, editSpeed);
 
-        if (ImGui::DragFloat3(rotationLabel.c_str(), &editEuler.x, 0.05f)) {
+        if (ImGui::DragFloat3(rotationLabel.c_str(), &editEuler.x, editSpeed)) {
             transform.rotation = QuaternionMath::FromEuler(editEuler);
         };
 
-        ImGui::DragFloat3(scaleLabel.c_str(), &transform.scale.x, 0.05f);
+        ImGui::DragFloat3(scaleLabel.c_str(), &transform.scale.x, editSpeed);
     }
 
 }

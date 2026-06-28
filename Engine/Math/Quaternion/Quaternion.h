@@ -9,6 +9,7 @@ struct Quaternion {
 
 
     Quaternion operator*(const Quaternion& quaternion) const;
+    void operator*=(const Quaternion& quaternion);
 };
 
 namespace QuaternionMath {

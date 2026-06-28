@@ -9,31 +9,74 @@ void Player::Initialize() {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
 	collider_.SetLayer(CollisionLayer_Player);
-	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
+	collider_.SetMask(~(CollisionLayer_Player));
 
 	localTransform_.translate.z = 8.0f;
 
-	model_ = NemoEngine::ModelLoad("resources/Models/ALPlayer/AL3Player.obj");
+
+	bodyWorldTransform_;
+	bodyParent_.Initialize(&worldTransform_);
+	bodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
+
+	headWorldTransform_;
+	headParent_.Initialize(&worldTransform_);
+	headModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
+
+	arm_LWorldTransform_;
+	arm_LParent_.Initialize(&worldTransform_);
+	arm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
+
+	arm_RWorldTransform_;
+	arm_RParent_.Initialize(&worldTransform_);
+	arm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+
 }
 
 
 void Player::Update() {
+
+#ifdef USE_IMGUI
+
+
+	ImGui::Begin("PlayerSetting");
+	ImGui::Text("base");
+	ImGuiUtility::EditTransform(localTransform_, rotatedEdit_, "Base", 0.1f);
+
+	ImGui::Text("Body");
+	ImGuiUtility::EditTransform(bodyLocalTransform_, bodyRotatedEdit_, "Body", 0.001f);
+	ImGui::Text("Head");
+	ImGuiUtility::EditTransform(headLocalTransform_, headRotatedEdit_, "Head", 0.001f);
+	ImGui::Text("Arm_L");
+	ImGuiUtility::EditTransform(arm_LLocalTransform_, arm_LRotatedEdit_, "Arm_L", 0.001f);
+	ImGui::Text("Arm_R");
+	ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
+
+	ImGui::End();
+#endif // USE_IMGUI
+
 
 	Move();
 
 
 
 
-	localTransform_.translate.y = (std::max)(localTransform_.translate.y,GetHalfSize().y);
+	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
 }
 
 void Player::PostUpdate() {
-	worldTransform_ = parent_.EvaluateParentTransform() * localTransform_;
+	worldTransform_ = localTransform_;
+	bodyWorldTransform_ = bodyParent_.EvaluateParentTransform() * bodyLocalTransform_;
+	headWorldTransform_ = headParent_.EvaluateParentTransform() * headLocalTransform_;
+	arm_LWorldTransform_ = arm_LParent_.EvaluateParentTransform() * arm_LLocalTransform_;
+	arm_RWorldTransform_ = arm_RParent_.EvaluateParentTransform() * arm_RLocalTransform_;
 }
 
 
 void Player::Draw() {
-	NemoEngine::DrawModel(model_, worldTransform_);
+	NemoEngine::DrawModel(bodyModel_, bodyWorldTransform_);
+	NemoEngine::DrawModel(headModel_, headWorldTransform_);
+	NemoEngine::DrawModel(arm_LModel_, arm_LWorldTransform_);
+	NemoEngine::DrawModel(arm_RModel_, arm_RWorldTransform_);
 }
 
 void Player::OnCollision() {
@@ -62,7 +105,30 @@ void Player::ApplyGlobalVariables() {
 //====================================================
 
 void Player::Move() {
+	if (!NemoEngine::IsPadConnected()) {
+		return;
+	}
+
+	Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
+
+	forward.y = 0.0f;
+	forward = Vector3Math::Normalize(forward);
 
 
+	Vector3 right = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(1.0f, 0.0f, 0.0f));
 
+	right.y = 0.0f;
+	right = Vector3Math::Normalize(right);
+	Vector2 stick = NemoEngine::GetLeftStick();
+
+	Vector3 move = forward * stick.y + right * stick.x;
+
+	localTransform_.translate += move * kCharacterSpeed * NemoEngine::GetDeltaTime();
+
+	if (Vector3Math::Length(move) > 0.0f) {
+		Vector3 direction = move;
+		direction.y = 0.0f;
+		direction = Vector3Math::Normalize(direction);
+		localTransform_.rotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
+	}
 }

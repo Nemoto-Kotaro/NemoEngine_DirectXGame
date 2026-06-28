@@ -6,6 +6,9 @@ Quaternion Quaternion::operator*(const Quaternion& quaternion) const {
 	return QuaternionMath::Multiply(*this,quaternion);
 }
 
+
+void Quaternion::operator*=(const Quaternion& quaternion) { *this = QuaternionMath::Multiply(*this, quaternion); }
+
 namespace QuaternionMath {
 	//初期値で生成する
 	Quaternion Identity() {

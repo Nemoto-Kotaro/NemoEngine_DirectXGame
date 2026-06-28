@@ -3,8 +3,6 @@
 #include "Engine/NemoEngine.h"
 #include "Game/Collision/Collider.h"
 #include <list>
-class BulletManager;
-class LockOn;
 
 class Player :public GameObject {
 public:
@@ -19,22 +17,43 @@ public:
 	static void ApplyGlobalVariables();
 
 public:
-
+	void SetCameraTransform(const Transform* transform) { cameraTransform_ = transform; };
 
 private:
 	void Move();
 
 private:
-
+	const Transform* cameraTransform_ = nullptr;
 private:
 	static const inline char* className = "Player";
-
 	Transform localTransform_;
-	Hierarchy parent_;
-	Camera* camera_;
+	Vector3 rotatedEdit_;
 
-	Model model_;
-	Texture texture_;
+	Transform bodyWorldTransform_;
+	Transform bodyLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	Vector3 bodyRotatedEdit_;
+	Hierarchy bodyParent_;
+	Model bodyModel_;
+
+	Transform headWorldTransform_;
+	Transform headLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.13f,0.0f} };
+	Vector3 headRotatedEdit_;
+	Hierarchy headParent_;
+	Model headModel_;
+
+	Transform arm_LWorldTransform_;
+	Transform arm_LLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.22f,0.0f,0.0f} };
+	Vector3 arm_LRotatedEdit_;
+	Hierarchy arm_LParent_;
+	Model arm_LModel_;
+
+	Transform arm_RWorldTransform_;
+	Transform arm_RLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{-0.22f,0.0f,0.0f} };
+	Vector3 arm_RRotatedEdit_;
+	Hierarchy  arm_RParent_;
+	Model arm_RModel_;
+
+
 	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
 	static Vector3 GetHalfSize() { return kSize / 2.0f; };
 	static inline float kColliderRadius = 0.5f;
