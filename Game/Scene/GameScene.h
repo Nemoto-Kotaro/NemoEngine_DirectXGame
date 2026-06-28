@@ -2,6 +2,7 @@
 #include "Engine/Core/Scene/BaseScene/BaseScene.h"
 #include "Engine/NemoEngine.h"
 #include "../Object/Player/Player.h"
+#include "../Object/Enemy/Enemy.h"
 #include "../Object/Player/PlayerContext.h"
 #include "../Collision/CollisionManager.h"
 #include "../System/FollowCamera/FollowCamera.h"
@@ -25,6 +26,15 @@ private:
 	std::unique_ptr<Ground> ground_;
 
 	std::unique_ptr<Player> player_;
+	Model playerBodyModel_;
+	Model playerHeadModel_;
+	Model playerArm_LModel_;
+	Model playerArm_RModel_;
+
+	std::unique_ptr<Enemy> enemy_;
+	Model enemyBodyModel_;
+	Model enemyArm_LModel_;
+	Model enemyArm_RModel_;
 
 	CollisionManager collisionManager_;
 

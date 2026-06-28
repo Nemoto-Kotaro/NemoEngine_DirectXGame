@@ -17,13 +17,31 @@ void GameScene::Initialize() {
 	debugCamera_.SetFarZ(500.0f);
 #endif // _DEBUG
 
-	player_ = std::make_unique<Player>();
-	player_->Initialize();
-	player_->SetCameraTransform(&followCamera_.GetTransform());
 
+	playerBodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
+	playerHeadModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
+	playerArm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
+	playerArm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+	std::map<std::string, Model*> playerModels;
+	playerModels["Body"] = &playerBodyModel_;
+	playerModels["Head"] = &playerHeadModel_;
+	playerModels["Arm_L"] = &playerArm_LModel_;
+	playerModels["Arm_R"] = &playerArm_RModel_;
+	player_ = std::make_unique<Player>();
+	player_->Initialize(playerModels);
+	player_->SetCameraTransform(&followCamera_.GetTransform());
 
 	followCamera_.SetTarget(&player_->GetTransform());
 
+	enemyBodyModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyBody.obj");
+	enemyArm_LModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_L.obj");
+	enemyArm_RModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_R.obj");
+	std::map<std::string, Model*> enemyModels;
+	enemyModels["Body"] = &enemyBodyModel_;
+	enemyModels["Arm_L"] = &enemyArm_LModel_;
+	enemyModels["Arm_R"] = &enemyArm_RModel_;
+	enemy_ = std::make_unique<Enemy>();
+	enemy_->Initialize(enemyModels);
 }
 
 
@@ -31,13 +49,13 @@ void GameScene::Update() {
 	ApplyGlobalVariables();
 
 	player_->Update();
-	PlayerContextData playerData = CreatePlayerContext();
-
+	enemy_->Update();
 };
 
 
 void GameScene::PostUpdate() {
 	player_->PostUpdate();
+	enemy_->PostUpdate();
 
 	ResolveCollisions();
 
@@ -54,6 +72,7 @@ void GameScene::Draw() {
 	ground_->Draw();
 
 	player_->Draw();
+	enemy_->Draw();
 
 }
 
