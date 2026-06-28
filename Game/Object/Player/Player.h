@@ -4,7 +4,8 @@
 #include "Engine/NemoEngine.h"
 #include "Game/Collision/Collider.h"
 #include <list>
-
+#include <optional>
+#include <numbers>
 
 
 class Player :public BaseCharacter {
@@ -14,12 +15,31 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 	void OnCollision() override;
+	void Draw() override;
 
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
 public:
+	enum class Behavior {
+		kRoot,
+		kAttack
+	};
+
+	enum class AttacPhase {
+		kCharge,
+		kAttack,
+		kRecovery
+	};
+
+public:
 	void SetCameraTransform(const Transform* transform) { cameraTransform_ = transform; };
+
+private:
+	void BehaviorRootInitialize();
+	void BehaviorRootUpdate();
+	void BehaviorAttackInitialize();
+	void BehaviorAttackUpdate();
 
 private:
 	void Move();
@@ -54,6 +74,9 @@ private:
 	Vector3 arm_RRotatedEdit_;
 	Hierarchy  arm_RParent_;
 
+	const char* weaponName = "Weapon";
+	Transform weaponLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	Hierarchy  weaponParent_;
 
 	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
 	static Vector3 GetHalfSize() { return kSize / 2.0f; };
@@ -61,6 +84,10 @@ private:
 
 	Collider collider_;
 	bool isDead_ = false;
+
+	Behavior behavior_ = Behavior::kRoot;
+	std::optional<Behavior> behaviorRequest_ = std::nullopt;
+
 
 	//======基礎行動移動など======
 
@@ -70,7 +97,18 @@ private:
 	static inline float kFloatingHeight = 0.05f;
 	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
+	//======攻撃行動など======
 
+	AttacPhase attackPhase_;
+	float attackPhaseTimer_;
+	static inline float kChargeTime = 0.3f;
+	static inline float kAttackTime = 0.15f;
+	static inline float kRecoveryTime = 0.1f;
+
+	static inline float startAngle_ = 0.5f * std::numbers::pi_v<float>;
+	static inline float chargeTargetAngle_ = -0.25f * std::numbers::pi_v<float>;
+	static inline float attackTargetAngle_ = 0.5f * std::numbers::pi_v<float>;
+	static inline float  recoveryTargetAngle_ = 0.5f * std::numbers::pi_v<float>;
 
 public:
 	const Transform& GetWorldTransform() const { return worldTransform_; };

@@ -30,6 +30,7 @@ private:
 	Model playerHeadModel_;
 	Model playerArm_LModel_;
 	Model playerArm_RModel_;
+	Model playerWeapon_;
 
 	std::unique_ptr<Enemy> enemy_;
 	Model enemyBodyModel_;

@@ -1,6 +1,5 @@
 #include "Player.h"
 #include <algorithm>
-#include <numbers>
 
 //====================================================
 //初期化:更新:描画
@@ -29,15 +28,43 @@ void Player::Initialize(const std::map<std::string, Model*>& models) {
 	models_[arm_RName] = models.at(arm_RName);
 	modelTransforms_[arm_RName];
 
-	InitializeFloatingGimmick();
+	weaponParent_.Initialize(&worldTransform_);
+	models_[weaponName] = models.at(weaponName);
+	modelTransforms_[weaponName];
 }
 
 void Player::Update() {
-	Move();
+	if (behaviorRequest_) {
+		behavior_ = behaviorRequest_.value();
+
+		switch (behavior_) {
+			case Player::Behavior::kRoot:
+			BehaviorRootInitialize();
+			break;
+			case Player::Behavior::kAttack:
+			BehaviorAttackInitialize();
+			break;
+			default:
+			break;
+		}
+
+		behaviorRequest_ = std::nullopt;
+	}
+
+	switch (behavior_) {
+		case Player::Behavior::kRoot:
+		BehaviorRootUpdate();
+		break;
+		case Player::Behavior::kAttack:
+		BehaviorAttackUpdate();
+		break;
+		default:
+		break;
+	}
+
 	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
 
 
-	UpdateFloatingGimmick();
 }
 
 void Player::PostUpdate() {
@@ -46,6 +73,16 @@ void Player::PostUpdate() {
 	modelTransforms_[headName] = headParent_.EvaluateParentTransform() * headLocalTransform_;
 	modelTransforms_[arm_LName] = arm_LParent_.EvaluateParentTransform() * arm_LLocalTransform_;
 	modelTransforms_[arm_RName] = arm_RParent_.EvaluateParentTransform() * arm_RLocalTransform_;
+	modelTransforms_[weaponName] = weaponParent_.EvaluateParentTransform() * weaponLocalTransform_;
+}
+
+void Player::Draw() {
+	for (const auto& model : models_) {
+		const std::string& name = model.first;
+		if (weaponName != name || (behavior_ == Behavior::kAttack)) {
+			NemoEngine::DrawModel(*model.second, modelTransforms_[name]);
+		}
+	}
 }
 
 void Player::OnCollision() {
@@ -68,6 +105,97 @@ void Player::ApplyGlobalVariables() {
 }
 
 
+//====================================================
+//ビヘイビアの関数
+//====================================================
+
+void  Player::BehaviorRootInitialize() {
+	InitializeFloatingGimmick();
+}
+
+void Player::BehaviorRootUpdate() {
+	Move();
+	UpdateFloatingGimmick();
+
+	if (NemoEngine::IsPadConnected()) {
+		if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_A)) {
+			behaviorRequest_ = Behavior::kAttack;
+		}
+	}
+}
+
+void  Player::BehaviorAttackInitialize() {
+	attackPhaseTimer_ = 0.0f;
+	attackPhase_ = AttacPhase::kCharge;
+
+}
+
+void Player::BehaviorAttackUpdate() {
+	attackPhaseTimer_ += NemoEngine::GetDeltaTime();
+	switch (attackPhase_) {
+		case Player::AttacPhase::kCharge:
+		{
+			float t = attackPhaseTimer_ / kChargeTime;
+			t = std::clamp(t, 0.0f, 1.0f);
+
+			float currentAngle_ = std::lerp(startAngle_, chargeTargetAngle_, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
+			weaponLocalTransform_.rotation = rotation;
+			arm_LLocalTransform_.rotation = rotation * offset;
+			arm_RLocalTransform_.rotation = rotation * offset;
+
+			if (attackPhaseTimer_ >= kChargeTime) {
+				attackPhaseTimer_ = 0.0f;
+				attackPhase_ = AttacPhase::kAttack;
+			}
+
+		}
+		break;
+		case Player::AttacPhase::kAttack:
+		{
+			float t = attackPhaseTimer_ / kAttackTime;
+			t = std::clamp(t, 0.0f, 1.0f);
+
+			float currentAngle_ = std::lerp(chargeTargetAngle_, attackTargetAngle_, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
+			weaponLocalTransform_.rotation = rotation;
+			arm_LLocalTransform_.rotation = rotation * offset;
+			arm_RLocalTransform_.rotation = rotation * offset;
+
+			if (attackPhaseTimer_ >= kAttackTime) {
+				attackPhaseTimer_ = 0.0f;
+				attackPhase_ = AttacPhase::kRecovery;
+
+			}
+
+		}
+		break;
+		case Player::AttacPhase::kRecovery:
+		{
+			float t = attackPhaseTimer_ / kRecoveryTime;
+			t = std::clamp(t, 0.0f, 1.0f);
+
+			float currentAngle_ = std::lerp(attackTargetAngle_, recoveryTargetAngle_, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
+			weaponLocalTransform_.rotation = rotation;
+			arm_LLocalTransform_.rotation = rotation * offset;
+			arm_RLocalTransform_.rotation = rotation * offset;
+
+			if (attackPhaseTimer_ >= kRecoveryTime) {
+				behaviorRequest_ = Behavior::kRoot;
+			}
+
+
+		}
+		break;
+		default:
+		behaviorRequest_ = Behavior::kRoot;
+		break;
+	}
+}
 
 //====================================================
 //更新の内部関数
@@ -124,9 +252,9 @@ void Player::UpdateFloatingGimmick() {
 	ImGui::Text("Arm_R");
 	ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
 
-	ImGui::DragFloat("kFloatingCycle",&kFloatingCycle,0.001f,0.0001f);
-	ImGui::DragFloat("kFloatingHeight",&kFloatingHeight,0.001f, 0.0001f);
-	ImGui::DragFloat(" kArmAngle",&kArmAngle,0.001f, 0.0001f);
+	ImGui::DragFloat("kFloatingCycle", &kFloatingCycle, 0.001f, 0.0001f);
+	ImGui::DragFloat("kFloatingHeight", &kFloatingHeight, 0.001f, 0.0001f);
+	ImGui::DragFloat(" kArmAngle", &kArmAngle, 0.001f, 0.0001f);
 
 	ImGui::End();
 #endif // USE_IMGUI
@@ -138,6 +266,6 @@ void Player::UpdateFloatingGimmick() {
 	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
 
 	float angle = std::sin(floatingParameter_) * kArmAngle;
-	arm_LLocalTransform_.rotation =QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f),angle);
-	arm_RLocalTransform_.rotation =QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f),angle);
+	arm_LLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
+	arm_RLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
 }
