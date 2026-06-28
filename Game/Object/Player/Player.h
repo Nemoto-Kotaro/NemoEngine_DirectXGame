@@ -22,6 +22,9 @@ public:
 private:
 	void Move();
 
+	void InitializeFloatingGimmick();
+	void UpdateFloatingGimmick();
+
 private:
 	const Transform* cameraTransform_ = nullptr;
 private:
@@ -65,6 +68,9 @@ private:
 
 	static inline float kCharacterSpeed = 0.2f;
 
+	static inline float kFloatingCycle = 1.0f;
+	static inline float kFloatingHeight = 0.05f;
+	float floatingParameter_ = 0.0f;
 
 
 public:
