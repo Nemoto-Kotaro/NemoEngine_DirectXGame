@@ -1,6 +1,6 @@
 #include "Quaternion.h"
 #include <cmath>
-
+#include <algorithm>
 
 Quaternion Quaternion::operator*(const Quaternion& quaternion) const {
 	return QuaternionMath::Multiply(*this,quaternion);
@@ -85,6 +85,17 @@ namespace QuaternionMath {
 	// 内積
 	float Dot(const Quaternion& a, const Quaternion& b) {
 		return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+	}
+
+	//差分角度
+	float Angle(const Quaternion& a, const Quaternion& b) {
+		float dot = Dot(a, b);
+
+		if (dot < 0.0f) {
+			dot = -dot;
+		}
+
+		return 2.0f * std::acos(std::clamp(dot, -1.0f, 1.0f));
 	}
 
 	// 共役（逆回転のベース）
@@ -197,6 +208,19 @@ namespace QuaternionMath {
 			a.z * w1 + end.z * w2,
 			a.w * w1 + end.w * w2
 		};
+	}
+
+	// 現在の回転から目標回転へ一定角速度で回転
+	Quaternion RotateTowards(const Quaternion& current, const Quaternion& target, float maxAngle) {
+		float angle = Angle(current, target);
+
+		if (angle <= maxAngle) {
+			return target;
+		}
+
+		float t = maxAngle / angle;
+
+		return Slerp(current, target, t);
 	}
 
 	//オイラー角から作成する

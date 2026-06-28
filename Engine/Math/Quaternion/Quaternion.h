@@ -25,11 +25,13 @@ namespace QuaternionMath {
     Quaternion Normalize(const Quaternion& q);
     float Length(const Quaternion& q);
     float LengthSq(const Quaternion& q);
+    float Angle(const Quaternion& a, const Quaternion& b);
     Quaternion Conjugate(const Quaternion& q);
     Quaternion Inverse(const Quaternion& q);
 
     Quaternion LookRotation(const Vector3& forward, const Vector3& up);
     Quaternion Slerp(const Quaternion& a, const Quaternion& b, float t);
+    Quaternion RotateTowards(const Quaternion& current, const Quaternion& target, float maxAngle);
     float Dot(const Quaternion& a, const Quaternion& b);
 
     Quaternion FromEuler(const Vector3& euler);
