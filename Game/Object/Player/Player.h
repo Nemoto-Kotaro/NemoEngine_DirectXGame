@@ -70,6 +70,7 @@ private:
 
 	static inline float kFloatingCycle = 1.0f;
 	static inline float kFloatingHeight = 0.05f;
+	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
 
 
