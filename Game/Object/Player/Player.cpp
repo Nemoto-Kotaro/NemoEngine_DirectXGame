@@ -6,38 +6,33 @@
 //初期化:更新:描画
 //====================================================
 
-void Player::Initialize() {
+void Player::Initialize(const std::map<std::string, Model*>& models) {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
 	collider_.SetLayer(CollisionLayer_Player);
 	collider_.SetMask(~(CollisionLayer_Player));
 
-	localTransform_.translate.z = 8.0f;
 
-
-	bodyWorldTransform_;
 	bodyParent_.Initialize(&worldTransform_);
-	bodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
+	models_[bodyName] = models.at(bodyName);
+	modelTransforms_[bodyName];
 
-	headWorldTransform_;
 	headParent_.Initialize(&worldTransform_);
-	headModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
+	models_[headName] = models.at(headName);
+	modelTransforms_[headName];
 
-	arm_LWorldTransform_;
 	arm_LParent_.Initialize(&worldTransform_);
-	arm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
+	models_[arm_LName] = models.at(arm_LName);
+	modelTransforms_[arm_LName];
 
-	arm_RWorldTransform_;
 	arm_RParent_.Initialize(&worldTransform_);
-	arm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+	models_[arm_RName] = models.at(arm_RName);
+	modelTransforms_[arm_RName];
 
 	InitializeFloatingGimmick();
-
 }
 
-
 void Player::Update() {
-
 	Move();
 	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
 
@@ -47,18 +42,10 @@ void Player::Update() {
 
 void Player::PostUpdate() {
 	worldTransform_ = localTransform_;
-	bodyWorldTransform_ = bodyParent_.EvaluateParentTransform() * bodyLocalTransform_;
-	headWorldTransform_ = headParent_.EvaluateParentTransform() * headLocalTransform_;
-	arm_LWorldTransform_ = arm_LParent_.EvaluateParentTransform() * arm_LLocalTransform_;
-	arm_RWorldTransform_ = arm_RParent_.EvaluateParentTransform() * arm_RLocalTransform_;
-}
-
-
-void Player::Draw() {
-	NemoEngine::DrawModel(bodyModel_, bodyWorldTransform_);
-	NemoEngine::DrawModel(headModel_, headWorldTransform_);
-	NemoEngine::DrawModel(arm_LModel_, arm_LWorldTransform_);
-	NemoEngine::DrawModel(arm_RModel_, arm_RWorldTransform_);
+	modelTransforms_[bodyName] = bodyParent_.EvaluateParentTransform() * bodyLocalTransform_;
+	modelTransforms_[headName] = headParent_.EvaluateParentTransform() * headLocalTransform_;
+	modelTransforms_[arm_LName] = arm_LParent_.EvaluateParentTransform() * arm_LLocalTransform_;
+	modelTransforms_[arm_RName] = arm_RParent_.EvaluateParentTransform() * arm_RLocalTransform_;
 }
 
 void Player::OnCollision() {

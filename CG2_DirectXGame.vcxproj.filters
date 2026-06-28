@@ -232,6 +232,12 @@
     <Filter Include="Game\System\FollowCamera">
       <UniqueIdentifier>{e6a90f70-179a-4ea9-918b-97ce4b8c1fd3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Object\Character">
+      <UniqueIdentifier>{ba4e2696-ade5-445d-a56a-8db175a29b22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Object\Enemy">
+      <UniqueIdentifier>{92281791-de7c-4f39-a8e7-d6151bb220f9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -435,6 +441,12 @@
     </ClCompile>
     <ClCompile Include="Game\System\FollowCamera\FollowCamera.cpp">
       <Filter>Game\System\FollowCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Character\BaseCharacter.cpp">
+      <Filter>Game\Object\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Enemy\Enemy.cpp">
+      <Filter>Game\Object\Enemy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -671,6 +683,12 @@
     </ClInclude>
     <ClInclude Include="Game\System\FollowCamera\FollowCamera.h">
       <Filter>Game\System\FollowCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Character\BaseCharacter.h">
+      <Filter>Game\Object\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Enemy\Enemy.h">
+      <Filter>Game\Object\Enemy</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
