@@ -121,6 +121,7 @@ public:
 	virtual void UpdateMatrix();
 	virtual void Initialize(float windowWidth, float windowHeight);
 	virtual void Update() {};
+	virtual void PostUpdate() {};
 
 
 public:

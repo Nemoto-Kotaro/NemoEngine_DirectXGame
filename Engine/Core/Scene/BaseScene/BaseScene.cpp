@@ -73,6 +73,7 @@ void BaseScene::SceneUpdate() {
 	directionalLight_.direction_ = Vector3Math::Normalize(directionalLight_.direction_);
 
 	PostUpdate();
+	activeCamera_->PostUpdate();
 
 
 }

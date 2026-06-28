@@ -19,6 +19,10 @@ void GameScene::Initialize() {
 
 	player_ = std::make_unique<Player>();
 	player_->Initialize();
+	player_->SetCameraTransform(&followCamera_.GetTransform());
+
+
+	followCamera_.SetTarget(&player_->GetTransform());
 
 }
 

@@ -94,6 +94,7 @@ namespace NemoEngine {
 	bool IsPadConnected() { return EngineCore::Get()->GetInput()->IsPadConnected(); };
 
 	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
+	Vector2 GetRightStick() { return EngineCore::Get()->GetInput()->GetRightStick(); };
 
 	GlobalVariables* GetGlobalVariables() { return GlobalVariables::GetInstance(); };
 

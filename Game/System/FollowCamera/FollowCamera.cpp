@@ -1,4 +1,5 @@
 #include "FollowCamera.h"
+#include <algorithm>
 
 void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 	Camera::Initialize(windowWidth, windowHeight);
@@ -12,13 +13,37 @@ void FollowCamera::Update() {
 #ifdef USE_IMGUI
 	ImGui::Begin("FCameraSetting");
 
-
 	ImGui::DragFloat3("FCameraTrans", &transform_.translate.x, 0.1f);
 	if (ImGui::DragFloat3("FCameraRot", &rotationEdit_.x, 0.05f)) {
 		transform_.rotation = QuaternionMath::FromEuler(rotationEdit_);
 	};
 
-
 	ImGui::End();
 #endif // USE_IMGUI
+
+	if (NemoEngine::IsPadConnected()) {
+		Vector2 stick = NemoEngine::GetRightStick();
+
+		yaw_ += stick.x * kRotateSpeed * NemoEngine::GetDeltaTime();
+		//リバースカメラ派なのでspeed反転
+		pitch_ += stick.y * -kRotateSpeed * NemoEngine::GetDeltaTime();
+		pitch_ = std::clamp(pitch_, -1.5f, 1.5f);
+
+		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), yaw_);
+		Quaternion pitch = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), pitch_);
+
+		transform_.rotation = yaw * pitch;
+	}
+
+}
+
+
+void FollowCamera::PostUpdate() {
+	//world計算の値を取るのでPostで処理
+	if (target_) {
+
+		Vector3 offset = QuaternionMath::RotateVector(transform_.rotation, offset_);
+
+		transform_.translate = target_->translate + offset;
+	}
 }

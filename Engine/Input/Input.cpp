@@ -148,3 +148,19 @@ Vector2 Input::GetLeftStick() {
 
 	return { x,y };
 }
+
+Vector2 Input::GetRightStick() {
+
+	float x = pad_.Gamepad.sThumbRX / 32767.0f;
+	float y = pad_.Gamepad.sThumbRY / 32767.0f;
+
+	if (std::abs(pad_.Gamepad.sThumbRX) < XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE) {
+		x = 0.0f;
+	}
+
+	if (std::abs(pad_.Gamepad.sThumbRY) < XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE) {
+		y = 0.0f;
+	}
+
+	return { x,y };
+}

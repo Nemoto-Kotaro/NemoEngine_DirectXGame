@@ -49,6 +49,7 @@ public:
 	bool IsPadRelease(WORD button);
 
 	Vector2 GetLeftStick();
+	Vector2 GetRightStick();
 	bool IsPadConnected() { return isPadConnect_; };
 
 private:

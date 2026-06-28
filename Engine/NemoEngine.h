@@ -123,6 +123,7 @@ namespace NemoEngine {
 	bool IsPadConnected();
 
 	Vector2 GetLeftStick();
+	Vector2 GetRightStick();
 
 	//=================
 	// セッティング関係
