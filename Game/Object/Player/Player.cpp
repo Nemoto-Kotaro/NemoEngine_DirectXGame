@@ -139,6 +139,7 @@ void Player::UpdateFloatingGimmick() {
 
 	ImGui::DragFloat("kFloatingCycle",&kFloatingCycle,0.001f,0.0001f);
 	ImGui::DragFloat("kFloatingHeight",&kFloatingHeight,0.001f, 0.0001f);
+	ImGui::DragFloat(" kArmAngle",&kArmAngle,0.001f, 0.0001f);
 
 	ImGui::End();
 #endif // USE_IMGUI
@@ -147,4 +148,9 @@ void Player::UpdateFloatingGimmick() {
 	floatingParameter_ = std::fmod(floatingParameter_, 2.0f * std::numbers::pi_v<float>);
 
 	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
+	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
+
+	float angle = std::sin(floatingParameter_) * kArmAngle;
+	arm_LLocalTransform_.rotation =QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f),angle);
+	arm_RLocalTransform_.rotation =QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f),angle);
 }
