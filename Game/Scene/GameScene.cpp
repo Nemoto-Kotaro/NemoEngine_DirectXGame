@@ -22,11 +22,13 @@ void GameScene::Initialize() {
 	playerHeadModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
 	playerArm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
 	playerArm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+	playerWeapon_ = NemoEngine::ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
 	std::map<std::string, Model*> playerModels;
 	playerModels["Body"] = &playerBodyModel_;
 	playerModels["Head"] = &playerHeadModel_;
 	playerModels["Arm_L"] = &playerArm_LModel_;
 	playerModels["Arm_R"] = &playerArm_RModel_;
+	playerModels["Weapon"] = &playerWeapon_;
 	player_ = std::make_unique<Player>();
 	player_->Initialize(playerModels);
 	player_->SetCameraTransform(&followCamera_.GetTransform());
