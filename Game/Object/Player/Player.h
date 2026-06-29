@@ -42,6 +42,7 @@ private:
 	void BehaviorAttackUpdate();
 
 private:
+	void ImGuiSetting();
 	void Move();
 
 	void InitializeFloatingGimmick();
@@ -97,6 +98,7 @@ private:
 	static inline float kFloatingHeight = 0.05f;
 	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
+
 	//======攻撃行動など======
 
 	AttacPhase attackPhase_;
@@ -105,10 +107,10 @@ private:
 	static inline float kAttackTime = 0.15f;
 	static inline float kRecoveryTime = 0.1f;
 
-	static inline float startAngle_ = 0.5f * std::numbers::pi_v<float>;
-	static inline float chargeTargetAngle_ = -0.25f * std::numbers::pi_v<float>;
-	static inline float attackTargetAngle_ = 0.5f * std::numbers::pi_v<float>;
-	static inline float  recoveryTargetAngle_ = 0.5f * std::numbers::pi_v<float>;
+	static inline float startAngle = 0.5f;
+	static inline float chargeTargetAngle = -0.25f;
+	static inline float attackTargetAngle = 0.5f;
+	static inline float  recoveryTargetAngle = 0.5f;
 
 public:
 	const Transform& GetWorldTransform() const { return worldTransform_; };

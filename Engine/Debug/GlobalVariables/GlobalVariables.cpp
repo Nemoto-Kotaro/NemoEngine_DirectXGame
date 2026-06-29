@@ -39,17 +39,17 @@ void GlobalVariables::Update() {
 
 			if (std::holds_alternative<int32_t>(item)) {
 				int32_t* ptr = std::get_if<int32_t>(&item);
-				ImGui::SliderInt(itemName.c_str(), ptr, 0, 100);
+				ImGui::DragInt(itemName.c_str(), ptr, 1.0f);
 			}
 
 			if (std::holds_alternative<float>(item)) {
 				float* ptr = std::get_if<float>(&item);
-				ImGui::SliderFloat(itemName.c_str(), ptr, -100.0f, 100.0f);
+				ImGui::DragFloat(itemName.c_str(), ptr, 0.01f);
 			}
 
 			if (std::holds_alternative<Vector3>(item)) {
 				Vector3* ptr = std::get_if<Vector3>(&item);
-				ImGui::SliderFloat3(itemName.c_str(), reinterpret_cast<float*>(ptr), -100.0f, 100.0f);
+				ImGui::DragFloat3(itemName.c_str(), reinterpret_cast<float*>(ptr), 0.01f);
 			}
 		}
 
@@ -89,7 +89,7 @@ void GlobalVariables::SaveFile(const std::string& groupName) {
 			root[groupName][itemName] = std::get<float>(item);
 		} else if (std::holds_alternative<Vector3>(item)) {
 			Vector3 value = std::get<Vector3>(item);
-			root[groupName][itemName] = json::array({value.x, value.y, value.z});
+			root[groupName][itemName] = json::array({ value.x, value.y, value.z });
 		}
 
 		std::filesystem::path dir(kDirectoryPath);
@@ -160,7 +160,7 @@ void GlobalVariables::LoadFile(const std::string& groupName) {
 			float value = itItem->get<float>();
 			SetValue(groupName, itemName, value);
 		} else if (itItem->is_array() && itItem->size() == 3) {
-			Vector3 value = {itItem->at(0), itItem->at(1), itItem->at(2)};
+			Vector3 value = { itItem->at(0), itItem->at(1), itItem->at(2) };
 			SetValue(groupName, itemName, value);
 		}
 	}

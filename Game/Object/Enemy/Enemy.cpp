@@ -44,8 +44,14 @@ void Enemy::PostUpdate() {
 
 void Enemy::RegisterGlobalVariables() {
 	NemoEngine::GetGlobalVariables()->CreatGroup(className);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kSize", kSize);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kRotateSpeed", kRotateSpeed);
+	NemoEngine::GetGlobalVariables()->AddItem(className, " kMoveSpeed", kMoveSpeed);
 
 }
 
 void Enemy::ApplyGlobalVariables() {
+	kSize = NemoEngine::GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
+	kRotateSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kRotateSpeed");
+	kMoveSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, " kMoveSpeed");
 }
