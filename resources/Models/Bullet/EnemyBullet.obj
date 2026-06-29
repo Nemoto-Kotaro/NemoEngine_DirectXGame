@@ -1,6 +1,6 @@
 # Blender 5.0.1
 # www.blender.org
-mtllib Bullet.mtl
+mtllib EnemyBullet.mtl
 o 平面
 v 0.000000 0.184759 0.000000
 v 0.184759 0.000000 -0.000000

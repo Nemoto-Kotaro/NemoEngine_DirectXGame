@@ -8,7 +8,7 @@ void PlayerBullet::Initialize(const Vector3& spawnPoint, const Vector3& velocity
 	collider_.SetLayer(CollisionLayer_PlayerBullet);
 	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
 
-	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/Bullet.obj");
+	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/PlayerBullet.obj");
 	deathTimer_ = kLifeTime;
 	worldTransform_.translate = spawnPoint;
 	worldTransform_.rotation = QuaternionMath::LookRotation(Vector3Math::Normalize(velocity), { 0,1,0 });

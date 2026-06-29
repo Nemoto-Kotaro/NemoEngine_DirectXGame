@@ -7,7 +7,7 @@ void EnemyBullet::Initialize(const Vector3& spawnPoint, const Vector3& velocity)
 	collider_.SetLayer(CollisionLayer_EnemyBullet);
 	collider_.SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
 
-	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/Bullet.obj");
+	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/EnemyBullet.obj");
 	deathTimer_ = kLifeTime;
 	worldTransform_.translate = spawnPoint;
 	worldTransform_.rotation = QuaternionMath::LookRotation(Vector3Math::Normalize(velocity), { 0,1,0 });
