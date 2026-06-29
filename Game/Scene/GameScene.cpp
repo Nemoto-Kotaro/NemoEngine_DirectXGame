@@ -92,10 +92,12 @@ void GameScene::ResolveCollisions() {
 
 void GameScene::RegisterGlobalVariables() {
 	Player::RegisterGlobalVariables();
+	Enemy::RegisterGlobalVariables();
 }
 
 void GameScene::ApplyGlobalVariables() {
 	Player::ApplyGlobalVariables();
+	Enemy::ApplyGlobalVariables();
 }
 
 

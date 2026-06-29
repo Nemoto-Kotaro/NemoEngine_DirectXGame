@@ -34,6 +34,8 @@ void Player::Initialize(const std::map<std::string, Model*>& models) {
 }
 
 void Player::Update() {
+	ImGuiSetting();
+
 	if (behaviorRequest_) {
 		behavior_ = behaviorRequest_.value();
 
@@ -97,11 +99,35 @@ void Player::OnCollision() {
 void Player::RegisterGlobalVariables() {
 	NemoEngine::GetGlobalVariables()->CreatGroup(className);
 
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kSize", kSize);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kColliderRadius", kColliderRadius);
 	NemoEngine::GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kFloatingCycle", kFloatingCycle);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kFloatingHeight", kFloatingHeight);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kArmAngle", kArmAngle);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kChargeTime", kChargeTime);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kAttackTime", kAttackTime);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "kRecoveryTime", kRecoveryTime);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "startAngle", startAngle);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "chargeTargetAngle", chargeTargetAngle);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "attackTargetAngle", attackTargetAngle);
+	NemoEngine::GetGlobalVariables()->AddItem(className, "recoveryTargetAngle", recoveryTargetAngle);
 }
 
 void Player::ApplyGlobalVariables() {
+	kSize = NemoEngine::GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
+	kColliderRadius = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kColliderRadius");
 	kCharacterSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
+	kFloatingCycle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kFloatingCycle");
+	kFloatingHeight = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kFloatingHeight");
+	kArmAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kArmAngle");
+	kChargeTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kChargeTime");
+	kAttackTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kAttackTime");
+	kRecoveryTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kRecoveryTime");
+	startAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "startAngle");
+	chargeTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "chargeTargetAngle");
+	attackTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "attackTargetAngle");
+	recoveryTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "recoveryTargetAngle");
 }
 
 
@@ -138,8 +164,8 @@ void Player::BehaviorAttackUpdate() {
 			float t = attackPhaseTimer_ / kChargeTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(startAngle_, chargeTargetAngle_, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			float currentAngle_ = std::lerp(startAngle, chargeTargetAngle, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
 			weaponLocalTransform_.rotation = rotation;
 			arm_LLocalTransform_.rotation = rotation * offset;
@@ -157,8 +183,8 @@ void Player::BehaviorAttackUpdate() {
 			float t = attackPhaseTimer_ / kAttackTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(chargeTargetAngle_, attackTargetAngle_, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			float currentAngle_ = std::lerp(chargeTargetAngle, attackTargetAngle, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
 			weaponLocalTransform_.rotation = rotation;
 			arm_LLocalTransform_.rotation = rotation * offset;
@@ -177,8 +203,8 @@ void Player::BehaviorAttackUpdate() {
 			float t = attackPhaseTimer_ / kRecoveryTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(attackTargetAngle_, recoveryTargetAngle_, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_);
+			float currentAngle_ = std::lerp(attackTargetAngle, recoveryTargetAngle, t);
+			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
 			weaponLocalTransform_.rotation = rotation;
 			arm_LLocalTransform_.rotation = rotation * offset;
@@ -237,6 +263,20 @@ void Player::Move() {
 
 void Player::UpdateFloatingGimmick() {
 
+
+	floatingParameter_ += (2.0f * std::numbers::pi_v<float>) * NemoEngine::GetDeltaTime() / kFloatingCycle;
+	floatingParameter_ = std::fmod(floatingParameter_, 2.0f * std::numbers::pi_v<float>);
+
+	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
+	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
+
+	float angle = std::sin(floatingParameter_) * kArmAngle;
+	arm_LLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
+	arm_RLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
+}
+
+
+void Player::ImGuiSetting() {
 #ifdef USE_IMGUI
 
 	ImGui::Begin("PlayerSetting");
@@ -252,20 +292,7 @@ void Player::UpdateFloatingGimmick() {
 	ImGui::Text("Arm_R");
 	ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
 
-	ImGui::DragFloat("kFloatingCycle", &kFloatingCycle, 0.001f, 0.0001f);
-	ImGui::DragFloat("kFloatingHeight", &kFloatingHeight, 0.001f, 0.0001f);
-	ImGui::DragFloat(" kArmAngle", &kArmAngle, 0.001f, 0.0001f);
-
 	ImGui::End();
 #endif // USE_IMGUI
 
-	floatingParameter_ += (2.0f * std::numbers::pi_v<float>) * NemoEngine::GetDeltaTime() / kFloatingCycle;
-	floatingParameter_ = std::fmod(floatingParameter_, 2.0f * std::numbers::pi_v<float>);
-
-	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
-	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
-
-	float angle = std::sin(floatingParameter_) * kArmAngle;
-	arm_LLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
-	arm_RLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
 }
