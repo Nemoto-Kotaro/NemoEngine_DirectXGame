@@ -2,6 +2,12 @@
 #include "../../System/BulletManager.h"
 #include "../Bullet/EnemyBullet.h"
 
+
+void(Enemy::* Enemy::spFuncTable[])() = {
+	&Enemy::ApproachUpdate,
+	&Enemy::LeaveUpdate,
+};
+
 void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 	collider_.SetOwner(this);
 	collider_.SetRadius(kColliderRadius);
@@ -16,16 +22,7 @@ void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 
 
 void Enemy::Update() {
-	switch (phase_) {
-		case Enemy::Phase::Approach:
-		default:
-		ApproachUpdate();
-		Shot();
-		break;
-		case Enemy::Phase::Leave:
-		LeaveUpdate();
-		break;
-	}
+	(this->*spFuncTable[static_cast<size_t>(phase_)])();
 
 }
 
@@ -77,6 +74,8 @@ void Enemy::Shot() {
 
 void Enemy::ApproachUpdate() {
 	localTransform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
+
+	Shot();
 
 	if (localTransform_.translate.z < kLeaveLineZ_) {
 		phase_ = Phase::Leave;

@@ -21,6 +21,8 @@ public:
 
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
+
+	static void(Enemy::*spFuncTable[])();
 private:
 	void ApproachUpdate();
 	void LeaveUpdate();
