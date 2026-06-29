@@ -3,10 +3,6 @@
 #include "../Bullet/EnemyBullet.h"
 
 
-void(Enemy::* Enemy::spFuncTable[])() = {
-	&Enemy::ApproachUpdate,
-	&Enemy::LeaveUpdate,
-};
 
 void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 	collider_.SetOwner(this);
@@ -18,12 +14,13 @@ void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
 	localTransform_ = { .translate{ 0.0f,0.0f,30.0f } };
 	parent_.Initialize(parent);
+
+	ChangeState(std::move(std::make_unique<EnemyStateApproach>()));
 }
 
 
 void Enemy::Update() {
-	(this->*spFuncTable[static_cast<size_t>(phase_)])();
-
+	state_->Update();
 }
 
 void Enemy::PostUpdate() {
@@ -60,6 +57,11 @@ void Enemy::ApplyGlobalVariables() {
 //====================================================
 
 
+void Enemy::ChangeState(std::unique_ptr<BaseEnemyState> state) {
+	state->SetEnemy(this);
+	state_ = std::move(state);
+}
+
 void Enemy::Shot() {
 	fireTimer_ += NemoEngine::GetDeltaTime();
 
@@ -70,19 +72,4 @@ void Enemy::Shot() {
 		bullet->Initialize(worldTransform_.translate, velocity);
 		bulletManger_->AddEnemyBullet(std::move(bullet));
 	}
-}
-
-void Enemy::ApproachUpdate() {
-	localTransform_.translate += approachVelocity_ * NemoEngine::GetDeltaTime();
-
-	Shot();
-
-	if (localTransform_.translate.z < kLeaveLineZ_) {
-		phase_ = Phase::Leave;
-	}
-}
-
-void Enemy::LeaveUpdate() {
-	localTransform_.translate += leaveVelocity_ * NemoEngine::GetDeltaTime();
-
 }

@@ -466,6 +466,9 @@
     <ClCompile Include="Game\System\LockOn.cpp">
       <Filter>Game\System\LockOn</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Object\Enemy\EnemyState.cpp">
+      <Filter>Game\Object\Enemy</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
@@ -719,6 +722,9 @@
     </ClInclude>
     <ClInclude Include="Game\System\LockOn.h">
       <Filter>Game\System\LockOn</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Enemy\EnemyState.h">
+      <Filter>Game\Object\Enemy</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

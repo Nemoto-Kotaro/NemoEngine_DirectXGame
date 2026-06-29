@@ -3,15 +3,12 @@
 #include "Engine/NemoEngine.h"
 #include "../Player/PlayerContext.h"
 #include "Game/Collision/Collider.h"
+#include "EnemyState.h"
 
 class BulletManager;
 
 class Enemy :public GameObject {
 public:
-	enum class Phase {
-		Approach,
-		Leave
-	};
 
 	void Initialize(BulletManager* bulletManger, Transform* parent);
 	void Update() override;
@@ -22,11 +19,10 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
-	static void(Enemy::*spFuncTable[])();
-private:
-	void ApproachUpdate();
-	void LeaveUpdate();
+	void ChangeState(std::unique_ptr<BaseEnemyState> state);
+public:
 	void Shot();
+
 private:
 	BulletManager* bulletManger_ = nullptr;
 
@@ -40,20 +36,14 @@ private:
 	Hierarchy parent_;
 
 	Model model_;
-	Phase phase_ = Phase::Approach;
+
+	std::unique_ptr<BaseEnemyState> state_;
 
 	PlayerContextData playerData_;
 	static inline float kColliderRadius = 0.5f;
 
 	Collider collider_;
 	bool isDead_ = false;
-
-	//Approach
-	static inline Vector3 approachVelocity_ = { 0.0f,0.0f,-3.0f };
-
-	//Leave
-	static inline float kLeaveLineZ_ = 11.0f;
-	static inline Vector3 leaveVelocity_ = { -3.0f,5.0f, 1.0f };
 
 	//=======弾の発射=======
 	static inline float kFireInterval = 1.0f;
@@ -63,7 +53,8 @@ private:
 	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };
 
 public:
-	void SetTranslate(const Vector3& translate) { localTransform_.translate = translate; };
+	void SetLocalTranslate(const Vector3& translate) { localTransform_.translate = translate; };
+	const Vector3& GetLocalTranslate()const { return localTransform_.translate; };
 
 	void SetPlayerData(const PlayerContextData& playerData) { playerData_ = playerData; };
 	Collider* GetColliderPtr() { return &collider_; };

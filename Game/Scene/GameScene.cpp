@@ -162,7 +162,7 @@ void GameScene::UpdateEnemyPopCommands() {
 
 			std::unique_ptr<Enemy> enemy = std::make_unique<Enemy>();
 			enemy->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
-			enemy->SetTranslate(spawnPos);
+			enemy->SetLocalTranslate(spawnPos);
 
 			enemies_.push_back(std::move(enemy));
 		} else if(word.find("WAIT") == 0) {
