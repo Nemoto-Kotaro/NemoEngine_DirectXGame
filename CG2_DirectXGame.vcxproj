@@ -114,6 +114,7 @@
     <ClCompile Include="Game\System\BulletManager.cpp" />
     <ClCompile Include="Game\System\LockOn.cpp" />
     <ClCompile Include="Game\System\RailCamera.cpp" />
+    <ClCompile Include="Game\Utility\TimedCall.cpp" />
     <ClCompile Include="Game\World\Ground.cpp" />
     <ClCompile Include="Game\World\SkyDome.cpp" />
     <ClCompile Include="main.cpp" />
@@ -202,6 +203,7 @@
     <ClInclude Include="Game\System\BulletManager.h" />
     <ClInclude Include="Game\System\LockOn.h" />
     <ClInclude Include="Game\System\RailCamera.h" />
+    <ClInclude Include="Game\Utility\TimedCall.h" />
     <ClInclude Include="Game\World\Ground.h" />
     <ClInclude Include="Game\World\SkyDome.h" />
   </ItemGroup>

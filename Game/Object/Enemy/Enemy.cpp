@@ -21,6 +21,18 @@ void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 
 void Enemy::Update() {
 	state_->Update();
+
+	timedCalls_.remove_if([](const std::unique_ptr<TimedCall>& timedCall) {
+		if (timedCall->IsFinished()) {
+			return true;
+		}
+
+		return false;
+	});
+
+	for (auto& timedCall: timedCalls_) {
+		timedCall->Update();
+	}
 }
 
 void Enemy::PostUpdate() {
@@ -58,18 +70,22 @@ void Enemy::ApplyGlobalVariables() {
 
 
 void Enemy::ChangeState(std::unique_ptr<BaseEnemyState> state) {
-	state->SetEnemy(this);
+	state->Initialize(this);
 	state_ = std::move(state);
 }
 
 void Enemy::Shot() {
-	fireTimer_ += NemoEngine::GetDeltaTime();
+	Fire();
 
-	if (fireTimer_ >= kFireInterval) {
-		fireTimer_ = 0;
-		std::unique_ptr<EnemyBullet> bullet = std::make_unique<EnemyBullet>();
-		Vector3 velocity = Vector3Math::Normalize(playerData_.transform.translate - worldTransform_.translate) * kBulletSpeed;
-		bullet->Initialize(worldTransform_.translate, velocity);
-		bulletManger_->AddEnemyBullet(std::move(bullet));
-	}
+	std::function<void(void)> callback = std::bind(&Enemy::Shot,this);
+	std::unique_ptr<TimedCall> timedCall = std::make_unique<TimedCall>(callback,kFireInterval);\
+	timedCalls_.push_back(std::move(timedCall));
+}
+
+
+void Enemy::Fire() {
+	std::unique_ptr<EnemyBullet> bullet = std::make_unique<EnemyBullet>();
+	Vector3 velocity = Vector3Math::Normalize(playerData_.transform.translate - worldTransform_.translate) * kBulletSpeed;
+	bullet->Initialize(worldTransform_.translate, velocity);
+	bulletManger_->AddEnemyBullet(std::move(bullet));
 }

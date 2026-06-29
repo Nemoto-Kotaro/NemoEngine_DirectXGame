@@ -4,6 +4,7 @@
 #include "../Player/PlayerContext.h"
 #include "Game/Collision/Collider.h"
 #include "EnemyState.h"
+#include "../../Utility/TimedCall.h"
 
 class BulletManager;
 
@@ -22,6 +23,8 @@ public:
 	void ChangeState(std::unique_ptr<BaseEnemyState> state);
 public:
 	void Shot();
+	void Fire();
+	void ShotCallClear() { timedCalls_.clear(); };
 
 private:
 	BulletManager* bulletManger_ = nullptr;
@@ -48,6 +51,8 @@ private:
 	//=======弾の発射=======
 	static inline float kFireInterval = 1.0f;
 	float fireTimer_ = 0.0f;
+
+	std::list<std::unique_ptr<TimedCall>> timedCalls_;
 
 	static inline float kBulletSpeed = 10.0f;
 	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };

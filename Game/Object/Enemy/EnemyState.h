@@ -7,7 +7,7 @@ class BaseEnemyState {
 public:
 	virtual void Update() = 0;
 	
-	void SetEnemy(Enemy* enemy);
+	virtual void Initialize(Enemy* enemy);
 
 protected:
 
@@ -18,6 +18,7 @@ protected:
 class EnemyStateApproach :public BaseEnemyState {
 public:
 	void Update() override;
+	void Initialize(Enemy* enemy)override;
 private:
 	//Approach
 	static inline Vector3 approachVelocity_ = { 0.0f,0.0f,-3.0f };
@@ -27,6 +28,7 @@ private:
 class EnemyStateLeave :public BaseEnemyState {
 public:
 	void Update() override;
+	void Initialize(Enemy* enemy)override;
 private:
 	//Leave
 	static inline Vector3 leaveVelocity_ = { -3.0f,5.0f, 1.0f };
