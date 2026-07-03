@@ -236,27 +236,32 @@ void Player::Move() {
 		return;
 	}
 
-	Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
-
-	forward.y = 0.0f;
-	forward = Vector3Math::Normalize(forward);
-
-
-	Vector3 right = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(1.0f, 0.0f, 0.0f));
-
-	right.y = 0.0f;
-	right = Vector3Math::Normalize(right);
 	Vector2 stick = NemoEngine::GetLeftStick();
 
-	Vector3 move = forward * stick.y + right * stick.x;
+	if (Vector3Math::Length(Vector3(stick.x, 0.0f, stick.y)) > kMovingDeadZone) {
+		Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
 
-	localTransform_.translate += move * kCharacterSpeed * NemoEngine::GetDeltaTime();
+		forward.y = 0.0f;
+		forward = Vector3Math::Normalize(forward);
 
-	if (Vector3Math::Length(move) > 0.0f) {
-		Vector3 direction = move;
-		direction.y = 0.0f;
-		direction = Vector3Math::Normalize(direction);
-		localTransform_.rotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
+
+		Vector3 right = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(1.0f, 0.0f, 0.0f));
+
+		right.y = 0.0f;
+		right = Vector3Math::Normalize(right);
+
+		Vector3 move = forward * stick.y + right * stick.x;
+
+		localTransform_.translate += move * kCharacterSpeed * NemoEngine::GetDeltaTime();
+
+		if (Vector3Math::Length(move) > 0.0f) {
+			Vector3 direction = move;
+			direction.y = 0.0f;
+			direction = Vector3Math::Normalize(direction);
+			Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
+			const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
+			localTransform_.rotation = QuaternionMath::RotateTowards(localTransform_.rotation, targetRotation, rotateSpeed * NemoEngine::GetDeltaTime());
+		}
 	}
 }
 

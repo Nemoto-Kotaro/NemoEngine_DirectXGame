@@ -99,6 +99,9 @@ private:
 	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
 
+	const float kRotateSpeed = 5.0f;
+	const float kMovingDeadZone = 0.4f;
+
 	//======攻撃行動など======
 
 	AttacPhase attackPhase_;
