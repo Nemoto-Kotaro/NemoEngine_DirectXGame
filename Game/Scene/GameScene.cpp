@@ -85,16 +85,16 @@ void GameScene::ResolveCollisions() {
 	collisionManager_.ClearColliders();
 
 	for (auto& enemy : enemies_) {
-		collisionManager_.AddColliders(enemy->GetColliderPtr());
+		collisionManager_.AddColliders(enemy.get());
 	}
 
-	collisionManager_.AddColliders(player_->GetColliderPtr());
+	collisionManager_.AddColliders(player_.get());
 	for (auto& bullet : bulletManger_.GetPlayerBullets()) {
-		collisionManager_.AddColliders(bullet->GetColliderPtr());
+		collisionManager_.AddColliders(bullet.get());
 	}
 
 	for (auto& bullet : bulletManger_.GetEnemyBullets()) {
-		collisionManager_.AddColliders(bullet->GetColliderPtr());
+		collisionManager_.AddColliders(bullet.get());
 	}
 
 	collisionManager_.CheckAllCollisions();

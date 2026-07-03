@@ -6,7 +6,7 @@
 class BulletManager;
 class LockOn;
 
-class Player :public GameObject {
+class Player :public GameObject, public Collider {
 public:
 
 	void Initialize(BulletManager* bulletManger, Transform* parent, Camera* camera);
@@ -44,7 +44,6 @@ private:
 	static Vector3 GetHalfSize() { return kSize / 2.0f; };
 	static inline float kColliderRadius = 0.5f;
 
-	Collider collider_;
 	bool isDead_ = false;
 
 	//======基礎行動移動など======
@@ -77,7 +76,6 @@ private:
 public:
 	const Transform& GetWorldTransform() const { return worldTransform_; };
 	const Vector3& GetSize() const { return kSize; };
-	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
 
 	Vector2 Get2DReticlePosition() const { return reticle2dPosition_; };

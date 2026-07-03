@@ -3,10 +3,10 @@
 
 
 void PlayerBullet::Initialize(const Vector3& spawnPoint, const Vector3& velocity) {
-	collider_.SetOwner(this);
-	collider_.SetRadius(kColliderRadius);
-	collider_.SetLayer(CollisionLayer_PlayerBullet);
-	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
+	SetOwner(this);
+	SetRadius(kColliderRadius);
+	SetLayer(CollisionLayer_PlayerBullet);
+	SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
 
 	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/PlayerBullet.obj");
 	deathTimer_ = kLifeTime;

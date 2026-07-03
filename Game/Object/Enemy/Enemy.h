@@ -8,7 +8,7 @@
 
 class BulletManager;
 
-class Enemy :public GameObject {
+class Enemy :public GameObject, public Collider {
 public:
 
 	void Initialize(BulletManager* bulletManger, Transform* parent);
@@ -45,7 +45,6 @@ private:
 	PlayerContextData playerData_;
 	static inline float kColliderRadius = 0.5f;
 
-	Collider collider_;
 	bool isDead_ = false;
 
 	//=======弾の発射=======
@@ -62,6 +61,5 @@ public:
 	const Vector3& GetLocalTranslate()const { return localTransform_.translate; };
 
 	void SetPlayerData(const PlayerContextData& playerData) { playerData_ = playerData; };
-	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
 };

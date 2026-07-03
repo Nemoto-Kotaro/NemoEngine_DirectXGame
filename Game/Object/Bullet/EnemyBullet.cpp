@@ -2,10 +2,10 @@
 
 
 void EnemyBullet::Initialize(const Vector3& spawnPoint, const Vector3& velocity) {
-	collider_.SetOwner(this);
-	collider_.SetRadius(kColliderRadius);
-	collider_.SetLayer(CollisionLayer_EnemyBullet);
-	collider_.SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
+	SetOwner(this);
+	SetRadius(kColliderRadius);
+	SetLayer(CollisionLayer_EnemyBullet);
+	SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
 
 	model_ = NemoEngine::ModelLoad("resources/Models/Bullet/EnemyBullet.obj");
 	deathTimer_ = kLifeTime;

@@ -10,10 +10,10 @@
 //====================================================
 
 void Player::Initialize(BulletManager* bulletManger, Transform* parent, Camera* camera) {
-	collider_.SetOwner(this);
-	collider_.SetRadius(kColliderRadius);
-	collider_.SetLayer(CollisionLayer_Player);
-	collider_.SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
+	SetOwner(this);
+	SetRadius(kColliderRadius);
+	SetLayer(CollisionLayer_Player);
+	SetMask(~(CollisionLayer_Player | CollisionLayer_PlayerBullet));
 
 	localTransform_.translate.z = 8.0f;
 

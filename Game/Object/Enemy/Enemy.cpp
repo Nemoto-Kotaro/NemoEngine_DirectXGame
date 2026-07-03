@@ -5,10 +5,10 @@
 
 
 void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
-	collider_.SetOwner(this);
-	collider_.SetRadius(kColliderRadius);
-	collider_.SetLayer(CollisionLayer_Enemy);
-	collider_.SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
+	SetOwner(this);
+	SetRadius(kColliderRadius);
+	SetLayer(CollisionLayer_Enemy);
+	SetMask(~(CollisionLayer_Enemy | CollisionLayer_EnemyBullet));
 
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
