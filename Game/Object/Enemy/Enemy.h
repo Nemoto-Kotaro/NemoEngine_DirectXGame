@@ -5,6 +5,7 @@
 #include "Game/Collision/Collider.h"
 #include "EnemyState.h"
 #include "../../Utility/TimedCall.h"
+#include <optional>
 
 class BulletManager;
 
@@ -20,14 +21,15 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
-	void ChangeState(std::unique_ptr<BaseEnemyState> state);
 public:
 	void Shot();
 	void Fire();
 	void ShotCallClear() { timedCalls_.clear(); };
+	void ChangeStateRequest(std::unique_ptr<BaseEnemyState> state);
 
 private:
 	BulletManager* bulletManger_ = nullptr;
+	void ChangeState(std::unique_ptr<BaseEnemyState> state);
 
 private:
 
@@ -41,6 +43,7 @@ private:
 	Model model_;
 
 	std::unique_ptr<BaseEnemyState> state_;
+	std::unique_ptr<BaseEnemyState> nextState_;
 
 	PlayerContextData playerData_;
 	static inline float kColliderRadius = 0.5f;
@@ -53,6 +56,7 @@ private:
 	float fireTimer_ = 0.0f;
 
 	std::list<std::unique_ptr<TimedCall>> timedCalls_;
+	std::vector<std::unique_ptr<TimedCall>> shotPending_;
 
 	static inline float kBulletSpeed = 10.0f;
 	Vector3 bulletVelocity_ = { 0.0f,0.0f,kBulletSpeed };

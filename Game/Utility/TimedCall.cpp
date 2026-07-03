@@ -11,9 +11,13 @@ void TimedCall::Update() {
 		return;
 	}
 
+	
+
 	time_ -= NemoEngine::GetDeltaTime();
 	if (time_ <= 0.0f) {
 		isFinished_ = true;
 		func_();
 	}
+
+
 }

@@ -15,7 +15,7 @@ void EnemyStateApproach::Update() {
 	enemy_->SetLocalTranslate(enemy_->GetLocalTranslate() + approachVelocity_ * NemoEngine::GetDeltaTime());
 
 	if (enemy_->GetLocalTranslate().z < kLeaveLineZ_) {
-		enemy_->ChangeState(std::move(std::make_unique<EnemyStateLeave>()));
+		enemy_->ChangeStateRequest(std::move(std::make_unique<EnemyStateLeave>()));
 	}
 }
 

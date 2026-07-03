@@ -4,7 +4,7 @@
 
 class PlayerBullet :public Bullet {
 public:
-	void Initialize(const Vector3& spawnPoint, const Vector3& velocity)override;
+	void Initialize(const Vector3& spawnPoint, const Quaternion& direction, float speed)override;
 	void Update() override;
 	void OnCollision() override {};
 private:

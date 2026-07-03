@@ -5,7 +5,7 @@
 
 class Bullet : public GameObject {
 public:
-	virtual void Initialize(const Vector3& spawnPoint, const Vector3& velocity) = 0;
+	virtual void Initialize(const Vector3& spawnPoint, const Quaternion& direction,float speed) = 0;
 	virtual void Update() override = 0;
 	virtual void Draw() override;
 
@@ -19,4 +19,5 @@ protected:
 	//消えるまでの時間
 	float deathTimer_;
 	bool isDead_ = false;
+	float speed_ = 0.0f;
 };

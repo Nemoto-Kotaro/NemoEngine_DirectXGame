@@ -3,7 +3,7 @@
 
 
 Quaternion Quaternion::operator*(const Quaternion& quaternion) const {
-	return QuaternionMath::Multiply(*this,quaternion);
+	return QuaternionMath::Multiply(*this, quaternion);
 }
 
 namespace QuaternionMath {
@@ -109,7 +109,7 @@ namespace QuaternionMath {
 		if (fl == 0.0f) return { 0,0,0,1 };
 		f.x /= fl; f.y /= fl; f.z /= fl;
 
-		Vector3 r = Vector3Math::Cross(up, f);
+		Vector3 r = Vector3Math::Cross(f, up);
 		float rl = std::sqrt(r.x * r.x + r.y * r.y + r.z * r.z);
 
 		//平行対策

@@ -121,17 +121,15 @@ void Player::Attack() {
 
 	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_SHOULDER)) {
 		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		Vector3 velocity;
-
+		Quaternion direction;
 		if (lockOn_->GetTarget_()) {
 			Enemy* target = lockOn_->GetTarget_();
-			velocity = Vector3Math::Normalize(target->GetTransform().translate - worldTransform_.translate) * kBulletSpeed;
+			direction = QuaternionMath::LookRotation(Vector3Math::Normalize(target->GetTransform().translate - worldTransform_.translate), Vector3(0.0f, 1.0f, 0.0f));
 		}else{
-			velocity = Vector3Math::Normalize(reticleTransform_[0].translate - worldTransform_.translate) * kBulletSpeed;
-
+			direction = QuaternionMath::LookRotation(Vector3Math::Normalize(reticleTransform_[0].translate - worldTransform_.translate), Vector3(0.0f, 1.0f, 0.0f));
 		}
 
-		bullet->Initialize(worldTransform_.translate, velocity);
+		bullet->Initialize(worldTransform_.translate, direction,kBulletSpeed);
 		bulletManger_->AddPlayerBullet(std::move(bullet));
 	}
 }

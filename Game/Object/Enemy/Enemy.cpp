@@ -12,15 +12,21 @@ void Enemy::Initialize(BulletManager* bulletManger, Transform* parent) {
 
 	bulletManger_ = bulletManger;
 	model_ = NemoEngine::ModelLoad("resources/Models/Enemy/ALEnemy.obj");
-	localTransform_ = { .translate{ 0.0f,0.0f,30.0f } };
 	parent_.Initialize(parent);
+	worldTransform_ = parent_.EvaluateParentTransform() * localTransform_;
 
-	ChangeState(std::move(std::make_unique<EnemyStateApproach>()));
+	ChangeStateRequest(std::move(std::make_unique<EnemyStateApproach>()));
 }
 
 
 void Enemy::Update() {
+	if (nextState_) {
+		ChangeState(std::move(nextState_));
+		nextState_.reset();
+	}
+
 	state_->Update();
+
 
 	timedCalls_.remove_if([](const std::unique_ptr<TimedCall>& timedCall) {
 		if (timedCall->IsFinished()) {
@@ -30,9 +36,16 @@ void Enemy::Update() {
 		return false;
 	});
 
-	for (auto& timedCall: timedCalls_) {
+
+	for (auto& timedCall : timedCalls_) {
 		timedCall->Update();
 	}
+
+	for (std::unique_ptr<TimedCall>& call : shotPending_) {
+		timedCalls_.push_back(std::move(call));
+	}
+
+	shotPending_.clear();
 }
 
 void Enemy::PostUpdate() {
@@ -69,6 +82,10 @@ void Enemy::ApplyGlobalVariables() {
 //====================================================
 
 
+void Enemy::ChangeStateRequest(std::unique_ptr<BaseEnemyState> state) {
+	nextState_ = std::move(state);
+}
+
 void Enemy::ChangeState(std::unique_ptr<BaseEnemyState> state) {
 	state->Initialize(this);
 	state_ = std::move(state);
@@ -77,15 +94,15 @@ void Enemy::ChangeState(std::unique_ptr<BaseEnemyState> state) {
 void Enemy::Shot() {
 	Fire();
 
-	std::function<void(void)> callback = std::bind(&Enemy::Shot,this);
-	std::unique_ptr<TimedCall> timedCall = std::make_unique<TimedCall>(callback,kFireInterval);\
-	timedCalls_.push_back(std::move(timedCall));
+	std::function<void(void)> callback = std::bind(&Enemy::Shot, this);
+	std::unique_ptr<TimedCall> timedCall = std::make_unique<TimedCall>(callback, kFireInterval);
+	shotPending_.push_back(std::move(timedCall));
 }
 
 
 void Enemy::Fire() {
 	std::unique_ptr<EnemyBullet> bullet = std::make_unique<EnemyBullet>();
-	Vector3 velocity = Vector3Math::Normalize(playerData_.transform.translate - worldTransform_.translate) * kBulletSpeed;
-	bullet->Initialize(worldTransform_.translate, velocity);
+	Quaternion direction = QuaternionMath::LookRotation(Vector3Math::Normalize(playerData_.transform.translate - worldTransform_.translate), Vector3(0.0f, 1.0f, 0.0f));
+	bullet->Initialize(worldTransform_.translate, direction, kBulletSpeed);
 	bulletManger_->AddEnemyBullet(std::move(bullet));
 }

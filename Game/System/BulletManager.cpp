@@ -34,6 +34,7 @@ void BulletManager::Update() {
 
 	for (std::unique_ptr<EnemyBullet>& bullet : enemyBullets_) {
 		if (bullet) {
+			bullet->SetPlayerData(playerData_);
 			bullet->Update();
 		}
 	}

@@ -25,16 +25,19 @@ void GameScene::Initialize() {
 
 void GameScene::Update() {
 	ApplyGlobalVariables();
-	UpdateEnemyPopCommands();
 
-	bulletManger_.Update();
 	player_->Update();
 	PlayerContextData playerData = CreatePlayerContext();
 
+	UpdateEnemyPopCommands();
 	for (auto& enemy : enemies_) {
 		enemy->SetPlayerData(playerData);
 		enemy->Update();
 	}
+
+	
+	bulletManger_.SetPlayerData(playerData);
+	bulletManger_.Update();
 
 	lockOn_.Update(player_.get(), enemies_, railCamera_);
 };
@@ -161,8 +164,8 @@ void GameScene::UpdateEnemyPopCommands() {
 			spawnPos.z = static_cast<float>(std::atof(word.c_str()));
 
 			std::unique_ptr<Enemy> enemy = std::make_unique<Enemy>();
-			enemy->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
 			enemy->SetLocalTranslate(spawnPos);
+			enemy->Initialize(&bulletManger_, railCamera_.GetCameraTransformPtr());
 
 			enemies_.push_back(std::move(enemy));
 		} else if(word.find("WAIT") == 0) {
