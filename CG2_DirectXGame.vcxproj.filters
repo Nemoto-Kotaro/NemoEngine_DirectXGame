@@ -244,6 +244,12 @@
     <Filter Include="Engine\Math\Geometry">
       <UniqueIdentifier>{85f2d61f-0439-42d2-b4a8-01229904741a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\System\LookOn">
+      <UniqueIdentifier>{452f8d55-7fc1-4abf-ad08-1e3a678834aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Angle">
+      <UniqueIdentifier>{470cdf5c-2f0c-4046-a11d-87ba268ab560}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -459,6 +465,12 @@
     </ClCompile>
     <ClCompile Include="Engine\Math\Physics\Physics.cpp">
       <Filter>Engine\Math\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\System\LookOn\LockOn.cpp">
+      <Filter>Game\System\LookOn</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\Angle\Angle.cpp">
+      <Filter>Engine\Math\Angle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -707,6 +719,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Math\Physics\Physics.h">
       <Filter>Engine\Math\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\System\LookOn\LockOn.h">
+      <Filter>Game\System\LookOn</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Angle\Angle.h">
+      <Filter>Engine\Math\Angle</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -12,6 +12,10 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 
+public:
+
+	void SetTranslate(const Vector3& translate) { localTransform_.translate = translate; };
+
 private:
 
 	void Move();

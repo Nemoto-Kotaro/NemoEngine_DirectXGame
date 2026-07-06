@@ -10,7 +10,7 @@ public:
 	virtual void Draw() {};
 	virtual void OnCollision() {}
 
-	const Transform& GetTransform() const { return worldTransform_; };
+	const Transform& GetWorldTransform() const { return worldTransform_; };
 protected:
 	Transform worldTransform_;
 	bool isActive_ = true;

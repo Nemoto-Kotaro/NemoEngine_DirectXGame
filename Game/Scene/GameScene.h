@@ -6,6 +6,7 @@
 #include "../Object/Player/PlayerContext.h"
 #include "../Collision/CollisionManager.h"
 #include "../System/FollowCamera/FollowCamera.h"
+#include "../System/LookOn/LockOn.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -21,6 +22,7 @@ private:
 private:
 	void PostUpdate() override;
 	FollowCamera followCamera_;
+	std::unique_ptr<LockOn> lockOn_;
 
 	std::unique_ptr<SkyDome> skyDome_;
 	std::unique_ptr<Ground> ground_;
@@ -32,7 +34,8 @@ private:
 	Model playerArm_RModel_;
 	Model playerWeapon_;
 
-	std::unique_ptr<Enemy> enemy_;
+	std::list< std::unique_ptr<Enemy>> enemies_;
+	std::map<std::string, Model*> enemyModels_;
 	Model enemyBodyModel_;
 	Model enemyArm_LModel_;
 	Model enemyArm_RModel_;
@@ -45,5 +48,10 @@ private:
 	void ResolveCollisions();
 
 	PlayerContextData CreatePlayerContext() const;
+
+
+	std::stringstream enemyPopCommands;
+	void LoadEnemies();
+	void UpdateEnemyPopCommands();
 };
 
