@@ -144,6 +144,23 @@ namespace Vector3Math {
 		return { v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x };
 	}
 
+	Vector3 Project(const Vector3& v1, const Vector3& v2) {
+		float len = Length(v2);
+		if (len == 0.0f) {
+			return { 0.0f,0.0f,0.0f };
+		}
+
+		return v2 * (Dot(v1, v2) / (len * len));
+	}
+
+	Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t) {
+		return { (1.0f - t) * v1.x + t * v2.x,(1.0f - t) * v1.y + t * v2.y,(1.0f - t) * v1.z + t * v2.z };
+	}
+
+	Vector3 Reflect(const Vector3& input, const Vector3& normal) {
+		return input - 2.0f * (Dot(input, normal)) * normal;
+	}
+
 	float Distance(const Vector3& a, const Vector3& b) {
 		float dx = a.x - b.x;
 		float dy = a.y - b.y;

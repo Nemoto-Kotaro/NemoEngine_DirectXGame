@@ -1,5 +1,6 @@
 #pragma once
-#include "Engine/Math/Math.h"
+#include "Engine/Math/Vector/Vector.h"
+#include "Engine/Math/Matrix/Matrix.h"
 #include <cstdint>
 
 /// <summary>
@@ -30,6 +31,7 @@ struct Plane {
 	float distance;//<!距離
 };
 
+float DistanceToPlane(const Vector3& point, const Plane& plane);
 
 struct Triangle {
 	Vector3 vertices[3];//<!3頂点
@@ -52,13 +54,12 @@ struct OBBVertex {
 	void CreateOBBVertex(const OBB& obb);
 };
 
-
-//カラーが混ざるが子の包括のためこう。
-struct HierarchyData {
-	Transform hierarchy;
-	uint32_t color;
-	HierarchyData* child;
+struct Capsule {
+	Segment segment;
+	float radius;
 };
+
+
 
 //最近接点を求める
 Vector3 ClosestPoint(const Vector3& point, const Segment& segment);

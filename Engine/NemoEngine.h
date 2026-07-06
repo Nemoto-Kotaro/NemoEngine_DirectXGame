@@ -16,8 +16,6 @@
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
 #include "Engine/Debug/GlobalVariables/GlobalVariables.h"
-#include "Engine/Utility/Geometry/Geometry.h"
-#include "Engine/Utility/Geometry/CollisionCheck.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"

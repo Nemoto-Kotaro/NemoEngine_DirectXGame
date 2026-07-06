@@ -47,6 +47,9 @@ namespace Vector3Math{
 	float LengthSq(const Vector3& v);
 	Vector3 Normalize(const Vector3& v);
 	Vector3 Cross(const Vector3& v1, const Vector3& v2);
+	Vector3 Project(const Vector3& v1, const Vector3& v2);
+	Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t);
+	Vector3 Reflect(const Vector3& input, const Vector3& normal);
 	float Distance(const Vector3& a, const Vector3& b);
 	float DistanceSq(const Vector3& a, const Vector3& b);
 }// namespace Vector3Math

@@ -1,7 +1,7 @@
 #pragma once
 #include "../Character/BaseCharacter.h"
 
-class Enemy : public BaseCharacter{
+class Enemy : public BaseCharacter {
 public:
 
 	void Initialize(const std::map<std::string, Model*>& models) override;
@@ -31,11 +31,13 @@ private:
 
 	const char* arm_LName = "Arm_L";
 	Transform arm_LLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	Vector3 arm_LBaseTranslate = { 0.0f,0.0f,0.0f };
 	Vector3 arm_LRotatedEdit_;
 	Hierarchy arm_LParent_;
 
 	const char* arm_RName = "Arm_R";
 	Transform arm_RLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	Vector3 arm_RBaseTranslate = { 0.0f,0.0f,0.0f };
 	Vector3 arm_RRotatedEdit_;
 	Hierarchy  arm_RParent_;
 
@@ -44,5 +46,8 @@ private:
 	static inline float kRotateSpeed = 0.5f;
 	static inline float kMoveSpeed = 2.0f;
 
+	static inline Vector3 kArmRotateOffset = { 0.0f,0.0f,0.05f };
+	float armAngle = 0.0f;
+	static inline float kArmAngleSpeed = 5.0f;
 };
 

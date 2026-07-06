@@ -214,9 +214,6 @@
     <Filter Include="Game\Collision">
       <UniqueIdentifier>{5c0d9f08-fa15-490f-8acf-5d1c98e6e832}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Utility\Geometry">
-      <UniqueIdentifier>{c4f53709-551a-4be2-80e2-c4e1fa07b058}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Game\World">
       <UniqueIdentifier>{d588a4be-0317-4fc1-92e0-5d2c1eddfa51}</UniqueIdentifier>
     </Filter>
@@ -237,6 +234,15 @@
     </Filter>
     <Filter Include="Game\Object\Enemy">
       <UniqueIdentifier>{92281791-de7c-4f39-a8e7-d6151bb220f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\CollisionCheck">
+      <UniqueIdentifier>{372e6f83-0958-41ef-a0ff-d644ba9435d9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Physics">
+      <UniqueIdentifier>{ed91068e-5b8d-46de-94b7-7aec838c8935}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Math\Geometry">
+      <UniqueIdentifier>{85f2d61f-0439-42d2-b4a8-01229904741a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -424,12 +430,6 @@
     <ClCompile Include="Game\Collision\CollisionManager.cpp">
       <Filter>Game\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Utility\Geometry\CollisionCheck.cpp">
-      <Filter>Engine\Utility\Geometry</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Utility\Geometry\Geometry.cpp">
-      <Filter>Engine\Utility\Geometry</Filter>
-    </ClCompile>
     <ClCompile Include="Game\World\SkyDome.cpp">
       <Filter>Game\World\SkyDome</Filter>
     </ClCompile>
@@ -447,6 +447,18 @@
     </ClCompile>
     <ClCompile Include="Game\Object\Enemy\Enemy.cpp">
       <Filter>Game\Object\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\Geometry\Geometry.cpp">
+      <Filter>Engine\Math\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\CollisionCheck\CollisionCheck.cpp">
+      <Filter>Engine\Math\CollisionCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\CollisionCheck\CollisionInformation.cpp">
+      <Filter>Engine\Math\CollisionCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\Physics\Physics.cpp">
+      <Filter>Engine\Math\Physics</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -663,12 +675,6 @@
     <ClInclude Include="Game\Collision\CollisionManager.h">
       <Filter>Game\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Utility\Geometry\CollisionCheck.h">
-      <Filter>Engine\Utility\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Utility\Geometry\Geometry.h">
-      <Filter>Engine\Utility\Geometry</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Collision\CollisionConfig.h">
       <Filter>Game\Collision</Filter>
     </ClInclude>
@@ -689,6 +695,18 @@
     </ClInclude>
     <ClInclude Include="Game\Object\Enemy\Enemy.h">
       <Filter>Game\Object\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Geometry\Geometry.h">
+      <Filter>Engine\Math\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\CollisionCheck\CollisionCheck.h">
+      <Filter>Engine\Math\CollisionCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\CollisionCheck\CollisionInformation.h">
+      <Filter>Engine\Math\CollisionCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Physics\Physics.h">
+      <Filter>Engine\Math\Physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

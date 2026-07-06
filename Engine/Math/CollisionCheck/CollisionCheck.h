@@ -1,5 +1,5 @@
 #pragma once
-#include "Geometry.h"
+#include "Engine/Math/Geometry/Geometry.h"
 
 bool Intersects(const Sphere& s1, const Sphere& s2);
 
@@ -48,3 +48,6 @@ bool Intersects(const OBB& obb, const Line& line);
 bool Intersects(const Line& line, const OBB& obb);
 
 bool Intersects(const OBB& obbA, const OBB& obbB);
+
+bool Intersects(const Capsule& capsule, const Plane& plane);
+bool Intersects(const Plane& plane,const Capsule& capsule);
