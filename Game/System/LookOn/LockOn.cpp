@@ -31,6 +31,15 @@ void LockOn::Draw() {
 	}
 }
 
+
+Vector3 LockOn::GetTargetPosition() const {
+	if (target_) {
+		return target_->GetWorldTransform().translate;
+	}
+
+	return Vector3();
+}
+
 bool LockOn::IsTargetInView(const Vector3& enemyWorld, const Vector3& positionView) {
 	if (kMinDistance <= positionView.z && positionView.z <= kMaxDistance) {
 		float arcTangent = std::atan2(std::sqrt(positionView.x * positionView.x + positionView.y * positionView.y), positionView.z);

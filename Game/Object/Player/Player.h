@@ -6,6 +6,7 @@
 #include <list>
 #include <optional>
 #include <numbers>
+class LockOn;
 
 
 class Player :public BaseCharacter {
@@ -49,7 +50,14 @@ private:
 	void UpdateFloatingGimmick();
 
 private:
+
+	void LookRotate(const Quaternion& targetRotation);
+private:
 	const Transform* cameraTransform_ = nullptr;
+	const LockOn* lockOn_ = nullptr;
+	Vector3 lockOnDir_;
+	bool hasLockOn_ = false;
+
 private:
 	static const inline char* className = "Player";
 	Transform localTransform_;
@@ -120,5 +128,6 @@ public:
 	const Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
+	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 

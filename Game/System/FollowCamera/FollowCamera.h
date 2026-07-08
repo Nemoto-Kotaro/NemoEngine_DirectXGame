@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+class LockOn;
 
 class FollowCamera :public Camera {
 public:
@@ -7,7 +8,8 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 
-
+private:
+	Transform GetTargetTransform() const;
 private:
 	const Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
@@ -16,8 +18,11 @@ private:
 	float yaw_;
 	float pitch_;
 
+	const LockOn* lockOn_ = nullptr;
+
 public:
 	const Transform& GetTransform() const { return transform_; };
 	void SetTarget(const Transform* target) { target_ = target; };
+	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 

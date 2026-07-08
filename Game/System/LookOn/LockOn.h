@@ -14,7 +14,8 @@ public:
 
 
 	Enemy* GetTarget_() const { return target_; };
-
+	bool ExistTarget() const { return target_ != nullptr; };
+	Vector3 GetTargetPosition() const;
 
 private:
 	bool IsTargetInView(const Vector3& enemyWorld, const Vector3& positionView);

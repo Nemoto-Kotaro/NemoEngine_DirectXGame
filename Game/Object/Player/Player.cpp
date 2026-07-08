@@ -1,5 +1,6 @@
 #include "Player.h"
 #include <algorithm>
+#include "../../System/LookOn/LockOn.h"
 
 //====================================================
 //初期化:更新:描画
@@ -65,8 +66,6 @@ void Player::Update() {
 	}
 
 	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
-
-
 }
 
 void Player::PostUpdate() {
@@ -135,6 +134,7 @@ void Player::ApplyGlobalVariables() {
 //ビヘイビアの関数
 //====================================================
 
+//==============Root(基本行動)==============
 void  Player::BehaviorRootInitialize() {
 	InitializeFloatingGimmick();
 }
@@ -150,6 +150,7 @@ void Player::BehaviorRootUpdate() {
 	}
 }
 
+//==============Attack(攻撃)==============
 void  Player::BehaviorAttackInitialize() {
 	attackPhaseTimer_ = 0.0f;
 	attackPhase_ = AttacPhase::kCharge;
@@ -158,6 +159,16 @@ void  Player::BehaviorAttackInitialize() {
 
 void Player::BehaviorAttackUpdate() {
 	attackPhaseTimer_ += NemoEngine::GetDeltaTime();
+	if (lockOn_ && lockOn_->ExistTarget()) {
+		//ロックオン中ならそっちの方向を向く
+
+		Vector3 lockOnTargetPos = lockOn_->GetTargetPosition();
+		Vector3 dir = Vector3Math::Normalize(lockOnTargetPos - worldTransform_.translate);
+
+		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), std::atan2(dir.x, dir.z));
+		LookRotate(yaw);
+	}
+
 	switch (attackPhase_) {
 		case Player::AttacPhase::kCharge:
 		{
@@ -189,6 +200,22 @@ void Player::BehaviorAttackUpdate() {
 			weaponLocalTransform_.rotation = rotation;
 			arm_LLocalTransform_.rotation = rotation * offset;
 			arm_RLocalTransform_.rotation = rotation * offset;
+
+
+			Vector3 forward = QuaternionMath::RotateVector(localTransform_.rotation, Vector3(0.0f, 0.0f, 1.0f));
+
+			float moveDistance = 10.0f * NemoEngine::GetDeltaTime();
+
+			if (lockOn_ && lockOn_->ExistTarget()) {
+
+				Vector3 toTarget = lockOn_->GetTargetPosition() - worldTransform_.translate;
+				float distance = Vector3Math::Length(toTarget);
+				float minDistance = 1.2f;
+				float remain = (std::max)(distance - minDistance, 0.0f);
+				moveDistance = (std::min)(moveDistance, remain);
+			}
+
+			localTransform_.translate += forward * moveDistance;
 
 			if (attackPhaseTimer_ >= kAttackTime) {
 				attackPhaseTimer_ = 0.0f;
@@ -236,32 +263,40 @@ void Player::Move() {
 		return;
 	}
 
+
+	Vector3 move;
 	Vector2 stick = NemoEngine::GetLeftStick();
 
 	if (Vector3Math::Length(Vector3(stick.x, 0.0f, stick.y)) > kMovingDeadZone) {
 		Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
-
 		forward.y = 0.0f;
 		forward = Vector3Math::Normalize(forward);
-
 
 		Vector3 right = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(1.0f, 0.0f, 0.0f));
 
 		right.y = 0.0f;
 		right = Vector3Math::Normalize(right);
 
-		Vector3 move = forward * stick.y + right * stick.x;
+		move = forward * stick.y + right * stick.x;
 
 		localTransform_.translate += move * kCharacterSpeed * NemoEngine::GetDeltaTime();
+	}
 
-		if (Vector3Math::Length(move) > 0.0f) {
-			Vector3 direction = move;
-			direction.y = 0.0f;
-			direction = Vector3Math::Normalize(direction);
-			Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
-			const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
-			localTransform_.rotation = QuaternionMath::RotateTowards(localTransform_.rotation, targetRotation, rotateSpeed * NemoEngine::GetDeltaTime());
-		}
+
+	if (Vector3Math::Length(move) > 0.0f) {
+		Vector3 direction = move;
+		direction.y = 0.0f;
+		direction = Vector3Math::Normalize(direction);
+		Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
+		const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
+		LookRotate(targetRotation);
+	} else if (lockOn_ && lockOn_->ExistTarget()) {
+		//ロックオン中ならそっちの方向を向く
+		Vector3 lockOnTargetPos = lockOn_->GetTargetPosition();
+		Vector3 dir = Vector3Math::Normalize(lockOnTargetPos - worldTransform_.translate);
+
+		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), std::atan2(dir.x, dir.z));
+		LookRotate(yaw);
 	}
 }
 
@@ -280,6 +315,11 @@ void Player::UpdateFloatingGimmick() {
 	arm_RLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
 }
 
+
+
+//====================================================
+//汎用処理など差し込み関数
+//====================================================
 
 void Player::ImGuiSetting() {
 #ifdef USE_IMGUI
@@ -300,4 +340,10 @@ void Player::ImGuiSetting() {
 	ImGui::End();
 #endif // USE_IMGUI
 
+}
+
+
+void Player::LookRotate(const Quaternion& targetRotation) {
+	const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
+	localTransform_.rotation = QuaternionMath::RotateTowards(localTransform_.rotation, targetRotation, rotateSpeed * NemoEngine::GetDeltaTime());
 }

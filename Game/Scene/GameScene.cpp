@@ -19,6 +19,7 @@ void GameScene::Initialize() {
 #endif // _DEBUG
 	lockOn_ = std::make_unique<LockOn>();
 	lockOn_->Initialize();
+	followCamera_.SetLockOn(lockOn_.get());
 
 	playerBodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
 	playerHeadModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
@@ -34,6 +35,7 @@ void GameScene::Initialize() {
 	player_ = std::make_unique<Player>();
 	player_->Initialize(playerModels);
 	player_->SetCameraTransform(&followCamera_.GetTransform());
+	player_->SetLockOn(lockOn_.get());
 
 	followCamera_.SetTarget(&player_->GetWorldTransform());
 
