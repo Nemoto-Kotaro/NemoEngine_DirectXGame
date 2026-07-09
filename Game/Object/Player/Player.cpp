@@ -339,6 +339,7 @@ void Player::ImGuiSetting() {
 
 	ImGui::End();
 #endif // USE_IMGUI
+	
 
 }
 

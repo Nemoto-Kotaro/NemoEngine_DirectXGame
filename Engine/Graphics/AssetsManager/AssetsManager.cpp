@@ -17,7 +17,7 @@ void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* di
 Model AssetsManager::LoadModel(const std::string& filePath) {
 	Model model;
 	ModelData modelData = LoadObjFile(filePath);
-	model.meshHandle_ = meshManager_.CrateModelMesh(modelData.vertices, filePath);
+	model.meshHandle_ = meshManager_.CreateModelMesh(modelData.vertices, filePath);
 	model.material_.color = modelData.material.color;
 	if (!modelData.material.textureFilePath.empty()) {
 		model.texture_ = textureManager_.Load(modelData.material.textureFilePath);

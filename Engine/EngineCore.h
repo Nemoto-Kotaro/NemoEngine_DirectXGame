@@ -69,11 +69,11 @@ private:
 	bool ProcessMessageImpl();
 public:
 
+	//ゲットインスタンス省略ゆるしてちょ
 	static EngineCore* Get() {
 		static EngineCore instance;
 		return &instance;
 	}
-
 
 	static Renderer* GetRenderer() { return &Get()->renderer_; };
 	static AssetsManager* GetAssetsManger() { return &Get()->assetsManager_; };

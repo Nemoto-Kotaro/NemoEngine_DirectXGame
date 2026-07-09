@@ -32,7 +32,7 @@ private:
 	GraphicsDevice* graphicsDevice_;
 public:
 	void Initialize(GraphicsDevice* graphicsDevice);
-	MeshHandle CrateModelMesh(std::vector<VertexData> vertices, const std::string& key);
+	MeshHandle CreateModelMesh(std::vector<VertexData> vertices, const std::string& key);
 
 	MeshResource* GetModelMesh(const std::string& key) { return &modelMeshCache_.at(key); };
 	MeshResource* GetMeshResource(MeshType meshType) { return &meshes_.at(meshType); };

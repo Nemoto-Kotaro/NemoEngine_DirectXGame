@@ -13,7 +13,7 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 
 
 
-MeshHandle MeshManager::CrateModelMesh(std::vector<VertexData> vertices, const std::string& key) {
+MeshHandle MeshManager::CreateModelMesh(std::vector<VertexData> vertices, const std::string& key) {
 	std::unordered_map<std::string, MeshResource>::iterator it
 		= modelMeshCache_.find(key);
 

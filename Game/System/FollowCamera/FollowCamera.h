@@ -2,6 +2,7 @@
 #include "Engine/NemoEngine.h"
 class LockOn;
 
+//追従カメラのクラス
 class FollowCamera :public Camera {
 public:
 	void Initialize(float windowWidth, float windowHeight) override;
@@ -10,6 +11,10 @@ public:
 
 private:
 	Transform GetTargetTransform() const;
+	void ImGuiSetting();
+	void UpdateLocked();
+	void UpdateFree();
+
 private:
 	const Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;

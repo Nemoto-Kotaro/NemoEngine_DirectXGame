@@ -1,6 +1,5 @@
 #include "Renderer.h"
 #include <d3d12.h>
-#include <cassert>
 #include <algorithm>
 #include "externals/DirectXTex/d3dx12.h"
 
@@ -77,8 +76,11 @@ void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 	renderOpaqueQueue_.clear();
 	renderTransparentQueue_.clear();
 	renderLineQueue_.clear();
-	wvpCurrentIndex_ = 0;
-	materialCurrentIndex_ = 0;
+
+	for (uint32_t i = 0; i < kFrameCount; i++) {
+		wvpConstantBuffer_[i].Reset();
+		materialConstantBuffer_[i].Reset();
+	}
 }
 
 
@@ -493,20 +495,17 @@ void Renderer::SubmitTunnel(const Transform& world) {
 
 
 void Renderer::ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = item.world;
-	wvp->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
-	wvpCurrentIndex_++;
+	auto wvp = wvpConstantBuffer_[frame].Allocate<TransformationMatrix>();
+	wvp.cpu->world = item.world;
+	wvp.cpu->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
 
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
-	MaterialData* material = reinterpret_cast<MaterialData*>(materialConstantBuffer_[frame].Allocate(materialCurrentIndex_));
-	material->color = item.material.color;
-	material->enableLighting = item.material.enableLighting;
-	material->uvTransform = Make2DAffineMatrix(item.material.uvTransform);
-	cbvAddress = materialConstantBuffer_[frame].GetGPUAddress(materialCurrentIndex_);
-	materialCurrentIndex_++;
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, cbvAddress);
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, wvp.gpu);
+	auto material = materialConstantBuffer_[frame].Allocate<MaterialData>();
+
+	material.cpu->color = item.material.color;
+	material.cpu->enableLighting = item.material.enableLighting;
+	material.cpu->uvTransform = Make2DAffineMatrix(item.material.uvTransform);
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootMaterial, material.gpu);
 
 	//textureが指定されていない場合エラー
 	assert(item.texture.handle.ptr != 0);
@@ -555,13 +554,12 @@ void Renderer::ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* co
 	vbView.SizeInBytes = sizeof(LineVertex) * vertexIndex;
 	vbView.StrideInBytes = sizeof(LineVertex);
 
-	TransformationMatrix* wvp = reinterpret_cast<TransformationMatrix*>(wvpConstantBuffer_[frame].Allocate(wvpCurrentIndex_));
-	wvp->world = MatrixMath::MakeIdentity4x4();
-	wvp->wvp = camera->GetViewProjection3DMatrix();
-	D3D12_GPU_VIRTUAL_ADDRESS cbvAddress = wvpConstantBuffer_[frame].GetGPUAddress(wvpCurrentIndex_);
-	wvpCurrentIndex_++;
+	auto wvp = wvpConstantBuffer_[frame].Allocate<TransformationMatrix>();
 
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, cbvAddress);
+	wvp.cpu->world = MatrixMath::MakeIdentity4x4();
+	wvp.cpu->wvp = camera->GetViewProjection3DMatrix();
+
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, wvp.gpu);
 	commandList->IASetVertexBuffers(0, 1, &vbView);
 	commandList->DrawInstanced(vertexCount, 1, 0, 0);
 
@@ -650,16 +648,4 @@ void  Renderer::ConstantBufferPool::Initialize(GraphicsDevice* graphicsDevice, u
 
 	buffer_ = graphicsDevice->CreateBufferResource(bufferSize);
 	buffer_->Map(0, nullptr, reinterpret_cast<void**>(&mapped_));
-}
-
-uint8_t* Renderer::ConstantBufferPool::Allocate(uint32_t& outIndex) {
-	if (outIndex >= maxCount_) {
-		assert(false && "CBPool overflow");
-	}
-
-	return mapped_ + (outIndex * stride_);
-}
-
-D3D12_GPU_VIRTUAL_ADDRESS Renderer::ConstantBufferPool::GetGPUAddress(uint32_t index) const {
-	return buffer_->GetGPUVirtualAddress() + (index * stride_);
 }

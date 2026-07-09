@@ -10,7 +10,6 @@ class LockOn {
 public:
 	void Initialize();
 	void Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
-	void Draw();
 
 
 	Enemy* GetTarget_() const { return target_; };
@@ -20,9 +19,11 @@ public:
 private:
 	bool IsTargetInView(const Vector3& enemyWorld, const Vector3& positionView);
 	Enemy* FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
+
+	void UpdateLocked(const Camera& camera);
+	void UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
+
 private:
-	Sprite lockOnSprite_;
-	Transform2D targetTransform_ = { {100.0f,100.0f},0.0f,{0.0f,0.0f} };
 	Enemy* target_ = nullptr;
 
 
@@ -30,4 +31,3 @@ private:
 	static inline float kMaxDistance = 30.0f;
 	static inline float kAngleRangeDeg_ = 20.0f;
 };
-
