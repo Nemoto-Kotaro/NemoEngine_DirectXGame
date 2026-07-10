@@ -7,6 +7,7 @@
 #include "../Collision/CollisionManager.h"
 #include "../System/FollowCamera/FollowCamera.h"
 #include "../System/LookOn/LockOn.h"
+#include "../System/LookOn/LockOnUI.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -23,6 +24,7 @@ private:
 	void PostUpdate() override;
 	FollowCamera followCamera_;
 	std::unique_ptr<LockOn> lockOn_;
+	LockOnReticle reticle_;
 
 	std::unique_ptr<SkyDome> skyDome_;
 	std::unique_ptr<Ground> ground_;

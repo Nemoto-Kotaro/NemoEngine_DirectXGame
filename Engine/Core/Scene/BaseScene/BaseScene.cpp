@@ -40,7 +40,7 @@ void BaseScene::SceneUpdate() {
 		debugCamera_.SetTransform(followCamera_->GetTransform());
 	}
 
-	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
+	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->GetTransform().translate.x, activeCamera_->GetTransform().translate.y, activeCamera_->GetTransform().translate.z);
 
 
 	ImGui::Text("light");

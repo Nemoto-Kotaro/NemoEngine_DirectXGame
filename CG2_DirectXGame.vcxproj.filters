@@ -244,11 +244,11 @@
     <Filter Include="Engine\Math\Geometry">
       <UniqueIdentifier>{85f2d61f-0439-42d2-b4a8-01229904741a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\System\LookOn">
-      <UniqueIdentifier>{452f8d55-7fc1-4abf-ad08-1e3a678834aa}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Math\Angle">
       <UniqueIdentifier>{470cdf5c-2f0c-4046-a11d-87ba268ab560}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\System\LockOn">
+      <UniqueIdentifier>{452f8d55-7fc1-4abf-ad08-1e3a678834aa}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -303,9 +303,6 @@
     </ClCompile>
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp">
       <Filter>Engine\Graphics\PipelineState</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
-      <Filter>Engine\Graphics\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Debug\ImGuiManager\ImGuiManager.cpp">
       <Filter>Engine\Debug\ImGuiManager</Filter>
@@ -467,16 +464,16 @@
       <Filter>Engine\Math\Physics</Filter>
     </ClCompile>
     <ClCompile Include="Game\System\LookOn\LockOn.cpp">
-      <Filter>Game\System\LookOn</Filter>
+      <Filter>Game\System\LockOn</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Angle\Angle.cpp">
       <Filter>Engine\Math\Angle</Filter>
     </ClCompile>
-    <ClCompile Include="LockOnUI.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Game\System\LookOn\LockOnUI.cpp">
-      <Filter>Game\System\LookOn</Filter>
+      <Filter>Game\System\LockOn</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
+      <Filter>Engine\Graphics\Renderer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -727,16 +724,13 @@
       <Filter>Engine\Math\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Game\System\LookOn\LockOn.h">
-      <Filter>Game\System\LookOn</Filter>
+      <Filter>Game\System\LockOn</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Angle\Angle.h">
       <Filter>Engine\Math\Angle</Filter>
     </ClInclude>
-    <ClInclude Include="LockOnUI.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Game\System\LookOn\LockOnUI.h">
-      <Filter>Game\System\LookOn</Filter>
+      <Filter>Game\System\LockOn</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

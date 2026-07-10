@@ -5,6 +5,7 @@
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
+#include "Engine/Logger/Logger.h"
 #include <cassert>
 
 class DirectXCommon;
@@ -57,7 +58,8 @@ public:
 		void Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount);
 		template<class T>
 		Allocation<T> Allocate();
-		void Reset() { currentIndex_ = 0; };
+
+		void Reset() { currentIndex_ = 0;};
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
 		uint8_t* mapped_ = nullptr;
@@ -91,7 +93,6 @@ public:
 	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
 	void SubmitTunnel(const Transform& world);
 
-	Texture GetWhite1x1Texture() { return whiteTexture_; };
 
 private:
 	bool isDebugWindow_ = false;
@@ -119,8 +120,6 @@ private:
 
 	DirectionalLight* directionalLight_;
 
-	//デフォルトのテクスチャ
-	Texture whiteTexture_;
 
 
 private:
@@ -168,6 +167,5 @@ Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Alloca
 	result.gpu = buffer_->GetGPUVirtualAddress() + currentIndex_ * stride_;
 
 	currentIndex_++;
-
 	return result;
 }

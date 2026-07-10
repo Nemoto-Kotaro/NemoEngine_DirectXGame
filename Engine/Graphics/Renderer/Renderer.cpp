@@ -59,7 +59,6 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	windowSize_ = windowSize;
 
 	//デフォルトテクスチャ
-	whiteTexture_ = assetsManager_->GetTextureManager()->Load("resources/white1x1.png");
 	ScreenResource(graphicsDevice_);
 
 	Logger::Log("Renderer::SceneInitialize END\n");
@@ -74,18 +73,18 @@ void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 	activeCameras_.clear();
 	renderOpaque2DQueue_.clear();
 	renderOpaqueQueue_.clear();
-	renderTransparentQueue_.clear();
+	renderTransparentQueue_.clear(); 
+	renderTransparent2DQueue_.clear();
 	renderLineQueue_.clear();
 
-	for (uint32_t i = 0; i < kFrameCount; i++) {
-		wvpConstantBuffer_[i].Reset();
-		materialConstantBuffer_[i].Reset();
-	}
 }
 
 
 void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
+
+	wvpConstantBuffer_[currentFrame->index].Reset();
+	materialConstantBuffer_[currentFrame->index].Reset();
 
 	///===============MainSceneへの描画===============
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };//青っぽい色を指定,RGBA順
@@ -216,7 +215,7 @@ void Renderer::RenderTransparent(const std::vector<RenderItem>& queue, Camera* c
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
 	// 視線方向への奥行き(view-space depth)を事前計算してソートキーにする
 	// comparator内で毎回GetWorldPositionを呼び直すとO(n log n)回分の冗長な計算になるため
-	Vector3 cameraPos = camera->transform_.translate;
+	Vector3 cameraPos = camera->GetTransform().translate;
 	Vector3 cameraForward = camera->GetAxis().forward;
 
 	std::vector<std::pair<float, const RenderItem*>> sortKeys;
@@ -484,7 +483,7 @@ void Renderer::SubmitTunnel(const Transform& world) {
 	renderItem.material.psoType = PSOType::SpiralTunnel;
 	renderItem.material.enableLighting = false;
 	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Tunnel);
-	renderItem.texture = whiteTexture_;
+	renderItem.texture = assetsManager_->GetTextureLoader()->GetWhite1x1Texture();
 	renderItem.layerMask = Layer_Object;
 	renderItem.world = MakeAffineMatrix(world);
 

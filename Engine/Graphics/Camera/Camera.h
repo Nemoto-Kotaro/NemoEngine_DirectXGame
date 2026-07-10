@@ -94,6 +94,7 @@ public:
 
 	const Transform GetInitialTransform() const { return initialTransform_; };
 
+protected:
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
@@ -115,7 +116,6 @@ public:
 public:
 
 	//継承していく
-
 	virtual ~Camera() = default;
 
 	virtual void UpdateMatrix();
@@ -123,6 +123,11 @@ public:
 	virtual void Update() {};
 	virtual void PostUpdate() {};
 
+
+public:
+
+	//3d座標をカメラ上の2d座標に変換
+	Vector2 WorldToScreen(const Vector3& worldPos) const;
 
 public:
 	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }

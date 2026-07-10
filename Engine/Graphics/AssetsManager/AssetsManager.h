@@ -25,7 +25,7 @@ private:
 	ModelData LoadObjFile(const std::string& filePath);
 
 public:
-	TextureManager* GetTextureManager() { return &textureManager_; };
+	TextureManager* GetTextureLoader() { return &textureManager_; };
 	MeshManager* GetMeshManager() { return &meshManager_; };
 
 	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);

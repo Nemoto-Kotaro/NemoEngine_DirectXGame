@@ -153,5 +153,5 @@ bool EngineCore::ProcessMessageImpl() {
 void EngineCore::Initialize(WindowSize resolution, WindowSize windowSize) { Get()->InitializeImpl(resolution,windowSize); };
 void EngineCore::Ran() { Get()->RanImpl(); };
 void EngineCore::Finalize() { Get()->FinalizeImpl(); };
-Texture EngineCore::GetWhite1x1Texture() { return Get()->renderer_.GetWhite1x1Texture(); };
+Texture EngineCore::GetWhite1x1Texture() { return Get()->assetsManager_.GetTextureLoader()->GetWhite1x1Texture(); };
 

@@ -56,6 +56,7 @@ namespace NemoEngine {
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
 	Model ModelLoad(const std::string& filePath);
+	Texture GetWhiteTexture1x1();
 
 	//=================
 	// レンダー系

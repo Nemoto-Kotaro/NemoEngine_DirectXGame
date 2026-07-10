@@ -1,37 +1,32 @@
 #include "LockOn.h"
 
 //==================ロックオンシステム==================
-
 void LockOn::Initialize() {
 
 }
 
 void LockOn::Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	UpdateLocked(camera);
-	UpdateUnLocked(enemies, camera);
+	if (target_) {
+		UpdateLocked(camera);
+	} else {
+		UpdateUnLocked(enemies, camera);
+	}
 }
 
 
-
-
 void LockOn::UpdateLocked(const Camera& camera) {
-	if (!target_) {
-		return;
-	}
 
 	Vector3 targetWorld = target_->GetWorldTransform().translate;
 	Vector3 positionView = TransformCoord(targetWorld, camera.GetViewMatrix());
-	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB) || !IsTargetInView(targetWorld, positionView)) {
+	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
 		target_ = nullptr;
 	}
 }
 
 void LockOn::UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	if (target_) {
-		return;
+	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
+		target_ = FindTarget(enemies, camera);
 	}
-
-	target_ = FindTarget(enemies, camera);
 }
 
 

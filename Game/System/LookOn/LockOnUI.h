@@ -9,6 +9,6 @@ public:
 	void Draw(const LockOn& lockOn, const Camera& camera);
 private:
 	Sprite sprite_;
-	Vector2 size_;
+	Vector2 size_ = { 8.0f,8.0f };
 };
 

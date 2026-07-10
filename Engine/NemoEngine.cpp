@@ -13,8 +13,9 @@ namespace NemoEngine {
 	Sound SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
 	void SoundPlay(const Sound& sound) { EngineCore::Get()->GetSoundManger()->Play(sound); };
 
-	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureManager()->Load(filePath); };
+	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
+	Texture GetWhiteTexture1x1() { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->GetWhite1x1Texture(); };
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };

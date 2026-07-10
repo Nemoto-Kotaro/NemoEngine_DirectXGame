@@ -30,6 +30,8 @@ void TextureManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* d
 	commandList_ = directXCommon->GetUploadCommandList();
 	commandAllocator_ = directXCommon->GetUploadCommandAllocator();
 	Logger::Log("TextureManager::SceneInitialize END\n");
+	whiteTexture_ = Load("resources/white1x1.png");
+	Logger::Log("Load:white1x1.png\n");
 }
 
 

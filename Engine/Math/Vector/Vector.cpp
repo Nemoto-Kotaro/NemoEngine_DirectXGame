@@ -2,23 +2,70 @@
 #include <cmath>
 
 
-void Vector2::operator+=(const Vector2& rhs) {
-	x += rhs.x;
-	y += rhs.y;
+Vector2 operator-(const Vector2& v) {
+	return {
+		-v.x,
+		-v.y
+	};
 }
 
-Vector2 Vector2::operator+(const Vector2& rhs) const {
-	return { x + rhs.x, y + rhs.y };
+Vector2 operator+(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x + rhs.x,
+		lhs.y + rhs.y
+	};
 }
 
-
-void Vector2::operator-=(const Vector2& rhs) {
-	x -= rhs.x;
-	y -= rhs.y;
+Vector2 operator-(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x - rhs.x,
+		lhs.y - rhs.y
+	};
 }
 
-Vector2 Vector2::operator-(const Vector2& rhs) const {
-	return { x - rhs.x, y- rhs.y };
+Vector2 operator*(const Vector2& v, float num) {
+	return {
+		v.x * num,
+		v.y * num
+	};
+}
+
+Vector2 operator*(float num, const Vector2& v) {
+	return {
+		v.x * num,
+		v.y * num
+	};
+}
+
+Vector2 operator/(const Vector2& v, float num) {
+	return {
+		v.x / num,
+		v.y / num
+	};
+}
+
+Vector2& operator+=(Vector2& lhs, const Vector2& rhs) {
+	lhs.x += rhs.x;
+	lhs.y += rhs.y;
+	return lhs;
+}
+
+Vector2& operator-=(Vector2& lhs, const Vector2& rhs) {
+	lhs.x -= rhs.x;
+	lhs.y -= rhs.y;
+	return lhs;
+}
+
+Vector2& operator*=(Vector2& v, float num) {
+	v.x *= num;
+	v.y *= num;
+	return v;
+}
+
+Vector2& operator/=(Vector2& v, float num) {
+	v.x /= num;
+	v.y /= num;
+	return v;
 }
 
 

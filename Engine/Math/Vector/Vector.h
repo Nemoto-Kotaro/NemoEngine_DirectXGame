@@ -4,12 +4,23 @@ struct Vector2 {
 	float x;
 	float y;
 
-
-	void operator+=(const Vector2& rhs);
-	Vector2 operator+(const Vector2& rhs) const;
-	void operator-=(const Vector2& rhs);
-	Vector2 operator-(const Vector2& rhs) const;
+	Vector2(float vx = 0.0f, float vy = 0.0f) : x(vx), y(vy) {};
 };
+
+Vector2 operator-(const Vector2& v);
+Vector2 operator+(const Vector2& lhs, const Vector2& rhs);
+Vector2 operator-(const Vector2& lhs, const Vector2& rhs);
+
+Vector2 operator*(const Vector2& v, float num);
+Vector2 operator*(float num, const Vector2& v);
+
+Vector2 operator/(const Vector2& v, float num);
+
+Vector2& operator+=(Vector2& lhs, const Vector2& rhs);
+Vector2& operator-=(Vector2& lhs, const Vector2& rhs);
+
+Vector2& operator*=(Vector2& v, float num);
+Vector2& operator/=(Vector2& v, float num);
 
 namespace Vector2Math {
 	float Distance(const Vector2& a, const Vector2& b);

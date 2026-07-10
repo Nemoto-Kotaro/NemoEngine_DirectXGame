@@ -19,6 +19,7 @@ void GameScene::Initialize() {
 #endif // _DEBUG
 	lockOn_ = std::make_unique<LockOn>();
 	lockOn_->Initialize();
+	reticle_.Initialize();
 	followCamera_.SetLockOn(lockOn_.get());
 
 	playerBodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
@@ -89,7 +90,8 @@ void GameScene::Draw() {
 		enemy->Draw();
 	}
 
-	lockOn_->Draw();
+	reticle_.Draw(*lockOn_.get(), followCamera_);
+	followCamera_.DrawDebugZone();
 }
 
 
@@ -107,11 +109,13 @@ void GameScene::ResolveCollisions() {
 void GameScene::RegisterGlobalVariables() {
 	Player::RegisterGlobalVariables();
 	Enemy::RegisterGlobalVariables();
+	FollowCamera::RegisterGlobalVariables();
 }
 
 void GameScene::ApplyGlobalVariables() {
 	Player::ApplyGlobalVariables();
 	Enemy::ApplyGlobalVariables();
+	FollowCamera::ApplyGlobalVariables();
 }
 
 

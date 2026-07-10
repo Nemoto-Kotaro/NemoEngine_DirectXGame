@@ -52,6 +52,6 @@ private:
 
 	static inline Vector3 kArmRotateOffset = { 0.0f,0.0f,0.05f };
 	float armAngle = 0.0f;
-	static inline float kArmAngleSpeed = 5.0f;
+	static inline float kArmAngleSpeed = 10.0f;
 };
 

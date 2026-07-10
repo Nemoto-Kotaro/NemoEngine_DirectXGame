@@ -30,6 +30,7 @@ public:
 
 	Texture Load(const std::string& filePath);
 
+	Texture GetWhite1x1Texture() { return whiteTexture_; };
 private:
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages);
@@ -42,4 +43,5 @@ private:
 
 	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
 	std::vector<std::unique_ptr<TextureResource>> textures_;
+	Texture whiteTexture_;
 };
