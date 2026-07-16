@@ -10,6 +10,7 @@ struct Vector2 {
 Vector2 operator-(const Vector2& v);
 Vector2 operator+(const Vector2& lhs, const Vector2& rhs);
 Vector2 operator-(const Vector2& lhs, const Vector2& rhs);
+Vector2 operator*(const Vector2& lhs, const Vector2& rhs);
 
 Vector2 operator*(const Vector2& v, float num);
 Vector2 operator*(float num, const Vector2& v);
@@ -40,6 +41,7 @@ struct Vector3 {
 Vector3 operator-(const Vector3& v);
 Vector3 operator+(const Vector3& lhs, const Vector3& rhs);
 Vector3 operator-(const Vector3& lhs, const Vector3& rhs);
+Vector3 operator*(const Vector3& lhs, const Vector3& rhs);
 
 Vector3 operator*(const Vector3& v, float num);
 Vector3 operator*(float num, const Vector3& v);

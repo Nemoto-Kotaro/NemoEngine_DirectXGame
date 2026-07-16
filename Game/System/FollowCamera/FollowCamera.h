@@ -15,6 +15,7 @@ struct ScreenZone {
 	Vector2 Overflow(const Vector2& point) const;
 };
 
+
 //追従カメラのクラス
 class FollowCamera :public Camera {
 public:
@@ -36,8 +37,8 @@ private:
 	void UpdateFree();
 
 	Vector2 ComputeZoneCorrectionAngle(const Vector2& screenPosPixel, const ScreenZone& soft, const ScreenZone& hard, float softSpeed, float dt) const;
-	Vector2 PixelOverflowToAngle(const Vector2& overflowPixel) const;
-	void UpdateGroupDistance(float dt); // 今回は空。距離/FOV調整を後で入れる場所
+	Vector2 NormalizedOverflowToAngle(const Vector2& overflow) const;
+	Vector2 WorldToNormalizedScreen(const Vector3& worldPosition) const;
 private:
 	static const inline char* className = "FollowCamera";
 
@@ -52,8 +53,16 @@ private:
 	const LockOn* lockOn_ = nullptr;
 
 private:
-	ScreenZone groupSoftZone_ = { {640.0f,240.0f},{360.0f,160.0f} };
-	ScreenZone groupHardZone_ = { {640.0f,260.0f},{640.0f,320.0f} };
+	bool isZoneDisplay = true;
+	// すべて 0.0～1.0 の正規化画面座標で定義する。
+	ScreenZone centroidSoftZone_ = { { 0.5f, 0.5f }, { 100.0f / 1280.0f, 60.0f / 720.0f } };
+	ScreenZone centroidHardZone_ = { { 0.5f, 0.5f }, { 180.0f / 1280.0f, 100.0f / 720.0f } };
+
+	ScreenZone playerSoftZone_ = { { 0.5f, 0.70f }, { 0.40f, 0.20f } };
+	ScreenZone playerHardZone_ = { { 0.5f, 0.70f }, { 0.70f, 0.34f } };
+
+	ScreenZone enemySoftZone_ = { { 0.5f, 0.35f }, { 0.40f, 0.20f } };
+	ScreenZone enemyHardZone_ = { { 0.5f, 0.35f }, { 0.70f, 0.36f } };
 
 	float playerWeight_ = 1.0f;
 	float enemyWeight_ = 1.0f;
@@ -62,6 +71,20 @@ private:
 
 	Sprite softZoneSprite_;
 	Sprite hardZoneSprite_;
+	Sprite playerSoftZoneSprite_;
+	Sprite playerHardZoneSprite_;
+	Sprite enemySoftZoneSprite_;
+	Sprite enemyHardZoneSprite_;
+
+	Vector3 targetLookAtOffset = { 0.0f, 1.2f, 0.0f };
+
+	//敵とプレイヤーの画面上に収める範囲
+	ScreenZone playerZone_ = { { 0.5f, 0.70f }, { 0.70f, 0.30f } };
+	ScreenZone enemyZone_ = { { 0.5f, 0.35f }, { 0.70f, 0.30f } };
+
+
+	Sprite reticleSprite_;
+	Vector3 centroid_;
 public:
 	const Transform& GetTransform() const { return transform_; };
 	void SetTarget(const Transform* target) { target_ = target; };
@@ -72,8 +95,8 @@ inline void ImGuiScreenZone(const char* label, ScreenZone& zone) {
 	ImGui::PushID(label);
 
 	ImGui::SeparatorText(label);
-	ImGui::DragFloat2("Center", &zone.center.x, 1.0f);
-	ImGui::DragFloat2("Size", &zone.size.x, 1.0f, 0.0f);
+	ImGui::DragFloat2("Center", &zone.center.x, 0.001f, 0.0f, 1.0f);
+	ImGui::DragFloat2("Size", &zone.size.x, 0.001f, 0.0f, 1.0f);
 
 	ImGui::PopID();
 }

@@ -131,6 +131,8 @@ public:
 
 public:
 	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }
+	void SetFovY(float fov) { camera3d_.fovY = fov; }
+	float GetFovY() const { return camera3d_.fovY; }
 	void SetTransform(const Transform& transform) { transform_ = transform; };
 	const Transform& GetTransform() const { return transform_; };
 	const Vector2& Get2DTargetScreenSize()const { return kTargetResolution; };

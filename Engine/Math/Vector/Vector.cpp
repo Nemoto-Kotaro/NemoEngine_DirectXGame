@@ -23,6 +23,13 @@ Vector2 operator-(const Vector2& lhs, const Vector2& rhs) {
 	};
 }
 
+Vector2 operator*(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x * rhs.x,
+		lhs.y * rhs.y
+	};
+}
+
 Vector2 operator*(const Vector2& v, float num) {
 	return {
 		v.x * num,
@@ -108,6 +115,14 @@ Vector3 operator-(const Vector3& lhs, const Vector3& rhs) {
 		lhs.x - rhs.x,
 		lhs.y - rhs.y,
 		lhs.z - rhs.z
+	};
+}
+
+Vector3 operator*(const Vector3& lhs, const Vector3& rhs) {
+	return {
+		lhs.x * rhs.x,
+		lhs.y * rhs.y,
+		lhs.z * rhs.z
 	};
 }
 
