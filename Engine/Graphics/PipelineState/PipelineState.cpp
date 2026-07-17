@@ -10,6 +10,8 @@
 
 
 
+namespace NemoEngine {
+
 void PipelineStateManager::Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx) {
 	Logger::Log("PipelineStateManager::SceneInitialize STRAT\n");
 
@@ -344,3 +346,5 @@ D3D12_INPUT_LAYOUT_DESC PipelineStateManager::LineInputLayout() {
 
 	return inputLayoutDesc;
 }
+
+} // namespace NemoEngine

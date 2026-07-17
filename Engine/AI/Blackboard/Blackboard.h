@@ -5,6 +5,8 @@
 #include <any>
 #include <cassert>
 
+namespace NemoEngine {
+
 class Blackboard {
 public:
 	// 要素をセット
@@ -34,3 +36,5 @@ private:
 	std::unordered_map<std::string, std::any> data_;
 
 };
+
+} // namespace NemoEngine

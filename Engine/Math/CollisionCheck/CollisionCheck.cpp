@@ -6,6 +6,8 @@
 
 
 //==============球と球の当たり判定==============
+namespace NemoEngine {
+
 bool Intersects(const Sphere& s1, const Sphere& s2) {
 	float distance = Vector3Math::Length(s2.center - s1.center);
 	if (distance <= s1.radius + s2.radius) {
@@ -459,3 +461,5 @@ bool Intersects(const Capsule& capsule, const Plane& plane) {
 bool Intersects(const Plane& plane, const Capsule& capsule) {
 	return Intersects(capsule, plane);
 }
+
+} // namespace NemoEngine

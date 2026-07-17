@@ -2,6 +2,8 @@
 
 #include <numbers>
 
+namespace NemoEngine {
+
 namespace AngleMath {
 
 	float DegreeToRadian(float degree) {
@@ -13,3 +15,5 @@ namespace AngleMath {
 	}
 
 }
+
+} // namespace NemoEngine

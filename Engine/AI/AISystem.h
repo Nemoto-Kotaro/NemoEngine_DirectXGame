@@ -2,6 +2,8 @@
 #include "BehaviorTree/BehaviorTree.h"
 
 
+namespace NemoEngine {
+
 class AISystem {
 private:
 	BTRegistry btRegistry_;
@@ -10,3 +12,6 @@ public:
 	void Update();
 };
 
+
+
+} // namespace NemoEngine

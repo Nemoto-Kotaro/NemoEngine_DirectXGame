@@ -2,6 +2,8 @@
 #include <cmath>
 #include <algorithm>
 
+namespace NemoEngine {
+
 Quaternion Quaternion::operator*(const Quaternion& quaternion) const {
 	return QuaternionMath::Multiply(*this,quaternion);
 }
@@ -274,3 +276,6 @@ namespace QuaternionMath {
 		return e;
 	}
 }
+
+
+} // namespace NemoEngine

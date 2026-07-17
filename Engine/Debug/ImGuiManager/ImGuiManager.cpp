@@ -8,6 +8,8 @@
 #include "Engine/Logger/Logger.h"
 
 
+namespace NemoEngine {
+
 void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_t bufferCount) {
 	Logger::Log("ImGuiManager::SceneInitialize START\n");
 
@@ -51,3 +53,5 @@ void ImGuiManager::BeginFrame() {
 
 
 #endif // USE_IMGUI
+
+} // namespace NemoEngine

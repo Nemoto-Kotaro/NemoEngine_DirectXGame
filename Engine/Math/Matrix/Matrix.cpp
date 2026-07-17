@@ -2,6 +2,8 @@
 #include <cmath>
 
 
+namespace NemoEngine {
+
 Matrix4x4 operator+(const Matrix4x4& lhs, const Matrix4x4& rhs) {
 	return MatrixMath::Add(lhs, rhs);
 }
@@ -179,3 +181,5 @@ Matrix4x4 MatrixMath::MakeIdentity4x4() {
 		{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 1.0f}}
 	};
 }
+
+} // namespace NemoEngine

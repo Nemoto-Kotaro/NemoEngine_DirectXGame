@@ -9,19 +9,19 @@
 class LockOn {
 public:
 	void Initialize();
-	void Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
+	void Update(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera);
 
 
 	Enemy* GetTarget_() const { return target_; };
 	bool ExistTarget() const { return target_ != nullptr; };
-	Vector3 GetTargetPosition() const;
+	NemoEngine::Vector3 GetTargetPosition() const;
 
 private:
-	bool IsTargetInView(const Vector3& enemyWorld, const Vector3& positionView);
-	Enemy* FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
+	bool IsTargetInView(const NemoEngine::Vector3& enemyWorld, const NemoEngine::Vector3& positionView);
+	Enemy* FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera);
 
-	void UpdateLocked(const Camera& camera);
-	void UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera);
+	void UpdateLocked(const NemoEngine::Camera& camera);
+	void UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera);
 
 private:
 	Enemy* target_ = nullptr;

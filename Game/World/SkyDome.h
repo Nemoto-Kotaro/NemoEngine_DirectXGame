@@ -3,8 +3,8 @@
 
 class SkyDome {
 private:
-	Transform transform_;
-	Model model_;
+	NemoEngine::Transform transform_;
+	NemoEngine::Model model_;
 
 public:
 	void Initialize();

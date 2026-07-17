@@ -1,6 +1,8 @@
 #include "Hierarchy.h"
 
 
+namespace NemoEngine {
+
 void Hierarchy::Initialize(Transform* requiredParent, Hierarchy* optionalParentNode) {
 	parentTransform = requiredParent;
 	parentNode = optionalParentNode;
@@ -21,3 +23,5 @@ Transform Hierarchy::EvaluateParentTransform() {
 	//基本parentTransformが変えるので
 	return Transform::Identity();
 }
+
+} // namespace NemoEngine

@@ -1,6 +1,8 @@
 #pragma once
 
 
+namespace NemoEngine {
+
 struct Matrix4x4 {
 	float m[4][4];
 };
@@ -24,3 +26,5 @@ namespace MatrixMath {
 	Matrix4x4 Transpose(const Matrix4x4& m);
 	Matrix4x4 MakeIdentity4x4();
 }; // namespace MatrixMath
+
+} // namespace NemoEngine

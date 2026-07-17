@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/Math/Geometry/Geometry.h"
 
+namespace NemoEngine {
+
 bool Intersects(const Sphere& s1, const Sphere& s2);
 
 bool Intersects(const Sphere& sphere, const Plane& plane);
@@ -51,3 +53,5 @@ bool Intersects(const OBB& obbA, const OBB& obbB);
 
 bool Intersects(const Capsule& capsule, const Plane& plane);
 bool Intersects(const Plane& plane,const Capsule& capsule);
+
+} // namespace NemoEngine

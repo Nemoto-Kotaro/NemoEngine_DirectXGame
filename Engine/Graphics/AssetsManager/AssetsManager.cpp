@@ -7,6 +7,8 @@
 
 
 
+namespace NemoEngine {
+
 void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
 	textureManager_.Initialize(graphicsDevice, directXCommon);
 	meshManager_.Initialize(graphicsDevice);
@@ -138,3 +140,5 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 
 	return materialData;
 }
+
+} // namespace NemoEngine

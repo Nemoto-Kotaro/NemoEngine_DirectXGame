@@ -2,6 +2,8 @@
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include <numbers>
 
+namespace NemoEngine {
+
 void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	graphicsDevice_ = graphicsDevice;
 	CreateQuadMash(graphicsDevice);
@@ -354,3 +356,5 @@ void MeshManager::CreateTunnelMesh(GraphicsDevice* graphicsDevice) {
 	meshes_[MeshType::Tunnel] = tunnelMesh;
 
 }
+
+} // namespace NemoEngine

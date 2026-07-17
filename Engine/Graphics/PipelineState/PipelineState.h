@@ -7,6 +7,8 @@
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 #include "PSOType.h"
 
+namespace NemoEngine {
+
 enum RootSlot : uint32_t {
 	kRootMaterial = 0,
 	kRootTransform = 1,
@@ -74,3 +76,6 @@ private:
 
 };
 
+
+
+} // namespace NemoEngine

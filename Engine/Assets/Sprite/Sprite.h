@@ -4,6 +4,8 @@
 #include "Engine/Math/Math.h"
 
 
+namespace NemoEngine {
+
 class Sprite {
 public:
 	Sprite();
@@ -13,3 +15,6 @@ public:
 };
 
 
+
+
+} // namespace NemoEngine

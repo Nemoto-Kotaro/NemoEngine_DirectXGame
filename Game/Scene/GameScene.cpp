@@ -2,6 +2,8 @@
 #include <fstream>
 #include "nlohmann/json.hpp"
 
+using namespace NemoEngine;
+
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
 
@@ -10,7 +12,7 @@ void GameScene::Initialize() {
 	ground_ = std::make_unique<Ground>();
 	ground_->Initialize();
 
-	Vector2 resolution = NemoEngine::GetResolution();
+	Vector2 resolution = GetResolution();
 	followCamera_.Initialize(resolution.x, resolution.y);
 	SetActiveCamera(&followCamera_);
 
@@ -22,11 +24,11 @@ void GameScene::Initialize() {
 	reticle_.Initialize();
 	followCamera_.SetLockOn(lockOn_.get());
 
-	playerBodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
-	playerHeadModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
-	playerArm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
-	playerArm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
-	playerWeapon_ = NemoEngine::ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
+	playerBodyModel_ = ModelLoad("resources/Models/PlayerParts/float_Body.obj");
+	playerHeadModel_ = ModelLoad("resources/Models/PlayerParts/float_Head.obj");
+	playerArm_LModel_ = ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
+	playerArm_RModel_ = ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+	playerWeapon_ = ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
 	std::map<std::string, Model*> playerModels;
 	playerModels["Body"] = &playerBodyModel_;
 	playerModels["Head"] = &playerHeadModel_;
@@ -40,9 +42,9 @@ void GameScene::Initialize() {
 
 	followCamera_.SetTarget(&player_->GetWorldTransform());
 
-	enemyBodyModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyBody.obj");
-	enemyArm_LModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_L.obj");
-	enemyArm_RModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_R.obj");
+	enemyBodyModel_ = ModelLoad("resources/Models/Enemy/EnemyBody.obj");
+	enemyArm_LModel_ = ModelLoad("resources/Models/Enemy/EnemyArm_L.obj");
+	enemyArm_RModel_ = ModelLoad("resources/Models/Enemy/EnemyArm_R.obj");
 	enemyModels_["Body"] = &enemyBodyModel_;
 	enemyModels_["Arm_L"] = &enemyArm_LModel_;
 	enemyModels_["Arm_R"] = &enemyArm_RModel_;

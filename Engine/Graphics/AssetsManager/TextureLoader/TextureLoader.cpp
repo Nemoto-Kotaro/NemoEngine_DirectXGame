@@ -15,6 +15,8 @@
 
 
 //テクスチャリソースにデータを転送
+namespace NemoEngine {
+
 DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 
@@ -152,3 +154,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const M
 
 	return intermediateResource;
 }
+
+} // namespace NemoEngine

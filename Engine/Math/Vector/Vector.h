@@ -1,5 +1,7 @@
 #pragma once
 
+namespace NemoEngine {
+
 struct Vector2 {
 	float x;
 	float y;
@@ -76,3 +78,6 @@ struct Vector4 {
 
 
 
+
+
+} // namespace NemoEngine

@@ -1,5 +1,7 @@
 #include "BTRegistry.h"
 
+namespace NemoEngine {
+
 void BTRegistry::Update() {
 #ifdef USE_IMGUI
 	if (isBTToolsOpen_) {
@@ -75,3 +77,6 @@ void BTRegistry::StartDebugMode(const std::string& editorName, BTComponent* targ
 
 #endif // USE_IMGUI
 
+
+
+} // namespace NemoEngine

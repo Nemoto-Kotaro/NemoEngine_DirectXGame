@@ -20,7 +20,6 @@
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
 #include "imgui.h"
-class BTComponent;
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
@@ -30,6 +29,10 @@ class BTComponent;
 
 
 namespace NemoEngine {
+#ifdef USE_IMGUI
+	class BTComponent;
+#endif // USE_IMGUI
+
 	void Initialize(WindowSize resolution, WindowSize windowSize);
 	void Ran();
 	void Finalize();

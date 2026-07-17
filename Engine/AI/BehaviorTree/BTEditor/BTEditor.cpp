@@ -10,6 +10,8 @@
 #include <filesystem>
 
 
+namespace NemoEngine {
+
 BTEditor::BTEditor() {
 	imnodesContext_ = ImNodes::EditorContextCreate();
 	ImNodes::EditorContextSet(imnodesContext_);
@@ -756,3 +758,5 @@ void BTEditor::DrawLinks(const std::unordered_set<int>& highlightIds, ImU32 colo
 }
 
 #endif // USE_IMGUI
+
+} // namespace NemoEngine

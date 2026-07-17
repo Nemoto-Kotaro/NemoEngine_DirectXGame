@@ -14,7 +14,7 @@
 #include <list>
 #include <sstream>
 
-class GameScene : public BaseScene {
+class GameScene : public NemoEngine::BaseScene {
 private:
 	void Initialize() override;
 	void Update() override;
@@ -30,17 +30,17 @@ private:
 	std::unique_ptr<Ground> ground_;
 
 	std::unique_ptr<Player> player_;
-	Model playerBodyModel_;
-	Model playerHeadModel_;
-	Model playerArm_LModel_;
-	Model playerArm_RModel_;
-	Model playerWeapon_;
+	NemoEngine::Model playerBodyModel_;
+	NemoEngine::Model playerHeadModel_;
+	NemoEngine::Model playerArm_LModel_;
+	NemoEngine::Model playerArm_RModel_;
+	NemoEngine::Model playerWeapon_;
 
 	std::list< std::unique_ptr<Enemy>> enemies_;
-	std::map<std::string, Model*> enemyModels_;
-	Model enemyBodyModel_;
-	Model enemyArm_LModel_;
-	Model enemyArm_RModel_;
+	std::map<std::string, NemoEngine::Model*> enemyModels_;
+	NemoEngine::Model enemyBodyModel_;
+	NemoEngine::Model enemyArm_LModel_;
+	NemoEngine::Model enemyArm_RModel_;
 
 	CollisionManager collisionManager_;
 

@@ -1,5 +1,7 @@
 #include "LockOn.h"
 
+using namespace NemoEngine;
+
 //==================ロックオンシステム==================
 void LockOn::Initialize() {
 
@@ -18,13 +20,13 @@ void LockOn::UpdateLocked(const Camera& camera) {
 
 	Vector3 targetWorld = target_->GetWorldTransform().translate;
 	Vector3 positionView = TransformCoord(targetWorld, camera.GetViewMatrix());
-	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
+	if (IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
 		target_ = nullptr;
 	}
 }
 
 void LockOn::UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
+	if (IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
 		target_ = FindTarget(enemies, camera);
 	}
 }

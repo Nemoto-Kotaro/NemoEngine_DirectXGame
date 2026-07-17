@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/Math/Transform/Transform.h"
 
+namespace NemoEngine {
+
 struct Hierarchy{
 	Hierarchy* parentNode = nullptr; // 親のHierarchy（親にさらに親がいるなら）
 	Transform* parentTransform = nullptr; // 直近の親のTransform（親がいれば必ず入る）
@@ -9,3 +11,6 @@ struct Hierarchy{
 	Transform EvaluateParentTransform();
 };
 
+
+
+} // namespace NemoEngine

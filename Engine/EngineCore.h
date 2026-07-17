@@ -17,6 +17,8 @@
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
 #endif // USE_IMGUI
 
+namespace NemoEngine {
+
 class EngineCore final {
 private:
 	//シングルトンにする
@@ -94,3 +96,6 @@ public:
 };
 
 
+
+
+} // namespace NemoEngine

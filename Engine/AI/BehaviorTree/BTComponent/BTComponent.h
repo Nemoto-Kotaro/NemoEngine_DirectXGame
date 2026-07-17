@@ -6,6 +6,8 @@
 #include <unordered_map>
 
 
+namespace NemoEngine {
+
 class BTContext {
 public:
 	//初期化リスト
@@ -88,3 +90,6 @@ private:
 
 std::unique_ptr<BTNode> BehaviorLoad(const std::string& filePath, std::unordered_map<std::string, std::function<NodeState()>>& actionTable);
 std::unique_ptr<BTNode> BuildNode(const nlohmann::json& json, std::unordered_map<std::string, std::function<NodeState()>>& actionTable);
+
+
+} // namespace NemoEngine

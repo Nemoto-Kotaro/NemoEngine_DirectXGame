@@ -7,6 +7,8 @@
 #include <dxgidebug.h>
 #include <dxgi1_3.h>
 
+namespace NemoEngine {
+
 struct D3DResourceLeakChecker {
 	~D3DResourceLeakChecker() {
 		Microsoft::WRL::ComPtr<IDXGIDebug1> debug;
@@ -22,3 +24,6 @@ struct D3DResourceLeakChecker {
 //ダンプ出力
 LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
 
+
+
+} // namespace NemoEngine

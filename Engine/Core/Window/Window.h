@@ -2,6 +2,8 @@
 #include <Windows.h>
 #include <cstdint>
 
+namespace NemoEngine {
+
 class Window{
 private:
 	HWND hwnd_ = nullptr;
@@ -21,3 +23,6 @@ public:
 	HWND GetHWND() const { return hwnd_; };
 };
 
+
+
+} // namespace NemoEngine

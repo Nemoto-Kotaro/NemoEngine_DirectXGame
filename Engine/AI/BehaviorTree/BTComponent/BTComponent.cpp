@@ -7,6 +7,8 @@
 #include <memory>
 #include <cassert>
 #include <fstream>
+namespace NemoEngine {
+
 using json = nlohmann::json;
 
 BTComponent::~BTComponent() {
@@ -224,3 +226,5 @@ void BTComponent::ResetAllLastStates(BTNode* node) {
 	DecoratorNode* decorator = dynamic_cast<DecoratorNode*>(node);
 	if (decorator) ResetAllLastStates(decorator->GetChild());
 }
+
+} // namespace NemoEngine

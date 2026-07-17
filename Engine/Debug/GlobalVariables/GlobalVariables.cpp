@@ -6,6 +6,8 @@
 #include <sstream>
 #include <imgui.h>
 
+namespace NemoEngine {
+
 using json = nlohmann::json;
 
 GlobalVariables* GlobalVariables::GetInstance() {
@@ -166,3 +168,6 @@ void GlobalVariables::LoadFile(const std::string& groupName) {
 	}
 }
 
+
+
+} // namespace NemoEngine

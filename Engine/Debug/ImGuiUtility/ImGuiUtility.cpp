@@ -2,6 +2,8 @@
 #ifdef USE_IMGUI
 #include <string>
 
+namespace NemoEngine {
+
 namespace ImGuiUtility {
 
 
@@ -63,3 +65,5 @@ namespace ImGuiUtility {
 
 }
 #endif // USE_IMGUI
+
+} // namespace NemoEngine

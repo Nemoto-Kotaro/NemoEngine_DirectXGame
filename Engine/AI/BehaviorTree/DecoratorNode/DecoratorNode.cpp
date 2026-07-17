@@ -3,6 +3,8 @@
 #include "Engine/NemoEngine.h"
 
 //=============インバーターノード=============
+namespace NemoEngine {
+
 NodeState InverterNode::TickImpl(BTContext& context) {
 	if (!child_) {
 		Logger::Log("InverterNode child is nullptr.\n");
@@ -84,3 +86,6 @@ NodeState BlackboardConditionNode::TickImpl(BTContext& context) {
 
 
 
+
+
+} // namespace NemoEngine

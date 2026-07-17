@@ -2,43 +2,48 @@
 #include <algorithm>
 #include "../LookOn/LockOn.h"
 
+using namespace NemoEngine;
+
 
 //====================================================
-//初期化:更新:描画
+//初期化:更新
 //====================================================
 
+//=======================初期化処理========================
 void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 	Camera::Initialize(windowWidth, windowHeight);
 	SetFarZ(500.0f);
 
 	transform_.translate = { 0.0f,10.0f,0.0f };
-	softZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	softZoneSprite_.texture_ = GetWhiteTexture1x1();
 	softZoneSprite_.material_.psoType = PSOType::Transparent;
 	softZoneSprite_.material_.color = { 1.0f,0.0f,0.0f,0.1f };
-	hardZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	hardZoneSprite_.texture_ = GetWhiteTexture1x1();
 	hardZoneSprite_.material_.psoType = PSOType::Transparent;
 	hardZoneSprite_.material_.color = { 0.0f,0.0f,1.0f,0.1f };
 
-	playerSoftZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	playerSoftZoneSprite_.texture_ = GetWhiteTexture1x1();
 	playerSoftZoneSprite_.material_.psoType = PSOType::Transparent;
 	playerSoftZoneSprite_.material_.color = { 0.0f,1.0f,0.0f,0.10f };
-	playerHardZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	playerHardZoneSprite_.texture_ = GetWhiteTexture1x1();
 	playerHardZoneSprite_.material_.psoType = PSOType::Transparent;
 	playerHardZoneSprite_.material_.color = { 0.0f,1.0f,0.0f,0.05f };
 
-	enemySoftZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	enemySoftZoneSprite_.texture_ = GetWhiteTexture1x1();
 	enemySoftZoneSprite_.material_.psoType = PSOType::Transparent;
 	enemySoftZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.10f };
-	enemyHardZoneSprite_.texture_ = NemoEngine::GetWhiteTexture1x1();
+	enemyHardZoneSprite_.texture_ = GetWhiteTexture1x1();
 	enemyHardZoneSprite_.material_.psoType = PSOType::Transparent;
 	enemyHardZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.05f };
 	yaw_ = 0.0f;
 	pitch_ = 0.0f;
 
-	reticleSprite_.texture_ = NemoEngine::TextureLoad("resources/Textures/Lockon.png");
+	reticleSprite_.texture_ = TextureLoad("resources/Textures/Lockon.png");
 }
 
 
+
+//=======================更新処理========================
 void FollowCamera::Update() {
 	ImGuiSetting();
 	if (lockOn_ && lockOn_->ExistTarget()) {
@@ -49,6 +54,7 @@ void FollowCamera::Update() {
 }
 
 
+//=======================後更新処理========================
 void FollowCamera::PostUpdate() {
 	//world計算の値を取るのでPostで処理
 	if (target_) {
@@ -58,9 +64,9 @@ void FollowCamera::PostUpdate() {
 }
 
 
-//====================================================
-//内部処理
-//====================================================
+//=============================================================================
+// ImGui による調整
+//=============================================================================
 
 //=======================ImGuiでの調整========================
 void FollowCamera::ImGuiSetting() {
@@ -85,42 +91,73 @@ void FollowCamera::ImGuiSetting() {
 	ImGui::DragFloat("PlayerWeight", &playerWeight_, 0.05f, 0.0f, 5.0f);
 	ImGui::DragFloat("EnemyWeight", &enemyWeight_, 0.05f, 0.0f, 5.0f);
 
+
+	//はみ出てる量を書き出しておく
+	ImGui::SeparatorText("Lock Composition Debug");
+
+	ImGui::Text("Player Screen: (%.3f, %.3f)", playerScreenPos_.x, playerScreenPos_.y);
+	ImGui::Text("Player Overflow  Soft:(%.3f, %.3f) Hard:(%.3f, %.3f)", playerSoftOverflow_.x, playerSoftOverflow_.y, playerHardOverflow_.x, playerHardOverflow_.y);
+
+	ImGui::Text("Enemy Screen: (%.3f, %.3f)", enemyScreenPos_.x, enemyScreenPos_.y);
+	ImGui::Text("Enemy Overflow   Soft:(%.3f, %.3f) Hard:(%.3f, %.3f)", enemySoftOverflow_.x, enemySoftOverflow_.y, enemyHardOverflow_.x, enemyHardOverflow_.y);
+
+	ImGui::Text("Centroid Screen: (%.3f, %.3f)", centroidScreenPos_.x, centroidScreenPos_.y);
+	ImGui::Text("Centroid Overflow Soft:(%.3f, %.3f) Hard:(%.3f, %.3f)", centroidSoftOverflow_.x, centroidSoftOverflow_.y, centroidHardOverflow_.x, centroidHardOverflow_.y);
+
 	ImGui::End();
 #endif // USE_IMGUI
 }
 
 
 void FollowCamera::RegisterGlobalVariables() {
-	NemoEngine::GetGlobalVariables()->CreatGroup(className);
-	NemoEngine::GetGlobalVariables()->AddItem(className, " groupSoftSpeed", groupSoftSpeed_);
+	GetGlobalVariables()->CreatGroup(className);
+	GetGlobalVariables()->AddItem(className, " groupSoftSpeed", groupSoftSpeed_);
 
 }
 
 void FollowCamera::ApplyGlobalVariables() {
-	groupSoftSpeed_ = NemoEngine::GetGlobalVariables()->GetValue<float>(className, " groupSoftSpeed");
+	groupSoftSpeed_ = GetGlobalVariables()->GetValue<float>(className, " groupSoftSpeed");
 }
+
+//=============================================================================
+// ロックオン中の構図制御
+//=============================================================================
 
 //=======================敵のロックオン中の処理========================
 void FollowCamera::UpdateLocked() {
-	float dt = NemoEngine::GetDeltaTime();
+	float dt = GetDeltaTime();
 
 	Vector3 playerWorldPos = GetTargetTransform().translate;
 	Vector3 enemyWorldPos = lockOn_->GetTargetPosition();
 
-	// 重心(仮想の注視点)を計算。1:1スタートなので実質は中点
+	// 重心(というか中心点？)を計算
 	float totalWeight = playerWeight_ + enemyWeight_;
 	float t = enemyWeight_ / totalWeight;
 	centroid_ = playerWorldPos + (enemyWorldPos - playerWorldPos) * t;
 
+	// 各対象の画面上の位置を、0.0～1.0 の座標で取得する
+	playerScreenPos_ = WorldToNormalizedScreen(playerWorldPos);
+	enemyScreenPos_ = WorldToNormalizedScreen(enemyWorldPos);
+	centroidScreenPos_ = WorldToNormalizedScreen(centroid_);
 
-	Vector3 finalFocusPoint = centroid_;
+	//はみ出し量をチェック
+	playerSoftOverflow_ = playerSoftZone_.Overflow(playerScreenPos_);
+	playerHardOverflow_ = playerHardZone_.Overflow(playerScreenPos_);
 
-	//注視点をスクリーン座標に変換してゾーン判定
-	Vector2 groupScreenPos = WorldToNormalizedScreen(finalFocusPoint);
+	enemySoftOverflow_ = enemySoftZone_.Overflow(enemyScreenPos_);
+	enemyHardOverflow_ = enemyHardZone_.Overflow(enemyScreenPos_);
 
+	centroidSoftOverflow_ = centroidSoftZone_.Overflow(centroidScreenPos_);
+	centroidHardOverflow_ = centroidHardZone_.Overflow(centroidScreenPos_);
+
+	// 現段階では中間点だけを既存どおり補正する
 	Vector2 deltaAngle = ComputeZoneCorrectionAngle(
-		groupScreenPos, centroidSoftZone_, centroidHardZone_,
-		groupSoftSpeed_, dt);
+		centroidScreenPos_,
+		centroidSoftZone_,
+		centroidHardZone_,
+		groupSoftSpeed_,
+		dt
+	);
 
 	yaw_ += deltaAngle.x;
 	pitch_ += deltaAngle.y;
@@ -150,7 +187,7 @@ Vector2 FollowCamera::ComputeZoneCorrectionAngle(
 	return totalCorrection;
 }
 
-//=======================ピクセルのはみ出し量→ラジアン========================
+//=======================はみ出し量→ラジアン========================
 Vector2 FollowCamera::NormalizedOverflowToAngle(const Vector2& overflow) const {
 	// 縦FOVから、画面横方向のFOVも求める
 	float verticalFov = GetFovY();
@@ -166,14 +203,19 @@ Vector2 FollowCamera::NormalizedOverflowToAngle(const Vector2& overflow) const {
 }
 
 
-//=======================フリー状態のカメラ========================
-void FollowCamera::UpdateFree() {
-	if (NemoEngine::IsPadConnected()) {
-		Vector2 stick = NemoEngine::GetRightStick();
+//=============================================================================
+// 非ロック時のカメラ操作
+//=============================================================================
 
-		yaw_ += stick.x * kRotateSpeed * NemoEngine::GetDeltaTime();
+
+//=======================自由にカメラを動かす========================
+void FollowCamera::UpdateFree() {
+	if (IsPadConnected()) {
+		Vector2 stick = GetRightStick();
+
+		yaw_ += stick.x * kRotateSpeed * GetDeltaTime();
 		//リバースカメラ派なのでspeed反転
-		pitch_ += stick.y * -kRotateSpeed * NemoEngine::GetDeltaTime();
+		pitch_ += stick.y * -kRotateSpeed * GetDeltaTime();
 		pitch_ = std::clamp(pitch_, -1.5f, 1.5f);
 
 		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), yaw_);
@@ -194,8 +236,12 @@ Transform FollowCamera::GetTargetTransform() const {
 }
 
 
-//=======================LockOn中のカメラ範囲描画========================
+//=============================================================================
+// デバッグ表示
+//=============================================================================
 #ifdef _DEBUG
+
+//=======================カメラ補正Zoneの描画========================
 void FollowCamera::DrawDebugZone() {
 	if (isZoneDisplay) {
 		auto MakeZoneTransform = [this](const ScreenZone& zone) {
@@ -207,18 +253,18 @@ void FollowCamera::DrawDebugZone() {
 			};
 		};
 
-		NemoEngine::DrawSprite(playerHardZoneSprite_, MakeZoneTransform(playerHardZone_));
-		NemoEngine::DrawSprite(enemyHardZoneSprite_, MakeZoneTransform(enemyHardZone_));
-		NemoEngine::DrawSprite(playerSoftZoneSprite_, MakeZoneTransform(playerSoftZone_));
-		NemoEngine::DrawSprite(enemySoftZoneSprite_, MakeZoneTransform(enemySoftZone_));
-		NemoEngine::DrawSprite(hardZoneSprite_, MakeZoneTransform(centroidHardZone_));
-		NemoEngine::DrawSprite(softZoneSprite_, MakeZoneTransform(centroidSoftZone_));
+		DrawSprite(playerHardZoneSprite_, MakeZoneTransform(playerHardZone_));
+		DrawSprite(enemyHardZoneSprite_, MakeZoneTransform(enemyHardZone_));
+		DrawSprite(playerSoftZoneSprite_, MakeZoneTransform(playerSoftZone_));
+		DrawSprite(enemySoftZoneSprite_, MakeZoneTransform(enemySoftZone_));
+		DrawSprite(hardZoneSprite_, MakeZoneTransform(centroidHardZone_));
+		DrawSprite(softZoneSprite_, MakeZoneTransform(centroidSoftZone_));
 
 
 		if (lockOn_ && lockOn_->ExistTarget()) {
 			Vector2 positionScreen = WorldToScreen(centroid_);
 			Transform2D targetTransform_ = { .scale{8.0f,8.0f},.rotation{0.0f},.position{positionScreen} };
-			NemoEngine::DrawSprite(reticleSprite_, targetTransform_);
+			DrawSprite(reticleSprite_, targetTransform_);
 		}
 	}
 }
@@ -227,7 +273,9 @@ void FollowCamera::DrawDebugZone() {
 
 
 
-//===================ScreenZoneの関数========================
+//=============================================================================
+// ScreenZoneの関数実装
+//=============================================================================
 bool ScreenZone::Contains(const Vector2& point) const {
 	return point.x >= Left() && point.x <= Right() &&
 		point.y >= Top() && point.y <= Bottom();

@@ -8,6 +8,8 @@
 
 
 
+namespace NemoEngine {
+
 class Model {
 	friend class Renderer;
 public:
@@ -19,3 +21,6 @@ public:
 	MeshHandle meshHandle_;
 };
 
+
+
+} // namespace NemoEngine

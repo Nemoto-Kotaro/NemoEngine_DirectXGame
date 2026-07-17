@@ -4,6 +4,8 @@
 #include <cstdint>
 #include "Engine/Math/Math.h"
 #include "Engine/Graphics/PipelineState/PSOType.h"
+namespace NemoEngine {
+
 struct MeshResource;
 struct MaterialResource;
 
@@ -26,3 +28,5 @@ struct Material {
 	Transform2D uvTransform;
 	PSOType psoType = PSOType::Opaque;
 };
+
+} // namespace NemoEngine

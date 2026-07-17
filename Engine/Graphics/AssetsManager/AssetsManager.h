@@ -4,6 +4,8 @@
 #include "Engine/Graphics/AssetsManager/MeshManager/MeshManager.h"
 #include "Engine/Assets/Model/Model.h"
 
+namespace NemoEngine {
+
 class DirectXCommon;
 class GraphicsDevice;
 
@@ -34,3 +36,6 @@ public:
 	Texture Load(const std::string& filePath);
 };
 
+
+
+} // namespace NemoEngine

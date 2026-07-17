@@ -5,6 +5,8 @@
 #include "Engine/Assets/Model/Model.h"
 
 
+namespace NemoEngine {
+
 struct CameraAxis {
 	Vector3 forward;
 	Vector3 up;
@@ -147,3 +149,6 @@ protected:
 	Vector2 windowSize_;
 };
 
+
+
+} // namespace NemoEngine

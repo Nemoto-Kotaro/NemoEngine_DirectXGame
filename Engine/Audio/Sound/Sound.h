@@ -3,6 +3,8 @@
 #include <xaudio2.h>
 #include <numbers>
 #include <vector>
+namespace NemoEngine {
+
 class SoundManager;
 
 //チャンクヘッダ
@@ -34,3 +36,6 @@ private:
 	//バッファサイズ
 	unsigned int bufferSize = 0;
 };
+
+
+} // namespace NemoEngine

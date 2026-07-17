@@ -1,11 +1,13 @@
 #include "Ground.h"
 
+using namespace NemoEngine;
+
 void Ground::Initialize() {
-	model_ = NemoEngine::ModelLoad("resources/Models/Ground/Ground.obj");
+	model_ = ModelLoad("resources/Models/Ground/Ground.obj");
 
 }
 
 
 void Ground::Draw() {
-	NemoEngine::DrawModel(model_, transform_);
+	DrawModel(model_, transform_);
 }

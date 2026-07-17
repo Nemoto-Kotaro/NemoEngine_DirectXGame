@@ -25,6 +25,8 @@
 //初期化
 //=================================
 
+namespace NemoEngine {
+
 void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize windowSize) {
 	Logger::Log("Renderer::SceneInitialize START\n");
 #ifdef _DEBUG
@@ -648,3 +650,6 @@ void  Renderer::ConstantBufferPool::Initialize(GraphicsDevice* graphicsDevice, u
 	buffer_ = graphicsDevice->CreateBufferResource(bufferSize);
 	buffer_->Map(0, nullptr, reinterpret_cast<void**>(&mapped_));
 }
+
+
+} // namespace NemoEngine

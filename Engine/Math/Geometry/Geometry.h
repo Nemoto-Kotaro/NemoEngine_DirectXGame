@@ -6,6 +6,8 @@
 /// <summary>
 /// 球
 /// </summary>
+namespace NemoEngine {
+
 struct Sphere {
 	Vector3 center;
 	float radius;
@@ -69,3 +71,5 @@ Vector3 Perpendicular(const Vector3& vector);
 
 //OOBの逆行列をつくる
 Matrix4x4 InverseOBBMatrix(const OBB& o);
+
+} // namespace NemoEngine

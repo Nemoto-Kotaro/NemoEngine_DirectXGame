@@ -1,6 +1,8 @@
 #include "BaseScene.h"
 #include "Engine/NemoEngine.h"
 
+namespace NemoEngine {
+
 void BaseScene::SceneInitialize() {
 
 	Vector2 resolution = NemoEngine::GetResolution();
@@ -98,3 +100,5 @@ void BaseScene::AxisDraw() {
 	activeCamera_->DrawAxis();
 #endif // _DEBUG
 }
+
+} // namespace NemoEngine

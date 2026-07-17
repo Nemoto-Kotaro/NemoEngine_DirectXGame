@@ -8,6 +8,8 @@
 #include <dxgi1_6.h>
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
+namespace NemoEngine {
+
 class GraphicsDevice;
 
 class DirectXCommon {
@@ -119,3 +121,5 @@ public:
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVHandle() { return &dsvHandle_; };
 
 };
+
+} // namespace NemoEngine

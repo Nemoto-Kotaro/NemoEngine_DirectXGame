@@ -4,20 +4,20 @@ class LockOn;
 
 //画面上の範囲の構造体(他クラスで必要になったら分ける)
 struct ScreenZone {
-	Vector2 center;
-	Vector2 size;
+	NemoEngine::Vector2 center;
+	NemoEngine::Vector2 size;
 
 	float Left() const { return center.x - size.x * 0.5f; }
 	float Right() const { return center.x + size.x * 0.5f; }
 	float Top() const { return center.y - size.y * 0.5f; }
 	float Bottom() const { return center.y + size.y * 0.5f; }
-	bool Contains(const Vector2& point) const;
-	Vector2 Overflow(const Vector2& point) const;
+	bool Contains(const NemoEngine::Vector2& point) const;
+	NemoEngine::Vector2 Overflow(const NemoEngine::Vector2& point) const;
 };
 
 
 //追従カメラのクラス
-class FollowCamera :public Camera {
+class FollowCamera :public NemoEngine::Camera {
 public:
 	void Initialize(float windowWidth, float windowHeight) override;
 	void Update() override;
@@ -31,21 +31,21 @@ public:
 #endif
 
 private:
-	Transform GetTargetTransform() const;
+	NemoEngine::Transform GetTargetTransform() const;
 	void ImGuiSetting();
 	void UpdateLocked();
 	void UpdateFree();
 
-	Vector2 ComputeZoneCorrectionAngle(const Vector2& screenPosPixel, const ScreenZone& soft, const ScreenZone& hard, float softSpeed, float dt) const;
-	Vector2 NormalizedOverflowToAngle(const Vector2& overflow) const;
-	Vector2 WorldToNormalizedScreen(const Vector3& worldPosition) const;
+	NemoEngine::Vector2 ComputeZoneCorrectionAngle(const NemoEngine::Vector2& screenPosPixel, const ScreenZone& soft, const ScreenZone& hard, float softSpeed, float dt) const;
+	NemoEngine::Vector2 NormalizedOverflowToAngle(const NemoEngine::Vector2& overflow) const;
+	NemoEngine::Vector2 WorldToNormalizedScreen(const NemoEngine::Vector3& worldPosition) const;
 private:
 	static const inline char* className = "FollowCamera";
 
 
-	const Transform* target_ = nullptr;
+	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
-	static inline Vector3 offset_ = { 0.0f,1.0f,-6.0f };
+	static inline NemoEngine::Vector3 offset_ = { 0.0f,1.0f,-6.0f };
 
 	float yaw_;
 	float pitch_;
@@ -69,25 +69,36 @@ private:
 
 	static inline float groupSoftSpeed_ = 10.0f;
 
-	Sprite softZoneSprite_;
-	Sprite hardZoneSprite_;
-	Sprite playerSoftZoneSprite_;
-	Sprite playerHardZoneSprite_;
-	Sprite enemySoftZoneSprite_;
-	Sprite enemyHardZoneSprite_;
+	NemoEngine::Sprite softZoneSprite_;
+	NemoEngine::Sprite hardZoneSprite_;
+	NemoEngine::Sprite playerSoftZoneSprite_;
+	NemoEngine::Sprite playerHardZoneSprite_;
+	NemoEngine::Sprite enemySoftZoneSprite_;
+	NemoEngine::Sprite enemyHardZoneSprite_;
 
-	Vector3 targetLookAtOffset = { 0.0f, 1.2f, 0.0f };
+	NemoEngine::Vector3 targetLookAtOffset = { 0.0f, 1.2f, 0.0f };
 
-	//敵とプレイヤーの画面上に収める範囲
-	ScreenZone playerZone_ = { { 0.5f, 0.70f }, { 0.70f, 0.30f } };
-	ScreenZone enemyZone_ = { { 0.5f, 0.35f }, { 0.70f, 0.30f } };
+	// デバッグ確認用：各対象の正規化スクリーン座標
+	NemoEngine::Vector2 playerScreenPos_;
+	NemoEngine::Vector2 enemyScreenPos_;
+	NemoEngine::Vector2 centroidScreenPos_;
+
+	// デバッグ確認用：各ゾーンからのはみ出し
+	NemoEngine::Vector2 playerSoftOverflow_;
+	NemoEngine::Vector2 playerHardOverflow_;
+
+	NemoEngine::Vector2 enemySoftOverflow_;
+	NemoEngine::Vector2 enemyHardOverflow_;
+
+	NemoEngine::Vector2 centroidSoftOverflow_;
+	NemoEngine::Vector2 centroidHardOverflow_;
 
 
-	Sprite reticleSprite_;
-	Vector3 centroid_;
+	NemoEngine::Sprite reticleSprite_;
+	NemoEngine::Vector3 centroid_;
 public:
-	const Transform& GetTransform() const { return transform_; };
-	void SetTarget(const Transform* target) { target_ = target; };
+	const NemoEngine::Transform& GetTransform() const { return transform_; };
+	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 

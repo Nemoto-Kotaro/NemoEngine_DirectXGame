@@ -3,6 +3,8 @@
 #include "Engine/AI/BehaviorTree/BTNode/BTNode.h"
 #include <functional>
 #include <string>
+namespace NemoEngine {
+
 class BTContext;
 
 class LeafNode : public BTNode {
@@ -42,3 +44,5 @@ public:
 private:
 	std::unique_ptr<BTNode> root_;
 };
+
+} // namespace NemoEngine

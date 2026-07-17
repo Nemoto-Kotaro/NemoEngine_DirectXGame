@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/Math/Vector/Vector.h"
 
+namespace NemoEngine {
+
 struct Quaternion {
     float x;
     float y;
@@ -37,3 +39,5 @@ namespace QuaternionMath {
     Quaternion FromEuler(const Vector3& euler);
     Vector3 ToEuler(const Quaternion& q);
 }
+
+} // namespace NemoEngine

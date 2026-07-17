@@ -8,6 +8,8 @@
 #include "Engine/Logger/Logger.h"
 #include <cassert>
 
+namespace NemoEngine {
+
 class DirectXCommon;
 class GraphicsDevice;
 class AssetsManager;
@@ -169,3 +171,5 @@ Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Alloca
 	currentIndex_++;
 	return result;
 }
+
+} // namespace NemoEngine

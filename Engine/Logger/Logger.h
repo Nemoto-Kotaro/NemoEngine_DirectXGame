@@ -6,6 +6,8 @@
 #include "Engine/Utility/StringUtility/StringUtility.h"
 
 
+namespace NemoEngine {
+
 class Logger {
 private:
 	static std::ofstream gLogStream_;
@@ -21,3 +23,6 @@ public:
 	static void ImGuiLogPush();
 };
 
+
+
+} // namespace NemoEngine

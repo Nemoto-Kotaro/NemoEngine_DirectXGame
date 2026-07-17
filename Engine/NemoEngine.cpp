@@ -68,7 +68,7 @@ namespace NemoEngine {
 	float GetFPS() { return EngineCore::Get()->GetTimeManger()->GetFPS(); };
 
 
-	float Random(float min, float max) { return Random::Range(min, max); };
+	float Random(float min, float max) { return RandomGenerator::Range(min, max); };
 
 	Vector2 GetResolution() { return EngineCore::GetResolution(); };
 

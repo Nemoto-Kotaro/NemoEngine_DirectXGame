@@ -8,10 +8,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//=========エンジンの初期化設定=========
 
 	//解像度
-	WindowSize resolution_ = { 1920,1080 };
+	NemoEngine::WindowSize resolution_ = { 1920,1080 };
 
 	//OSウィンドウサイズ
-	WindowSize windowSize = { 2400,1350 };
+	NemoEngine::WindowSize windowSize = { 2400,1350 };
 
 
 	NemoEngine::Initialize(resolution_, windowSize);

@@ -1,6 +1,8 @@
 #pragma once
 #include <chrono>
 
+namespace NemoEngine {
+
 class Clock {
 public:
     void Initialize();
@@ -23,3 +25,6 @@ private:
     std::chrono::steady_clock::time_point lastTime_;
 };
 
+
+
+} // namespace NemoEngine

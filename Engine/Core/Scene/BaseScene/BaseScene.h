@@ -3,6 +3,8 @@
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 #include "Engine/Graphics/Camera/Camera.h"
 
+namespace NemoEngine {
+
 class BaseScene {
 public:
     virtual ~BaseScene() = default;
@@ -33,3 +35,5 @@ private:
     Camera* activeCamera_;
     Camera* followCamera_;
 };
+
+} // namespace NemoEngine

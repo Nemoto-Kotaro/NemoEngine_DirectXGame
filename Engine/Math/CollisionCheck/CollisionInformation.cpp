@@ -5,6 +5,8 @@
 #include <algorithm>
 
 
+namespace NemoEngine {
+
 Vector3 CalculateIntersectionPoint(const Capsule& capsule, const Plane& plane) {
 	float denominator = Vector3Math::Dot(capsule.segment.diff, plane.normal);
 
@@ -26,3 +28,5 @@ Vector3 CalculateIntersectionPoint(const Capsule& capsule, const Plane& plane) {
 
 	return capsule.segment.origin + capsule.segment.diff * t;
 }
+
+} // namespace NemoEngine

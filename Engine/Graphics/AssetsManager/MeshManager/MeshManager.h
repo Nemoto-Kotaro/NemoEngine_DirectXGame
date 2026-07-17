@@ -3,6 +3,8 @@
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include <unordered_map>
 #include <string>
+namespace NemoEngine {
+
 class GraphicsDevice;
 
 enum class MeshType : uint32_t {
@@ -38,3 +40,6 @@ public:
 	MeshResource* GetMeshResource(MeshType meshType) { return &meshes_.at(meshType); };
 };
 
+
+
+} // namespace NemoEngine

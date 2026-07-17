@@ -18,6 +18,8 @@
 //イニシャライズファイナライズ
 //==================================
 
+namespace NemoEngine {
+
 void DirectXCommon::Initialize(HWND hwnd,WindowSize windowSize, GraphicsDevice* graphicsDevice) {
 	Logger::Log("DirectXCommon::SceneInitialize START\n");
 	hwnd_ = hwnd;
@@ -271,3 +273,6 @@ Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureR
 	return resource;
 }
 
+
+
+} // namespace NemoEngine

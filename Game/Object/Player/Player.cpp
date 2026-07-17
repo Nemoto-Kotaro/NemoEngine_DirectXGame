@@ -2,6 +2,8 @@
 #include <algorithm>
 #include "../../System/LookOn/LockOn.h"
 
+using namespace NemoEngine;
+
 //====================================================
 //初期化:更新:描画
 //====================================================
@@ -81,7 +83,7 @@ void Player::Draw() {
 	for (const auto& model : models_) {
 		const std::string& name = model.first;
 		if (weaponName != name || (behavior_ == Behavior::kAttack)) {
-			NemoEngine::DrawModel(*model.second, modelTransforms_[name]);
+			DrawModel(*model.second, modelTransforms_[name]);
 		}
 	}
 }
@@ -96,37 +98,37 @@ void Player::OnCollision() {
 
 
 void Player::RegisterGlobalVariables() {
-	NemoEngine::GetGlobalVariables()->CreatGroup(className);
+	GetGlobalVariables()->CreatGroup(className);
 
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kSize", kSize);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kColliderRadius", kColliderRadius);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kFloatingCycle", kFloatingCycle);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kFloatingHeight", kFloatingHeight);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kArmAngle", kArmAngle);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kChargeTime", kChargeTime);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kAttackTime", kAttackTime);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kRecoveryTime", kRecoveryTime);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "startAngle", startAngle);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "chargeTargetAngle", chargeTargetAngle);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "attackTargetAngle", attackTargetAngle);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "recoveryTargetAngle", recoveryTargetAngle);
+	GetGlobalVariables()->AddItem(className, "kSize", kSize);
+	GetGlobalVariables()->AddItem(className, "kColliderRadius", kColliderRadius);
+	GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
+	GetGlobalVariables()->AddItem(className, "kFloatingCycle", kFloatingCycle);
+	GetGlobalVariables()->AddItem(className, "kFloatingHeight", kFloatingHeight);
+	GetGlobalVariables()->AddItem(className, "kArmAngle", kArmAngle);
+	GetGlobalVariables()->AddItem(className, "kChargeTime", kChargeTime);
+	GetGlobalVariables()->AddItem(className, "kAttackTime", kAttackTime);
+	GetGlobalVariables()->AddItem(className, "kRecoveryTime", kRecoveryTime);
+	GetGlobalVariables()->AddItem(className, "startAngle", startAngle);
+	GetGlobalVariables()->AddItem(className, "chargeTargetAngle", chargeTargetAngle);
+	GetGlobalVariables()->AddItem(className, "attackTargetAngle", attackTargetAngle);
+	GetGlobalVariables()->AddItem(className, "recoveryTargetAngle", recoveryTargetAngle);
 }
 
 void Player::ApplyGlobalVariables() {
-	kSize = NemoEngine::GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
-	kColliderRadius = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kColliderRadius");
-	kCharacterSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
-	kFloatingCycle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kFloatingCycle");
-	kFloatingHeight = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kFloatingHeight");
-	kArmAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kArmAngle");
-	kChargeTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kChargeTime");
-	kAttackTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kAttackTime");
-	kRecoveryTime = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kRecoveryTime");
-	startAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "startAngle");
-	chargeTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "chargeTargetAngle");
-	attackTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "attackTargetAngle");
-	recoveryTargetAngle = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "recoveryTargetAngle");
+	kSize = GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
+	kColliderRadius = GetGlobalVariables()->GetValue<float>(className, "kColliderRadius");
+	kCharacterSpeed = GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
+	kFloatingCycle = GetGlobalVariables()->GetValue<float>(className, "kFloatingCycle");
+	kFloatingHeight = GetGlobalVariables()->GetValue<float>(className, "kFloatingHeight");
+	kArmAngle = GetGlobalVariables()->GetValue<float>(className, "kArmAngle");
+	kChargeTime = GetGlobalVariables()->GetValue<float>(className, "kChargeTime");
+	kAttackTime = GetGlobalVariables()->GetValue<float>(className, "kAttackTime");
+	kRecoveryTime = GetGlobalVariables()->GetValue<float>(className, "kRecoveryTime");
+	startAngle = GetGlobalVariables()->GetValue<float>(className, "startAngle");
+	chargeTargetAngle = GetGlobalVariables()->GetValue<float>(className, "chargeTargetAngle");
+	attackTargetAngle = GetGlobalVariables()->GetValue<float>(className, "attackTargetAngle");
+	recoveryTargetAngle = GetGlobalVariables()->GetValue<float>(className, "recoveryTargetAngle");
 }
 
 
@@ -143,8 +145,8 @@ void Player::BehaviorRootUpdate() {
 	Move();
 	UpdateFloatingGimmick();
 
-	if (NemoEngine::IsPadConnected()) {
-		if (NemoEngine::IsPadTrigger(XINPUT_GAMEPAD_A)) {
+	if (IsPadConnected()) {
+		if (IsPadTrigger(XINPUT_GAMEPAD_A)) {
 			behaviorRequest_ = Behavior::kAttack;
 		}
 	}
@@ -158,7 +160,7 @@ void  Player::BehaviorAttackInitialize() {
 }
 
 void Player::BehaviorAttackUpdate() {
-	attackPhaseTimer_ += NemoEngine::GetDeltaTime();
+	attackPhaseTimer_ += GetDeltaTime();
 	if (lockOn_ && lockOn_->ExistTarget()) {
 		//ロックオン中ならそっちの方向を向く
 
@@ -204,7 +206,7 @@ void Player::BehaviorAttackUpdate() {
 
 			Vector3 forward = QuaternionMath::RotateVector(localTransform_.rotation, Vector3(0.0f, 0.0f, 1.0f));
 
-			float moveDistance = 10.0f * NemoEngine::GetDeltaTime();
+			float moveDistance = 10.0f * GetDeltaTime();
 
 			if (lockOn_ && lockOn_->ExistTarget()) {
 
@@ -259,13 +261,13 @@ void Player::InitializeFloatingGimmick() {
 }
 
 void Player::Move() {
-	if (!NemoEngine::IsPadConnected()) {
+	if (!IsPadConnected()) {
 		return;
 	}
 
 
 	Vector3 move;
-	Vector2 stick = NemoEngine::GetLeftStick();
+	Vector2 stick = GetLeftStick();
 
 	if (Vector3Math::Length(Vector3(stick.x, 0.0f, stick.y)) > kMovingDeadZone) {
 		Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
@@ -279,7 +281,7 @@ void Player::Move() {
 
 		move = forward * stick.y + right * stick.x;
 
-		localTransform_.translate += move * kCharacterSpeed * NemoEngine::GetDeltaTime();
+		localTransform_.translate += move * kCharacterSpeed * GetDeltaTime();
 	}
 
 
@@ -304,7 +306,7 @@ void Player::Move() {
 void Player::UpdateFloatingGimmick() {
 
 
-	floatingParameter_ += (2.0f * std::numbers::pi_v<float>) * NemoEngine::GetDeltaTime() / kFloatingCycle;
+	floatingParameter_ += (2.0f * std::numbers::pi_v<float>) * GetDeltaTime() / kFloatingCycle;
 	floatingParameter_ = std::fmod(floatingParameter_, 2.0f * std::numbers::pi_v<float>);
 
 	localTransform_.translate.y = std::sin(floatingParameter_) * kFloatingHeight + GetHalfSize().y;
@@ -346,5 +348,5 @@ void Player::ImGuiSetting() {
 
 void Player::LookRotate(const Quaternion& targetRotation) {
 	const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
-	localTransform_.rotation = QuaternionMath::RotateTowards(localTransform_.rotation, targetRotation, rotateSpeed * NemoEngine::GetDeltaTime());
+	localTransform_.rotation = QuaternionMath::RotateTowards(localTransform_.rotation, targetRotation, rotateSpeed * GetDeltaTime());
 }

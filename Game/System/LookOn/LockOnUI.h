@@ -6,9 +6,9 @@ class LockOn;
 class LockOnReticle {
 public:
 	void Initialize();
-	void Draw(const LockOn& lockOn, const Camera& camera);
+	void Draw(const LockOn& lockOn, const NemoEngine::Camera& camera);
 private:
-	Sprite sprite_;
-	Vector2 size_ = { 8.0f,8.0f };
+	NemoEngine::Sprite sprite_;
+	NemoEngine::Vector2 size_ = { 8.0f,8.0f };
 };
 

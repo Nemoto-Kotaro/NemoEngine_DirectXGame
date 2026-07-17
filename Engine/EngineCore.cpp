@@ -7,6 +7,8 @@
 /// エンジン初期化
 ///=======================================
 
+namespace NemoEngine {
+
 void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 	SetUnhandledExceptionFilter(ExportDump);
 	resolution_ = resolution;
@@ -41,7 +43,7 @@ void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 
 	clock_.Initialize();
 	std::random_device rd;
-	Random::SetSeed(rd());
+	RandomGenerator::SetSeed(rd());
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
 	soundManager_.Initialize();
 
@@ -155,3 +157,6 @@ void EngineCore::Ran() { Get()->RanImpl(); };
 void EngineCore::Finalize() { Get()->FinalizeImpl(); };
 Texture EngineCore::GetWhite1x1Texture() { return Get()->assetsManager_.GetTextureLoader()->GetWhite1x1Texture(); };
 
+
+
+} // namespace NemoEngine

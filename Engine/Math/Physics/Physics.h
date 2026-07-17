@@ -2,6 +2,8 @@
 #include "Engine/Math/Vector/Vector.h"
 #include "Engine/Math/Geometry/Geometry.h"
 
+namespace NemoEngine {
+
 struct Spring {
 	Vector3 anchor;
 	float naturalLength;
@@ -47,3 +49,5 @@ namespace Physics {
 
 	void SimulateRepulsionBall(Ball& ball, const Plane& plane, float deltaTime, float restitution);
 }
+
+} // namespace NemoEngine

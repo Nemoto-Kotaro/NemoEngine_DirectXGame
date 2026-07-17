@@ -10,6 +10,8 @@
 
 #include "Engine/Math/Math.h"
 
+namespace NemoEngine {
+
 enum class RenderDimension {
 	Render2D,
 	Render3D
@@ -117,3 +119,6 @@ struct FrameContext {
 };
 
 
+
+
+} // namespace NemoEngine

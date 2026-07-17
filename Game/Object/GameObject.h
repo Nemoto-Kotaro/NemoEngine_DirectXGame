@@ -10,9 +10,9 @@ public:
 	virtual void Draw() {};
 	virtual void OnCollision() {}
 
-	const Transform& GetWorldTransform() const { return worldTransform_; };
+	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
 protected:
-	Transform worldTransform_;
+	NemoEngine::Transform worldTransform_;
 	bool isActive_ = true;
 	bool isDead_ = false;
 };

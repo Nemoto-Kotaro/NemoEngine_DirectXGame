@@ -6,6 +6,8 @@
 #include "imgui.h"
 
 
+namespace NemoEngine {
+
 std::ofstream Logger::gLogStream_;
 std::deque<std::string> Logger::logs_;
 size_t Logger::lastLogCount = 0;
@@ -64,3 +66,5 @@ void Logger::ImGuiLogPush() {
 #endif // USE_IMGUI
 
 }
+
+} // namespace NemoEngine

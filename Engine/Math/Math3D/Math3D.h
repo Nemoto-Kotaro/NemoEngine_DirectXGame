@@ -6,6 +6,8 @@
 
 
 
+namespace NemoEngine {
+
 Matrix4x4 MakeFlipYMatrix();
 Matrix4x4 MakeTranslateMatrix(const Vector3& translate);
 Matrix4x4 MakeScaleMatrix(const Vector3& scale);
@@ -26,3 +28,5 @@ Vector3 TransformCoord(const Vector3& v, const Matrix4x4& m);
 Vector3 GetWorldPosition(const Matrix4x4& m);
 
 Vector3 Project(const Vector3& worldPos,float viewportX, float viewportY, float viewportWidth, float viewportHeight,const Matrix4x4& viewProjection);
+
+} // namespace NemoEngine

@@ -12,7 +12,7 @@ class LockOn;
 class Player :public BaseCharacter {
 public:
 
-	void Initialize(const std::map<std::string, Model*>& models) override;
+	void Initialize(const std::map<std::string, NemoEngine::Model*>& models) override;
 	void Update() override;
 	void PostUpdate() override;
 	void OnCollision() override;
@@ -34,7 +34,7 @@ public:
 	};
 
 public:
-	void SetCameraTransform(const Transform* transform) { cameraTransform_ = transform; };
+	void SetCameraTransform(const NemoEngine::Transform* transform) { cameraTransform_ = transform; };
 
 private:
 	void BehaviorRootInitialize();
@@ -51,44 +51,44 @@ private:
 
 private:
 
-	void LookRotate(const Quaternion& targetRotation);
+	void LookRotate(const NemoEngine::Quaternion& targetRotation);
 private:
-	const Transform* cameraTransform_ = nullptr;
+	const NemoEngine::Transform* cameraTransform_ = nullptr;
 	const LockOn* lockOn_ = nullptr;
-	Vector3 lockOnDir_;
+	NemoEngine::Vector3 lockOnDir_;
 	bool hasLockOn_ = false;
 
 private:
 	static const inline char* className = "Player";
-	Transform localTransform_;
-	Vector3 rotatedEdit_;
+	NemoEngine::Transform localTransform_;
+	NemoEngine::Vector3 rotatedEdit_;
 
 	const char* bodyName = "Body";
-	Transform bodyLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
-	Vector3 bodyRotatedEdit_;
-	Hierarchy bodyParent_;
+	NemoEngine::Transform bodyLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	NemoEngine::Vector3 bodyRotatedEdit_;
+	NemoEngine::Hierarchy bodyParent_;
 
 	const char* headName = "Head";
-	Transform headLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.13f,0.0f} };
-	Vector3 headRotatedEdit_;
-	Hierarchy headParent_;
+	NemoEngine::Transform headLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.13f,0.0f} };
+	NemoEngine::Vector3 headRotatedEdit_;
+	NemoEngine::Hierarchy headParent_;
 
 	const char* arm_LName = "Arm_L";
-	Transform arm_LLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.22f,0.0f,0.0f} };
-	Vector3 arm_LRotatedEdit_;
-	Hierarchy arm_LParent_;
+	NemoEngine::Transform arm_LLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.22f,0.0f,0.0f} };
+	NemoEngine::Vector3 arm_LRotatedEdit_;
+	NemoEngine::Hierarchy arm_LParent_;
 
 	const char* arm_RName = "Arm_R";
-	Transform arm_RLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{-0.22f,0.0f,0.0f} };
-	Vector3 arm_RRotatedEdit_;
-	Hierarchy  arm_RParent_;
+	NemoEngine::Transform arm_RLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{-0.22f,0.0f,0.0f} };
+	NemoEngine::Vector3 arm_RRotatedEdit_;
+	NemoEngine::Hierarchy  arm_RParent_;
 
 	const char* weaponName = "Weapon";
-	Transform weaponLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
-	Hierarchy  weaponParent_;
+	NemoEngine::Transform weaponLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
+	NemoEngine::Hierarchy  weaponParent_;
 
-	static inline Vector3 kSize = { 1.0f,1.0f,1.0f };
-	static Vector3 GetHalfSize() { return kSize / 2.0f; };
+	static inline NemoEngine::Vector3 kSize = { 1.0f,1.0f,1.0f };
+	static NemoEngine::Vector3 GetHalfSize() { return kSize / 2.0f; };
 	static inline float kColliderRadius = 0.5f;
 
 	Collider collider_;
@@ -124,8 +124,8 @@ private:
 	static inline float  recoveryTargetAngle = 0.5f;
 
 public:
-	const Transform& GetWorldTransform() const { return worldTransform_; };
-	const Vector3& GetSize() const { return kSize; };
+	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
+	const NemoEngine::Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };

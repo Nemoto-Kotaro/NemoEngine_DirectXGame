@@ -5,6 +5,8 @@
 #include <fstream>
 
 
+namespace NemoEngine {
+
 void SoundManager::Initialize() {
     Logger::Log("SoundManager::SceneInitialize START\n");
     HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
@@ -135,3 +137,5 @@ void SoundManager::Update() {
     }
 
 }
+
+} // namespace NemoEngine

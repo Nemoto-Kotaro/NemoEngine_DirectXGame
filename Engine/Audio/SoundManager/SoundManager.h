@@ -8,6 +8,8 @@
 
 #include "Engine/Audio/Sound/Sound.h"
 
+namespace NemoEngine {
+
 class SoundManager {
 public:
     void Initialize();
@@ -23,3 +25,6 @@ private:
     std::vector<IXAudio2SourceVoice*> voices_;
     std::vector<std::unique_ptr<Sound>> sounds_;
 };
+
+
+} // namespace NemoEngine

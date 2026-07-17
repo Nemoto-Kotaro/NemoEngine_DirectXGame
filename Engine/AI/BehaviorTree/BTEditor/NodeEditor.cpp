@@ -7,6 +7,8 @@
 
 //============コンストラクタ============
 
+namespace NemoEngine {
+
 EditorNode::EditorNode(IdGenerators gens) {
 	nodeId = gens.nodeGen->Generate();
 	inputPinId = gens.pinGen->Generate();
@@ -406,3 +408,6 @@ void SubTreeEditorNode::DeserializeExtra(const nlohmann::json& json) {
 }
 
 #endif // USE_IMGUI
+
+
+} // namespace NemoEngine

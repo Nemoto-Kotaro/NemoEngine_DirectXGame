@@ -5,6 +5,8 @@
 #pragma comment(lib, "dxguid.lib")
 
 //DirectInputの初期化
+namespace NemoEngine {
+
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
 	Logger::Log("Input::SceneInitialize STRAT\n");
 	hwnd_ = hwnd;
@@ -164,3 +166,5 @@ Vector2 Input::GetRightStick() {
 
 	return { x,y };
 }
+
+} // namespace NemoEngine

@@ -1,6 +1,8 @@
 #include "CollisionManager.h"
 #include "../Object/GameObject.h"
 
+using namespace NemoEngine;
+
 void CollisionManager::CheckAllCollisions() {
 	auto itrA = colliders_.begin();
 	for (; itrA != colliders_.end(); ++itrA) {

@@ -11,6 +11,8 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 
+namespace NemoEngine {
+
 enum MouseButton {
 	MouseLeft,
 	MouseRight,
@@ -74,3 +76,6 @@ private:
 	bool isPadConnect_ = false;
 };
 
+
+
+} // namespace NemoEngine

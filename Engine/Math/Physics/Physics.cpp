@@ -5,6 +5,8 @@
 #include "Engine/Math/CollisionCheck/CollisionCheck.h"
 #include "Engine/Math/CollisionCheck/CollisionInformation.h"
 
+namespace NemoEngine {
+
 namespace Physics {
 	Vector3 AdvanceCircularMotion(const Vector3& center, const Vector3& offset, const Vector3& axis,float angle) {
 		Quaternion  rotation = QuaternionMath::AxisAngle(Vector3Math::Normalize(axis), angle);
@@ -62,3 +64,5 @@ namespace Physics {
 		}
 	}
 }
+
+} // namespace NemoEngine

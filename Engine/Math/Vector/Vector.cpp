@@ -2,6 +2,8 @@
 #include <cmath>
 
 
+namespace NemoEngine {
+
 Vector2 operator-(const Vector2& v) {
 	return {
 		-v.x,
@@ -237,3 +239,6 @@ namespace Vector3Math {
 		return dx * dx + dy * dy + dz * dz;
 	}
 }
+
+
+} // namespace NemoEngine

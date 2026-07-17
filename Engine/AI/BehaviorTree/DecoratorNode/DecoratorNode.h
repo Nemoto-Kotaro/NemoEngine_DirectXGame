@@ -5,6 +5,8 @@
 
 
 //子供は単一(子供への修飾ノードなので)
+namespace NemoEngine {
+
 class DecoratorNode : public BTNode {
 public:
 	void SetChild(std::unique_ptr<BTNode> child) {
@@ -72,3 +74,5 @@ private:
 	std::string key_;
 	std::function<bool(Blackboard*)> condition_;
 };
+
+} // namespace NemoEngine
