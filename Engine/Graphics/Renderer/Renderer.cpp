@@ -279,70 +279,54 @@ void Renderer::SetLight(DirectionalLight& light) {
 //=================================
 
 void Renderer::Submit(Model& model, const Transform& transform) {
-	RenderItem modelItem;
-	modelItem.meshResource = model.meshHandle_.GetHandle();
-	modelItem.material = model.material_;
-	modelItem.texture = model.texture_;
-	modelItem.layerMask = model.layerMask_;
-	modelItem.world = MakeAffineMatrix(transform);
-	if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
-		renderTransparentQueue_.push_back(modelItem);
-		return;
+	for (const SubMesh& subMesh : model.subMeshes_) {
+		RenderItem modelItem;
+		modelItem.meshResource = subMesh.meshHandle.GetHandle();
+		modelItem.material = subMesh.material;
+		modelItem.texture = subMesh.texture;
+		modelItem.layerMask = model.layerMask_;
+		modelItem.world = MakeAffineMatrix(transform);
+		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
+			renderTransparentQueue_.push_back(modelItem);
+		} else {
+			renderOpaqueQueue_.push_back(modelItem);
+		}
 	}
-
-	renderOpaqueQueue_.push_back(modelItem);
 }
 
 //本来は専用Viewport用意するべきらしいが現状はAxisくらいなのでこれで十分
 //必要になったら追加
 void Renderer::Submit2D(Model& model, Transform& transform) {
-	RenderItem model2DItem;
-	model2DItem.meshResource = model.meshHandle_.GetHandle();
-	model2DItem.material = model.material_;
-	model2DItem.texture = model.texture_;
-	model2DItem.layerMask = model.layerMask_;
-	model2DItem.world = MakeAffineMatrix(transform);
-
-
-	model2DItem.world = MakeFlipYMatrix()* model2DItem.world ;
-
-	if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
-		renderTransparent2DQueue_.push_back(model2DItem);
-		return;
+	for (const SubMesh& subMesh : model.subMeshes_) {
+		RenderItem model2DItem;
+		model2DItem.meshResource = subMesh.meshHandle.GetHandle();
+		model2DItem.material = subMesh.material;
+		model2DItem.texture = subMesh.texture;
+		model2DItem.layerMask = model.layerMask_;
+		model2DItem.world = MakeFlipYMatrix() * MakeAffineMatrix(transform);
+		if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
+			renderTransparent2DQueue_.push_back(model2DItem);
+		} else {
+			renderOpaque2DQueue_.push_back(model2DItem);
+		}
 	}
-
-	renderOpaque2DQueue_.push_back(model2DItem);
 }
 
 
 void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dimension) {
-	RenderItem modelItem;
-	modelItem.meshResource = model.meshHandle_.GetHandle();
-	modelItem.material = model.material_;
-	modelItem.texture = model.texture_;
-	modelItem.layerMask = model.layerMask_;
-	modelItem.world = world;
-
-	switch (dimension) {
-		case RenderDimension::Render2D:
-		modelItem.world = MakeFlipYMatrix()* modelItem.world ;
-		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
-			renderTransparent2DQueue_.push_back(modelItem);
-			return;
+	for (const SubMesh& subMesh : model.subMeshes_) {
+		RenderItem modelItem;
+		modelItem.meshResource = subMesh.meshHandle.GetHandle();
+		modelItem.material = subMesh.material;
+		modelItem.texture = subMesh.texture;
+		modelItem.layerMask = model.layerMask_;
+		modelItem.world = dimension == RenderDimension::Render2D ? MakeFlipYMatrix() * world : world;
+		bool transparent = psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent;
+		if (dimension == RenderDimension::Render2D) {
+			(transparent ? renderTransparent2DQueue_ : renderOpaque2DQueue_).push_back(modelItem);
+		} else if (dimension == RenderDimension::Render3D) {
+			(transparent ? renderTransparentQueue_ : renderOpaqueQueue_).push_back(modelItem);
 		}
-
-		renderOpaque2DQueue_.push_back(modelItem);
-		break;
-		case RenderDimension::Render3D:
-		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
-			renderTransparentQueue_.push_back(modelItem);
-			return;
-		}
-
-		renderOpaqueQueue_.push_back(modelItem);
-		break;
-		default:
-		break;
 	}
 }
 

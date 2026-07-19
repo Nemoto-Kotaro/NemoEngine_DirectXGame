@@ -42,6 +42,8 @@ private:
 	NemoEngine::Model enemyArm_LModel_;
 	NemoEngine::Model enemyArm_RModel_;
 
+
+
 	CollisionManager collisionManager_;
 
 	void RegisterGlobalVariables();

@@ -49,6 +49,7 @@ void GameScene::Initialize() {
 	enemyModels_["Arm_L"] = &enemyArm_LModel_;
 	enemyModels_["Arm_R"] = &enemyArm_RModel_;
 
+
 	LoadEnemies();
 }
 
@@ -91,6 +92,7 @@ void GameScene::Draw() {
 	for (std::unique_ptr<Enemy>& enemy : enemies_) {
 		enemy->Draw();
 	}
+
 
 	reticle_.Draw(*lockOn_.get(), followCamera_);
 	followCamera_.DrawDebugZone();

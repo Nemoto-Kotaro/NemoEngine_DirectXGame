@@ -2,7 +2,7 @@
 #include "Engine/NemoEngine.h"
 class LockOn;
 
-//画面上の範囲の構造体(他クラスで必要になったら分ける)
+//========画面上の範囲の構造体(他クラスで必要になったら分ける)========
 struct ScreenZone {
 	NemoEngine::Vector2 center;
 	NemoEngine::Vector2 size;
@@ -11,14 +11,14 @@ struct ScreenZone {
 	float Right() const { return center.x + size.x * 0.5f; }
 	float Top() const { return center.y - size.y * 0.5f; }
 	float Bottom() const { return center.y + size.y * 0.5f; }
-	bool Contains(const NemoEngine::Vector2& point) const;
 	NemoEngine::Vector2 Overflow(const NemoEngine::Vector2& point) const;
 };
 
 
-//追従カメラのクラス
+//追従カメラ
 class FollowCamera :public NemoEngine::Camera {
 public:
+	//========公開部分========
 	void Initialize(float windowWidth, float windowHeight) override;
 	void Update() override;
 	void PostUpdate() override;
@@ -31,12 +31,16 @@ public:
 #endif
 
 private:
+	//========非公開部分========
 	NemoEngine::Transform GetTargetTransform() const;
 	void ImGuiSetting();
 	void UpdateLocked();
 	void UpdateFree();
 
-	NemoEngine::Vector2 ComputeZoneCorrectionAngle(const NemoEngine::Vector2& screenPosPixel, const ScreenZone& soft, const ScreenZone& hard, float softSpeed, float dt) const;
+	float CalculateTargetOrbitYaw(const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector3& enemyPosition) const;
+	float CalculateTargetOrbitPitch(float enemyDistance) const;
+	NemoEngine::Quaternion CalculatePlayerAnchoredRotation(const NemoEngine::Vector3& cameraPosition, const NemoEngine::Vector3& playerPosition) const;
+
 	NemoEngine::Vector2 NormalizedOverflowToAngle(const NemoEngine::Vector2& overflow) const;
 	NemoEngine::Vector2 WorldToNormalizedScreen(const NemoEngine::Vector3& worldPosition) const;
 private:
@@ -45,57 +49,47 @@ private:
 
 	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
-	static inline NemoEngine::Vector3 offset_ = { 0.0f,1.0f,-6.0f };
 
-	float yaw_;
-	float pitch_;
+	//Orbitのoffset
+	NemoEngine::Vector3 orbitCenter_;
+	static inline NemoEngine::Vector3 orbitOffset_ = {0.0f, 1.0f, -6.0f};
+
+	float orbitYaw_;
+	float orbitPitch_;
+
+	static inline float pitchNearDistance_ = 3.0f;
+	static inline float pitchFarDistance_ = 20.0f;
+	static inline float pitchNear_ = 0.45f;
+	static inline float pitchFar_ = 0.15f;
+
+	float compositionPitchOffset_ = 0.0f;
 
 	const LockOn* lockOn_ = nullptr;
-
 private:
+
+	//========ロックオンカメラのゾーンの変数========
+
 	bool isZoneDisplay = true;
-	// すべて 0.0～1.0 の正規化画面座標で定義する。
-	ScreenZone centroidSoftZone_ = { { 0.5f, 0.5f }, { 100.0f / 1280.0f, 60.0f / 720.0f } };
-	ScreenZone centroidHardZone_ = { { 0.5f, 0.5f }, { 180.0f / 1280.0f, 100.0f / 720.0f } };
+	static inline float groupSoftSpeed_ = 10.0f;
 
-	ScreenZone playerSoftZone_ = { { 0.5f, 0.70f }, { 0.40f, 0.20f } };
-	ScreenZone playerHardZone_ = { { 0.5f, 0.70f }, { 0.70f, 0.34f } };
+	// Playerをロックオン中に置く、0.0～1.0の正規化画面Y座標。
+	float playerScreenAnchorY_ = 0.70f;
 
+	// Enemyを収めたい、0.0～1.0の正規化画面座標の範囲。
 	ScreenZone enemySoftZone_ = { { 0.5f, 0.35f }, { 0.40f, 0.20f } };
 	ScreenZone enemyHardZone_ = { { 0.5f, 0.35f }, { 0.70f, 0.36f } };
 
-	float playerWeight_ = 1.0f;
-	float enemyWeight_ = 1.0f;
-
-	static inline float groupSoftSpeed_ = 10.0f;
-
-	NemoEngine::Sprite softZoneSprite_;
-	NemoEngine::Sprite hardZoneSprite_;
-	NemoEngine::Sprite playerSoftZoneSprite_;
-	NemoEngine::Sprite playerHardZoneSprite_;
+	//各ゾーンの描画用
 	NemoEngine::Sprite enemySoftZoneSprite_;
 	NemoEngine::Sprite enemyHardZoneSprite_;
 
-	NemoEngine::Vector3 targetLookAtOffset = { 0.0f, 1.2f, 0.0f };
-
-	// デバッグ確認用：各対象の正規化スクリーン座標
-	NemoEngine::Vector2 playerScreenPos_;
+	//Enemyの正規化スクリーン座標(デバック用)
 	NemoEngine::Vector2 enemyScreenPos_;
-	NemoEngine::Vector2 centroidScreenPos_;
 
-	// デバッグ確認用：各ゾーンからのはみ出し
-	NemoEngine::Vector2 playerSoftOverflow_;
-	NemoEngine::Vector2 playerHardOverflow_;
-
+	//Enemyの各ゾーンからのはみ出し量(デバック用)
 	NemoEngine::Vector2 enemySoftOverflow_;
 	NemoEngine::Vector2 enemyHardOverflow_;
 
-	NemoEngine::Vector2 centroidSoftOverflow_;
-	NemoEngine::Vector2 centroidHardOverflow_;
-
-
-	NemoEngine::Sprite reticleSprite_;
-	NemoEngine::Vector3 centroid_;
 public:
 	const NemoEngine::Transform& GetTransform() const { return transform_; };
 	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };

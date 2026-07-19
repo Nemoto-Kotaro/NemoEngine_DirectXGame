@@ -3,6 +3,7 @@
 #include "Engine/Graphics/AssetsManager/TextureLoader/TextureLoader.h"
 #include "Engine/Graphics/AssetsManager/MeshManager/MeshManager.h"
 #include "Engine/Assets/Model/Model.h"
+#include <unordered_map>
 
 namespace NemoEngine {
 
@@ -13,7 +14,7 @@ class GraphicsDevice;
 //モデルデータ
 struct ModelData {
 	std::vector<VertexData> vertices;
-	MaterialLoadData material;
+	MaterialLoadData material = { "", { 1.0f, 1.0f, 1.0f, 1.0f } };
 };
 
 
@@ -23,8 +24,8 @@ private:
 	MeshManager meshManager_;
 	GraphicsDevice* graphicsDevice_;
 
-	MaterialLoadData LoadMaterialTemplateFile(const std::string& filePath);
-	ModelData LoadObjFile(const std::string& filePath);
+	std::unordered_map<std::string, MaterialLoadData> LoadMaterialTemplateFile(const std::string& filePath);
+	std::vector<ModelData> LoadObjFile(const std::string& filePath);
 
 public:
 	TextureManager* GetTextureLoader() { return &textureManager_; };

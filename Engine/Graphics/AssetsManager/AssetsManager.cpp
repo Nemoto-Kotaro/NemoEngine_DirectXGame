@@ -18,11 +18,22 @@ void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* di
 
 Model AssetsManager::LoadModel(const std::string& filePath) {
 	Model model;
-	ModelData modelData = LoadObjFile(filePath);
-	model.meshHandle_ = meshManager_.CreateModelMesh(modelData.vertices, filePath);
-	model.material_.color = modelData.material.color;
-	if (!modelData.material.textureFilePath.empty()) {
-		model.texture_ = textureManager_.Load(modelData.material.textureFilePath);
+	std::vector<ModelData> modelDataList = LoadObjFile(filePath);
+	for (size_t i = 0; i < modelDataList.size(); ++i) {
+		const ModelData& modelData = modelDataList[i];
+		if (modelData.vertices.empty()) {
+			continue;
+		}
+
+		SubMesh subMesh;
+		subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.vertices, filePath + "#" + std::to_string(i));
+		subMesh.texture = textureManager_.GetWhite1x1Texture();
+		subMesh.material.color = modelData.material.color;
+		subMesh.material.enableLighting = true;
+		if (!modelData.material.textureFilePath.empty()) {
+			subMesh.texture = textureManager_.Load(modelData.material.textureFilePath);
+		}
+		model.subMeshes_.push_back(subMesh);
 	}
 
 	return model;
@@ -32,8 +43,10 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 
 
 
-ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
-	ModelData modelData;
+std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
+	std::vector<ModelData> modelDataList(1);
+	ModelData* currentModelData = &modelDataList.back();
+	std::unordered_map<std::string, MaterialLoadData> materials;
 	std::vector<Vector4> positions;//位置
 	std::vector<Vector3> normals;//法線
 	std::vector<Vector2> texCoords;//テクスチャ座標
@@ -83,9 +96,9 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 			}
 
 			for (size_t i = 1; i + 1 < faceVertices.size(); ++i) {
-				modelData.vertices.push_back(faceVertices[i + 1]);
-				modelData.vertices.push_back(faceVertices[i]);
-				modelData.vertices.push_back(faceVertices[0]);
+				currentModelData->vertices.push_back(faceVertices[i + 1]);
+				currentModelData->vertices.push_back(faceVertices[i]);
+				currentModelData->vertices.push_back(faceVertices[0]);
 			}
 		} else if (identifier == "mtllib") {
 			std::string materialFilename;
@@ -94,17 +107,33 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 			std::filesystem::path materialPath = path.parent_path() / materialFilename;
 
 			//基本的にobjファイルと同一階層にmtlは存在させるのでディレクトリ名とファイル名を渡す
-			modelData.material = LoadMaterialTemplateFile(materialPath.string());
+			materials = LoadMaterialTemplateFile(materialPath.string());
+		} else if (identifier == "o" || identifier == "g" || identifier == "usemtl") {
+			std::string name;
+			s >> name;
+			if (!currentModelData->vertices.empty()) {
+				MaterialLoadData activeMaterial = currentModelData->material;
+				modelDataList.emplace_back();
+				currentModelData = &modelDataList.back();
+				currentModelData->material = activeMaterial;
+			}
+			if (identifier == "usemtl") {
+				auto materialIt = materials.find(name);
+				if (materialIt != materials.end()) {
+					currentModelData->material = materialIt->second;
+				}
+			}
 		}
 	}
 
 
 	Logger::Log("ModelDataGet");
-	return modelData;
+	return modelDataList;
 }
 
-MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& filePath) {
-	MaterialLoadData materialData;
+std::unordered_map<std::string, MaterialLoadData> AssetsManager::LoadMaterialTemplateFile(const std::string& filePath) {
+	std::unordered_map<std::string, MaterialLoadData> materials;
+	MaterialLoadData* materialData = nullptr;
 	std::string line;
 	std::filesystem::path path(filePath);
 	Logger::Log(std::format("{}\n", filePath));
@@ -116,29 +145,37 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 		std::istringstream s(line);
 		s >> identifier;
 
-		//identifierに応じた処理
-		if (identifier == "map_Kd") {
+		if (identifier == "newmtl") {
+			std::string materialName;
+			s >> materialName;
+			materialData = &materials[materialName];
+			materialData->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		} else if (identifier == "map_Kd" && materialData != nullptr) {
 			std::string textureFilename;
 			s >> textureFilename;
 			//連結してファイルパスにする
 			std::filesystem::path texturePath = path.parent_path() / textureFilename;
 
-			materialData.textureFilePath = texturePath.string();
+			materialData->textureFilePath = texturePath.string();
 			hasTexture = true;
-		} else if (identifier == "Kd") {
-			s >> materialData.color.x
-				>> materialData.color.y
-				>> materialData.color.z;
+		} else if (identifier == "Kd" && materialData != nullptr) {
+			s >> materialData->color.x
+				>> materialData->color.y
+				>> materialData->color.z;
 
-			materialData.color.w = 1.0f;
+			materialData->color.w = 1.0f;
 		}
 	}
 
 	if (hasTexture) {
-		materialData.color = { 1.0f,1.0f,1.0f,1.0f };
+		for (auto& [name, data] : materials) {
+			if (!data.textureFilePath.empty()) {
+				data.color = { 1.0f,1.0f,1.0f,1.0f };
+			}
+		}
 	}
 
-	return materialData;
+	return materials;
 }
 
 } // namespace NemoEngine
