@@ -34,6 +34,11 @@ void Enemy::Update() {
 	arm_RLocalTransform_.translate = Physics::AdvanceCircularMotion(arm_RBaseTranslate, kArmRotateOffset, Vector3(1.0f, 0.0f, 0.0f), armAngle);
 
 	localTransform_.translate += move;
+	ImGui::Begin("EnemySet");
+
+	ImGui::DragFloat3("EnemyTranslate",&localTransform_.translate.x,0.01f);
+	ImGui::End();
+
 	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
 }
 

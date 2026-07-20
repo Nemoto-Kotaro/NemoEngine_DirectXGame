@@ -44,7 +44,7 @@ void FollowCamera::Update() {
 void FollowCamera::PostUpdate() {
 	//world計算の値を取るのでPostで処理
 	if (target_) {
-		orbitCenter_ = target_->translate;
+		orbitCenter_ = Vector3Math::SmoothDamp(orbitCenter_, target_->translate, orbitCenterVelocity_, orbitCenterSmoothTime_, GetDeltaTime());
 
 		// Orbit位置を決める回転を作る。
 		Quaternion orbitYaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), orbitYaw_);
@@ -59,7 +59,7 @@ void FollowCamera::PostUpdate() {
 		// ロック中は、Playerを画面下のアンカー位置へ置く。
 		if (lockOn_ && lockOn_->ExistTarget()) {
 			Vector3 playerWorldPos = GetTargetTransform().translate;
-			transform_.rotation = CalculatePlayerAnchoredRotation(transform_.translate, playerWorldPos);
+			transform_.rotation = CalculatePlayerAnchoredRotation(transform_.translate, orbitCenter_);
 		} else {
 			// 非ロック中は、従来どおりOrbit回転がそのままカメラの向きになる。
 			transform_.rotation = orbitRotation;
@@ -136,7 +136,7 @@ void FollowCamera::UpdateLocked() {
 	// Playerは視線側で画面下のアンカー位置を保つ。
 	// PitchはEnemyを上側のZoneへ収めるためだけに使う。
 	compositionPitchOffset_ += enemyPitchCorrection;
-	compositionPitchOffset_ = std::clamp(compositionPitchOffset_, -0.5f, 0.5f);
+	compositionPitchOffset_ = std::clamp(compositionPitchOffset_, -1.5f, 0.5f);
 
 	orbitPitch_ = std::clamp(distancePitch + compositionPitchOffset_, -1.5f, 1.5f);
 }

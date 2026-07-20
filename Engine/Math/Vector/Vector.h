@@ -67,6 +67,7 @@ namespace Vector3Math{
 	Vector3 Reflect(const Vector3& input, const Vector3& normal);
 	float Distance(const Vector3& a, const Vector3& b);
 	float DistanceSq(const Vector3& a, const Vector3& b);
+	Vector3 SmoothDamp(const Vector3& current, const Vector3& target, Vector3& currentVelocity, float smoothTime, float deltaTime);
 }// namespace Vector3Math
 
 struct Vector4 {

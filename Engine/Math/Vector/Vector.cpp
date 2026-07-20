@@ -1,5 +1,6 @@
 #include "Vector.h"
 #include <cmath>
+#include <algorithm>
 
 
 namespace NemoEngine {
@@ -237,6 +238,20 @@ namespace Vector3Math {
 		float dy = a.y - b.y;
 		float dz = a.z - b.z;
 		return dx * dx + dy * dy + dz * dz;
+	}
+
+	Vector3 SmoothDamp(const Vector3& current, const Vector3& target, Vector3& currentVelocity, float smoothTime, float deltaTime) {
+		smoothTime = std::max(smoothTime, 0.0001f);
+
+		float omega = 2.0f / smoothTime;
+		float x = omega * deltaTime;
+		float exp = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
+
+		Vector3 change = current - target;
+		Vector3 temp = (currentVelocity + change * omega) * deltaTime;
+
+		currentVelocity = (currentVelocity - temp * omega) * exp;
+		return target + (change + temp) * exp;
 	}
 }
 

@@ -52,6 +52,9 @@ private:
 
 	//Orbitのoffset
 	NemoEngine::Vector3 orbitCenter_;
+	NemoEngine::Vector3 orbitCenterVelocity_;
+	static inline float orbitCenterSmoothTime_ = 0.15f;
+
 	static inline NemoEngine::Vector3 orbitOffset_ = {0.0f, 1.0f, -6.0f};
 
 	float orbitYaw_;
