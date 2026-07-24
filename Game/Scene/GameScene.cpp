@@ -56,15 +56,13 @@ void GameScene::Initialize() {
 
 void GameScene::Update() {
 	ApplyGlobalVariables();
-
 	player_->Update();
-
 
 	for (std::unique_ptr<Enemy>& enemy : enemies_) {
 		enemy->Update();
 	}
 
-	lockOn_->Update(enemies_,followCamera_);
+	lockOn_->Update(enemies_, followCamera_, player_->GetWorldTransform().translate);
 };
 
 
@@ -95,7 +93,10 @@ void GameScene::Draw() {
 
 
 	reticle_.Draw(*lockOn_.get(), followCamera_);
+#ifdef _DEBUG
 	followCamera_.DrawDebugZone();
+#endif // _DEBUG
+
 }
 
 

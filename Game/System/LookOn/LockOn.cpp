@@ -1,4 +1,6 @@
 #include "LockOn.h"
+#include <cfloat>
+#include <cmath>
 
 using namespace NemoEngine;
 
@@ -7,22 +9,39 @@ void LockOn::Initialize() {
 
 }
 
-void LockOn::Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
+void LockOn::Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera, const Vector3& playerPosition) {
 	if (target_) {
-		UpdateLocked(camera);
+		UpdateLocked(enemies, playerPosition);
 	} else {
 		UpdateUnLocked(enemies, camera);
 	}
 }
 
 
-void LockOn::UpdateLocked(const Camera& camera) {
-
-	Vector3 targetWorld = target_->GetWorldTransform().translate;
-	Vector3 positionView = TransformCoord(targetWorld, camera.GetViewMatrix());
+void LockOn::UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, const Vector3& playerPosition) {
 	if (IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
 		target_ = nullptr;
+		return;
 	}
+
+	Vector2 stick = GetRightStick();
+	float stickLengthSq = stick.x * stick.x + stick.y * stick.y;
+
+	if (stickLengthSq <= kSwapInputReleaseThreshold_ * kSwapInputReleaseThreshold_) {
+		isSwapInputReady_ = true;
+		return;
+	}
+
+	if (!isSwapInputReady_ || stickLengthSq < kSwapInputThreshold_ * kSwapInputThreshold_) {
+		return;
+	}
+
+	Enemy* swapTarget = FindSwapTarget(enemies, playerPosition, stick);
+	if (swapTarget) {
+		target_ = swapTarget;
+	}
+
+	isSwapInputReady_ = false;
 }
 
 void LockOn::UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
@@ -64,6 +83,67 @@ Enemy* LockOn::FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const Came
 	}
 
 	return nullptr;
+}
+
+//================ターゲット切り替え先を検索================
+Enemy* LockOn::FindSwapTarget(const std::list<std::unique_ptr<Enemy>>& enemies, const Vector3& playerPosition, const Vector2& inputDirection) const {
+	float desiredAngle = 0.0f;
+	if (std::abs(inputDirection.x) >= std::abs(inputDirection.y)) {
+		desiredAngle = inputDirection.x > 0.0f ? -AngleMath::DegreeToRadian(90.0f) : AngleMath::DegreeToRadian(90.0f);
+	} else {
+		desiredAngle = inputDirection.y > 0.0f ? AngleMath::DegreeToRadian(180.0f) : 0.0f;
+	}
+
+	Enemy* closestTarget = nullptr;
+	float smallestAngleDifference = FLT_MAX;
+	float closestDistance = FLT_MAX;
+
+	for (const std::unique_ptr<Enemy>& enemy : enemies) {
+		if (enemy.get() == target_) {
+			continue;
+		}
+
+		Vector3 candidatePosition = enemy->GetWorldTransform().translate;
+		Vector3 fromPlayer = candidatePosition - playerPosition;
+		fromPlayer.y = 0.0f;
+
+		if (Vector3Math::LengthSq(fromPlayer) > kMaxDistance * kMaxDistance) {
+			continue;
+		}
+
+		float candidateAngle = GetSwapTargetAngle(playerPosition, candidatePosition);
+		float angleDifference = std::atan2(std::sin(candidateAngle - desiredAngle), std::cos(candidateAngle - desiredAngle));
+		angleDifference = std::abs(angleDifference);
+
+		float candidateDistance = Vector3Math::LengthSq(candidatePosition - target_->GetWorldTransform().translate);
+		if (angleDifference < smallestAngleDifference || (angleDifference == smallestAngleDifference && candidateDistance < closestDistance)) {
+			closestTarget = enemy.get();
+			smallestAngleDifference = angleDifference;
+			closestDistance = candidateDistance;
+		}
+	}
+
+	return closestTarget;
+}
+
+//================Player方向を0度とした切り替え角度を取得================
+float LockOn::GetSwapTargetAngle(const Vector3& playerPosition, const Vector3& candidatePosition) const {
+	Vector3 targetPosition = target_->GetWorldTransform().translate;
+	Vector3 targetToPlayer = playerPosition - targetPosition;
+	Vector3 targetToCandidate = candidatePosition - targetPosition;
+	targetToPlayer.y = 0.0f;
+	targetToCandidate.y = 0.0f;
+
+	if (Vector3Math::LengthSq(targetToPlayer) <= 0.0001f || Vector3Math::LengthSq(targetToCandidate) <= 0.0001f) {
+		return 0.0f;
+	}
+
+	targetToPlayer = Vector3Math::Normalize(targetToPlayer);
+	targetToCandidate = Vector3Math::Normalize(targetToCandidate);
+
+	float sin = Vector3Math::Dot(Vector3(0.0f, 1.0f, 0.0f), Vector3Math::Cross(targetToPlayer, targetToCandidate));
+	float cos = Vector3Math::Dot(targetToPlayer, targetToCandidate);
+	return std::atan2(sin, cos);
 }
 
 //================ターゲットの位置を取得================

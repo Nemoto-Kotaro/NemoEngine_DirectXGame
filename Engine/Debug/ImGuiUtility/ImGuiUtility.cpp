@@ -64,6 +64,6 @@ namespace ImGuiUtility {
     }
 
 }
-#endif // USE_IMGUI
 
 } // namespace NemoEngine
+#endif // USE_IMGUI

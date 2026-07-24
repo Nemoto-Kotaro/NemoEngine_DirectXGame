@@ -11,6 +11,6 @@ namespace ImGuiUtility {
 	void EditUVTransform2D(Transform2D& transform, const char* text);
 	void EditTransform(Transform& transform,Vector3& editEuler, const char* text, float editSpeed = 0.05f);
 }
-#endif // USE_IMGUI
 
 } // namespace NemoEngine
+#endif // USE_IMGUI

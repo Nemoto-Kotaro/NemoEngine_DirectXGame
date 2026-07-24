@@ -163,7 +163,6 @@ void Player::BehaviorAttackUpdate() {
 	attackPhaseTimer_ += GetDeltaTime();
 	if (lockOn_ && lockOn_->ExistTarget()) {
 		//ロックオン中ならそっちの方向を向く
-
 		Vector3 lockOnTargetPos = lockOn_->GetTargetPosition();
 		Vector3 dir = Vector3Math::Normalize(lockOnTargetPos - worldTransform_.translate);
 
@@ -284,21 +283,12 @@ void Player::Move() {
 		localTransform_.translate += move * kCharacterSpeed * GetDeltaTime();
 	}
 
-
 	if (Vector3Math::Length(move) > 0.0f) {
-		Vector3 direction = move;
-		direction.y = 0.0f;
-		direction = Vector3Math::Normalize(direction);
+		Vector3 direction = Vector3Math::Normalize(move);
 		Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
-		const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;
 		LookRotate(targetRotation);
 	} else if (lockOn_ && lockOn_->ExistTarget()) {
-		//ロックオン中ならそっちの方向を向く
-		Vector3 lockOnTargetPos = lockOn_->GetTargetPosition();
-		Vector3 dir = Vector3Math::Normalize(lockOnTargetPos - worldTransform_.translate);
-
-		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), std::atan2(dir.x, dir.z));
-		LookRotate(yaw);
+		LookAtLockOnTarget();
 	}
 }
 
@@ -343,6 +333,22 @@ void Player::ImGuiSetting() {
 #endif // USE_IMGUI
 	
 
+}
+
+void Player::LookAtLockOnTarget() {
+	if (!lockOn_ || !lockOn_->ExistTarget()) {
+		return;
+	}
+
+	Vector3 direction = lockOn_->GetTargetPosition() - localTransform_.translate;
+	direction.y = 0.0f;
+
+	if (Vector3Math::LengthSq(direction) <= 0.0001f) {
+		return;
+	}
+
+	Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
+	LookRotate(targetRotation);
 }
 
 

@@ -50,6 +50,12 @@ private:
 	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
 
+	//最終的に目指すカメラのTransform
+	NemoEngine::Transform desiredCameraTransform_;
+	NemoEngine::Vector3 cameraPositionVelocity_;
+	static inline float cameraPositionSmoothTime_ = 0.05f;
+	static inline float cameraRotationFollowSpeed_ = 20.0f;
+
 	//Orbitのoffset
 	NemoEngine::Vector3 orbitCenter_;
 	NemoEngine::Vector3 orbitCenterVelocity_;
@@ -59,6 +65,7 @@ private:
 
 	float orbitYaw_;
 	float orbitPitch_;
+	static inline float orbitYawFollowSpeed_ = 8.0f;
 
 	static inline float pitchNearDistance_ = 3.0f;
 	static inline float pitchFarDistance_ = 20.0f;
@@ -99,6 +106,7 @@ public:
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 
+#ifdef USE_IMGUI
 inline void ImGuiScreenZone(const char* label, ScreenZone& zone) {
 	ImGui::PushID(label);
 
@@ -108,3 +116,5 @@ inline void ImGuiScreenZone(const char* label, ScreenZone& zone) {
 
 	ImGui::PopID();
 }
+
+#endif // USE_IMGUI

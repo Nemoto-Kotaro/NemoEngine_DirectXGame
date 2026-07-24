@@ -757,6 +757,7 @@ void BTEditor::DrawLinks(const std::unordered_set<int>& highlightIds, ImU32 colo
 	}
 }
 
-#endif // USE_IMGUI
 
 } // namespace NemoEngine
+
+#endif // USE_IMGUI

@@ -50,7 +50,7 @@ private:
 	void UpdateFloatingGimmick();
 
 private:
-
+	void LookAtLockOnTarget();
 	void LookRotate(const NemoEngine::Quaternion& targetRotation);
 private:
 	const NemoEngine::Transform* cameraTransform_ = nullptr;
@@ -107,7 +107,7 @@ private:
 	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
 
-	const float kRotateSpeed = 5.0f;
+	const float kRotateSpeed = 4.0f;
 	const float kMovingDeadZone = 0.4f;
 
 	//======攻撃行動など======

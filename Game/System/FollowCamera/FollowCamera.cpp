@@ -1,5 +1,6 @@
 #include "FollowCamera.h"
 #include <algorithm>
+#include <cmath>
 #include "../LookOn/LockOn.h"
 
 using namespace NemoEngine;
@@ -15,6 +16,7 @@ void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 	SetFarZ(500.0f);
 
 	transform_.translate = { 0.0f,10.0f,0.0f };
+	desiredCameraTransform_ = transform_;
 	enemySoftZoneSprite_.texture_ = GetWhiteTexture1x1();
 	enemySoftZoneSprite_.material_.psoType = PSOType::Transparent;
 	enemySoftZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.10f };
@@ -44,7 +46,6 @@ void FollowCamera::Update() {
 void FollowCamera::PostUpdate() {
 	//world計算の値を取るのでPostで処理
 	if (target_) {
-		orbitCenter_ = Vector3Math::SmoothDamp(orbitCenter_, target_->translate, orbitCenterVelocity_, orbitCenterSmoothTime_, GetDeltaTime());
 
 		// Orbit位置を決める回転を作る。
 		Quaternion orbitYaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), orbitYaw_);
@@ -52,18 +53,23 @@ void FollowCamera::PostUpdate() {
 
 		Quaternion orbitRotation = orbitYaw * orbitPitch;
 
-		// Orbit中心の周りでカメラを回転
+		// Orbit中心の周りで、目標カメラ位置を決める。
 		Vector3 rotatedOffset = QuaternionMath::RotateVector(orbitRotation, orbitOffset_);
-		transform_.translate = orbitCenter_ + rotatedOffset;
+		desiredCameraTransform_.translate = orbitCenter_ + rotatedOffset;
 
 		// ロック中は、Playerを画面下のアンカー位置へ置く。
 		if (lockOn_ && lockOn_->ExistTarget()) {
-			Vector3 playerWorldPos = GetTargetTransform().translate;
-			transform_.rotation = CalculatePlayerAnchoredRotation(transform_.translate, orbitCenter_);
+			desiredCameraTransform_.rotation = CalculatePlayerAnchoredRotation(desiredCameraTransform_.translate, orbitCenter_);
 		} else {
 			// 非ロック中は、従来どおりOrbit回転がそのままカメラの向きになる。
-			transform_.rotation = orbitRotation;
+			desiredCameraTransform_.rotation = orbitRotation;
 		}
+
+		// 実際のカメラを、各状態から求めた目標Transformへ滑らかに追従させる。
+		transform_.translate = Vector3Math::SmoothDamp(transform_.translate, desiredCameraTransform_.translate, cameraPositionVelocity_, cameraPositionSmoothTime_, GetDeltaTime());
+
+		float rotationT = 1.0f - std::exp(-cameraRotationFollowSpeed_ * GetDeltaTime());
+		transform_.rotation = QuaternionMath::Slerp(transform_.rotation, desiredCameraTransform_.rotation, rotationT);
 	}
 }
 
@@ -115,11 +121,11 @@ void FollowCamera::ApplyGlobalVariables() {
 void FollowCamera::UpdateLocked() {
 	float dt = GetDeltaTime();
 
-	Vector3 playerWorldPos = GetTargetTransform().translate;
+	orbitCenter_ = Vector3Math::SmoothDamp(orbitCenter_, GetTargetTransform().translate, orbitCenterVelocity_, orbitCenterSmoothTime_, GetDeltaTime());
+
 	Vector3 enemyWorldPos = lockOn_->GetTargetPosition();
 
-	orbitYaw_ = CalculateTargetOrbitYaw(playerWorldPos, enemyWorldPos);
-	Vector3 horizontalToEnemy = enemyWorldPos - playerWorldPos;
+	Vector3 horizontalToEnemy = enemyWorldPos - orbitCenter_;
 	horizontalToEnemy.y = 0.0f;
 
 	float distancePitch = CalculateTargetOrbitPitch(NemoEngine::Vector3Math::Length(horizontalToEnemy));
@@ -131,7 +137,20 @@ void FollowCamera::UpdateLocked() {
 	enemySoftOverflow_ = enemySoftZone_.Overflow(enemyScreenPos_);
 	enemyHardOverflow_ = enemyHardZone_.Overflow(enemyScreenPos_);
 
-	float enemyPitchCorrection = NormalizedOverflowToAngle(enemySoftOverflow_).y * groupSoftSpeed_ * dt;
+	float targetOrbitYaw = CalculateTargetOrbitYaw(orbitCenter_, enemyWorldPos);
+	float yawDifference = std::atan2(std::sin(targetOrbitYaw - orbitYaw_), std::cos(targetOrbitYaw - orbitYaw_));
+	float yawT = 1.0f - std::exp(-orbitYawFollowSpeed_ * dt);
+	orbitYaw_ += yawDifference * yawT;
+
+	float enemyPitchCorrection = 0.0f;
+	if (enemyHardOverflow_.y != 0.0f) {
+		// Hard Zoneの外では、Zone境界へ戻す角度をそのまま適用する。
+		// 最終カメラTransform側の補間によって、見た目の回転だけは滑らかにする。
+		enemyPitchCorrection = NormalizedOverflowToAngle(enemyHardOverflow_).y;
+	} else {
+		// Soft Zoneの外では、時間をかけて中央側へ戻す。
+		enemyPitchCorrection = NormalizedOverflowToAngle(enemySoftOverflow_).y * groupSoftSpeed_ * dt;
+	}
 
 	// Playerは視線側で画面下のアンカー位置を保つ。
 	// PitchはEnemyを上側のZoneへ収めるためだけに使う。
@@ -207,6 +226,8 @@ Quaternion FollowCamera::CalculatePlayerAnchoredRotation(const Vector3& cameraPo
 
 //=======================自由にカメラを動かす========================
 void FollowCamera::UpdateFree() {
+	orbitCenter_ = GetTargetTransform().translate;
+
 	if (IsPadConnected()) {
 		Vector2 stick = GetRightStick();
 
