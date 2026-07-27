@@ -23,9 +23,6 @@ void BaseScene::SceneInitialize() {
 
 
 void BaseScene::SceneUpdate() {
-#ifdef _DEBUG
-	NemoEngine::GetGlobalVariables()->Update();
-#endif // _DEBUG
 
 	//継承クラスのアップデート呼び出し
 	Update();

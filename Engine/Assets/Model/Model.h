@@ -11,19 +11,19 @@
 
 namespace NemoEngine {
 
-struct SubMesh {
-	MeshHandle meshHandle;
-	Material material;
-	Texture texture;
-};
+	struct SubMesh {
+		MeshHandle meshHandle;
+		Material material;
+		Texture texture;
+	};
 
-class Model {
-	friend class Renderer;
-public:
-	Model();
-	RenderLayer layerMask_ = RenderLayer::Layer_Object;
-	std::vector<SubMesh> subMeshes_;
-};
+	class Model {
+		friend class Renderer;
+	public:
+		Model();
+		RenderLayer layerMask_ = RenderLayer::Layer_Object;
+		std::vector<SubMesh> subMeshes_;
+	};
 
 
 

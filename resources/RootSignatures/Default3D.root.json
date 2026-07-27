@@ -1,0 +1,13 @@
+{
+  "name": "Default3D",
+  "parameters": [
+    { "name": "Material", "type": "cbv", "register": 0, "visibility": "all" },
+    { "name": "Transform", "type": "cbv", "register": 1, "visibility": "all" },
+    { "name": "Texture", "type": "srv_table", "register": 0, "count": 8, "visibility": "all" },
+    { "name": "Frame", "type": "cbv", "register": 2, "visibility": "all" }
+  ],
+  "staticSamplers": [
+    { "name": "LinearWrap", "register": 0, "filter": "linear", "address": "wrap", "visibility": "all" },
+    { "name": "PointWrap", "register": 1, "filter": "point", "address": "wrap", "visibility": "all" }
+  ]
+}

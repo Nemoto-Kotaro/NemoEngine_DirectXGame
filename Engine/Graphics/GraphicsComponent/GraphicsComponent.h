@@ -29,12 +29,23 @@ struct FrameBuffer {
 	float padding[3];   // 12バイト（合計16バイトに合わせる余白）
 };
 
-//警告出たのでデフォルト値追加
-//頂点データ
+enum class VertexLayout : uint32_t {
+	PositionUVNormal,
+	PositionNormal,
+	LinePositionColor,
+};
+
+// UVありモデル用の頂点データ
 struct VertexData {
 	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
 	Vector2 texcoord = { 0.0f,0.0f };
 	Vector3 normal = { 0.0f,0.0f, 0.0f };
+};
+
+// UVなしモデル用の頂点データ
+struct VertexPositionNormal {
+	Vector4 position = { 0.0f,0.0f,0.0f,0.0f };
+	Vector3 normal = { 0.0f,0.0f,0.0f };
 };
 
 struct LineVertex {
@@ -66,6 +77,7 @@ struct MaterialLoadData {
 
 
 struct MeshResource {
+	VertexLayout vertexLayout_ = VertexLayout::PositionUVNormal;
 	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_;

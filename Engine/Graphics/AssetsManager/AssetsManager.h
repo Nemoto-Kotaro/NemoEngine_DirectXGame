@@ -14,6 +14,8 @@ class GraphicsDevice;
 //モデルデータ
 struct ModelData {
 	std::vector<VertexData> vertices;
+	std::vector<VertexPositionNormal> positionNormalVertices;
+	VertexLayout vertexLayout = VertexLayout::PositionUVNormal;
 	MaterialLoadData material = { "", { 1.0f, 1.0f, 1.0f, 1.0f } };
 };
 
@@ -33,6 +35,7 @@ public:
 
 	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
 	Model LoadModel(const std::string& filePath);
+	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 
 	Texture Load(const std::string& filePath);
 };

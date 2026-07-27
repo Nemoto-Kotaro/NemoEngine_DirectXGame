@@ -15,6 +15,7 @@ namespace NemoEngine {
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
+	Model CreatePrimitiveModel(PrimitiveType primitiveType) { return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType); };
 	Texture GetWhiteTexture1x1() { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->GetWhite1x1Texture(); };
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
@@ -28,40 +29,6 @@ namespace NemoEngine {
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(sprite, world, dimension); };
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
-
-	void DrawTriangle(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
-	}
-
-	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
-	}
-
-	void DrawQuad(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
-	}
-
-	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
-	}
-
-	void DrawSphere(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
-	}
-
-	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
-	}
-
-	void DrawTunnel(Transform& world) {
-		EngineCore::Get()->GetRenderer()->SubmitTunnel(world);
-	}
 
 	float GetDeltaTime() { return EngineCore::Get()->GetTimeManger()->GetDeltaTime(); };
 	float GetTotalTime() { return EngineCore::Get()->GetTimeManger()->GetTotalTime(); };
@@ -97,7 +64,10 @@ namespace NemoEngine {
 	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
 	Vector2 GetRightStick() { return EngineCore::Get()->GetInput()->GetRightStick(); };
 
+#ifdef _DEBUG
 	GlobalVariables* GetGlobalVariables() { return GlobalVariables::GetInstance(); };
+#endif // _DEBUG
+
 
 
 	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name, filePath); };

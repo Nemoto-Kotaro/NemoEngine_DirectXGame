@@ -8,9 +8,14 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	graphicsDevice_ = graphicsDevice;
 	CreateQuadMash(graphicsDevice);
 	CreateTriangle(graphicsDevice);
-	CreateLine(graphicsDevice);
 	CreateSphere(graphicsDevice);
 	CreateTunnelMesh(graphicsDevice);
+}
+
+MeshHandle MeshManager::GetMeshHandle(PrimitiveType primitiveType) {
+	MeshHandle mesh;
+	mesh.handle = &meshes_.at(primitiveType);
+	return mesh;
 }
 
 
@@ -26,6 +31,7 @@ MeshHandle MeshManager::CreateModelMesh(std::vector<VertexData> vertices, const 
 	}
 
 	MeshResource modelResource;
+	modelResource.vertexLayout_ = VertexLayout::PositionUVNormal;
 	modelResource.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexData) * vertices.size());
 
 	assert(!vertices.empty());
@@ -52,8 +58,37 @@ MeshHandle MeshManager::CreateModelMesh(std::vector<VertexData> vertices, const 
 	return mesh;
 }
 
+MeshHandle MeshManager::CreateModelMesh(std::vector<VertexPositionNormal> vertices, const std::string& key) {
+	auto it = modelMeshCache_.find(key);
+	if (it != modelMeshCache_.end()) {
+		MeshHandle mesh;
+		mesh.handle = &it->second;
+		return mesh;
+	}
+
+	assert(!vertices.empty());
+	MeshResource modelResource;
+	modelResource.vertexLayout_ = VertexLayout::PositionNormal;
+	modelResource.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexPositionNormal) * vertices.size());
+	modelResource.vertexBufferView_.BufferLocation = modelResource.vertexResource_->GetGPUVirtualAddress();
+	modelResource.vertexBufferView_.SizeInBytes = UINT(sizeof(VertexPositionNormal) * vertices.size());
+	modelResource.vertexBufferView_.StrideInBytes = sizeof(VertexPositionNormal);
+	void* mapped = nullptr;
+	modelResource.vertexResource_->Map(0, nullptr, &mapped);
+	std::memcpy(mapped, vertices.data(), sizeof(VertexPositionNormal) * vertices.size());
+	modelResource.indexResource_ = nullptr;
+	modelResource.indexBufferView_ = {};
+	modelResource.indexCount = static_cast<uint32_t>(vertices.size());
+
+	modelMeshCache_[key] = modelResource;
+	MeshHandle mesh;
+	mesh.handle = &modelMeshCache_[key];
+	return mesh;
+}
+
 MeshResource MeshManager::CreateMesh(uint32_t vertexCount, uint32_t vertexIndexCount) {
 	MeshResource mesh;
+	mesh.vertexLayout_ = VertexLayout::PositionUVNormal;
 	mesh.vertexResource_ = graphicsDevice_->CreateBufferResource(sizeof(VertexData) * vertexCount);
 	mesh.vertexBufferView_.BufferLocation = mesh.vertexResource_->GetGPUVirtualAddress();
 	mesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * vertexCount;
@@ -103,7 +138,7 @@ void MeshManager::CreateQuadMash(GraphicsDevice* graphicsDevice) {
 	quadMesh.indexData_[3] = 1; quadMesh.indexData_[4] = 2; quadMesh.indexData_[5] = 3;
 
 
-	meshes_[MeshType::Quad] = quadMesh;
+	meshes_[PrimitiveType::Quad] = quadMesh;
 }
 
 
@@ -122,35 +157,8 @@ void MeshManager::CreateTriangle(GraphicsDevice* graphicsDevice) {
 	triangleMesh.vertexData_[2].texcoord = { 1.0f,1.0f };
 	triangleMesh.vertexData_[2].normal = { 0.0f,0.0f,-1.0f };
 
-	meshes_[MeshType::Triangle] = triangleMesh;
+	meshes_[PrimitiveType::Triangle] = triangleMesh;
 }
-
-
-void MeshManager::CreateLine(GraphicsDevice* graphicsDevice) {
-	MeshResource lineMesh;
-
-	uint32_t vertexCount = 2;
-	lineMesh.vertexResource_ = graphicsDevice->CreateBufferResource(sizeof(VertexData) * vertexCount);
-
-	lineMesh.vertexBufferView_.BufferLocation = lineMesh.vertexResource_->GetGPUVirtualAddress();
-	lineMesh.vertexBufferView_.SizeInBytes = sizeof(VertexData) * vertexCount;
-	lineMesh.vertexBufferView_.StrideInBytes = sizeof(VertexData);
-	lineMesh.vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&lineMesh.vertexData_));
-
-	lineMesh.vertexData_[0].position = { 0.0f, 0.0f, 0.0f, 1.0f };
-	lineMesh.vertexData_[0].texcoord = { 0.0f, 1.0f };
-	lineMesh.vertexData_[0].normal = { 0.0f, 0.0f, -1.0f };
-	lineMesh.vertexData_[1].position = { 1.0f, 0.0f, 0.0f, 1.0f };
-	lineMesh.vertexData_[1].texcoord = { 1.0f, 0.0f };
-	lineMesh.vertexData_[1].normal = { 0.0f, 0.0f, -1.0f };
-
-	lineMesh.indexResource_ = nullptr;
-	lineMesh.indexBufferView_ = {};
-
-	meshes_[MeshType::Line] = lineMesh;
-}
-
-
 void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 
 	const uint32_t kSphereSubdivision_ = 16;
@@ -237,7 +245,7 @@ void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 		}
 	}
 
-	meshes_[MeshType::Sphere] = sphereMesh;
+	meshes_[PrimitiveType::Sphere] = sphereMesh;
 }
 
 
@@ -353,7 +361,7 @@ void MeshManager::CreateTunnelMesh(GraphicsDevice* graphicsDevice) {
 	tunnelMesh.indexData_[iIndex++] = last + 1;
 	tunnelMesh.indexData_[iIndex++] = last + 0;
 
-	meshes_[MeshType::Tunnel] = tunnelMesh;
+	meshes_[PrimitiveType::Tunnel] = tunnelMesh;
 
 }
 

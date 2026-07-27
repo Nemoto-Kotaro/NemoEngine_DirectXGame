@@ -3,30 +3,39 @@
 #include <d3d12.h>
 #include <cstdint>
 #include "Engine/Math/Math.h"
-#include "Engine/Graphics/PipelineState/PSOType.h"
+#include <string>
 namespace NemoEngine {
 
-struct MeshResource;
-struct MaterialResource;
+	struct MeshResource;
+	struct MaterialResource;
 
-struct Texture {
-	D3D12_GPU_DESCRIPTOR_HANDLE handle;
-};
+	struct Texture {
+		D3D12_GPU_DESCRIPTOR_HANDLE handle;
+	};
 
-struct MeshHandle {
-	MeshResource* GetHandle() const { return handle; };
-private:
-	MeshResource* handle;
-	friend class MeshManager;
-};
+	//エンジン側で扱えるプリミティブ
+	enum class PrimitiveType : uint32_t {
+		Quad,
+		Triangle,
+		Sphere,
+		Tunnel,
+	};
 
-//これだけHandleではない
-//めんどいからここ
-struct Material {
-	Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
-	int32_t enableLighting = false;
-	Transform2D uvTransform;
-	PSOType psoType = PSOType::Opaque;
-};
+	struct MeshHandle {
+		MeshResource* GetHandle() const { return handle; };
+	private:
+		MeshResource* handle;
+		friend class MeshManager;
+	};
+
+	//これだけHandleではない
+	//めんどいからここ
+	struct Material {
+		Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
+		int32_t enableLighting = true;
+		Transform2D uvTransform;
+		// resources/PipelineStates 内の PSO JSON の name を指定する。
+		std::string psoName = "Opaque";
+	};
 
 } // namespace NemoEngine

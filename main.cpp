@@ -1,5 +1,6 @@
 #include "Engine/NemoEngine.h"
 #include "Game/Scene/GameScene.h"
+#include "Game/Scene/CG2Demo.h"
 #include "Game/Initialize/InitializeGame.h"
 
 
@@ -19,7 +20,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//=============ゲームを処理する=============
 
 	//開始するシーンを指定
-	NemoEngine::ChangeScene(std::make_unique<GameScene>());
+	NemoEngine::ChangeScene(std::make_unique<CG2Demo>());
 
 	InitializeGame();
 

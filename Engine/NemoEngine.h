@@ -59,6 +59,8 @@ namespace NemoEngine {
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
 	Model ModelLoad(const std::string& filePath);
+	// OBJ を使わず、エンジン標準の形状を Model として生成する。
+	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 	Texture GetWhiteTexture1x1();
 
 	//=================
@@ -77,13 +79,6 @@ namespace NemoEngine {
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
-	void DrawTriangle(Transform& world, Vector4& color);
-	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawQuad(Transform& world, Vector4& color);
-	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawSphere(Transform& world, Vector4& color);
-	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawTunnel(Transform& world);
 
 
 	//=================

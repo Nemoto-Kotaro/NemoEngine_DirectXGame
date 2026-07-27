@@ -55,6 +55,10 @@ void GameScene::Initialize() {
 
 
 void GameScene::Update() {
+#ifdef _DEBUG
+	NemoEngine::GetGlobalVariables()->Update();
+#endif // _DEBUG
+
 	ApplyGlobalVariables();
 	player_->Update();
 

@@ -138,8 +138,8 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 
 	if (!isDebugWindow_) {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-		commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Transparent));
+		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature("Transparent"));
+		commandList->SetPipelineState(psoManager_.GetPSO("Transparent"));
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
 		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootTransform, screenWVPResource_->GetGPUVirtualAddress());
 		commandList->IASetVertexBuffers(0, 1, &screenVertexBufferView_);
@@ -171,16 +171,9 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
 	//=======あとあとここにカリング導入========
 
-	//ルートシグネイチャは全て共有
-	commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature());
-
-
 	//ライトの更新をしておく
 	frameBufferData_[currentFrame->index]->directionalLight = directionalLight_->GetDirectionalLightData();
 	frameBufferData_[currentFrame->index]->time = clock_->GetTotalTime();
-	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
-
-
 	//基本
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	
@@ -196,17 +189,13 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 
 void Renderer::RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix,FrameContext* currentFrame) {
 	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
-	for (uint32_t i = 0; i < static_cast<uint32_t>(PSOType::Count); i++) {
-		if (psoManager_.GetPSOInfo(static_cast<PSOType>(i)).isTransparent) {
-			continue;
-		}
-
-		assert(i != static_cast<uint32_t>(PSOType::Count));
-		//PSOをセット
-		commandList->SetPipelineState(psoManager_.GetPSO(static_cast<PSOType>(i)));
+	for (const std::string& psoName : psoManager_.GetPSONames(false)) {
+		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(psoName));
+		commandList->SetPipelineState(psoManager_.GetPSO(psoName));
+		commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
 
 		for (const RenderItem& renderItem : queue) {
-			if (static_cast<uint32_t>(renderItem.material.psoType) == i) {
+			if (renderItem.material.psoName == psoName) {
 				ExecuteDrawCall(renderItem, cameraMatrix, commandList, currentFrame->index);
 			}
 		}
@@ -233,15 +222,17 @@ void Renderer::RenderTransparent(const std::vector<RenderItem>& queue, Camera* c
 		return a.first > b.first; // 奥(depthが大きい)ものから先に描画
 	});
 
-	PSOType currentPSO = PSOType::Count;
+	std::string currentPSO;
 
 	// 透明のオブジェクトは順番重要
 	// ソートの順を崩さないためPSO変更回数<描画順を優先
 	for (const auto& [depth, itemPtr] : sortKeys) {
 		const RenderItem& renderItem = *itemPtr;
-		if (renderItem.material.psoType != currentPSO) {
-			currentPSO = renderItem.material.psoType;
+		if (renderItem.material.psoName != currentPSO) {
+			currentPSO = renderItem.material.psoName;
+			commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(currentPSO));
 			commandList->SetPipelineState(psoManager_.GetPSO(currentPSO));
+			commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
 		}
 		ExecuteDrawCall(renderItem, cameraMatrix, commandList, currentFrame->index);
 	}
@@ -286,7 +277,7 @@ void Renderer::Submit(Model& model, const Transform& transform) {
 		modelItem.texture = subMesh.texture;
 		modelItem.layerMask = model.layerMask_;
 		modelItem.world = MakeAffineMatrix(transform);
-		if (psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent) {
+		if (psoManager_.GetPSOInfo(modelItem.material.psoName).isTransparent) {
 			renderTransparentQueue_.push_back(modelItem);
 		} else {
 			renderOpaqueQueue_.push_back(modelItem);
@@ -304,7 +295,7 @@ void Renderer::Submit2D(Model& model, Transform& transform) {
 		model2DItem.texture = subMesh.texture;
 		model2DItem.layerMask = model.layerMask_;
 		model2DItem.world = MakeFlipYMatrix() * MakeAffineMatrix(transform);
-		if (psoManager_.GetPSOInfo(model2DItem.material.psoType).isTransparent) {
+		if (psoManager_.GetPSOInfo(model2DItem.material.psoName).isTransparent) {
 			renderTransparent2DQueue_.push_back(model2DItem);
 		} else {
 			renderOpaque2DQueue_.push_back(model2DItem);
@@ -321,7 +312,7 @@ void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dime
 		modelItem.texture = subMesh.texture;
 		modelItem.layerMask = model.layerMask_;
 		modelItem.world = dimension == RenderDimension::Render2D ? MakeFlipYMatrix() * world : world;
-		bool transparent = psoManager_.GetPSOInfo(modelItem.material.psoType).isTransparent;
+		bool transparent = psoManager_.GetPSOInfo(modelItem.material.psoName).isTransparent;
 		if (dimension == RenderDimension::Render2D) {
 			(transparent ? renderTransparent2DQueue_ : renderOpaque2DQueue_).push_back(modelItem);
 		} else if (dimension == RenderDimension::Render3D) {
@@ -336,7 +327,7 @@ void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dime
 
 void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	RenderItem spriteItem;
-	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
@@ -344,7 +335,7 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 
 
 	spriteItem.world = MakeFlipYMatrix() * spriteItem.world ;
-	if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+	if (psoManager_.GetPSOInfo(spriteItem.material.psoName).isTransparent) {
 		renderTransparent2DQueue_.push_back(spriteItem);
 		return;
 	}
@@ -356,7 +347,7 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 
 void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) {
 	RenderItem spriteItem;
-	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
+	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
 	spriteItem.layerMask = sprite.layerMask_;
@@ -365,7 +356,7 @@ void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension d
 	switch (dimension) {
 		case RenderDimension::Render2D:
 		spriteItem.world = MakeFlipYMatrix() * spriteItem.world;
-		if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+		if (psoManager_.GetPSOInfo(spriteItem.material.psoName).isTransparent) {
 			renderTransparent2DQueue_.push_back(spriteItem);
 			return;
 		}
@@ -373,7 +364,7 @@ void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension d
 		renderOpaque2DQueue_.push_back(spriteItem);
 		break;
 		case RenderDimension::Render3D:
-		if (psoManager_.GetPSOInfo(spriteItem.material.psoType).isTransparent) {
+		if (psoManager_.GetPSOInfo(spriteItem.material.psoName).isTransparent) {
 			renderTransparentQueue_.push_back(spriteItem);
 			return;
 		}
@@ -400,86 +391,8 @@ void Renderer::SubmitLine(const Vector3& start, const Vector3& end, const Vector
 }
 
 
-void Renderer::SubmitTriangle(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	RenderItem renderItem;
-	renderItem.material.color = color;
-	renderItem.material.enableLighting = false;
-	renderItem.material.uvTransform = uvTransform;
-	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Triangle);
-	renderItem.texture = texture;
-	renderItem.layerMask = Layer_Object;
-	renderItem.world = MakeAffineMatrix(world);
-
-	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
-	if (color.w < 1.0f) {
-		renderItem.material.psoType = PSOType::Transparent;
-		renderTransparentQueue_.push_back(renderItem);
-		return;
-	}
-
-	renderItem.material.psoType = PSOType::Opaque;
-	renderOpaqueQueue_.push_back(renderItem);
-}
-
-
-void Renderer::SubmitQuad(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	RenderItem renderItem;
-	renderItem.material.color = color;
-	renderItem.material.enableLighting = false;
-	renderItem.material.uvTransform = uvTransform;
-	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Quad);
-	renderItem.texture = texture;
-	renderItem.layerMask = Layer_Object;
-	renderItem.world = MakeAffineMatrix(world);
-
-	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
-	if (color.w < 1.0f) {
-		renderItem.material.psoType = PSOType::Transparent;
-		renderTransparentQueue_.push_back(renderItem);
-		return;
-	}
-
-	renderItem.material.psoType = PSOType::Opaque;
-	renderOpaqueQueue_.push_back(renderItem);
-}
-
-void Renderer::SubmitSphere(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-	RenderItem renderItem;
-	renderItem.material.color = color;
-	renderItem.material.enableLighting = false;
-	renderItem.material.uvTransform = uvTransform;
-	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Sphere);
-	renderItem.texture = texture;
-	renderItem.layerMask = Layer_Object;
-	renderItem.world = MakeAffineMatrix(world);
-
-	//テクスチャが透明なときがあるためちょっとおかしいがいまはこれ。
-	if (color.w < 1.0f) {
-		renderItem.material.psoType = PSOType::Transparent;
-		renderTransparentQueue_.push_back(renderItem);
-		return;
-	}
-
-	renderItem.material.psoType = PSOType::Opaque;
-	renderOpaqueQueue_.push_back(renderItem);
-}
-
-void Renderer::SubmitTunnel(const Transform& world) {
-	RenderItem renderItem;
-	renderItem.material.psoType = PSOType::SpiralTunnel;
-	renderItem.material.enableLighting = false;
-	renderItem.meshResource = assetsManager_->GetMeshManager()->GetMeshResource(MeshType::Tunnel);
-	renderItem.texture = assetsManager_->GetTextureLoader()->GetWhite1x1Texture();
-	renderItem.layerMask = Layer_Object;
-	renderItem.world = MakeAffineMatrix(world);
-
-
-	renderOpaqueQueue_.push_back(renderItem);
-}
-
-
-
 void Renderer::ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+	assert(psoManager_.GetPSOInfo(item.material.psoName).vertexLayout == item.meshResource->vertexLayout_);
 	auto wvp = wvpConstantBuffer_[frame].Allocate<TransformationMatrix>();
 	wvp.cpu->world = item.world;
 	wvp.cpu->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
@@ -514,7 +427,9 @@ void Renderer::ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* co
 		return;
 	}
 
-	commandList->SetPipelineState(psoManager_.GetPSO(PSOType::Line));
+	commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature("Line"));
+	commandList->SetPipelineState(psoManager_.GetPSO("Line"));
+	commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[frame]->GetGPUVirtualAddress());
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 
 	uint32_t vertexCount = static_cast<uint32_t>(renderLineQueue_.size()) * 2;

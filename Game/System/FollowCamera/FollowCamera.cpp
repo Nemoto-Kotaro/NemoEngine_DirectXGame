@@ -18,10 +18,10 @@ void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 	transform_.translate = { 0.0f,10.0f,0.0f };
 	desiredCameraTransform_ = transform_;
 	enemySoftZoneSprite_.texture_ = GetWhiteTexture1x1();
-	enemySoftZoneSprite_.material_.psoType = PSOType::Transparent;
+	enemySoftZoneSprite_.material_.psoName = "Transparent";
 	enemySoftZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.10f };
 	enemyHardZoneSprite_.texture_ = GetWhiteTexture1x1();
-	enemyHardZoneSprite_.material_.psoType = PSOType::Transparent;
+	enemyHardZoneSprite_.material_.psoName = "Transparent";
 	enemyHardZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.05f };
 	orbitYaw_ = 0.0f;
 	orbitPitch_ = 0.0f;
