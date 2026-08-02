@@ -3,7 +3,7 @@
 #include "Engine/Core/Random/Random.h"
 
 namespace NemoEngine {
-	void Initialize(WindowSize resolution, WindowSize windowSize) { EngineCore::Initialize(resolution, windowSize); }
+	void Initialize(const EngineSettings& settings) { EngineCore::Initialize(settings); }
 	void Ran() { EngineCore::Ran(); };
 	void Finalize() { EngineCore::Finalize(); }
 
@@ -11,7 +11,7 @@ namespace NemoEngine {
 	void ChangeScene(std::unique_ptr<BaseScene> scene) { EngineCore::GetSceneManager()->ChangeScene(std::move(scene)); };
 
 	Sound SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
-	void SoundPlay(const Sound& sound) { EngineCore::Get()->GetSoundManger()->Play(sound); };
+	SoundInstance SoundPlay(const Sound& sound, float volume, bool loop) { return EngineCore::Get()->GetSoundManger()->Play(sound, volume, loop); };
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
@@ -56,17 +56,15 @@ namespace NemoEngine {
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
 
 
-	bool IsPadPress(WORD button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
-	bool IsPadTrigger(WORD button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
-	bool IsPadRelease(WORD button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
+	bool IsPadPress(PadButton button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
+	bool IsPadTrigger(PadButton button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
+	bool IsPadRelease(PadButton button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
 	bool IsPadConnected() { return EngineCore::Get()->GetInput()->IsPadConnected(); };
 
 	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
 	Vector2 GetRightStick() { return EngineCore::Get()->GetInput()->GetRightStick(); };
 
-#ifdef _DEBUG
 	GlobalVariables* GetGlobalVariables() { return GlobalVariables::GetInstance(); };
-#endif // _DEBUG
 
 
 

@@ -19,6 +19,27 @@ enum MouseButton {
 	MouseCenter
 };
 
+// XInput のボタンをゲーム側で分かりやすく指定するための名前。
+enum class PadButton : uint32_t {
+	DPadUp = XINPUT_GAMEPAD_DPAD_UP,
+	DPadDown = XINPUT_GAMEPAD_DPAD_DOWN,
+	DPadLeft = XINPUT_GAMEPAD_DPAD_LEFT,
+	DPadRight = XINPUT_GAMEPAD_DPAD_RIGHT,
+	Start = XINPUT_GAMEPAD_START,
+	Back = XINPUT_GAMEPAD_BACK,
+	LeftStick = XINPUT_GAMEPAD_LEFT_THUMB,
+	RightStick = XINPUT_GAMEPAD_RIGHT_THUMB,
+	LeftShoulder = XINPUT_GAMEPAD_LEFT_SHOULDER,
+	RightShoulder = XINPUT_GAMEPAD_RIGHT_SHOULDER,
+	// Trigger は XInput ではアナログ値のため、Input 内でボタン入力へ変換する。
+	LeftTrigger = 0x10000,
+	RightTrigger = 0x20000,
+	A = XINPUT_GAMEPAD_A,
+	B = XINPUT_GAMEPAD_B,
+	X = XINPUT_GAMEPAD_X,
+	Y = XINPUT_GAMEPAD_Y
+};
+
 class Input {
 public:
 	void Initialize(HINSTANCE hInstance, HWND hwnd);
@@ -46,9 +67,9 @@ public:
 	void SetWheelDelta(float delta) { wheelDelta_ += delta; };
 
 
-	bool IsPadPress(WORD button);
-	bool IsPadTrigger(WORD button);
-	bool IsPadRelease(WORD button);
+	bool IsPadPress(PadButton button);
+	bool IsPadTrigger(PadButton button);
+	bool IsPadRelease(PadButton button);
 
 	Vector2 GetLeftStick();
 	Vector2 GetRightStick();

@@ -316,9 +316,12 @@
     <ClCompile Include="Engine\Core\Window\Window.cpp">
       <Filter>Engine\Core\Window</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp">
-      <Filter>Engine\Audio\SoundManager</Filter>
-    </ClCompile>
+      <ClCompile Include="Engine\Audio\SoundManager\SoundManager.cpp">
+        <Filter>Engine\Audio\SoundManager</Filter>
+      </ClCompile>
+	  <ClCompile Include="Engine\Audio\Sound\SoundInstance.cpp">
+		<Filter>Engine\Audio\Sound</Filter>
+	  </ClCompile>
     <ClCompile Include="Engine\Assets\Model\Model.cpp">
       <Filter>Engine\Assets\Model</Filter>
     </ClCompile>
@@ -552,9 +555,12 @@
     <ClInclude Include="Engine\Audio\SoundManager\SoundManager.h">
       <Filter>Engine\Audio\SoundManager</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Audio\Sound\Sound.h">
-      <Filter>Engine\Audio\Sound</Filter>
-    </ClInclude>
+      <ClInclude Include="Engine\Audio\Sound\Sound.h">
+        <Filter>Engine\Audio\Sound</Filter>
+      </ClInclude>
+	  <ClInclude Include="Engine\Audio\Sound\SoundInstance.h">
+		<Filter>Engine\Audio\Sound</Filter>
+	  </ClInclude>
     <ClInclude Include="Engine\Assets\Model\Model.h">
       <Filter>Engine\Assets\Model</Filter>
     </ClInclude>

@@ -100,6 +100,18 @@ struct WindowSize {
 	int32_t height;
 };
 
+// アプリケーション起動時の画面設定
+struct EngineSettings {
+	// ゲーム内の描画解像度
+	WindowSize resolution = { 1920, 1080 };
+	// ウィンドウのクライアント領域のサイズ（フルスクリーン時はモニターサイズになる）
+	WindowSize windowSize = { 1920, 1080 };
+	// true: モニター全体にボーダーレス表示
+	bool isFullscreen = false;
+	// タイトルバーに表示する名前
+	std::wstring windowTitle = L"CG2";
+};
+
 enum RenderLayer : uint32_t {
 	Layer_None = 0,              //どこにも属さない（非表示）
 	Layer_Object = 1 << 0,      //<-通常の3Dオブジェクト / 背景など

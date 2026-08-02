@@ -8,6 +8,7 @@
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Audio/Sound/Sound.h"
+#include "Engine/Audio/Sound/SoundInstance.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 #include "Engine/Input/Input.h"
@@ -33,7 +34,7 @@ namespace NemoEngine {
 	class BTComponent;
 #endif // USE_IMGUI
 
-	void Initialize(WindowSize resolution, WindowSize windowSize);
+	void Initialize(const EngineSettings& settings);
 	void Ran();
 	void Finalize();
 
@@ -48,8 +49,8 @@ namespace NemoEngine {
 	//音声をロードする
 	Sound SoundLoad(const std::string& filename);
 
-	//音声を再生
-	void SoundPlay(const Sound& sound);
+	// 音声を再生。戻り値を保持すると、その再生だけを操作できる。
+	SoundInstance SoundPlay(const Sound& sound, float volume = 1.0f, bool loop = false);
 
 
 	//=================
@@ -114,9 +115,9 @@ namespace NemoEngine {
 
 	float GetMouseScroll();
 
-	bool IsPadPress(WORD button);
-	bool IsPadTrigger(WORD button);
-	bool IsPadRelease(WORD button);
+	bool IsPadPress(PadButton button);
+	bool IsPadTrigger(PadButton button);
+	bool IsPadRelease(PadButton button);
 	bool IsPadConnected();
 
 	Vector2 GetLeftStick();

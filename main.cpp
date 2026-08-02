@@ -8,19 +8,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//=========エンジンの初期化設定=========
 
-	//解像度
-	NemoEngine::WindowSize resolution_ = { 1920,1080 };
+	NemoEngine::EngineSettings settings{
+		.resolution = { 1920, 1080 }, // ゲーム内の描画解像度
+		.windowSize = { 1920, 1080 }, // ウィンドウのクライアント領域のサイズ
+		.isFullscreen = false,        // true にするとフルスクリーン表示
+		.windowTitle = L"LE2A_19_ネモト_コタロウ_exeTest",         // タイトルバーに表示する名前
+	};
 
-	//OSウィンドウサイズ
-	NemoEngine::WindowSize windowSize = { 2400,1350 };
-
-
-	NemoEngine::Initialize(resolution_, windowSize);
+	NemoEngine::Initialize(settings);
 
 	//=============ゲームを処理する=============
 
 	//開始するシーンを指定
-	NemoEngine::ChangeScene(std::make_unique<CG2Demo>());
+	NemoEngine::ChangeScene(std::make_unique<GameScene>());
 
 	InitializeGame();
 

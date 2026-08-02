@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#191B20"/>
+      <stop offset="1" stop-color="#101216"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+    <marker id="arrowYellow" markerWidth="13" markerHeight="13" refX="10" refY="6.5" orient="auto">
+      <path d="M0,0 L13,6.5 L0,13 Z" fill="#FFC933"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="13" markerHeight="13" refX="10" refY="6.5" orient="auto">
+      <path d="M0,0 L13,6.5 L0,13 Z" fill="#8EC5FF"/>
+    </marker>
+    <style>
+      .jp { font-family: 'Yu Gothic', 'Hiragino Sans', sans-serif; }
+      .title { fill: #F7F8FA; font-size: 52px; font-weight: 700; }
+      .section { fill: #F7F8FA; font-size: 28px; font-weight: 700; }
+      .body { fill: #E2E7EE; font-size: 25px; font-weight: 500; }
+      .small { fill: #AAB4C2; font-size: 21px; font-weight: 500; }
+      .caption { fill: #AAB4C2; font-size: 24px; font-weight: 500; }
+      .tag { fill: #101216; font-size: 21px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect x="72" y="62" width="1776" height="956" rx="28" fill="#1E2128" stroke="#4A515E" stroke-width="2" filter="url(#shadow)"/>
+
+  <text x="132" y="152" class="jp title">Player 3D Follow：位置の追従と画面構図を分ける</text>
+  <text x="132" y="202" class="jp caption">Playerのワールド座標を滑らかに追従するOrbit Centerを作り、その周りでカメラ位置を決める。</text>
+  <line x1="132" y1="244" x2="1788" y2="244" stroke="#4A515E" stroke-width="2"/>
+
+  <!-- left panel: screen result -->
+  <text x="170" y="310" class="jp section">① 画面上では、Playerを下側へ置く</text>
+  <text x="170" y="348" class="jp small">カメラの向きはPlayer Anchorから決める</text>
+  <rect x="180" y="388" width="640" height="510" rx="20" fill="#15181E" stroke="#586170" stroke-width="2"/>
+  <text x="500" y="435" text-anchor="middle" class="jp small">SCREEN COMPOSITION</text>
+  <line x1="240" y1="760" x2="760" y2="760" stroke="#FFC933" stroke-width="3" stroke-dasharray="10 10"/>
+  <text x="500" y="802" text-anchor="middle" class="jp small" fill="#FFC933">Player Anchor</text>
+  <text x="500" y="834" text-anchor="middle" class="jp caption">Playerを画面下側の基準へ置く</text>
+  <g transform="translate(458 618)">
+    <circle cx="42" cy="32" r="24" fill="#8EC5FF"/>
+    <path d="M8 114 Q42 71 76 114 L76 148 L8 148 Z" fill="#8EC5FF"/>
+    <path d="M8 112 L-8 94 M76 112 L92 94" stroke="#8EC5FF" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <rect x="560" y="620" width="168" height="42" rx="21" fill="#8EC5FF"/>
+  <text x="644" y="649" text-anchor="middle" class="jp tag">Player</text>
+  <text x="255" y="515" class="jp small">※ 2DのZoneでPlayerを追うのではない</text>
+
+  <!-- divider -->
+  <line x1="956" y1="298" x2="956" y2="920" stroke="#4A515E" stroke-width="2"/>
+
+  <!-- right panel: 3d follow -->
+  <text x="1020" y="310" class="jp section">② 3D空間では、Orbit Centerが滑らかに追従する</text>
+  <text x="1020" y="348" class="jp small">Playerが先に移動し、Orbit Centerとカメラは少し遅れて同じ方向へ動く</text>
+
+  <!-- ground guide -->
+  <path d="M1050 784 L1740 784" stroke="#39414D" stroke-width="2"/>
+  <path d="M1080 824 L1710 824" stroke="#2D343E" stroke-width="2"/>
+  <path d="M1120 864 L1670 864" stroke="#252C35" stroke-width="2"/>
+
+  <!-- old center and old camera -->
+  <circle cx="1215" cy="736" r="40" fill="#3A4350" stroke="#687383" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="1215" y="742" text-anchor="middle" class="jp small" fill="#D3D9E2">旧Center</text>
+  <g transform="translate(1100 566) rotate(-18)" opacity="0.35">
+    <rect x="-38" y="-25" width="58" height="50" rx="8" fill="#F4B7BE"/>
+    <path d="M20 -16 L47 -28 L47 28 L20 16 Z" fill="#F4B7BE"/>
+  </g>
+
+  <!-- orbit ellipse current -->
+  <ellipse cx="1430" cy="694" rx="260" ry="116" fill="none" stroke="#8EC5FF" stroke-width="3" opacity="0.88"/>
+  <text x="1430" y="530" text-anchor="middle" class="jp small" fill="#8EC5FF">Orbit：カメラ位置を決める範囲</text>
+
+  <!-- center moves -->
+  <path d="M1260 736 C1320 736 1360 736 1391 736" fill="none" stroke="#FFC933" stroke-width="5" marker-end="url(#arrowYellow)"/>
+  <text x="1326" y="707" text-anchor="middle" class="jp body" fill="#FFC933">SmoothDamp</text>
+  <circle cx="1430" cy="736" r="49" fill="#FFC933"/>
+  <text x="1430" y="744" text-anchor="middle" class="jp tag">Orbit Center</text>
+  <text x="1430" y="814" text-anchor="middle" class="jp small">カメラ位置の基準点</text>
+
+  <!-- player ahead -->
+  <path d="M1485 736 C1540 736 1580 736 1620 736" fill="none" stroke="#667383" stroke-width="3" stroke-dasharray="9 9" marker-end="url(#arrowBlue)"/>
+  <text x="1552" y="707" text-anchor="middle" class="jp small">追従のゆとり</text>
+  <g transform="translate(1618 650)">
+    <circle cx="42" cy="32" r="24" fill="#8EC5FF"/>
+    <path d="M8 114 Q42 71 76 114 L76 148 L8 148 Z" fill="#8EC5FF"/>
+    <path d="M8 112 L-8 94 M76 112 L92 94" stroke="#8EC5FF" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <rect x="1550" y="844" width="214" height="42" rx="21" fill="#8EC5FF"/>
+  <text x="1657" y="873" text-anchor="middle" class="jp tag">Playerの現在位置</text>
+
+  <!-- current camera -->
+  <g transform="translate(1280 596) rotate(-18)">
+    <rect x="-42" y="-28" width="64" height="56" rx="9" fill="#F4B7BE" stroke="#FFE0E4" stroke-width="2"/>
+    <path d="M22 -18 L54 -32 L54 32 L22 18 Z" fill="#F4B7BE" stroke="#FFE0E4" stroke-width="2"/>
+    <circle cx="-9" cy="0" r="10" fill="#1E2128"/>
+  </g>
+  <rect x="1048" y="542" width="182" height="42" rx="21" fill="#F4B7BE"/>
+  <text x="1139" y="571" text-anchor="middle" class="jp tag">Orbit Camera</text>
+  <path d="M1297 628 L1406 710" stroke="#F4B7BE" stroke-width="3" marker-end="url(#arrowYellow)"/>
+  <text x="1120" y="644" class="jp small">Centerを基準に</text>
+  <text x="1120" y="672" class="jp small">カメラ位置も移動</text>
+
+  <!-- bottom relation -->
+  <rect x="1120" y="932" width="620" height="48" rx="24" fill="#252B34"/>
+  <text x="1430" y="964" text-anchor="middle" class="jp body">3D Followは「位置の追従」、Player Anchorは「画面上の配置」を担当する</text>
+</svg>

@@ -146,7 +146,7 @@ void Player::BehaviorRootUpdate() {
 	UpdateFloatingGimmick();
 
 	if (IsPadConnected()) {
-		if (IsPadTrigger(XINPUT_GAMEPAD_A)) {
+		if (IsPadTrigger(PadButton::A)) {
 			behaviorRequest_ = Behavior::kAttack;
 		}
 	}

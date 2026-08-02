@@ -7,11 +7,12 @@
 
 enum class ModelKind {
 	Sphere,
-	Quad,
+	Plane,
 	Teapot,
 	Bunny,
 	MultiMesh,
 	Suzanne,
+	Sprite,
 	Count
 };
 
@@ -20,7 +21,10 @@ struct SpawnedModel {
 	ModelKind kind; 
 	std::string name;
 	NemoEngine::Model model;
+	NemoEngine::Sprite sprite;
 	NemoEngine::Transform transform;
+	// Spriteのときだけ使う2D座標系のTransform。
+	NemoEngine::Transform2D spriteTransform;
 	NemoEngine::Vector3 rotateEdit;
 	bool isAlive;
 };
@@ -35,6 +39,23 @@ private:
 private:
 
 	NemoEngine::Texture uvChecker_;
+	NemoEngine::Sprite spriteTemplate_;
+	NemoEngine::Sound padAButtonSound_;
+	NemoEngine::Sound padBButtonSound_;
+	NemoEngine::Sound padXButtonSound_;
+	NemoEngine::Sound padYButtonSound_;
+	NemoEngine::Sound padLeftShoulderSound_;
+	NemoEngine::Sound padRightShoulderSound_;
+	NemoEngine::Sound padLeftTriggerSound_;
+	NemoEngine::Sound padRightTriggerSound_;
+	float padAButtonVolume_ = 1.0f;
+	float padBButtonVolume_ = 1.0f;
+	float padXButtonVolume_ = 1.0f;
+	float padYButtonVolume_ = 1.0f;
+	float padLeftShoulderVolume_ = 1.0f;
+	float padRightShoulderVolume_ = 1.0f;
+	float padLeftTriggerVolume_ = 1.0f;
+	float padRightTriggerVolume_ = 1.0f;
 	std::array<NemoEngine::Model, static_cast<size_t>(ModelKind::Count)> modelTemplates_;
 
 	std::vector<SpawnedModel> models_;
@@ -42,6 +63,9 @@ private:
 	uint64_t nextModelId_ = 1;
 
 	void ImGuiMaterialEdit(NemoEngine::SubMesh& subMesh);
+	void ImGuiSpriteMaterialEdit(NemoEngine::Sprite& sprite);
+	void PlayPadButtonSounds();
+	SpawnedModel CreateSpawnedModel(ModelKind kind);
 	const char* GetModelKindName(ModelKind kind) const;
 };
 

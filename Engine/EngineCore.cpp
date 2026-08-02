@@ -9,11 +9,12 @@
 
 namespace NemoEngine {
 
-void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
+void EngineCore::InitializeImpl(const EngineSettings& settings) {
 	SetUnhandledExceptionFilter(ExportDump);
-	resolution_ = resolution;
-	if (!isFullWindow) {
-		windowSize_ = windowSize;
+	resolution_ = settings.resolution;
+	windowSize_ = settings.windowSize;
+	if (settings.isFullscreen) {
+		windowSize_ = { GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN) };
 	}
 
 	//COMの初期化
@@ -21,7 +22,7 @@ void EngineCore::InitializeImpl(WindowSize resolution,WindowSize windowSize) {
 	assert(SUCCEEDED(hr));
 
 	Logger::Initialize();
-	window_.Initialize(windowSize_.width, windowSize_.height);
+	window_.Initialize(windowSize_.width, windowSize_.height, settings.isFullscreen, settings.windowTitle);
 
 	//===========デバックレイヤ有効化===========
 #ifdef _DEBUG
@@ -152,7 +153,7 @@ bool EngineCore::ProcessMessageImpl() {
 ///============================
 
 
-void EngineCore::Initialize(WindowSize resolution, WindowSize windowSize) { Get()->InitializeImpl(resolution,windowSize); };
+void EngineCore::Initialize(const EngineSettings& settings) { Get()->InitializeImpl(settings); };
 void EngineCore::Ran() { Get()->RanImpl(); };
 void EngineCore::Finalize() { Get()->FinalizeImpl(); };
 Texture EngineCore::GetWhite1x1Texture() { return Get()->assetsManager_.GetTextureLoader()->GetWhite1x1Texture(); };

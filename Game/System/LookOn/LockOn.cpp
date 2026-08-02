@@ -19,7 +19,7 @@ void LockOn::Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& ca
 
 
 void LockOn::UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, const Vector3& playerPosition) {
-	if (IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
+	if (IsPadTrigger(PadButton::RightStick)) {
 		target_ = nullptr;
 		return;
 	}
@@ -45,7 +45,7 @@ void LockOn::UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, cons
 }
 
 void LockOn::UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	if (IsPadTrigger(XINPUT_GAMEPAD_RIGHT_THUMB)) {
+	if (IsPadTrigger(PadButton::RightStick)) {
 		target_ = FindTarget(enemies, camera);
 	}
 }

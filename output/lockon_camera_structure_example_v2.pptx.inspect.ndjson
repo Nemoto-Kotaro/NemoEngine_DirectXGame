@@ -1,0 +1,288 @@
+{"kind":"deck","id":"pr/h52ut8","name":"Deck"}
+{"kind":"layout","layoutId":"40786989-6706-4218-93d1-5ca5f82f42b7","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"b35f7626-04ca-4a6d-bda9-8ef4bf52ec06","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/1khvwg","slide":1,"title":"バトルアクションで","textShapes":5}
+{"kind":"textbox","id":"sh/ixcf2lg7","slide":1,"text":"バトルアクションで\n戦いやすいカメラ","textPreview":"バトルアクションで | 戦いやすいカメラ","textChars":18,"textLines":2,"bbox":[72,242,760,138]}
+{"kind":"shape","id":"sh/50nex0zy","slide":1,"bbox":[72,410,180,6]}
+{"kind":"textbox","id":"sh/4zex4vyd","slide":1,"text":"SEKIRO風 1v1 ロックオンカメラの分析と実装","textPreview":"SEKIRO風 1v1 ロックオンカメラの分析と実装","textChars":26,"textLines":1,"bbox":[72,440,720,32]}
+{"kind":"textbox","id":"sh/rm5wzah4","slide":1,"text":"LE2A_19 ネモト コタロウ","textPreview":"LE2A_19 ネモト コタロウ","textChars":16,"textLines":1,"bbox":[72,626,400,24]}
+{"kind":"shape","id":"sh/qlwf65gj","slide":1,"bbox":[850,166,358,354]}
+{"kind":"textbox","id":"sh/done10zu","slide":1,"text":"戦闘画面","textPreview":"戦闘画面","textChars":4,"textLines":1,"bbox":[874,188,310,30]}
+{"kind":"textbox","id":"sh/snex8fy9","slide":1,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[874,331,310,30]}
+{"kind":"notes","id":"nt/1khvwg","slide":1,"text":""}
+{"kind":"slide","id":"sl/aoeng4","slide":2,"title":"LOCK-ON CAMERA","textShapes":8}
+{"kind":"textbox","id":"sh/a1snatob","slide":2,"text":"LOCK-ON CAMERA","textPreview":"LOCK-ON CAMERA","textChars":14,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/x4j6lo72","slide":2,"text":"戦いやすさは、カメラの構図で変わる","textPreview":"戦いやすさは、カメラの構図で変わる","textChars":17,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/w3a5c36h","slide":2,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/ny1ofep0","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/mxsn69of","slide":2,"bbox":[72,213,10,10]}
+{"kind":"textbox","id":"sh/90j6ho7q","slide":2,"text":"敵の位置を見失わない","textPreview":"敵の位置を見失わない","textChars":10,"textLines":1,"bbox":[98,204,484,54]}
+{"kind":"shape","id":"sh/8za58j65","slide":2,"bbox":[72,289,10,10]}
+{"kind":"textbox","id":"sh/7ulorip4","slide":2,"text":"Playerの操作状況を判断しやすい","textPreview":"Playerの操作状況を判断しやすい","textChars":18,"textLines":1,"bbox":[98,280,484,54]}
+{"kind":"shape","id":"sh/6tc7idoj","slide":2,"bbox":[72,365,10,10]}
+{"kind":"textbox","id":"sh/4jup4nux","slide":2,"text":"戦闘中に急な画面変化を起こさない","textPreview":"戦闘中に急な画面変化を起こさない","textChars":16,"textLines":1,"bbox":[98,356,484,54]}
+{"kind":"shape","id":"sh/5k36xsvi","slide":2,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/ihc72dcr","slide":2,"text":"戦闘中の画面例","textPreview":"戦闘中の画面例","textChars":7,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/jilovidc","slide":2,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/aoeng4","slide":2,"text":""}
+{"kind":"slide","id":"sl/3wv3wn","slide":3,"title":"LOCK-ON CAMERA","textShapes":9}
+{"kind":"textbox","id":"sh/ap43q5c7","slide":3,"text":"LOCK-ON CAMERA","textPreview":"LOCK-ON CAMERA","textChars":14,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/xsvm10vi","slide":3,"text":"目標はSEKIROのような1対1のロックオンカメラ","textPreview":"目標はSEKIROのような1対1のロックオンカメラ","textChars":25,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/crmlsvud","slide":3,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/zex43ado","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/ydo3u5c3","slide":3,"text":"見た目だけでなく、戦闘中の情報を保つカメラを目指す。","textPreview":"見た目だけでなく、戦闘中の情報を保つカメラを目指す。","textChars":26,"textLines":1,"bbox":[72,182,510,64]}
+{"kind":"shape","id":"sh/lgfm5kvu","slide":3,"bbox":[72,291,10,10]}
+{"kind":"textbox","id":"sh/kf6lwfu9","slide":3,"text":"敵とPlayerを同時に捉える","textPreview":"敵とPlayerを同時に捉える","textChars":15,"textLines":1,"bbox":[98,282,484,54]}
+{"kind":"shape","id":"sh/7ix47at0","slide":3,"bbox":[72,367,10,10]}
+{"kind":"textbox","id":"sh/mho3ypcf","slide":3,"text":"距離で見下ろす角度を変える","textPreview":"距離で見下ろす角度を変える","textChars":13,"textLines":1,"bbox":[98,358,484,54]}
+{"kind":"shape","id":"sh/gnilwza5","slide":3,"bbox":[72,443,10,10]}
+{"kind":"textbox","id":"sh/hor2p4bq","slide":3,"text":"ロック開始・切替を滑らかにつなぐ","textPreview":"ロック開始・切替を滑らかにつなぐ","textChars":16,"textLines":1,"bbox":[98,434,484,54]}
+{"kind":"shape","id":"sh/ulg3upsz","slide":3,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/vmpknutk","slide":3,"text":"SEKIRO参考GIF","textPreview":"SEKIRO参考GIF","textChars":11,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/4ril0jah","slide":3,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/3wv3wn","slide":3,"text":""}
+{"kind":"slide","id":"sl/uo5s0w","slide":4,"title":"LOCK-ON CAMERA","textShapes":8}
+{"kind":"textbox","id":"sh/14jyx8ra","slide":4,"text":"LOCK-ON CAMERA","textPreview":"LOCK-ON CAMERA","textChars":14,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/e1sz2d8j","slide":4,"text":"敵は上、Playerは下を維持する","textPreview":"敵は上、Playerは下を維持する","textChars":17,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/f21gvi94","slide":4,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/szax03qt","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/d0jyt8ry","slide":4,"text":"上下関係を保ちながら、周囲も見渡せる構図を作る。","textPreview":"上下関係を保ちながら、周囲も見渡せる構図を作る。","textChars":24,"textLines":1,"bbox":[72,184,510,60]}
+{"kind":"shape","id":"sh/qx8fyt8n","slide":4,"bbox":[712,182,398,420]}
+{"kind":"shape","id":"sh/ryhgry98","slide":4,"bbox":[910,210,2,360]}
+{"kind":"shape","id":"sh/wvuhc7qx","slide":4,"bbox":[880,258,62,62]}
+{"kind":"textbox","id":"sh/xw3y5sri","slide":4,"text":"Enemy","textPreview":"Enemy","textChars":5,"textLines":1,"bbox":[840,327,142,24]}
+{"kind":"shape","id":"sh/xwvqtwb6","slide":4,"bbox":[770,382,278,2]}
+{"kind":"textbox","id":"sh/wvm90rul","slide":4,"text":"画面中央","textPreview":"画面中央","textChars":4,"textLines":1,"bbox":[932,366,100,24]}
+{"kind":"shape","id":"sh/vud8rmd0","slide":4,"bbox":[880,474,62,62]}
+{"kind":"textbox","id":"sh/at4ryhcf","slide":4,"text":"Player","textPreview":"Player","textChars":6,"textLines":1,"bbox":[840,543,142,24]}
+{"kind":"textbox","id":"sh/9svqpcvu","slide":4,"text":"目標とする画面構図","textPreview":"目標とする画面構図","textChars":9,"textLines":1,"bbox":[742,624,338,24]}
+{"kind":"notes","id":"nt/uo5s0w","slide":4,"text":""}
+{"kind":"slide","id":"sl/hzcbsh","slide":5,"title":"LOCK-ON CAMERA","textShapes":9}
+{"kind":"textbox","id":"sh/edwvqd8b","slide":5,"text":"LOCK-ON CAMERA","textPreview":"LOCK-ON CAMERA","textChars":14,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/10nu1s7m","slide":5,"text":"今回できたもの","textPreview":"今回できたもの","textChars":7,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/0zedsnqh","slide":5,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/ralcvipk","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/q9cvmd8z","slide":5,"text":"自作エンジンに、構図を意識したロックオンカメラを実装した。","textPreview":"自作エンジンに、構図を意識したロックオンカメラを実装した。","textChars":29,"textLines":1,"bbox":[72,180,510,72]}
+{"kind":"shape","id":"sh/dcnuxs7q","slide":5,"bbox":[72,301,10,10]}
+{"kind":"textbox","id":"sh/cbedonq5","slide":5,"text":"Player基準の3D Follow","textPreview":"Player基準の3D Follow","textChars":18,"textLines":1,"bbox":[98,292,484,54]}
+{"kind":"shape","id":"sh/36lcrypo","slide":5,"bbox":[72,377,10,10]}
+{"kind":"textbox","id":"sh/i5cvyt83","slide":5,"text":"敵を上側へ寄せる構図補正","textPreview":"敵を上側へ寄せる構図補正","textChars":12,"textLines":1,"bbox":[98,368,484,54]}
+{"kind":"shape","id":"sh/c7a18fup","slide":5,"bbox":[72,453,10,10]}
+{"kind":"textbox","id":"sh/d8j2hkba","slide":5,"text":"ロック開始・切替の補間","textPreview":"ロック開始・切替の補間","textChars":11,"textLines":1,"bbox":[98,444,484,54]}
+{"kind":"shape","id":"sh/q5sj65cj","slide":5,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/r61kfat4","slide":5,"text":"完成したロックオン動作GIF","textPreview":"完成したロックオン動作GIF","textChars":14,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/43a14vut","slide":5,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/hzcbsh","slide":5,"text":""}
+{"kind":"slide","id":"sl/kxsmqw","slide":6,"title":"SEKIROカメラを分析する","textShapes":2}
+{"kind":"shape","id":"sh/za5obq54","slide":6,"bbox":[124,196,1032,3]}
+{"kind":"textbox","id":"sh/0bypkbm9","slide":6,"text":"SEKIROカメラを分析する","textPreview":"SEKIROカメラを分析する","textChars":14,"textLines":1,"bbox":[124,290,1032,70]}
+{"kind":"textbox","id":"sh/1c76dgnu","slide":6,"text":"観察した挙動を、実装できる要求へ分解する。","textPreview":"観察した挙動を、実装できる要求へ分解する。","textChars":21,"textLines":1,"bbox":[124,390,1032,34]}
+{"kind":"shape","id":"sh/mdg7ml4f","slide":6,"bbox":[124,498,1032,3]}
+{"kind":"notes","id":"nt/kxsmqw","slide":6,"text":""}
+{"kind":"slide","id":"sl/6o8mu1","slide":7,"title":"ANALYSIS 01","textShapes":8}
+{"kind":"textbox","id":"sh/8j6xcnup","slide":7,"text":"ANALYSIS 01","textPreview":"ANALYSIS 01","textChars":11,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/nixg3id4","slide":7,"text":"分析①：敵とPlayerには上下の役割がある","textPreview":"分析①：敵とPlayerには上下の役割がある","textChars":22,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/mhofadcz","slide":7,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/lgfy18ve","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/0f6x83ut","slide":7,"bbox":[72,213,10,10]}
+{"kind":"textbox","id":"sh/zexgzyd8","slide":7,"text":"敵は画面上側に置かれる","textPreview":"敵は画面上側に置かれる","textChars":11,"textLines":1,"bbox":[98,204,484,54]}
+{"kind":"shape","id":"sh/yd4f6dcn","slide":7,"bbox":[72,289,10,10]}
+{"kind":"textbox","id":"sh/5czydcbi","slide":7,"text":"Playerは下側から操作状況を見せる","textPreview":"Playerは下側から操作状況を見せる","textChars":19,"textLines":1,"bbox":[98,280,484,54]}
+{"kind":"shape","id":"sh/kbqhk7ux","slide":7,"bbox":[72,365,10,10]}
+{"kind":"textbox","id":"sh/ylcf2ps3","slide":7,"text":"二者を画面内に残すことが戦いやすさにつながる","textPreview":"二者を画面内に残すことが戦いやすさにつながる","textChars":22,"textLines":1,"bbox":[98,356,484,54]}
+{"kind":"shape","id":"sh/zmlgbu9o","slide":7,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/knux4za9","slide":7,"text":"SEKIROの構図が分かる場面","textPreview":"SEKIROの構図が分かる場面","textChars":15,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/lo3yd4re","slide":7,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/6o8mu1","slide":7,"text":""}
+{"kind":"slide","id":"sl/zg3594","slide":8,"title":"DESIGN 01","textShapes":9}
+{"kind":"textbox","id":"sh/svqh4zi9","slide":8,"text":"DESIGN 01","textPreview":"DESIGN 01","textChars":9,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/7uh0vuho","slide":8,"text":"設計①：Enemyだけを2D Zoneで評価する","textPreview":"設計①：Enemyだけを2D Zoneで評価する","textChars":24,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/6t8z2p03","slide":8,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/5szyt4zi","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/krqh0zix","slide":8,"text":"Playerは3D空間で追従し、Enemyの画面位置だけを構図の指標にする。","textPreview":"Playerは3D空間で追従し、Enemyの画面位置だけを構図の指標にする。","textChars":38,"textLines":1,"bbox":[72,180,510,76]}
+{"kind":"shape","id":"sh/jqhgruhc","slide":8,"bbox":[700,178,438,400]}
+{"kind":"shape","id":"sh/i5ozyp07","slide":8,"bbox":[754,224,330,190]}
+{"kind":"shape","id":"sh/x4fypkzm","slide":8,"bbox":[806,270,226,98]}
+{"kind":"textbox","id":"sh/w36hwfi1","slide":8,"text":"Hard Zone","textPreview":"Hard Zone","textChars":9,"textLines":1,"bbox":[778,238,150,24]}
+{"kind":"textbox","id":"sh/id832dof","slide":8,"text":"Soft Zone","textPreview":"Soft Zone","textChars":9,"textLines":1,"bbox":[824,285,150,24]}
+{"kind":"shape","id":"sh/3eh4vy50","slide":8,"bbox":[902,302,56,56]}
+{"kind":"textbox","id":"sh/4fql4365","slide":8,"text":"Enemy","textPreview":"Enemy","textChars":5,"textLines":1,"bbox":[862,365,136,24]}
+{"kind":"shape","id":"sh/pgzmx8nq","slide":8,"bbox":[902,472,56,56]}
+{"kind":"textbox","id":"sh/u9o3yto3","slide":8,"text":"Player","textPreview":"Player","textChars":6,"textLines":1,"bbox":[862,535,136,24]}
+{"kind":"textbox","id":"sh/vax4ry5o","slide":8,"text":"Enemyの位置をZoneで評価","textPreview":"Enemyの位置をZoneで評価","textChars":16,"textLines":1,"bbox":[720,610,398,24]}
+{"kind":"notes","id":"nt/zg3594","slide":8,"text":""}
+{"kind":"slide","id":"sl/o7g12k","slide":9,"title":"ANALYSIS 02","textShapes":8}
+{"kind":"textbox","id":"sh/dw7q98ja","slide":9,"text":"ANALYSIS 02","textPreview":"ANALYSIS 02","textChars":11,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/qtw7et0z","slide":9,"text":"分析②：敵が遠いほど、周囲を見渡す角度になる","textPreview":"分析②：敵が遠いほど、周囲を見渡す角度になる","textChars":22,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/ru587y1k","slide":9,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/0jypk3i1","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/1k7qd8jm","slide":9,"bbox":[72,213,10,10]}
+{"kind":"textbox","id":"sh/exg7id0v","slide":9,"text":"近距離では二者を上から捉える","textPreview":"近距離では二者を上から捉える","textChars":14,"textLines":1,"bbox":[98,204,484,54]}
+{"kind":"shape","id":"sh/fip8by1g","slide":9,"bbox":[72,289,10,10]}
+{"kind":"textbox","id":"sh/oni9onix","slide":9,"text":"遠距離では周囲を見渡しやすい","textPreview":"遠距離では周囲を見渡しやすい","textChars":14,"textLines":1,"bbox":[98,280,484,54]}
+{"kind":"shape","id":"sh/9orqhsji","slide":9,"bbox":[72,365,10,10]}
+{"kind":"textbox","id":"sh/pw7q5ozi","slide":9,"text":"カメラの距離ではなく、見下ろす角度が変化する","textPreview":"カメラの距離ではなく、見下ろす角度が変化する","textChars":22,"textLines":1,"bbox":[98,356,484,54]}
+{"kind":"shape","id":"sh/4bypcjid","slide":9,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/3ap83yhs","slide":9,"text":"近距離 / 遠距離の比較GIF","textPreview":"近距離 / 遠距離の比較GIF","textChars":15,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/29g7at07","slide":9,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/o7g12k","slide":9,"text":""}
+{"kind":"slide","id":"sl/0695bt","slide":10,"title":"DESIGN 02","textShapes":9}
+{"kind":"textbox","id":"sh/gfu94j69","slide":10,"text":"DESIGN 02","textPreview":"DESIGN 02","textChars":9,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/velsvypo","slide":10,"text":"設計②：距離に応じて見下ろす角度を調整する","textPreview":"設計②：距離に応じて見下ろす角度を調整する","textChars":21,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/udcr2to3","slide":10,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/tc3ato7i","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/8bu90j6x","slide":10,"text":"敵との距離から基準角度を作り、Enemy Zoneの補正を重ねる。","textPreview":"敵との距離から基準角度を作り、Enemy Zoneの補正を重ねる。","textChars":33,"textLines":1,"bbox":[72,180,510,76]}
+{"kind":"shape","id":"sh/7qlsrepc","slide":10,"bbox":[686,470,64,64]}
+{"kind":"textbox","id":"sh/mpcry9or","slide":10,"text":"Player","textPreview":"Player","textChars":6,"textLines":1,"bbox":[646,541,144,24]}
+{"kind":"shape","id":"sh/lojap47m","slide":10,"bbox":[978,274,64,64]}
+{"kind":"textbox","id":"sh/kna9wz61","slide":10,"text":"Enemy","textPreview":"Enemy","textChars":5,"textLines":1,"bbox":[938,345,144,24]}
+{"kind":"shape","id":"sh/ulo3m14j","slide":10,"bbox":[718,502,292,2]}
+{"kind":"textbox","id":"sh/vmx4v6l4","slide":10,"text":"敵との距離","textPreview":"敵との距離","textChars":5,"textLines":1,"bbox":[790,515,150,24]}
+{"kind":"textbox","id":"sh/gnq5obmp","slide":10,"text":"近い：見下ろす角度 大\n遠い：見下ろす角度 小","textPreview":"近い：見下ろす角度 大 | 遠い：見下ろす角度 小","textChars":23,"textLines":2,"bbox":[758,334,220,56]}
+{"kind":"textbox","id":"sh/hozmxg3a","slide":10,"text":"基準角度 + Zone補正","textPreview":"基準角度 + Zone補正","textChars":13,"textLines":1,"bbox":[714,612,400,28]}
+{"kind":"notes","id":"nt/0695bt","slide":10,"text":""}
+{"kind":"slide","id":"sl/giwopm","slide":11,"title":"ANALYSIS 03","textShapes":8}
+{"kind":"textbox","id":"sh/tsj2t8ru","slide":11,"text":"ANALYSIS 03","textPreview":"ANALYSIS 03","textChars":11,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/6583yd83","slide":11,"text":"分析③：ロック開始・切替では急にカメラが変わらない","textPreview":"分析③：ロック開始・切替では急にカメラが変わらない","textChars":25,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/7qhkri9o","slide":11,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/k3qlw3qd","slide":11,"text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/l4z2p8ry","slide":11,"bbox":[72,213,10,10]}
+{"kind":"textbox","id":"sh/y183ut87","slide":11,"text":"ロック開始で視点を急変させない","textPreview":"ロック開始で視点を急変させない","textChars":15,"textLines":1,"bbox":[98,204,484,54]}
+{"kind":"shape","id":"sh/j2hkny9s","slide":11,"bbox":[72,289,10,10]}
+{"kind":"textbox","id":"sh/4zul87qh","slide":11,"text":"対象変更時にも自然に向きを変える","textPreview":"対象変更時にも自然に向きを変える","textChars":16,"textLines":1,"bbox":[98,280,484,54]}
+{"kind":"shape","id":"sh/503m1sr2","slide":11,"bbox":[72,365,10,10]}
+{"kind":"textbox","id":"sh/xwb2hsz6","slide":11,"text":"カメラ位置と回転を別々に滑らかにする","textPreview":"カメラ位置と回転を別々に滑らかにする","textChars":18,"textLines":1,"bbox":[98,356,484,54]}
+{"kind":"shape","id":"sh/wv218nil","slide":11,"bbox":[650,196,558,380]}
+{"kind":"textbox","id":"sh/butkf2hg","slide":11,"text":"ロック開始 / ターゲット切替GIF","textPreview":"ロック開始 / ターゲット切替GIF","textChars":18,"textLines":1,"bbox":[674,218,510,30]}
+{"kind":"textbox","id":"sh/atkj6x0v","slide":11,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,374,510,30]}
+{"kind":"notes","id":"nt/giwopm","slide":11,"text":""}
+{"kind":"slide","id":"sl/2yt0l7","slide":12,"title":"DESIGN 03","textShapes":7}
+{"kind":"textbox","id":"sh/uh0byhw7","slide":12,"text":"DESIGN 03","textPreview":"DESIGN 03","textChars":9,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/hkru9wfy","slide":12,"text":"設計③：目標Transformを作り、実カメラを追従させる","textPreview":"設計③：目標Transformを作り、実カメラを追従させる","textChars":29,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/gjit0red","slide":12,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/3mtcb6do","slide":12,"text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/2lkb21wj","slide":12,"bbox":[150,300,230,126]}
+{"kind":"textbox","id":"sh/pobudwvu","slide":12,"text":"理想カメラ\nTransform","textPreview":"理想カメラ | Transform","textChars":15,"textLines":2,"bbox":[168,332,194,64]}
+{"kind":"shape","id":"sh/4n2t4be9","slide":12,"bbox":[402,345,66,34]}
+{"kind":"shape","id":"sh/rqtcf6d0","slide":12,"bbox":[495,300,230,126]}
+{"kind":"textbox","id":"sh/qpkb61wf","slide":12,"text":"位置・回転を\n補間","textPreview":"位置・回転を | 補間","textChars":9,"textLines":2,"bbox":[513,332,194,64]}
+{"kind":"shape","id":"sh/sjmho729","slide":12,"bbox":[747,345,66,34]}
+{"kind":"shape","id":"sh/tkvyxcju","slide":12,"bbox":[840,300,230,126]}
+{"kind":"textbox","id":"sh/6x4zmxk3","slide":12,"text":"実際に描画する\nカメラ","textPreview":"実際に描画する | カメラ","textChars":11,"textLines":2,"bbox":[858,332,194,64]}
+{"kind":"textbox","id":"sh/ridgv21o","slide":12,"text":"状態が切り替わっても、実カメラは連続して動く。","textPreview":"状態が切り替わっても、実カメラは連続して動く。","textChars":23,"textLines":1,"bbox":[180,506,900,32]}
+{"kind":"notes","id":"nt/2yt0l7","slide":12,"text":""}
+{"kind":"slide","id":"sl/f39vyc","slide":13,"title":"分析結果からカメラ構造を設計する","textShapes":2}
+{"kind":"shape","id":"sh/214ryhwr","slide":13,"bbox":[124,196,1032,3]}
+{"kind":"textbox","id":"sh/p4fa9cfi","slide":13,"text":"分析結果からカメラ構造を設計する","textPreview":"分析結果からカメラ構造を設計する","textChars":16,"textLines":1,"bbox":[124,290,1032,70]}
+{"kind":"textbox","id":"sh/o3m907ex","slide":13,"text":"構図・距離・滑らかさを、別の役割として分ける。","textPreview":"構図・距離・滑らかさを、別の役割として分ける。","textChars":23,"textLines":1,"bbox":[124,390,1032,34]}
+{"kind":"shape","id":"sh/b6xsbmxo","slide":13,"bbox":[124,498,1032,3]}
+{"kind":"notes","id":"nt/f39vyc","slide":13,"text":""}
+{"kind":"slide","id":"sl/bxbaas","slide":14,"title":"CAMERA DESIGN","textShapes":9}
+{"kind":"textbox","id":"sh/7qdsfu1g","slide":14,"text":"CAMERA DESIGN","textPreview":"CAMERA DESIGN","textChars":13,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/srmt8fi1","slide":14,"text":"構図には優先順位をつける","textPreview":"構図には優先順位をつける","textChars":12,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/tsvahkjm","slide":14,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/ut4bap0r","slide":14,"text":"14","textPreview":"14","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/fudsju1c","slide":14,"bbox":[224,248,146,146]}
+{"kind":"textbox","id":"sh/gvmtczix","slide":14,"text":"Player基準","textPreview":"Player基準","textChars":8,"textLines":1,"bbox":[144,295,306,34]}
+{"kind":"textbox","id":"sh/hwval4ji","slide":14,"text":"画面上の位置を安定させる","textPreview":"画面上の位置を安定させる","textChars":12,"textLines":1,"bbox":[130,442,334,58]}
+{"kind":"shape","id":"sh/ax0ry50n","slide":14,"bbox":[574,248,146,146]}
+{"kind":"textbox","id":"sh/vy9s7a18","slide":14,"text":"Enemy構図","textPreview":"Enemy構図","textChars":7,"textLines":1,"bbox":[494,295,306,34]}
+{"kind":"textbox","id":"sh/7qh4ve1w","slide":14,"text":"上側へ寄せる","textPreview":"上側へ寄せる","textChars":6,"textLines":1,"bbox":[480,442,334,58]}
+{"kind":"shape","id":"sh/6p83290b","slide":14,"bbox":[924,248,146,146]}
+{"kind":"textbox","id":"sh/tcjmxoj2","slide":14,"text":"滑らかさ","textPreview":"滑らかさ","textChars":4,"textLines":1,"bbox":[844,295,306,34]}
+{"kind":"textbox","id":"sh/8bal4jih","slide":14,"text":"状態が変わっても連続させる","textPreview":"状態が変わっても連続させる","textChars":13,"textLines":1,"bbox":[830,442,334,58]}
+{"kind":"notes","id":"nt/bxbaas","slide":14,"text":""}
+{"kind":"slide","id":"sl/d33zj9","slide":15,"title":"STRUCTURE","textShapes":8}
+{"kind":"textbox","id":"sh/h0nmd0bm","slide":15,"text":"STRUCTURE","textPreview":"STRUCTURE","textChars":9,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/udc32lcv","slide":15,"text":"全体は4段階のカメラ処理として構成した","textPreview":"全体は4段階のカメラ処理として構成した","textChars":19,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/fel4bqtg","slide":15,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/43e58fux","slide":15,"text":"15","textPreview":"15","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/p4nmh0bi","slide":15,"bbox":[85,290,220,128]}
+{"kind":"textbox","id":"sh/21wn65c7","slide":15,"text":"3D Follow\nOrbit Center","textPreview":"3D Follow | Orbit Center","textChars":22,"textLines":2,"bbox":[99,330,192,58]}
+{"kind":"shape","id":"sh/3254fatc","slide":15,"bbox":[309,338,54,32]}
+{"kind":"shape","id":"sh/k7alwbut","slide":15,"bbox":[377,290,220,128]}
+{"kind":"textbox","id":"sh/583m5gve","slide":15,"text":"Orbit\nYaw / 見下ろす角度","textPreview":"Orbit | Yaw / 見下ろす角度","textChars":18,"textLines":2,"bbox":[391,330,192,58]}
+{"kind":"shape","id":"sh/hkni5cfa","slide":15,"bbox":[601,338,54,32]}
+{"kind":"shape","id":"sh/gje1w7yp","slide":15,"bbox":[669,290,220,128]}
+{"kind":"textbox","id":"sh/fi5032x4","slide":15,"text":"構図補正\nZone評価","textPreview":"構図補正 | Zone評価","textChars":11,"textLines":2,"bbox":[683,330,192,58]}
+{"kind":"shape","id":"sh/uhczuhgz","slide":15,"bbox":[893,338,54,32]}
+{"kind":"shape","id":"sh/p8ni9wfm","slide":15,"bbox":[961,290,220,128]}
+{"kind":"textbox","id":"sh/47e10ry1","slide":15,"text":"最終補間\n実カメラ","textPreview":"最終補間 | 実カメラ","textChars":9,"textLines":2,"bbox":[975,330,192,58]}
+{"kind":"textbox","id":"sh/36507mxg","slide":15,"text":"各段階の役割を分けることで、調整箇所を明確にした。","textPreview":"各段階の役割を分けることで、調整箇所を明確にした。","textChars":25,"textLines":1,"bbox":[140,504,1000,32]}
+{"kind":"notes","id":"nt/d33zj9","slide":15,"text":""}
+{"kind":"slide","id":"sl/xkivou","slide":16,"title":"IMPLEMENTATION 01","textShapes":8}
+{"kind":"textbox","id":"sh/o3q5srup","slide":16,"text":"IMPLEMENTATION 01","textPreview":"IMPLEMENTATION 01","textChars":17,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/32hojmd4","slide":16,"text":"3D Followが、Playerを基準にOrbit Centerを作る","textPreview":"3D Followが、Playerを基準にOrbit Centerを作る","textChars":36,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/218nqhcj","slide":16,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/xsj6pwv6","slide":16,"text":"16","textPreview":"16","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/c7q5wrul","slide":16,"text":"Playerの急な移動をそのままカメラへ渡さず、3D空間で滑らかに追従する。","textPreview":"Playerの急な移動をそのままカメラへ渡さず、3D空間で滑らかに追従する。","textChars":38,"textLines":1,"bbox":[72,180,520,76]}
+{"kind":"shape","id":"sh/b6hon6d0","slide":16,"bbox":[770,454,68,68]}
+{"kind":"textbox","id":"sh/q58nu1cf","slide":16,"text":"Player","textPreview":"Player","textChars":6,"textLines":1,"bbox":[730,529,148,24]}
+{"kind":"shape","id":"sh/lwj6tgv2","slide":16,"bbox":[902,414,68,68]}
+{"kind":"textbox","id":"sh/kva50buh","slide":16,"text":"Orbit Center","textPreview":"Orbit Center","textChars":12,"textLines":1,"bbox":[862,489,148,24]}
+{"kind":"shape","id":"sh/etknqdor","slide":16,"bbox":[1012,226,60,60]}
+{"kind":"textbox","id":"sh/zut4ji5c","slide":16,"text":"Camera","textPreview":"Camera","textChars":6,"textLines":1,"bbox":[972,293,140,24]}
+{"kind":"shape","id":"sh/0v25sn6x","slide":16,"bbox":[840,484,92,2]}
+{"kind":"shape","id":"sh/1wbmlsni","slide":16,"bbox":[932,414,106,2]}
+{"kind":"textbox","id":"sh/mxknud43","slide":16,"text":"SmoothDamp","textPreview":"SmoothDamp","textChars":10,"textLines":1,"bbox":[770,536,270,28]}
+{"kind":"notes","id":"nt/xkivou","slide":16,"text":""}
+{"kind":"slide","id":"sl/80h145","slide":17,"title":"IMPLEMENTATION 02","textShapes":7}
+{"kind":"textbox","id":"sh/i9oj2dsz","slide":17,"text":"IMPLEMENTATION 02","textPreview":"IMPLEMENTATION 02","textChars":17,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/5cz2x8ra","slide":17,"text":"Enemy Zoneが、縦構図を調整する","textPreview":"Enemy Zoneが、縦構図を調整する","textChars":20,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/4bq14na5","slide":17,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/rehkzi9g","slide":17,"text":"17","textPreview":"17","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/qd836dsv","slide":17,"text":"Enemyが上側の範囲から外れた量を、見下ろす角度の補正へ変換する。","textPreview":"Enemyが上側の範囲から外れた量を、見下ろす角度の補正へ変換する。","textChars":34,"textLines":1,"bbox":[72,180,520,76]}
+{"kind":"shape","id":"sh/d0z21srm","slide":17,"bbox":[706,188,416,390]}
+{"kind":"shape","id":"sh/sfql8na1","slide":17,"bbox":[756,230,316,168]}
+{"kind":"shape","id":"sh/7ixkny9c","slide":17,"bbox":[804,270,220,88]}
+{"kind":"shape","id":"sh/6h4jutsr","slide":17,"bbox":[870,246,54,54]}
+{"kind":"textbox","id":"sh/g7udsf25","slide":17,"text":"Enemy","textPreview":"Enemy","textChars":5,"textLines":1,"bbox":[830,307,134,24]}
+{"kind":"textbox","id":"sh/183e10jq","slide":17,"text":"外れた量","textPreview":"外れた量","textChars":4,"textLines":1,"bbox":[730,460,96,24]}
+{"kind":"shape","id":"sh/e5svq5kz","slide":17,"bbox":[818,456,58,30]}
+{"kind":"textbox","id":"sh/f6lcza1k","slide":17,"text":"見下ろす角度を補正","textPreview":"見下ろす角度を補正","textChars":9,"textLines":1,"bbox":[888,460,180,24]}
+{"kind":"notes","id":"nt/80h145","slide":17,"text":""}
+{"kind":"slide","id":"sl/uxiynb","slide":18,"title":"YAW CONTROL","textShapes":6}
+{"kind":"textbox","id":"sh/n21grql4","slide":18,"text":"YAW CONTROL","textPreview":"YAW CONTROL","textChars":11,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/83ah0v2p","slide":18,"text":"Yawは敵を中央へ戻す方向へ滑らかに追従する","textPreview":"Yawは敵を中央へ戻す方向へ滑らかに追従する","textChars":22,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/943yt03a","slide":18,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/yxszulkn","slide":18,"text":"18","textPreview":"18","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/zy1gn6ls","slide":18,"text":"敵が横へ移動しても、Orbit Yawを補間して中央側へ収束させる。","textPreview":"敵が横へ移動しても、Orbit Yawを補間して中央側へ収束させる。","textChars":34,"textLines":1,"bbox":[72,180,510,74]}
+{"kind":"shape","id":"sh/0zahwb2d","slide":18,"bbox":[704,204,412,330]}
+{"kind":"shape","id":"sh/l0jypg3y","slide":18,"bbox":[910,230,2,250]}
+{"kind":"shape","id":"sh/itcz65kr","slide":18,"bbox":[1000,310,54,54]}
+{"kind":"textbox","id":"sh/jul0zalc","slide":18,"text":"Enemy","textPreview":"Enemy","textChars":5,"textLines":1,"bbox":[960,371,134,24]}
+{"kind":"shape","id":"sh/r2pgbmdc","slide":18,"bbox":[946,334,54,30]}
+{"kind":"textbox","id":"sh/q1gf2hcr","slide":18,"text":"中央へ\nゆっくり収束","textPreview":"中央へ | ゆっくり収束","textChars":10,"textLines":2,"bbox":[742,548,336,48]}
+{"kind":"notes","id":"nt/uxiynb","slide":18,"text":""}
+{"kind":"slide","id":"sl/wtks0i","slide":19,"title":"RESULT","textShapes":9}
+{"kind":"textbox","id":"sh/gfu90n2t","slide":19,"text":"RESULT","textPreview":"RESULT","textChars":6,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/vels7218","slide":19,"text":"実装結果：構図を保ちながら、戦闘状況を追える","textPreview":"実装結果：構図を保ちながら、戦闘状況を追える","textChars":22,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/udcryxkn","slide":19,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/5knadcja","slide":19,"text":"19","textPreview":"19","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"textbox","id":"sh/4ju94725","slide":19,"text":"構図・距離・切替の3点を、実機で確認する。","textPreview":"構図・距離・切替の3点を、実機で確認する。","textChars":21,"textLines":1,"bbox":[72,180,510,56]}
+{"kind":"shape","id":"sh/3ilsb21k","slide":19,"bbox":[72,301,10,10]}
+{"kind":"textbox","id":"sh/ihcr2xkz","slide":19,"text":"敵とPlayerを同時に捉える","textPreview":"敵とPlayerを同時に捉える","textChars":15,"textLines":1,"bbox":[98,292,484,54]}
+{"kind":"shape","id":"sh/donahcjm","slide":19,"bbox":[72,377,10,10]}
+{"kind":"textbox","id":"sh/snet8721","slide":19,"text":"遠距離で周囲を見渡せる","textPreview":"遠距離で周囲を見渡せる","textChars":11,"textLines":1,"bbox":[98,368,484,54]}
+{"kind":"shape","id":"sh/61gn2lwz","slide":19,"bbox":[72,453,10,10]}
+{"kind":"textbox","id":"sh/72povqdk","slide":19,"text":"切替時も急なスナップを抑える","textPreview":"切替時も急なスナップを抑える","textChars":14,"textLines":1,"bbox":[98,444,484,54]}
+{"kind":"shape","id":"sh/s3y54ve5","slide":19,"bbox":[650,188,558,390]}
+{"kind":"textbox","id":"sh/t4r6x0vq","slide":19,"text":"完成GIF：構図 / 距離 / 切替","textPreview":"完成GIF：構図 / 距離 / 切替","textChars":18,"textLines":1,"bbox":[674,210,510,30]}
+{"kind":"textbox","id":"sh/u50n65wb","slide":19,"text":"ここに画像・GIFを配置","textPreview":"ここに画像・GIFを配置","textChars":12,"textLines":1,"bbox":[674,371,510,30]}
+{"kind":"notes","id":"nt/wtks0i","slide":19,"text":""}
+{"kind":"slide","id":"sl/mdtoyp","slide":20,"title":"CONCLUSION","textShapes":9}
+{"kind":"textbox","id":"sh/psryl0fa","slide":20,"text":"CONCLUSION","textPreview":"CONCLUSION","textChars":10,"textLines":1,"bbox":[72,34,310,20]}
+{"kind":"textbox","id":"sh/2p0fq5wz","slide":20,"text":"まとめ：観察した挙動を、調整可能な構造へ分けた","textPreview":"まとめ：観察した挙動を、調整可能な構造へ分けた","textChars":23,"textLines":1,"bbox":[72,68,1120,54]}
+{"kind":"shape","id":"sh/3q9gjqxk","slide":20,"bbox":[72,136,1136,2]}
+{"kind":"textbox","id":"sh/gnyxovet","slide":20,"text":"20","textPreview":"20","textChars":2,"textLines":1,"bbox":[1154,664,54,22]}
+{"kind":"shape","id":"sh/1oryh0fe","slide":20,"bbox":[72,213,10,10]}
+{"kind":"textbox","id":"sh/elgfmlwn","slide":20,"text":"Enemyの画面位置をZoneとして定義した","textPreview":"Enemyの画面位置をZoneとして定義した","textChars":22,"textLines":1,"bbox":[98,204,484,54]}
+{"kind":"shape","id":"sh/fmpgfqx8","slide":20,"bbox":[72,289,10,10]}
+{"kind":"textbox","id":"sh/sjyxkbyh","slide":20,"text":"距離に応じて見下ろす角度を調整した","textPreview":"距離に応じて見下ろす角度を調整した","textChars":17,"textLines":1,"bbox":[98,280,484,54]}
+{"kind":"shape","id":"sh/tk7ydgf2","slide":20,"bbox":[72,365,10,10]}
+{"kind":"textbox","id":"sh/907u9s32","slide":20,"text":"最終Transformの補間で状態遷移をつないだ","textPreview":"最終Transformの補間で状態遷移をつないだ","textChars":24,"textLines":1,"bbox":[98,356,484,54]}
+{"kind":"shape","id":"sh/8zydg7mh","slide":20,"bbox":[662,206,510,286]}
+{"kind":"textbox","id":"sh/7ypc72lw","slide":20,"text":"今後の課題","textPreview":"今後の課題","textChars":5,"textLines":1,"bbox":[686,236,460,32]}
+{"kind":"textbox","id":"sh/mxgvex4b","slide":20,"text":"壁との衝突\nジャンプ・高低差\n構図が成立しない場合の例外処理","textPreview":"壁との衝突 | ジャンプ・高低差 | 構図が成立しない場合の例外処理","textChars":30,"textLines":3,"bbox":[706,302,420,116]}
+{"kind":"textbox","id":"sh/lcnu5s3q","slide":20,"text":"カメラは、戦いやすさを作るゲームプレイの一部である。","textPreview":"カメラは、戦いやすさを作るゲームプレイの一部である。","textChars":26,"textLines":1,"bbox":[118,576,1038,34]}
+{"kind":"notes","id":"nt/mdtoyp","slide":20,"text":""}

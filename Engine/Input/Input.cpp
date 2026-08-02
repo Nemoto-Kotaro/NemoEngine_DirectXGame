@@ -7,6 +7,19 @@
 //DirectInputの初期化
 namespace NemoEngine {
 
+namespace {
+	bool IsPadButtonDown(const XINPUT_GAMEPAD& gamepad, PadButton button) {
+		switch (button) {
+		case PadButton::LeftTrigger:
+			return gamepad.bLeftTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+		case PadButton::RightTrigger:
+			return gamepad.bRightTrigger >= XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+		default:
+			return (gamepad.wButtons & static_cast<WORD>(button)) != 0;
+		}
+	}
+}
+
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
 	Logger::Log("Input::SceneInitialize STRAT\n");
 	hwnd_ = hwnd;
@@ -116,22 +129,18 @@ bool Input::IsMouseRelease(MouseButton button) {
 }
 
 
-bool Input::IsPadPress(WORD button) {
-	return (pad_.Gamepad.wButtons & button) != 0;
+bool Input::IsPadPress(PadButton button) {
+	return IsPadButtonDown(pad_.Gamepad, button);
 }
 
 
-bool Input::IsPadTrigger(WORD button) {
-	return
-		(pad_.Gamepad.wButtons & button) &&
-		!(prePad_.Gamepad.wButtons & button);
+bool Input::IsPadTrigger(PadButton button) {
+	return IsPadButtonDown(pad_.Gamepad, button) && !IsPadButtonDown(prePad_.Gamepad, button);
 }
 
 
-bool Input::IsPadRelease(WORD button) {
-	return
-		!(pad_.Gamepad.wButtons & button) &&
-		(prePad_.Gamepad.wButtons & button);
+bool Input::IsPadRelease(PadButton button) {
+	return !IsPadButtonDown(pad_.Gamepad, button) && IsPadButtonDown(prePad_.Gamepad, button);
 }
 
 

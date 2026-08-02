@@ -1,6 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include <cstdint>
+#include <string>
 
 namespace NemoEngine {
 
@@ -14,7 +15,7 @@ private:
 
 public:
 
-	void Initialize(int32_t width, int32_t height);
+	void Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle);
 	void Finalize();
 
 	bool ProcessMessage();
