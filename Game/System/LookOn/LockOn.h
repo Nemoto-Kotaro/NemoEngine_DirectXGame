@@ -34,5 +34,6 @@ private:
 
 	static inline float kSwapInputThreshold_ = 0.75f;
 	static inline float kSwapInputReleaseThreshold_ = 0.25f;
+	static inline float kSwapAngleToleranceDeg_ = 15.0f;
 	bool isSwapInputReady_ = true;
 };
