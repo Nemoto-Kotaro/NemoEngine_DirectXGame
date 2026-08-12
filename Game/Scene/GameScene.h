@@ -6,13 +6,15 @@
 #include "../Object/Player/PlayerContext.h"
 #include "../Collision/CollisionManager.h"
 #include "../System/FollowCamera/FollowCamera.h"
+#include "../System/LookOn/LockOn.h"
+#include "../System/LookOn/LockOnUI.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
 #include <list>
 #include <sstream>
 
-class GameScene : public BaseScene {
+class GameScene : public NemoEngine::BaseScene {
 private:
 	void Initialize() override;
 	void Update() override;
@@ -21,21 +23,26 @@ private:
 private:
 	void PostUpdate() override;
 	FollowCamera followCamera_;
+	std::unique_ptr<LockOn> lockOn_;
+	LockOnReticle reticle_;
 
 	std::unique_ptr<SkyDome> skyDome_;
 	std::unique_ptr<Ground> ground_;
 
 	std::unique_ptr<Player> player_;
-	Model playerBodyModel_;
-	Model playerHeadModel_;
-	Model playerArm_LModel_;
-	Model playerArm_RModel_;
-	Model playerWeapon_;
+	NemoEngine::Model playerBodyModel_;
+	NemoEngine::Model playerHeadModel_;
+	NemoEngine::Model playerArm_LModel_;
+	NemoEngine::Model playerArm_RModel_;
+	NemoEngine::Model playerWeapon_;
 
-	std::unique_ptr<Enemy> enemy_;
-	Model enemyBodyModel_;
-	Model enemyArm_LModel_;
-	Model enemyArm_RModel_;
+	std::list< std::unique_ptr<Enemy>> enemies_;
+	std::map<std::string, NemoEngine::Model*> enemyModels_;
+	NemoEngine::Model enemyBodyModel_;
+	NemoEngine::Model enemyArm_LModel_;
+	NemoEngine::Model enemyArm_RModel_;
+
+
 
 	CollisionManager collisionManager_;
 
@@ -45,5 +52,10 @@ private:
 	void ResolveCollisions();
 
 	PlayerContextData CreatePlayerContext() const;
+
+
+	std::stringstream enemyPopCommands;
+	void LoadEnemies();
+	void UpdateEnemyPopCommands();
 };
 

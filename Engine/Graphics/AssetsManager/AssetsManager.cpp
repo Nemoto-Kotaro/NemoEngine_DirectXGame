@@ -7,6 +7,8 @@
 
 
 
+namespace NemoEngine {
+
 void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
 	textureManager_.Initialize(graphicsDevice, directXCommon);
 	meshManager_.Initialize(graphicsDevice);
@@ -16,13 +18,46 @@ void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* di
 
 Model AssetsManager::LoadModel(const std::string& filePath) {
 	Model model;
-	ModelData modelData = LoadObjFile(filePath);
-	model.meshHandle_ = meshManager_.CrateModelMesh(modelData.vertices, filePath);
-	model.material_.color = modelData.material.color;
-	if (!modelData.material.textureFilePath.empty()) {
-		model.texture_ = textureManager_.Load(modelData.material.textureFilePath);
+	std::vector<ModelData> modelDataList = LoadObjFile(filePath);
+	for (size_t i = 0; i < modelDataList.size(); ++i) {
+		const ModelData& modelData = modelDataList[i];
+		if (modelData.vertices.empty() && modelData.positionNormalVertices.empty()) {
+			continue;
+		}
+
+		SubMesh subMesh;
+		if (modelData.vertexLayout == VertexLayout::PositionNormal) {
+			subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.positionNormalVertices, filePath + "#" + std::to_string(i));
+			subMesh.material.psoName = "OpaqueNoUV";
+		} else {
+			subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.vertices, filePath + "#" + std::to_string(i));
+		}
+		subMesh.texture = textureManager_.GetWhite1x1Texture();
+		subMesh.material.color = modelData.material.color;
+		subMesh.material.enableLighting = true;
+		if (modelData.vertexLayout == VertexLayout::PositionUVNormal && !modelData.material.textureFilePath.empty()) {
+			subMesh.texture = textureManager_.Load(modelData.material.textureFilePath);
+		}
+		model.subMeshes_.push_back(subMesh);
 	}
 
+	return model;
+}
+
+Model AssetsManager::CreatePrimitiveModel(PrimitiveType primitiveType) {
+	Model model;
+	SubMesh subMesh;
+	subMesh.meshHandle = meshManager_.GetMeshHandle(primitiveType);
+	subMesh.texture = textureManager_.GetWhite1x1Texture();
+	// 従来のプリミティブ描画と同様、標準状態ではライティングを適用しない。
+	subMesh.material.enableLighting = false;
+
+	// トンネルは専用シェーダーで描画する標準プリミティブ。
+	if (primitiveType == PrimitiveType::Tunnel) {
+		subMesh.material.psoName = "SpiralTunnel";
+	}
+
+	model.subMeshes_.push_back(subMesh);
 	return model;
 }
 
@@ -30,8 +65,10 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 
 
 
-ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
-	ModelData modelData;
+std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
+	std::vector<ModelData> modelDataList(1);
+	ModelData* currentModelData = &modelDataList.back();
+	std::unordered_map<std::string, MaterialLoadData> materials;
 	std::vector<Vector4> positions;//位置
 	std::vector<Vector3> normals;//法線
 	std::vector<Vector2> texCoords;//テクスチャ座標
@@ -64,26 +101,56 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 			normals.push_back(normal);
 		} else if (identifier == "f") {
 			std::vector<VertexData> faceVertices;
+			std::vector<VertexPositionNormal> positionNormalFaceVertices;
+			bool faceHasUV = false;
+			bool firstVertex = true;
 			std::string vertexDefinition;
 			while (s >> vertexDefinition) {
 				std::istringstream v(vertexDefinition);
-				uint32_t elementIndices[3];
-				for (int32_t element = 0; element < 3; ++element) {
-					std::string index;
-					std::getline(v, index, '/');
-					elementIndices[element] = std::stoi(index);
+				std::string positionIndex;
+				std::string texcoordIndex;
+				std::string normalIndex;
+				std::getline(v, positionIndex, '/');
+				std::getline(v, texcoordIndex, '/');
+				std::getline(v, normalIndex, '/');
+				assert(!positionIndex.empty() && !normalIndex.empty());
+				const bool vertexHasUV = !texcoordIndex.empty();
+				if (firstVertex) {
+					faceHasUV = vertexHasUV;
+					firstVertex = false;
+				} else {
+					assert(faceHasUV == vertexHasUV && "A face cannot mix UV and non-UV vertices.");
 				}
 
-				Vector4 position = positions[elementIndices[0] - 1];
-				Vector2 texCoord = texCoords[elementIndices[1] - 1];
-				Vector3 normal = normals[elementIndices[2] - 1];
-				faceVertices.push_back({ position, texCoord, normal });
+				const Vector4 position = positions[std::stoi(positionIndex) - 1];
+				const Vector3 normal = normals[std::stoi(normalIndex) - 1];
+				if (faceHasUV) {
+					faceVertices.push_back({ position, texCoords[std::stoi(texcoordIndex) - 1], normal });
+				} else {
+					positionNormalFaceVertices.push_back({ position, normal });
+				}
 			}
 
-			for (size_t i = 1; i + 1 < faceVertices.size(); ++i) {
-				modelData.vertices.push_back(faceVertices[i + 1]);
-				modelData.vertices.push_back(faceVertices[i]);
-				modelData.vertices.push_back(faceVertices[0]);
+			const VertexLayout faceLayout = faceHasUV ? VertexLayout::PositionUVNormal : VertexLayout::PositionNormal;
+			const bool hasVertices = !currentModelData->vertices.empty() || !currentModelData->positionNormalVertices.empty();
+			if (hasVertices) {
+				assert(currentModelData->vertexLayout == faceLayout && "A submesh must use a single vertex layout.");
+			} else {
+				currentModelData->vertexLayout = faceLayout;
+			}
+
+			if (faceHasUV) {
+				for (size_t i = 1; i + 1 < faceVertices.size(); ++i) {
+					currentModelData->vertices.push_back(faceVertices[i + 1]);
+					currentModelData->vertices.push_back(faceVertices[i]);
+					currentModelData->vertices.push_back(faceVertices[0]);
+				}
+			} else {
+				for (size_t i = 1; i + 1 < positionNormalFaceVertices.size(); ++i) {
+					currentModelData->positionNormalVertices.push_back(positionNormalFaceVertices[i + 1]);
+					currentModelData->positionNormalVertices.push_back(positionNormalFaceVertices[i]);
+					currentModelData->positionNormalVertices.push_back(positionNormalFaceVertices[0]);
+				}
 			}
 		} else if (identifier == "mtllib") {
 			std::string materialFilename;
@@ -92,17 +159,33 @@ ModelData AssetsManager::LoadObjFile(const std::string& filePath) {
 			std::filesystem::path materialPath = path.parent_path() / materialFilename;
 
 			//基本的にobjファイルと同一階層にmtlは存在させるのでディレクトリ名とファイル名を渡す
-			modelData.material = LoadMaterialTemplateFile(materialPath.string());
+			materials = LoadMaterialTemplateFile(materialPath.string());
+		} else if (identifier == "o" || identifier == "g" || identifier == "usemtl") {
+			std::string name;
+			s >> name;
+			if (!currentModelData->vertices.empty() || !currentModelData->positionNormalVertices.empty()) {
+				MaterialLoadData activeMaterial = currentModelData->material;
+				modelDataList.emplace_back();
+				currentModelData = &modelDataList.back();
+				currentModelData->material = activeMaterial;
+			}
+			if (identifier == "usemtl") {
+				auto materialIt = materials.find(name);
+				if (materialIt != materials.end()) {
+					currentModelData->material = materialIt->second;
+				}
+			}
 		}
 	}
 
 
 	Logger::Log("ModelDataGet");
-	return modelData;
+	return modelDataList;
 }
 
-MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& filePath) {
-	MaterialLoadData materialData;
+std::unordered_map<std::string, MaterialLoadData> AssetsManager::LoadMaterialTemplateFile(const std::string& filePath) {
+	std::unordered_map<std::string, MaterialLoadData> materials;
+	MaterialLoadData* materialData = nullptr;
 	std::string line;
 	std::filesystem::path path(filePath);
 	Logger::Log(std::format("{}\n", filePath));
@@ -114,27 +197,37 @@ MaterialLoadData AssetsManager::LoadMaterialTemplateFile(const std::string& file
 		std::istringstream s(line);
 		s >> identifier;
 
-		//identifierに応じた処理
-		if (identifier == "map_Kd") {
+		if (identifier == "newmtl") {
+			std::string materialName;
+			s >> materialName;
+			materialData = &materials[materialName];
+			materialData->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		} else if (identifier == "map_Kd" && materialData != nullptr) {
 			std::string textureFilename;
 			s >> textureFilename;
 			//連結してファイルパスにする
 			std::filesystem::path texturePath = path.parent_path() / textureFilename;
 
-			materialData.textureFilePath = texturePath.string();
+			materialData->textureFilePath = texturePath.string();
 			hasTexture = true;
-		} else if (identifier == "Kd") {
-			s >> materialData.color.x
-				>> materialData.color.y
-				>> materialData.color.z;
+		} else if (identifier == "Kd" && materialData != nullptr) {
+			s >> materialData->color.x
+				>> materialData->color.y
+				>> materialData->color.z;
 
-			materialData.color.w = 1.0f;
+			materialData->color.w = 1.0f;
 		}
 	}
 
 	if (hasTexture) {
-		materialData.color = { 1.0f,1.0f,1.0f,1.0f };
+		for (auto& [name, data] : materials) {
+			if (!data.textureFilePath.empty()) {
+				data.color = { 1.0f,1.0f,1.0f,1.0f };
+			}
+		}
 	}
 
-	return materialData;
+	return materials;
 }
+
+} // namespace NemoEngine

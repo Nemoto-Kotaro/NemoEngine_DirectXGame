@@ -1,6 +1,8 @@
 #include "LeafNode.h"
 #include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
 
+namespace NemoEngine {
+
 NodeState ActionNode::TickImpl(BTContext& context){
     if (!IsValid()) {
         return NodeState::Failure;
@@ -23,3 +25,5 @@ NodeState SubTreeNode::TickImpl(BTContext& context) {
     if (root_ == nullptr) { return NodeState::Failure; }
     return root_->Tick(context);
 }
+
+} // namespace NemoEngine

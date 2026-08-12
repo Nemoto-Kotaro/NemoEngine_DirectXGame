@@ -1,6 +1,8 @@
 #include "CollisionManager.h"
 #include "../Object/GameObject.h"
 
+using namespace NemoEngine;
+
 void CollisionManager::CheckAllCollisions() {
 	auto itrA = colliders_.begin();
 	for (; itrA != colliders_.end(); ++itrA) {
@@ -20,8 +22,8 @@ void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* collide
 	if (!(colliderA->GetMask() & colliderB->GetLayer())) return;
 	if (!(colliderB->GetMask() & colliderA->GetLayer())) return;
 
-	Sphere sphereA = { colliderA->GetOwner()->GetTransform().translate,colliderA->GetRadius() };
-	Sphere sphereB = { colliderB->GetOwner()->GetTransform().translate,colliderB->GetRadius() };
+	Sphere sphereA = { colliderA->GetOwner()->GetWorldTransform().translate,colliderA->GetRadius() };
+	Sphere sphereB = { colliderB->GetOwner()->GetWorldTransform().translate,colliderB->GetRadius() };
 
 	if (Intersects(sphereA, sphereB)) {
 		colliderA->GetOwner()->OnCollision();

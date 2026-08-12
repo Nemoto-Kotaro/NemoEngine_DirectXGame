@@ -1,13 +1,21 @@
 #include "SoundManager.h"
 #include "Engine/Logger/Logger.h"
+#include "Engine/Utility/StringUtility/StringUtility.h"
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
 #include <cassert>
-#include <filesystem>
-#include <fstream>
 
+namespace NemoEngine {
 
 void SoundManager::Initialize() {
     Logger::Log("SoundManager::SceneInitialize START\n");
-    HRESULT hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
+
+    HRESULT hr = MFStartup(MF_VERSION);
+    assert(SUCCEEDED(hr));
+    mediaFoundationStarted_ = true;
+
+    hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
     assert(SUCCEEDED(hr));
     hr = xAudio2_->CreateMasteringVoice(&masterVoice_);
     assert(SUCCEEDED(hr));
@@ -15,123 +23,135 @@ void SoundManager::Initialize() {
 }
 
 void SoundManager::Finalize() {
-    // 再生中のVoiceを全破棄
     for (auto& voice : voices_) {
-        if (voice) {
-            voice->Stop();
-            voice->DestroyVoice();
+        if (voice->sourceVoice) {
+            voice->sourceVoice->Stop();
+            voice->sourceVoice->DestroyVoice();
+            voice->sourceVoice = nullptr;
         }
     }
     voices_.clear();
 
-    // MasterVoice解放
     if (masterVoice_) {
         masterVoice_->DestroyVoice();
         masterVoice_ = nullptr;
     }
-
-    // XAudio2解放
     xAudio2_.Reset();
+
+    if (mediaFoundationStarted_) {
+        MFShutdown();
+        mediaFoundationStarted_ = false;
+    }
 }
 
 Sound SoundManager::Load(const std::string& filename) {
-    std::ifstream file;
-    file.open(filename, std::ios_base::binary);
+    Microsoft::WRL::ComPtr<IMFSourceReader> reader;
+    const std::wstring wideFilename = ConvertString(filename);
+    HRESULT hr = MFCreateSourceReaderFromURL(wideFilename.c_str(), nullptr, &reader);
+    assert(SUCCEEDED(hr));
 
-    assert(file.is_open());
+    // XAudio2へ渡せるPCM形式で読み出す。
+    Microsoft::WRL::ComPtr<IMFMediaType> requestedType;
+    hr = MFCreateMediaType(&requestedType);
+    assert(SUCCEEDED(hr));
+    hr = requestedType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    assert(SUCCEEDED(hr));
+    hr = requestedType->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+    assert(SUCCEEDED(hr));
+    hr = reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, requestedType.Get());
+    assert(SUCCEEDED(hr));
 
-    //RIFFヘッダーの読み込み
-    RiffHeader riff;
-    file.read((char*)&riff, sizeof(riff));
+    Microsoft::WRL::ComPtr<IMFMediaType> currentType;
+    hr = reader->GetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, &currentType);
+    assert(SUCCEEDED(hr));
 
-    //ファイルがRIFFかチェック
-    if (strncmp(riff.chunk.id, "RIFF", 4) != 0) {
-        assert(0);
-    }
-
-    //ファイルがWAVEかチェック
-    if (strncmp(riff.type, "WAVE", 4) != 0) {
-        assert(0);
-    }
-
-    //フォーマットチャンクの読み込み
-    FormatChunk format = {};
-
-    //チャンクヘッダーの確認
-    file.read((char*)&format, sizeof(ChunkHeader));
-    if (strncmp(format.chunk.id, "fmt ", 4) != 0) {
-        assert(0);
-    }
-
-    //チャンク本体の読み込み
-    assert(format.chunk.size <= sizeof(format.fmt));
-    file.read((char*)&format.fmt, format.chunk.size);
-
-    //データチャンクの読み込み
-    ChunkHeader data;
-    file.read((char*)&data, sizeof(data));
-
-    //JUNKチャンクを検出した場合
-    if (strncmp(data.id, "JUNK", 4) == 0) {
-        //読み取り位置をJUNKファイルの終わりまで進める
-        file.seekg(data.size, std::ios_base::cur);
-        //再読み込み
-        file.read((char*)&data, sizeof(data));
-    }
-
-    if (strncmp(data.id, "data_", 4) != 0) {
-        assert(0);
-    }
-
-    //Dataチャンクのデータ部(波形データ)の読み込み
+    WAVEFORMATEX* waveFormat = nullptr;
+    UINT32 waveFormatSize = 0;
+    hr = MFCreateWaveFormatExFromMFMediaType(currentType.Get(), &waveFormat, &waveFormatSize, MFWaveFormatExConvertFlag_Normal);
+    assert(SUCCEEDED(hr));
 
     Sound sound;
-    sound.wfex = format.fmt;
-    sound.bufferSize = data.size;
-    sound.pBuffer.resize(data.size);
+    sound.wfex = *waveFormat;
+    CoTaskMemFree(waveFormat);
 
-    file.read(reinterpret_cast<char*>(sound.pBuffer.data()), data.size);
+    while (true) {
+        DWORD streamIndex = 0;
+        DWORD flags = 0;
+        LONGLONG timestamp = 0;
+        Microsoft::WRL::ComPtr<IMFSample> sample;
+        hr = reader->ReadSample(
+            MF_SOURCE_READER_FIRST_AUDIO_STREAM,
+            0,
+            &streamIndex,
+            &flags,
+            &timestamp,
+            &sample);
+        assert(SUCCEEDED(hr));
 
-    //Waveファイルを閉じる
-    file.close();
+        if (sample) {
+            Microsoft::WRL::ComPtr<IMFMediaBuffer> buffer;
+            hr = sample->ConvertToContiguousBuffer(&buffer);
+            assert(SUCCEEDED(hr));
 
+            BYTE* audioData = nullptr;
+            DWORD maxLength = 0;
+            DWORD currentLength = 0;
+            hr = buffer->Lock(&audioData, &maxLength, &currentLength);
+            assert(SUCCEEDED(hr));
+            sound.pBuffer.insert(sound.pBuffer.end(), audioData, audioData + currentLength);
+            buffer->Unlock();
+        }
+
+        if (flags & MF_SOURCE_READERF_ENDOFSTREAM) {
+            break;
+        }
+    }
+
+    sound.bufferSize = static_cast<unsigned int>(sound.pBuffer.size());
     return sound;
 }
 
-void SoundManager::Play(const Sound& sound) {
-    HRESULT result;
+SoundInstance SoundManager::Play(const Sound& sound, float volume, bool loop) {
+    IXAudio2SourceVoice* sourceVoice = nullptr;
+    HRESULT hr = xAudio2_->CreateSourceVoice(&sourceVoice, &sound.wfex);
+    assert(SUCCEEDED(hr));
 
-    //波状フォーマットをもとにSourceVoiceの生成
-    IXAudio2SourceVoice* pSourceVoice = nullptr;
-    result = xAudio2_->CreateSourceVoice(&pSourceVoice, &sound.wfex);
-    assert(SUCCEEDED(result));
+    XAUDIO2_BUFFER buffer{};
+    buffer.pAudioData = sound.pBuffer.data();
+    buffer.AudioBytes = sound.bufferSize;
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+	buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
 
-    voices_.push_back(pSourceVoice);
+    hr = sourceVoice->SubmitSourceBuffer(&buffer);
+    assert(SUCCEEDED(hr));
+	hr = sourceVoice->SetVolume(volume);
+	assert(SUCCEEDED(hr));
+    hr = sourceVoice->Start();
+    assert(SUCCEEDED(hr));
 
-    //再生する波状データの設定
-    XAUDIO2_BUFFER buf{};
-    buf.pAudioData = sound.pBuffer.data();
-    buf.AudioBytes = sound.bufferSize;
-    buf.Flags = XAUDIO2_END_OF_STREAM;
-
-    //波状データの再生
-    result = pSourceVoice->SubmitSourceBuffer(&buf);
-    result = pSourceVoice->Start();
-    assert(SUCCEEDED(result));
-
+	auto voice = std::make_shared<SoundInstance::Data>();
+	voice->sourceVoice = sourceVoice;
+	voices_.push_back(voice);
+	return SoundInstance(voice);
 }
 
 void SoundManager::Update() {
-    for (auto it = voices_.begin(); it != voices_.end(); ) {
-        XAUDIO2_VOICE_STATE state{};
-        (*it)->GetState(&state);
+    for (auto it = voices_.begin(); it != voices_.end();) {
+		if (!(*it)->sourceVoice) {
+			it = voices_.erase(it);
+			continue;
+		}
 
+        XAUDIO2_VOICE_STATE state{};
+		(*it)->sourceVoice->GetState(&state);
         if (state.BuffersQueued == 0) {
-            (*it)->DestroyVoice();
+			(*it)->sourceVoice->DestroyVoice();
+			(*it)->sourceVoice = nullptr;
             it = voices_.erase(it);
         } else {
             ++it;
         }
     }
-
 }
+
+} // namespace NemoEngine

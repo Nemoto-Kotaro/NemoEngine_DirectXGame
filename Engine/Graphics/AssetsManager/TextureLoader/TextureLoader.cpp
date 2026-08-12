@@ -15,6 +15,8 @@
 
 
 //テクスチャリソースにデータを転送
+namespace NemoEngine {
+
 DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 
@@ -30,6 +32,8 @@ void TextureManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* d
 	commandList_ = directXCommon->GetUploadCommandList();
 	commandAllocator_ = directXCommon->GetUploadCommandAllocator();
 	Logger::Log("TextureManager::SceneInitialize END\n");
+	whiteTexture_ = Load("resources/white1x1.png");
+	Logger::Log("Load:white1x1.png\n");
 }
 
 
@@ -97,7 +101,7 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	DirectX::ScratchImage image{};
 	std::wstring filePathW = ConvertString(filePath);
 	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
-	assert(SUCCEEDED(hr));
+	assert(SUCCEEDED(hr) && "テクスチャのパスが間違っています");
 
 	if (image.GetMetadata().width <= 1 || image.GetMetadata().height <= 1) {
 		return image; // mip作らない
@@ -150,3 +154,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureData(const M
 
 	return intermediateResource;
 }
+
+} // namespace NemoEngine

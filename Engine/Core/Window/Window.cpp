@@ -6,6 +6,8 @@
 #include "externals/imgui/imgui_impl_win32.h"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #endif // USE_IMGUI
+namespace NemoEngine {
+
 
 
 //==========プロトタイプ宣言==========
@@ -14,7 +16,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
 //==========初期化と終了==========
 
-void Window::Initialize(int32_t width, int32_t height) {
+void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle) {
 	Logger::Log("Window::SceneInitialize START\n");
 	//ウィンドウプロシージャ
 	wc_.lpfnWndProc = WindowProc;
@@ -28,17 +30,19 @@ void Window::Initialize(int32_t width, int32_t height) {
 	//ウィンドウクラスを登録
 	RegisterClass(&wc_);
 
+	DWORD windowStyle = isFullscreen ? WS_POPUP : (WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU);
+
 	//ウィンドウサイズの構造体にクライアント領域を入れる
 	RECT wrc = { 0,0,width,height };
 	//クライアント領域をもとに実際のサイズにwrcを変更してもらう
-	AdjustWindowRect(&wrc, WS_OVERLAPPEDWINDOW, false);
+	AdjustWindowRect(&wrc, windowStyle, false);
 
 	hwnd_ = CreateWindow(
 		wc_.lpszClassName,
-		L"CG2",
-		WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
-		CW_USEDEFAULT,
-		CW_USEDEFAULT,
+		windowTitle.c_str(),
+		windowStyle,
+		isFullscreen ? 0 : CW_USEDEFAULT,
+		isFullscreen ? 0 : CW_USEDEFAULT,
 		wrc.right - wrc.left,
 		wrc.bottom - wrc.top,
 		nullptr,
@@ -88,7 +92,7 @@ bool Window::ProcessMessage() {
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 
 #ifdef USE_IMGUI
-	if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
+	if (::ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
 		return true;
 	}
 #endif // USE_IMGUI
@@ -118,3 +122,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	return DefWindowProc(hwnd, msg, wparam, lparam);
 }
 
+
+
+} // namespace NemoEngine

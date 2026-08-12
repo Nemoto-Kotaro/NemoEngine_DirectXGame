@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 
+namespace NemoEngine {
+
 enum class BTNodeType {
     Root,
     Sequence,
@@ -50,3 +52,6 @@ inline BTNodeType StringToBTNodeType(const std::string& str) {
     return BTNodeType::Root; // デフォルト
 }
 
+
+
+} // namespace NemoEngine

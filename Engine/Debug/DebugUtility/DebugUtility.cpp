@@ -8,6 +8,8 @@
 
 
 
+namespace NemoEngine {
+
 LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 	SYSTEMTIME time;
 	GetLocalTime(&time);
@@ -28,3 +30,5 @@ LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 
 	return EXCEPTION_EXECUTE_HANDLER;
 }
+
+} // namespace NemoEngine

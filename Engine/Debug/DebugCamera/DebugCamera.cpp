@@ -4,6 +4,8 @@
 #include <numbers>
 #include <algorithm>
 
+namespace NemoEngine {
+
 void DebugCamera::Initialize(float windowWidth, float windowHeight) {
 	Camera::Initialize(windowWidth, windowHeight);
 
@@ -125,3 +127,5 @@ void DebugCamera::Update() {
 
 	pivot_ = transform_.translate + cameraAxis_.forward * distance_;
 }
+
+} // namespace NemoEngine

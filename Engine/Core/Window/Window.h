@@ -1,6 +1,9 @@
 #pragma once
 #include <Windows.h>
 #include <cstdint>
+#include <string>
+
+namespace NemoEngine {
 
 class Window{
 private:
@@ -12,7 +15,7 @@ private:
 
 public:
 
-	void Initialize(int32_t width, int32_t height);
+	void Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle);
 	void Finalize();
 
 	bool ProcessMessage();
@@ -21,3 +24,6 @@ public:
 	HWND GetHWND() const { return hwnd_; };
 };
 
+
+
+} // namespace NemoEngine

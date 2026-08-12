@@ -3,6 +3,9 @@
 #include "Engine/Graphics/AssetsManager/TextureLoader/TextureLoader.h"
 #include "Engine/Graphics/AssetsManager/MeshManager/MeshManager.h"
 #include "Engine/Assets/Model/Model.h"
+#include <unordered_map>
+
+namespace NemoEngine {
 
 class DirectXCommon;
 class GraphicsDevice;
@@ -11,7 +14,9 @@ class GraphicsDevice;
 //モデルデータ
 struct ModelData {
 	std::vector<VertexData> vertices;
-	MaterialLoadData material;
+	std::vector<VertexPositionNormal> positionNormalVertices;
+	VertexLayout vertexLayout = VertexLayout::PositionUVNormal;
+	MaterialLoadData material = { "", { 1.0f, 1.0f, 1.0f, 1.0f } };
 };
 
 
@@ -21,16 +26,20 @@ private:
 	MeshManager meshManager_;
 	GraphicsDevice* graphicsDevice_;
 
-	MaterialLoadData LoadMaterialTemplateFile(const std::string& filePath);
-	ModelData LoadObjFile(const std::string& filePath);
+	std::unordered_map<std::string, MaterialLoadData> LoadMaterialTemplateFile(const std::string& filePath);
+	std::vector<ModelData> LoadObjFile(const std::string& filePath);
 
 public:
-	TextureManager* GetTextureManager() { return &textureManager_; };
+	TextureManager* GetTextureLoader() { return &textureManager_; };
 	MeshManager* GetMeshManager() { return &meshManager_; };
 
 	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
 	Model LoadModel(const std::string& filePath);
+	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 
 	Texture Load(const std::string& filePath);
 };
 
+
+
+} // namespace NemoEngine

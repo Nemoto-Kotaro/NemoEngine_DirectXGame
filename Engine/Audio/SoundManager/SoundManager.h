@@ -7,6 +7,9 @@
 #include <string>
 
 #include "Engine/Audio/Sound/Sound.h"
+#include "Engine/Audio/Sound/SoundInstance.h"
+
+namespace NemoEngine {
 
 class SoundManager {
 public:
@@ -14,12 +17,16 @@ public:
     void Finalize();
 
     Sound Load(const std::string& filename);
-    void Play(const Sound& sound);
+    SoundInstance Play(const Sound& sound, float volume = 1.0f, bool loop = false);
     void Update();
 
 private:
     Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
     IXAudio2MasteringVoice* masterVoice_;
-    std::vector<IXAudio2SourceVoice*> voices_;
+    std::vector<std::shared_ptr<SoundInstance::Data>> voices_;
     std::vector<std::unique_ptr<Sound>> sounds_;
+    bool mediaFoundationStarted_ = false;
 };
+
+
+} // namespace NemoEngine

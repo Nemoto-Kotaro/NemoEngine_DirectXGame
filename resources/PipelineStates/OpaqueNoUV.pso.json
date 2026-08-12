@@ -1,0 +1,14 @@
+{
+  "name": "OpaqueNoUV",
+  "rootSignature": "Default3D",
+  "shader": {
+    "vertex": "Shaders/Object3dNoUV.VS.hlsl",
+    "pixel": "Shaders/OpaqueNoUV.PS.hlsl"
+  },
+  "inputLayout": "PositionNormal",
+  "primitive": "triangle",
+  "renderQueue": "opaque",
+  "rasterizer": { "cull": "back", "fill": "solid" },
+  "blend": "opaque",
+  "depth": "read_write"
+}

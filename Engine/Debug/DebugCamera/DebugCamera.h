@@ -2,6 +2,8 @@
 #include "Engine/Math/Math.h"
 #include "Engine/Graphics/Camera/Camera.h"
 
+namespace NemoEngine {
+
 class DebugCamera : public Camera {
 private:
 
@@ -20,3 +22,6 @@ public:
 	void Reset();
 };
 
+
+
+} // namespace NemoEngine

@@ -1,23 +1,120 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+class LockOn;
 
-class FollowCamera :public Camera {
+//========画面上の範囲の構造体(他クラスで必要になったら分ける)========
+struct ScreenZone {
+	NemoEngine::Vector2 center;
+	NemoEngine::Vector2 size;
+
+	float Left() const { return center.x - size.x * 0.5f; }
+	float Right() const { return center.x + size.x * 0.5f; }
+	float Top() const { return center.y - size.y * 0.5f; }
+	float Bottom() const { return center.y + size.y * 0.5f; }
+	NemoEngine::Vector2 Overflow(const NemoEngine::Vector2& point) const;
+};
+
+
+//追従カメラ
+class FollowCamera :public NemoEngine::Camera {
 public:
+	//========公開部分========
 	void Initialize(float windowWidth, float windowHeight) override;
 	void Update() override;
 	void PostUpdate() override;
 
+	static void RegisterGlobalVariables();
+	static void ApplyGlobalVariables();
+
+#ifdef _DEBUG
+	void DrawDebugZone();
+#endif
 
 private:
-	const Transform* target_ = nullptr;
-	static inline float kRotateSpeed = 1.0f;
-	static inline Vector3 offset_ = { 0.0f,1.0f,-6.0f };
+	//========非公開部分========
+	NemoEngine::Transform GetTargetTransform() const;
+	void ImGuiSetting();
+	void UpdateLocked();
+	void UpdateFree();
 
-	float yaw_;
-	float pitch_;
+	float CalculateTargetOrbitYaw(const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector3& enemyPosition) const;
+	float CalculateTargetOrbitPitch(float enemyDistance) const;
+	NemoEngine::Quaternion CalculatePlayerAnchoredRotation(const NemoEngine::Vector3& cameraPosition, const NemoEngine::Vector3& playerPosition) const;
+
+	NemoEngine::Vector2 NormalizedOverflowToAngle(const NemoEngine::Vector2& overflow) const;
+	NemoEngine::Vector2 WorldToNormalizedScreen(const NemoEngine::Vector3& worldPosition) const;
+private:
+	static const inline char* className = "FollowCamera";
+
+
+	const NemoEngine::Transform* target_ = nullptr;
+	static inline float kRotateSpeed = 1.0f;
+
+	//最終的に目指すカメラのTransform
+	NemoEngine::Transform desiredCameraTransform_;
+	NemoEngine::Vector3 cameraPositionVelocity_;
+	static inline float cameraPositionSmoothTime_ = 0.05f;
+	static inline float cameraRotationFollowSpeed_ = 20.0f;
+
+	//Orbitのoffset
+	NemoEngine::Vector3 orbitCenter_;
+	NemoEngine::Vector3 orbitCenterVelocity_;
+	static inline float orbitCenterSmoothTime_ = 0.15f;
+
+	static inline NemoEngine::Vector3 orbitOffset_ = {0.0f, 1.0f, -6.0f};
+
+	float orbitYaw_;
+	float orbitPitch_;
+	static inline float orbitYawFollowSpeed_ = 8.0f;
+
+	static inline float pitchNearDistance_ = 3.0f;
+	static inline float pitchFarDistance_ = 20.0f;
+	static inline float pitchNear_ = 0.45f;
+	static inline float pitchFar_ = 0.15f;
+
+	float compositionPitchOffset_ = 0.0f;
+
+	const LockOn* lockOn_ = nullptr;
+private:
+
+	//========ロックオンカメラのゾーンの変数========
+
+	bool isZoneDisplay = true;
+	static inline float groupSoftSpeed_ = 10.0f;
+
+	// Playerをロックオン中に置く、0.0～1.0の正規化画面Y座標。
+	float playerScreenAnchorY_ = 0.70f;
+
+	// Enemyを収めたい、0.0～1.0の正規化画面座標の範囲。
+	ScreenZone enemySoftZone_ = { { 0.5f, 0.35f }, { 0.40f, 0.20f } };
+	ScreenZone enemyHardZone_ = { { 0.5f, 0.35f }, { 0.70f, 0.36f } };
+
+	//各ゾーンの描画用
+	NemoEngine::Sprite enemySoftZoneSprite_;
+	NemoEngine::Sprite enemyHardZoneSprite_;
+
+	//Enemyの正規化スクリーン座標(デバック用)
+	NemoEngine::Vector2 enemyScreenPos_;
+
+	//Enemyの各ゾーンからのはみ出し量(デバック用)
+	NemoEngine::Vector2 enemySoftOverflow_;
+	NemoEngine::Vector2 enemyHardOverflow_;
 
 public:
-	const Transform& GetTransform() const { return transform_; };
-	void SetTarget(const Transform* target) { target_ = target; };
+	const NemoEngine::Transform& GetTransform() const { return transform_; };
+	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };
+	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 
+#ifdef USE_IMGUI
+inline void ImGuiScreenZone(const char* label, ScreenZone& zone) {
+	ImGui::PushID(label);
+
+	ImGui::SeparatorText(label);
+	ImGui::DragFloat2("Center", &zone.center.x, 0.001f, 0.0f, 1.0f);
+	ImGui::DragFloat2("Size", &zone.size.x, 0.001f, 0.0f, 1.0f);
+
+	ImGui::PopID();
+}
+
+#endif // USE_IMGUI

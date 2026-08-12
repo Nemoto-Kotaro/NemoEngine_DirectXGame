@@ -1,6 +1,8 @@
 #include "Transform.h"
 #include "Engine/Math/Math3D/Math3D.h"
 
+namespace NemoEngine {
+
 Transform operator*(const Transform& lhs, const Transform& rhs) {
 	Transform result;
 
@@ -45,3 +47,5 @@ Matrix4x4 Make2DAffineMatrix(const Transform2D& spriteTransform) {
 		Vector3(spriteTransform.position.x, spriteTransform.position.y, 0.0f)
 	);
 }
+
+} // namespace NemoEngine

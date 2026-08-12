@@ -5,6 +5,8 @@
 #include <variant>
 #include <cassert>
 
+namespace NemoEngine {
+
 class GlobalVariables {
 public:
 	static GlobalVariables* GetInstance();
@@ -60,3 +62,6 @@ public:
 
 
 };
+
+
+} // namespace NemoEngine

@@ -3,7 +3,7 @@
 #include "Engine/Core/Random/Random.h"
 
 namespace NemoEngine {
-	void Initialize(WindowSize resolution, WindowSize windowSize) { EngineCore::Initialize(resolution, windowSize); }
+	void Initialize(const EngineSettings& settings) { EngineCore::Initialize(settings); }
 	void Ran() { EngineCore::Ran(); };
 	void Finalize() { EngineCore::Finalize(); }
 
@@ -11,10 +11,12 @@ namespace NemoEngine {
 	void ChangeScene(std::unique_ptr<BaseScene> scene) { EngineCore::GetSceneManager()->ChangeScene(std::move(scene)); };
 
 	Sound SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
-	void SoundPlay(const Sound& sound) { EngineCore::Get()->GetSoundManger()->Play(sound); };
+	SoundInstance SoundPlay(const Sound& sound, float volume, bool loop) { return EngineCore::Get()->GetSoundManger()->Play(sound, volume, loop); };
 
-	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureManager()->Load(filePath); };
+	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
+	Model CreatePrimitiveModel(PrimitiveType primitiveType) { return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType); };
+	Texture GetWhiteTexture1x1() { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->GetWhite1x1Texture(); };
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
@@ -28,46 +30,12 @@ namespace NemoEngine {
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 
-	void DrawTriangle(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
-	}
-
-	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitTriangle(world, color, texture, uvTransform);
-	}
-
-	void DrawQuad(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
-	}
-
-	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitQuad(world, color, texture, uvTransform);
-	}
-
-	void DrawSphere(Transform& world, Vector4& color) {
-		Texture texture = EngineCore::GetWhite1x1Texture();
-		Transform2D uvTransform({ 1.0f, 1.0f }, 0.0f, { 0.0f, 0.0f });
-		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
-	}
-
-	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform) {
-		EngineCore::Get()->GetRenderer()->SubmitSphere(world, color, texture, uvTransform);
-	}
-
-	void DrawTunnel(Transform& world) {
-		EngineCore::Get()->GetRenderer()->SubmitTunnel(world);
-	}
-
 	float GetDeltaTime() { return EngineCore::Get()->GetTimeManger()->GetDeltaTime(); };
 	float GetTotalTime() { return EngineCore::Get()->GetTimeManger()->GetTotalTime(); };
 	float GetFPS() { return EngineCore::Get()->GetTimeManger()->GetFPS(); };
 
 
-	float Random(float min, float max) { return Random::Range(min, max); };
+	float Random(float min, float max) { return RandomGenerator::Range(min, max); };
 
 	Vector2 GetResolution() { return EngineCore::GetResolution(); };
 
@@ -88,15 +56,16 @@ namespace NemoEngine {
 	float GetMouseScroll() { return EngineCore::Get()->GetInput()->GetMouseScroll(); };
 
 
-	bool IsPadPress(WORD button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
-	bool IsPadTrigger(WORD button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
-	bool IsPadRelease(WORD button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
+	bool IsPadPress(PadButton button) { return EngineCore::Get()->GetInput()->IsPadPress(button); };
+	bool IsPadTrigger(PadButton button) { return EngineCore::Get()->GetInput()->IsPadTrigger(button); };
+	bool IsPadRelease(PadButton button) { return EngineCore::Get()->GetInput()->IsPadRelease(button); };
 	bool IsPadConnected() { return EngineCore::Get()->GetInput()->IsPadConnected(); };
 
 	Vector2 GetLeftStick() { return EngineCore::Get()->GetInput()->GetLeftStick(); };
 	Vector2 GetRightStick() { return EngineCore::Get()->GetInput()->GetRightStick(); };
 
 	GlobalVariables* GetGlobalVariables() { return GlobalVariables::GetInstance(); };
+
 
 
 	void RegisterBehaviorTree(const std::string& name, const std::string& filePath) { EngineCore::Get()->GetAISystem()->GetBTRegistry()->RegisterData(name, filePath); };

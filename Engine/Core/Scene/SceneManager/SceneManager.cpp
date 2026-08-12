@@ -1,5 +1,7 @@
 #include "SceneManager.h"
 
+namespace NemoEngine {
+
 SceneManager::~SceneManager() = default;
 
 
@@ -27,3 +29,5 @@ void SceneManager::ApplySceneChange() {
         currentScene_->SceneInitialize();
     }
 }
+
+} // namespace NemoEngine

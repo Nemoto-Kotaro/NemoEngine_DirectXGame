@@ -1,24 +1,81 @@
 #include "Vector.h"
 #include <cmath>
+#include <algorithm>
 
 
-void Vector2::operator+=(const Vector2& rhs) {
-	x += rhs.x;
-	y += rhs.y;
+namespace NemoEngine {
+
+Vector2 operator-(const Vector2& v) {
+	return {
+		-v.x,
+		-v.y
+	};
 }
 
-Vector2 Vector2::operator+(const Vector2& rhs) const {
-	return { x + rhs.x, y + rhs.y };
+Vector2 operator+(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x + rhs.x,
+		lhs.y + rhs.y
+	};
 }
 
-
-void Vector2::operator-=(const Vector2& rhs) {
-	x -= rhs.x;
-	y -= rhs.y;
+Vector2 operator-(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x - rhs.x,
+		lhs.y - rhs.y
+	};
 }
 
-Vector2 Vector2::operator-(const Vector2& rhs) const {
-	return { x - rhs.x, y- rhs.y };
+Vector2 operator*(const Vector2& lhs, const Vector2& rhs) {
+	return {
+		lhs.x * rhs.x,
+		lhs.y * rhs.y
+	};
+}
+
+Vector2 operator*(const Vector2& v, float num) {
+	return {
+		v.x * num,
+		v.y * num
+	};
+}
+
+Vector2 operator*(float num, const Vector2& v) {
+	return {
+		v.x * num,
+		v.y * num
+	};
+}
+
+Vector2 operator/(const Vector2& v, float num) {
+	return {
+		v.x / num,
+		v.y / num
+	};
+}
+
+Vector2& operator+=(Vector2& lhs, const Vector2& rhs) {
+	lhs.x += rhs.x;
+	lhs.y += rhs.y;
+	return lhs;
+}
+
+Vector2& operator-=(Vector2& lhs, const Vector2& rhs) {
+	lhs.x -= rhs.x;
+	lhs.y -= rhs.y;
+	return lhs;
+}
+
+Vector2& operator*=(Vector2& v, float num) {
+	v.x *= num;
+	v.y *= num;
+	return v;
+}
+
+Vector2& operator/=(Vector2& v, float num) {
+	v.x /= num;
+	v.y /= num;
+	return v;
 }
 
 
@@ -61,6 +118,14 @@ Vector3 operator-(const Vector3& lhs, const Vector3& rhs) {
 		lhs.x - rhs.x,
 		lhs.y - rhs.y,
 		lhs.z - rhs.z
+	};
+}
+
+Vector3 operator*(const Vector3& lhs, const Vector3& rhs) {
+	return {
+		lhs.x * rhs.x,
+		lhs.y * rhs.y,
+		lhs.z * rhs.z
 	};
 }
 
@@ -144,6 +209,23 @@ namespace Vector3Math {
 		return { v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x };
 	}
 
+	Vector3 Project(const Vector3& v1, const Vector3& v2) {
+		float len = Length(v2);
+		if (len == 0.0f) {
+			return { 0.0f,0.0f,0.0f };
+		}
+
+		return v2 * (Dot(v1, v2) / (len * len));
+	}
+
+	Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t) {
+		return { (1.0f - t) * v1.x + t * v2.x,(1.0f - t) * v1.y + t * v2.y,(1.0f - t) * v1.z + t * v2.z };
+	}
+
+	Vector3 Reflect(const Vector3& input, const Vector3& normal) {
+		return input - 2.0f * (Dot(input, normal)) * normal;
+	}
+
 	float Distance(const Vector3& a, const Vector3& b) {
 		float dx = a.x - b.x;
 		float dy = a.y - b.y;
@@ -157,4 +239,21 @@ namespace Vector3Math {
 		float dz = a.z - b.z;
 		return dx * dx + dy * dy + dz * dz;
 	}
+
+	Vector3 SmoothDamp(const Vector3& current, const Vector3& target, Vector3& currentVelocity, float smoothTime, float deltaTime) {
+		smoothTime = std::max(smoothTime, 0.0001f);
+
+		float omega = 2.0f / smoothTime;
+		float x = omega * deltaTime;
+		float exp = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
+
+		Vector3 change = current - target;
+		Vector3 temp = (currentVelocity + change * omega) * deltaTime;
+
+		currentVelocity = (currentVelocity - temp * omega) * exp;
+		return target + (change + temp) * exp;
+	}
 }
+
+
+} // namespace NemoEngine

@@ -10,6 +10,8 @@
 
 //簡易クラス
 //ファイル分けするほどでもないしこのクラスの要素なのでここ
+namespace NemoEngine {
+
 class DescriptorAllocator {
 public:
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
@@ -73,3 +75,6 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(const Microsoft::WRL::ComPtr<ID3D12Device>& device,
 		D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 };
+
+
+} // namespace NemoEngine

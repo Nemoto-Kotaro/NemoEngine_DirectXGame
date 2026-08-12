@@ -4,6 +4,8 @@
 
 
 
+namespace NemoEngine {
+
 void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice) {
 	width_ = size.width;
 	height_ = size.height;
@@ -183,3 +185,6 @@ Microsoft::WRL::ComPtr<ID3D12Resource> RenderTexture::CreateDepthStencilTextureR
 	return resource;
 }
 
+
+
+} // namespace NemoEngine

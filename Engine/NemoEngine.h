@@ -8,6 +8,7 @@
 #include "Engine/Assets/Sprite/Sprite.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Audio/Sound/Sound.h"
+#include "Engine/Audio/Sound/SoundInstance.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Graphics/Lighting/DirectionalLight/DirectionalLight.h"
 #include "Engine/Input/Input.h"
@@ -16,13 +17,10 @@
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
 #include "Engine/Debug/GlobalVariables/GlobalVariables.h"
-#include "Engine/Utility/Geometry/Geometry.h"
-#include "Engine/Utility/Geometry/CollisionCheck.h"
 
 #ifdef USE_IMGUI
 #include "Engine/Debug/ImGuiUtility/ImGuiUtility.h"
 #include "imgui.h"
-class BTComponent;
 #endif // USE_IMGUI
 
 #ifdef _DEBUG
@@ -32,7 +30,11 @@ class BTComponent;
 
 
 namespace NemoEngine {
-	void Initialize(WindowSize resolution, WindowSize windowSize);
+#ifdef USE_IMGUI
+	class BTComponent;
+#endif // USE_IMGUI
+
+	void Initialize(const EngineSettings& settings);
 	void Ran();
 	void Finalize();
 
@@ -47,8 +49,8 @@ namespace NemoEngine {
 	//音声をロードする
 	Sound SoundLoad(const std::string& filename);
 
-	//音声を再生
-	void SoundPlay(const Sound& sound);
+	// 音声を再生。戻り値を保持すると、その再生だけを操作できる。
+	SoundInstance SoundPlay(const Sound& sound, float volume = 1.0f, bool loop = false);
 
 
 	//=================
@@ -58,6 +60,9 @@ namespace NemoEngine {
 	//テクスチャをロード
 	Texture TextureLoad(const std::string& filePath);
 	Model ModelLoad(const std::string& filePath);
+	// OBJ を使わず、エンジン標準の形状を Model として生成する。
+	Model CreatePrimitiveModel(PrimitiveType primitiveType);
+	Texture GetWhiteTexture1x1();
 
 	//=================
 	// レンダー系
@@ -75,13 +80,6 @@ namespace NemoEngine {
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
-	void DrawTriangle(Transform& world, Vector4& color);
-	void DrawTriangle(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawQuad(Transform& world, Vector4& color);
-	void DrawQuad(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawSphere(Transform& world, Vector4& color);
-	void DrawSphere(Transform& world, Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void DrawTunnel(Transform& world);
 
 
 	//=================
@@ -117,9 +115,9 @@ namespace NemoEngine {
 
 	float GetMouseScroll();
 
-	bool IsPadPress(WORD button);
-	bool IsPadTrigger(WORD button);
-	bool IsPadRelease(WORD button);
+	bool IsPadPress(PadButton button);
+	bool IsPadTrigger(PadButton button);
+	bool IsPadRelease(PadButton button);
 	bool IsPadConnected();
 
 	Vector2 GetLeftStick();

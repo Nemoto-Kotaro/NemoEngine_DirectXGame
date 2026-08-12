@@ -1,10 +1,12 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
+#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
+
+namespace NemoEngine {
+
 class GraphicsDevice;
 class DescriptorAllocator;
-
-#include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 class RenderTexture {
 
@@ -50,3 +52,5 @@ private:
 	D3D12_VIEWPORT viewport_;
 	D3D12_RECT scissorRect_;
 };
+
+} // namespace NemoEngine

@@ -1,0 +1,14 @@
+{
+  "name": "Line",
+  "rootSignature": "Default3D",
+  "shader": {
+    "vertex": "Shaders/Line/Line.VS.hlsl",
+    "pixel": "Shaders/Line/Line.PS.hlsl"
+  },
+  "inputLayout": "Line",
+  "primitive": "line",
+  "renderQueue": "opaque",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "opaque",
+  "depth": "read_write"
+}

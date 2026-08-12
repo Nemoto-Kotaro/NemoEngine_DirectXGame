@@ -1,13 +1,14 @@
 #pragma once
 #include <d3d12.h>
 #include <vector>
-#include "externals/DirectXTex/DirectXTex.h"
 
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
-#include "Engine/Assets/Model/Model.h"
-#include "Engine/Assets/Sprite/Sprite.h"
+#include "Engine/Logger/Logger.h"
+#include <cassert>
+
+namespace NemoEngine {
 
 class DirectXCommon;
 class GraphicsDevice;
@@ -25,6 +26,7 @@ class Camera;
 class Renderer {
 public:
 
+private:
 	struct RenderItem {
 		MeshResource* meshResource;
 		Material material;
@@ -46,13 +48,20 @@ public:
 	std::vector<RenderItem> renderTransparent2DQueue_;
 	std::vector<RenderLineItem> renderLineQueue_;
 
+public:
 	class ConstantBufferPool {
 	public:
+		template<class T>
+		struct Allocation {
+			T* cpu;
+			D3D12_GPU_VIRTUAL_ADDRESS gpu;
+		};
+
 		void Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount);
-		//注意!設計の欠陥でindex++せずに外で別に持って,index++をどこかで手動でしてもらうようになってる。
-		uint8_t* Allocate(uint32_t& outIndex);
-		D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress(uint32_t index) const;
-		void CountReset() { currentIndex_ = 0; };
+		template<class T>
+		Allocation<T> Allocate();
+
+		void Reset() { currentIndex_ = 0;};
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
 		uint8_t* mapped_ = nullptr;
@@ -81,12 +90,7 @@ public:
 	void Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void Submit2D(Model& model, Transform& transform);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
-	void SubmitTriangle(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void SubmitQuad(const Transform& world, const  Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void SubmitSphere(const Transform& world, const Vector4& color, const Texture& texture, const Transform2D& uvTransform);
-	void SubmitTunnel(const Transform& world);
 
-	Texture GetWhite1x1Texture() { return whiteTexture_; };
 
 private:
 	bool isDebugWindow_ = false;
@@ -114,8 +118,6 @@ private:
 
 	DirectionalLight* directionalLight_;
 
-	//デフォルトのテクスチャ
-	Texture whiteTexture_;
 
 
 private:
@@ -144,10 +146,8 @@ private:
 
 	//大きめに確保
 	ConstantBufferPool wvpConstantBuffer_[kFrameCount];
-	uint32_t wvpCurrentIndex_ = 0;
 
 	ConstantBufferPool materialConstantBuffer_[kFrameCount];
-	uint32_t materialCurrentIndex_ = 0;
 
 
 	static const uint32_t kMaxLineDrawCount = 1024;//位置フレームに描画できるlineの数
@@ -155,3 +155,17 @@ private:
 	LineVertex* lineVertexData_[kFrameCount];
 };
 
+template<class T>
+Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Allocate() {
+	assert(currentIndex_ < maxCount_);
+
+	Allocation<T> result;
+
+	result.cpu = reinterpret_cast<T*>(mapped_ + currentIndex_ * stride_);
+	result.gpu = buffer_->GetGPUVirtualAddress() + currentIndex_ * stride_;
+
+	currentIndex_++;
+	return result;
+}
+
+} // namespace NemoEngine

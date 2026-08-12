@@ -3,9 +3,11 @@
 #include <cassert>
 #include "Engine/NemoEngine.h"
 
+namespace NemoEngine {
+
 void Camera::Initialize(float windowWidth, float windowHeight) {
 	SetPerspective(0.80f, windowWidth / windowHeight, 0.1f, 200.0f);
-	SetOrthographic(0.0f, 0.0f,  1280.0f, 720.0f, -100.0f, 100.0f);
+	SetOrthographic(0.0f, 0.0f, 1280.0f, 720.0f, -100.0f, 100.0f);
 	transform_ = Transform{ {1.0f,1.0f,1.0f},QuaternionMath::Identity(),{0.0f,0.0f,-10.0f} };
 	windowSize_ = { windowWidth,windowHeight };
 
@@ -50,3 +52,12 @@ void Camera::UpdateAxis() {
 }
 
 #endif // _DEBUG
+
+
+
+Vector2 Camera::WorldToScreen(const Vector3& worldPos) const {
+	Vector3 positionScreen = Project(worldPos, 0.0f, 0.0f, kTargetResolution.x, kTargetResolution.y, viewProjection3DMatrix_);
+	return { positionScreen.x,positionScreen.y };
+}
+
+} // namespace NemoEngine

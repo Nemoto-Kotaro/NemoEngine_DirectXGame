@@ -1,3 +1,8 @@
 #include "Random.h"
 
-std::mt19937 Random::mt_{ std::random_device{}() };
+namespace NemoEngine {
+
+std::mt19937 RandomGenerator::mt_{ std::random_device{}() };
+
+
+} // namespace NemoEngine

@@ -1,11 +1,13 @@
 #include "CollisionCheck.h"
-#include "Engine/Math/Math.h"
+#include "Engine/Math/Math3D/Math3D.h"
 #include <cmath>
 #include <numbers>
 #include <algorithm>
 
 
 //==============球と球の当たり判定==============
+namespace NemoEngine {
+
 bool Intersects(const Sphere& s1, const Sphere& s2) {
 	float distance = Vector3Math::Length(s2.center - s1.center);
 	if (distance <= s1.radius + s2.radius) {
@@ -440,3 +442,24 @@ bool Intersects(const OBB& obbA, const OBB& obbB) {
 
 	return true;
 }
+
+
+bool Intersects(const Capsule& capsule, const Plane& plane) {
+	Vector3 start = capsule.segment.origin;
+	Vector3 end = capsule.segment.origin + capsule.segment.diff;
+	float d0 = Vector3Math::Dot(start, plane.normal) - plane.distance;
+	float d1 = Vector3Math::Dot(end, plane.normal) - plane.distance;
+
+	if (d0 * d1 <= 0.0f) {
+		return true;
+	}
+	float minDistance = std::min(std::abs(d0), std::abs(d1));
+	return minDistance <= capsule.radius;
+}
+
+
+bool Intersects(const Plane& plane, const Capsule& capsule) {
+	return Intersects(capsule, plane);
+}
+
+} // namespace NemoEngine

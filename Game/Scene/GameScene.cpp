@@ -1,5 +1,8 @@
 #include "GameScene.h"
 #include <fstream>
+#include "nlohmann/json.hpp"
+
+using namespace NemoEngine;
 
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
@@ -9,20 +12,23 @@ void GameScene::Initialize() {
 	ground_ = std::make_unique<Ground>();
 	ground_->Initialize();
 
-	Vector2 resolution = NemoEngine::GetResolution();
+	Vector2 resolution = GetResolution();
 	followCamera_.Initialize(resolution.x, resolution.y);
 	SetActiveCamera(&followCamera_);
 
 #ifdef _DEBUG
 	debugCamera_.SetFarZ(500.0f);
 #endif // _DEBUG
+	lockOn_ = std::make_unique<LockOn>();
+	lockOn_->Initialize();
+	reticle_.Initialize();
+	followCamera_.SetLockOn(lockOn_.get());
 
-
-	playerBodyModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Body.obj");
-	playerHeadModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_Head.obj");
-	playerArm_LModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
-	playerArm_RModel_ = NemoEngine::ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
-	playerWeapon_ = NemoEngine::ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
+	playerBodyModel_ = ModelLoad("resources/Models/PlayerParts/float_Body.obj");
+	playerHeadModel_ = ModelLoad("resources/Models/PlayerParts/float_Head.obj");
+	playerArm_LModel_ = ModelLoad("resources/Models/PlayerParts/float_L_arm.obj");
+	playerArm_RModel_ = ModelLoad("resources/Models/PlayerParts/float_R_arm.obj");
+	playerWeapon_ = ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
 	std::map<std::string, Model*> playerModels;
 	playerModels["Body"] = &playerBodyModel_;
 	playerModels["Head"] = &playerHeadModel_;
@@ -32,32 +38,43 @@ void GameScene::Initialize() {
 	player_ = std::make_unique<Player>();
 	player_->Initialize(playerModels);
 	player_->SetCameraTransform(&followCamera_.GetTransform());
+	player_->SetLockOn(lockOn_.get());
 
-	followCamera_.SetTarget(&player_->GetTransform());
+	followCamera_.SetTarget(&player_->GetWorldTransform());
 
-	enemyBodyModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyBody.obj");
-	enemyArm_LModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_L.obj");
-	enemyArm_RModel_ = NemoEngine::ModelLoad("resources/Models/Enemy/EnemyArm_R.obj");
-	std::map<std::string, Model*> enemyModels;
-	enemyModels["Body"] = &enemyBodyModel_;
-	enemyModels["Arm_L"] = &enemyArm_LModel_;
-	enemyModels["Arm_R"] = &enemyArm_RModel_;
-	enemy_ = std::make_unique<Enemy>();
-	enemy_->Initialize(enemyModels);
+	enemyBodyModel_ = ModelLoad("resources/Models/Enemy/EnemyBody.obj");
+	enemyArm_LModel_ = ModelLoad("resources/Models/Enemy/EnemyArm_L.obj");
+	enemyArm_RModel_ = ModelLoad("resources/Models/Enemy/EnemyArm_R.obj");
+	enemyModels_["Body"] = &enemyBodyModel_;
+	enemyModels_["Arm_L"] = &enemyArm_LModel_;
+	enemyModels_["Arm_R"] = &enemyArm_RModel_;
+
+
+	LoadEnemies();
 }
 
 
 void GameScene::Update() {
-	ApplyGlobalVariables();
+#ifdef _DEBUG
+	NemoEngine::GetGlobalVariables()->Update();
+#endif // _DEBUG
 
+	ApplyGlobalVariables();
 	player_->Update();
-	enemy_->Update();
+
+	for (std::unique_ptr<Enemy>& enemy : enemies_) {
+		enemy->Update();
+	}
+
+	lockOn_->Update(enemies_, followCamera_, player_->GetWorldTransform().translate);
 };
 
 
 void GameScene::PostUpdate() {
 	player_->PostUpdate();
-	enemy_->PostUpdate();
+	for (std::unique_ptr<Enemy>& enemy : enemies_) {
+		enemy->PostUpdate();
+	}
 
 	ResolveCollisions();
 
@@ -74,7 +91,15 @@ void GameScene::Draw() {
 	ground_->Draw();
 
 	player_->Draw();
-	enemy_->Draw();
+	for (std::unique_ptr<Enemy>& enemy : enemies_) {
+		enemy->Draw();
+	}
+
+
+	reticle_.Draw(*lockOn_.get(), followCamera_);
+#ifdef _DEBUG
+	followCamera_.DrawDebugZone();
+#endif // _DEBUG
 
 }
 
@@ -93,15 +118,38 @@ void GameScene::ResolveCollisions() {
 void GameScene::RegisterGlobalVariables() {
 	Player::RegisterGlobalVariables();
 	Enemy::RegisterGlobalVariables();
+	FollowCamera::RegisterGlobalVariables();
 }
 
 void GameScene::ApplyGlobalVariables() {
 	Player::ApplyGlobalVariables();
 	Enemy::ApplyGlobalVariables();
+	FollowCamera::ApplyGlobalVariables();
 }
 
 
 PlayerContextData GameScene::CreatePlayerContext() const {
 	PlayerContextData playerData = { player_->GetWorldTransform() ,player_->GetSize() };
 	return playerData;
+}
+
+
+
+void GameScene::LoadEnemies() {
+	std::ifstream file("resources/GameAsset/enemyPop.json");
+	assert(file.is_open());
+
+	nlohmann::json root;
+	file >> root;
+	file.close();
+
+	for (const nlohmann::json& enemyJson : root["enemies"]) {
+		std::unique_ptr<Enemy> enemy = std::make_unique<Enemy>();
+		enemy->Initialize(enemyModels_);
+
+		const nlohmann::json& position = enemyJson["position"];
+		enemy->SetTranslate({ position[0].get<float>(),position[1].get<float>(),position[2].get<float>() });
+
+		enemies_.push_back(std::move(enemy));
+	}
 }

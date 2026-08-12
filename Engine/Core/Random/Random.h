@@ -1,7 +1,9 @@
 #pragma once
 #include <random>
 
-class Random {
+namespace NemoEngine {
+
+class RandomGenerator {
 public:
     static void SetSeed(uint32_t seed) {
         mt_.seed(seed);
@@ -15,3 +17,5 @@ public:
 private:
     static std::mt19937 mt_;
 };
+
+} // namespace NemoEngine

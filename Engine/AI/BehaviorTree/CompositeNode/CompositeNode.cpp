@@ -6,6 +6,8 @@
 /// シーケンスノード
 ///==============================
 
+namespace NemoEngine {
+
 NodeState SequenceNode::TickImpl(BTContext& context) {
 	for (WeightedChild& child : children_) {
 		if (!child.node) {
@@ -133,3 +135,5 @@ NodeState WeightSelectorNode:: TickImpl(BTContext& context){
 
 	return NodeState::Failure;
 }
+
+} // namespace NemoEngine

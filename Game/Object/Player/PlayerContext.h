@@ -2,7 +2,7 @@
 #include "Engine/Math/Math.h"
 
 struct PlayerContextData {
-	Transform transform;
-	Vector3 size;
+	NemoEngine::Transform transform;
+	NemoEngine::Vector3 size;
 };
 

@@ -1,6 +1,8 @@
 #include "BaseScene.h"
 #include "Engine/NemoEngine.h"
 
+namespace NemoEngine {
+
 void BaseScene::SceneInitialize() {
 
 	Vector2 resolution = NemoEngine::GetResolution();
@@ -21,9 +23,6 @@ void BaseScene::SceneInitialize() {
 
 
 void BaseScene::SceneUpdate() {
-#ifdef _DEBUG
-	NemoEngine::GetGlobalVariables()->Update();
-#endif // _DEBUG
 
 	//継承クラスのアップデート呼び出し
 	Update();
@@ -40,7 +39,7 @@ void BaseScene::SceneUpdate() {
 		debugCamera_.SetTransform(followCamera_->GetTransform());
 	}
 
-	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->transform_.translate.x, activeCamera_->transform_.translate.y, activeCamera_->transform_.translate.z);
+	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->GetTransform().translate.x, activeCamera_->GetTransform().translate.y, activeCamera_->GetTransform().translate.z);
 
 
 	ImGui::Text("light");
@@ -98,3 +97,5 @@ void BaseScene::AxisDraw() {
 	activeCamera_->DrawAxis();
 #endif // _DEBUG
 }
+
+} // namespace NemoEngine

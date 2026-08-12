@@ -6,6 +6,8 @@
 #ifdef USE_IMGUI
 #include "BTEditor/BTEditor.h"
 #endif // USE_IMGUI
+namespace NemoEngine {
+
 class BTComponent;
 
 class BTRegistry {	
@@ -37,3 +39,6 @@ public:
 #endif // USE_IMGUI
 };
 
+
+
+} // namespace NemoEngine

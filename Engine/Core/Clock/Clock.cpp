@@ -5,6 +5,8 @@
 #endif // USE_IMGUI
 
 
+namespace NemoEngine {
+
 void Clock::Initialize() {
 	lastTime_ = std::chrono::steady_clock::now();
 }
@@ -39,3 +41,5 @@ void Clock::ImGuiDebugDraw() {
 #endif // USE_IMGUI
 
 }
+
+} // namespace NemoEngine

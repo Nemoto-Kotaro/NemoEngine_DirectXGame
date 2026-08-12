@@ -3,6 +3,8 @@
 #include "Engine/AI/BehaviorTree/BTComponent/BTComponent.h"
 #include <vector>
 
+namespace NemoEngine {
+
 class CompositeNode : public BTNode {
 public:
 
@@ -63,3 +65,5 @@ class WeightSelectorNode : public CompositeNode {
 public:
 	NodeState TickImpl(BTContext& context) override;
 };
+
+} // namespace NemoEngine

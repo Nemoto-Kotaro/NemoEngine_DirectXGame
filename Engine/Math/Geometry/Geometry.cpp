@@ -2,6 +2,13 @@
 #include <algorithm>
 
 
+namespace NemoEngine {
+
+float DistanceToPlane(const Vector3& point, const Plane& plane) {
+	return Vector3Math::Dot(point, plane.normal) - plane.distance;
+}
+
+
 void OBBVertex::CreateOBBVertex(const OBB& obb) {
 	Vector3 ex = obb.orientations[0] * obb.size.x;
 	Vector3 ey = obb.orientations[1] * obb.size.y;
@@ -57,3 +64,5 @@ Matrix4x4 InverseOBBMatrix(const OBB& o) {
 
 	return inv;
 }
+
+} // namespace NemoEngine

@@ -2,6 +2,8 @@
 #include "Engine/AI/Blackboard/Blackboard.h"
 #include <memory>
 #include <cstdint>
+namespace NemoEngine {
+
 class BTContext;
 
 using NodeID = uint64_t;
@@ -52,3 +54,5 @@ protected:
 	std::unique_ptr<BTNode> child_;
 
 };
+
+} // namespace NemoEngine

@@ -12,9 +12,10 @@
 #include "imnodes.h"
 #include "nlohmann/json.hpp"
 
+namespace NemoEngine {
+
 class BTComponent;
 class BTRegistry;
-struct ImNodesEditorContext;
 
 //IDを渡すだけのクラス
 class IdGenerator {
@@ -39,7 +40,7 @@ enum class BTEditorMode {
 
 class BTEditor {
 private:
-	ImNodesEditorContext* imnodesContext_ = nullptr;
+	::ImNodesEditorContext* imnodesContext_ = nullptr;
 
 	//参照先のファイル
 	BTData* btFile_ = nullptr;
@@ -127,3 +128,5 @@ public:
 };
 
 #endif // USE_IMGUI
+
+} // namespace NemoEngine

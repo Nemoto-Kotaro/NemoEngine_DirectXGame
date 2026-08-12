@@ -5,6 +5,8 @@
 #include "Engine/Assets/Model/Model.h"
 
 
+namespace NemoEngine {
+
 struct CameraAxis {
 	Vector3 forward;
 	Vector3 up;
@@ -94,6 +96,7 @@ public:
 
 	const Transform GetInitialTransform() const { return initialTransform_; };
 
+protected:
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 	RenderLayer layerMask_ = RenderLayer::Layer_All;
@@ -115,7 +118,6 @@ public:
 public:
 
 	//継承していく
-
 	virtual ~Camera() = default;
 
 	virtual void UpdateMatrix();
@@ -125,7 +127,14 @@ public:
 
 
 public:
+
+	//3d座標をカメラ上の2d座標に変換
+	Vector2 WorldToScreen(const Vector3& worldPos) const;
+
+public:
 	void SetFarZ(float farZ) { camera3d_.farClip = farZ; }
+	void SetFovY(float fov) { camera3d_.fovY = fov; }
+	float GetFovY() const { return camera3d_.fovY; }
 	void SetTransform(const Transform& transform) { transform_ = transform; };
 	const Transform& GetTransform() const { return transform_; };
 	const Vector2& Get2DTargetScreenSize()const { return kTargetResolution; };
@@ -140,3 +149,6 @@ protected:
 	Vector2 windowSize_;
 };
 
+
+
+} // namespace NemoEngine

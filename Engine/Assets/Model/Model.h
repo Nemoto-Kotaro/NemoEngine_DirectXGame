@@ -1,6 +1,7 @@
 #pragma once
 #include "d3d12.h"
 #include <wrl.h>
+#include <vector>
 
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Math/Math.h"
@@ -8,14 +9,22 @@
 
 
 
-class Model {
-	friend class Renderer;
-public:
-	Model();
-	RenderLayer layerMask_ = RenderLayer::Layer_Object;
+namespace NemoEngine {
 
-	Material material_ = { {1.0f,1.0f,1.0f,1.0f},true, {{1.0f,1.0f},0.0f,{0.0f,0.0f}},PSOType::Opaque };
-	Texture texture_;
-	MeshHandle meshHandle_;
-};
+	struct SubMesh {
+		MeshHandle meshHandle;
+		Material material;
+		Texture texture;
+	};
 
+	class Model {
+		friend class Renderer;
+	public:
+		Model();
+		RenderLayer layerMask_ = RenderLayer::Layer_Object;
+		std::vector<SubMesh> subMeshes_;
+	};
+
+
+
+} // namespace NemoEngine

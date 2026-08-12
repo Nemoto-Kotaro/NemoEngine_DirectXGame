@@ -4,6 +4,8 @@
 #include "Engine/Math/Quaternion/Quaternion.h"
 
 //トランスフォーム,SRT順
+namespace NemoEngine {
+
 struct Transform {
 	Vector3 scale = { 1.0f,1.0f,1.0f };
 	Quaternion rotation = { 0.0f,0.0f,0.0f,1.0f };
@@ -31,3 +33,6 @@ struct Transform2D {
 Matrix4x4 MakeAffineMatrix(const Transform& transform);
 
 Matrix4x4 Make2DAffineMatrix(const Transform2D& spriteTransform);
+
+
+} // namespace NemoEngine

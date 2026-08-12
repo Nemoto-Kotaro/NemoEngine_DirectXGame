@@ -17,6 +17,8 @@
 #include "Engine/Debug/ImGuiManager/ImGuiManager.h"
 #endif // USE_IMGUI
 
+namespace NemoEngine {
+
 class EngineCore final {
 private:
 	//シングルトンにする
@@ -33,12 +35,8 @@ private:
 	//解像度
 	WindowSize resolution_ = { 1920,1080 };
 
-	//ウィンドウを最大化するか(ウィンドウバーのせいか最大化は表示ちょいおかしい)
-	bool isFullWindow = false;
-
-	//ウインドウ初期化時のサイズ
-
-	WindowSize windowSize_ = isFullWindow ? WindowSize(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) : WindowSize(1920, 1080);
+	// ウインドウ初期化時の実サイズ
+	WindowSize windowSize_ = { 1920, 1080 };
 
 
 	Window window_;
@@ -59,7 +57,7 @@ private:
 #endif // USE_IMGUI
 
 
-	void InitializeImpl(WindowSize resolution, WindowSize windowSize);
+	void InitializeImpl(const EngineSettings& settings);
 	void FinalizeImpl();
 	void RanImpl();
 
@@ -69,11 +67,11 @@ private:
 	bool ProcessMessageImpl();
 public:
 
+	//ゲットインスタンス省略ゆるしてちょ
 	static EngineCore* Get() {
 		static EngineCore instance;
 		return &instance;
 	}
-
 
 	static Renderer* GetRenderer() { return &Get()->renderer_; };
 	static AssetsManager* GetAssetsManger() { return &Get()->assetsManager_; };
@@ -85,7 +83,7 @@ public:
 	static SceneManager* GetSceneManager() { return &Get()->sceneManager_; };
 	static AISystem* GetAISystem() { return &Get()->aiSystem_; };
 
-	static void Initialize(WindowSize resolution, WindowSize windowSize);
+	static void Initialize(const EngineSettings& settings);
 	static void Ran();
 	static void Finalize();
 
@@ -94,3 +92,6 @@ public:
 };
 
 
+
+
+} // namespace NemoEngine

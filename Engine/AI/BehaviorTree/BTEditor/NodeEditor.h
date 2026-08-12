@@ -7,6 +7,8 @@
 #include "Engine/AI/BehaviorTree/BTNode/BTNodeType.h"
 #include "nlohmann/json.hpp"
 
+namespace NemoEngine {
+
 class IdGenerator;
 
 struct IdGenerators;
@@ -189,3 +191,5 @@ struct SubTreeEditorNode : LeafEditorNode {
 };
 
 #endif // USE_IMGUI
+
+} // namespace NemoEngine

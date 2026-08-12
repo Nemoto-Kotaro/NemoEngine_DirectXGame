@@ -1,11 +1,13 @@
 #include "SkyDome.h"
 
+using namespace NemoEngine;
+
 void SkyDome::Initialize() {
-	model_ = NemoEngine::ModelLoad("resources/Models/SkySphere/ALSkySphere.obj");
+	model_ = ModelLoad("resources/Models/SkySphere/ALSkySphere.obj");
 
 }
 
 
 void SkyDome::Draw() {
-	NemoEngine::DrawModel(model_,transform_);
+	DrawModel(model_,transform_);
 }

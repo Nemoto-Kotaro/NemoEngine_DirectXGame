@@ -2,17 +2,47 @@
 #include <cmath>
 
 
-void Matrix4x4::operator+=(const Matrix4x4& rhs) { *this = MatrixMath::Add(*this, rhs); }
+namespace NemoEngine {
 
-Matrix4x4 Matrix4x4::operator+(const Matrix4x4& rhs) const { return MatrixMath::Add(*this, rhs); }
+Matrix4x4 operator+(const Matrix4x4& lhs, const Matrix4x4& rhs) {
+	return MatrixMath::Add(lhs, rhs);
+}
 
-void Matrix4x4::operator-=(const Matrix4x4& rhs) { *this = MatrixMath::Subtract(*this, rhs); }
+Matrix4x4 operator-(const Matrix4x4& lhs, const Matrix4x4& rhs) {
+	return MatrixMath::Subtract(lhs, rhs);
+}
 
-Matrix4x4 Matrix4x4::operator-(const Matrix4x4& rhs) const { return MatrixMath::Subtract(*this, rhs); }
+Matrix4x4 operator*(const Matrix4x4& lhs, const Matrix4x4& rhs) {
+	return MatrixMath::Multiply(lhs, rhs);
+}
 
-Matrix4x4 Matrix4x4::operator*(const Matrix4x4& rhs) const { return MatrixMath::Multiply(*this, rhs); }
+Matrix4x4& operator+=(Matrix4x4& lhs, const Matrix4x4& rhs) {
+	lhs = MatrixMath::Add(lhs, rhs);
+	return lhs;
+}
 
-void Matrix4x4::operator*=(const Matrix4x4& rhs) { *this = MatrixMath::Multiply(*this, rhs); }
+Matrix4x4& operator-=(Matrix4x4& lhs, const Matrix4x4& rhs) {
+	lhs = MatrixMath::Subtract(lhs, rhs);
+	return lhs;
+}
+
+Matrix4x4& operator*=(Matrix4x4& lhs, const Matrix4x4& rhs) {
+	lhs = MatrixMath::Multiply(lhs, rhs);
+	return lhs;
+}
+
+Matrix4x4 operator-(const Matrix4x4& m) {
+	Matrix4x4 result = {};
+
+	for (int row = 0; row < 4; row++) {
+		for (int column = 0; column < 4; column++) {
+			result.m[row][column] = -m.m[row][column];
+		}
+	}
+
+	return result;
+}
+
 
 Matrix4x4 MatrixMath::Add(const Matrix4x4& m1, const Matrix4x4& m2) {
 	Matrix4x4 result;
@@ -152,4 +182,4 @@ Matrix4x4 MatrixMath::MakeIdentity4x4() {
 	};
 }
 
-
+} // namespace NemoEngine

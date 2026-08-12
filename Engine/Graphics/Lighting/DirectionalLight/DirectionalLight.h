@@ -6,6 +6,8 @@
 #include "Engine/Graphics/GraphicsComponent/GraphicsComponent.h"
 
 
+namespace NemoEngine {
+
 class Renderer;
 
 class DirectionalLight {
@@ -18,3 +20,6 @@ public:
 	DirectionalLightData GetDirectionalLightData() { return { color_,direction_,intensity_}; };
 };
 
+
+
+} // namespace NemoEngine

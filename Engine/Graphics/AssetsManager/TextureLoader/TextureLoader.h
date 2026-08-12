@@ -5,15 +5,18 @@
 #include <unordered_map>
 
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
-class DescriptorAllocator;
-class GraphicsDevice;
-class DirectXCommon;
-struct ID3D12GraphicsCommandList;
-struct ID3D12CommandAllocator;
 namespace DirectX {
 	class ScratchImage;
 }
 
+struct ID3D12GraphicsCommandList;
+struct ID3D12CommandAllocator;
+
+namespace NemoEngine {
+
+class DescriptorAllocator;
+class GraphicsDevice;
+class DirectXCommon;
 
 class TextureResource {
 public:
@@ -30,6 +33,7 @@ public:
 
 	Texture Load(const std::string& filePath);
 
+	Texture GetWhite1x1Texture() { return whiteTexture_; };
 private:
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(const Microsoft::WRL::ComPtr<ID3D12Resource>& texture, const DirectX::ScratchImage& mipImages);
@@ -42,4 +46,8 @@ private:
 
 	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
 	std::vector<std::unique_ptr<TextureResource>> textures_;
+	Texture whiteTexture_;
 };
+
+
+} // namespace NemoEngine

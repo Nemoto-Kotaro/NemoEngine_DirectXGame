@@ -12,6 +12,8 @@
 // 初期化
 //==================================
 
+namespace NemoEngine {
+
 void GraphicsDevice::Initialize() {
 	Logger::Log("GraphicsDevice::SceneInitialize START\n");
 	InitializeDevice();
@@ -306,3 +308,6 @@ D3D12_GPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetGPUDescriptorHandle(uint32_t
 	return handleGPU;
 }
 
+
+
+} // namespace NemoEngine

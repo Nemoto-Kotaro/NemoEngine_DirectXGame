@@ -1,11 +1,12 @@
 #include "Enemy.h"
 
+using namespace NemoEngine;
+
 //====================================================
 //初期化:更新:描画
 //====================================================
 
 void Enemy::Initialize(const std::map<std::string, Model*>& models) {
-
 	models_[bodyName] = models.at(bodyName);
 	bodyParent_.Initialize(&worldTransform_);
 
@@ -19,13 +20,27 @@ void Enemy::Initialize(const std::map<std::string, Model*>& models) {
 }
 
 void Enemy::Update() {
-	float angle = kRotateSpeed * NemoEngine::GetDeltaTime();
+	float angle = kRotateSpeed * GetDeltaTime();
 
 	Quaternion rotation = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), angle);
 	localTransform_.rotation *= rotation;
-	Vector3 move = QuaternionMath::RotateVector(localTransform_.rotation, { 0.0f,0.0f,kMoveSpeed * NemoEngine::GetDeltaTime() });
+	Vector3 move = QuaternionMath::RotateVector(localTransform_.rotation, { 0.0f,0.0f,kMoveSpeed * GetDeltaTime() });
+
+	//腕を振る移動アニメーション
+	armAngle += kArmAngleSpeed * GetDeltaTime();
+	arm_LLocalTransform_.translate = Physics::AdvanceCircularMotion(arm_LBaseTranslate, kArmRotateOffset, Vector3(1.0f, 0.0f, 0.0f), armAngle);
+	arm_RLocalTransform_.translate = Physics::AdvanceCircularMotion(arm_RBaseTranslate, kArmRotateOffset, Vector3(1.0f, 0.0f, 0.0f), armAngle);
 
 	localTransform_.translate += move;
+#ifdef USE_IMGUI
+	ImGui::Begin("EnemySet");
+
+	ImGui::DragFloat3("EnemyTranslate", &localTransform_.translate.x, 0.01f);
+	ImGui::End();
+
+#endif // USE_IMGUI
+
+
 	localTransform_.translate.y = (std::max)(localTransform_.translate.y, GetHalfSize().y);
 }
 
@@ -43,15 +58,17 @@ void Enemy::PostUpdate() {
 
 
 void Enemy::RegisterGlobalVariables() {
-	NemoEngine::GetGlobalVariables()->CreatGroup(className);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kSize", kSize);
-	NemoEngine::GetGlobalVariables()->AddItem(className, "kRotateSpeed", kRotateSpeed);
-	NemoEngine::GetGlobalVariables()->AddItem(className, " kMoveSpeed", kMoveSpeed);
+	GetGlobalVariables()->CreatGroup(className);
+	GetGlobalVariables()->AddItem(className, "kSize", kSize);
+	GetGlobalVariables()->AddItem(className, "kRotateSpeed", kRotateSpeed);
+	GetGlobalVariables()->AddItem(className, " kMoveSpeed", kMoveSpeed);
+	GetGlobalVariables()->AddItem(className, " kArmRotateOffset", kArmRotateOffset);
 
 }
 
 void Enemy::ApplyGlobalVariables() {
-	kSize = NemoEngine::GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
-	kRotateSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, "kRotateSpeed");
-	kMoveSpeed = NemoEngine::GetGlobalVariables()->GetValue<float>(className, " kMoveSpeed");
+	kSize = GetGlobalVariables()->GetValue<Vector3>(className, "kSize");
+	kRotateSpeed = GetGlobalVariables()->GetValue<float>(className, "kRotateSpeed");
+	kMoveSpeed = GetGlobalVariables()->GetValue<float>(className, " kMoveSpeed");
+	kArmRotateOffset = GetGlobalVariables()->GetValue<Vector3>(className, " kArmRotateOffset");
 }

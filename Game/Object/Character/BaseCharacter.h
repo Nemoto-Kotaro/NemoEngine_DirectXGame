@@ -6,12 +6,12 @@
 
 class BaseCharacter :public GameObject {
 public:
-	virtual void Initialize(const std::map<std::string, Model*>& models) {};
+	virtual void Initialize(const std::map<std::string, NemoEngine::Model*>& models) {};
 	virtual void Update() override = 0;
 	virtual void Draw() override;
 
 protected:
-	std::map<std::string,Model*> models_;
-	std::map<std::string,Transform> modelTransforms_;
+	std::map<std::string,NemoEngine::Model*> models_;
+	std::map<std::string,NemoEngine::Transform> modelTransforms_;
 };
 

@@ -1,6 +1,8 @@
 #include "Math3D.h"
 #include <cmath>
 
+namespace NemoEngine {
+
 Matrix4x4 MakeFlipYMatrix() {
 	return {
 		{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, -1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}, {0.0f,0.0f,0.0f, 1.0f}}
@@ -221,3 +223,6 @@ Vector3 Project(const Vector3& worldPos, float viewportX, float viewportY, float
 	Matrix4x4 viewportMat = MakeViewportMatrix(viewportX, viewportY, viewportWidth, viewportHeight, 0.0f, 1.0f);
 	return TransformCoord(TransformCoord(worldPos, viewProjection), viewportMat);
 }
+
+
+} // namespace NemoEngine
