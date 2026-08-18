@@ -1,6 +1,6 @@
 #include "Engine/NemoEngine.h"
+#include "Game/Scene/TitleScene.h"
 #include "Game/Scene/GameScene.h"
-#include "Game/Scene/CG2Demo.h"
 #include "Game/Initialize/InitializeGame.h"
 
 

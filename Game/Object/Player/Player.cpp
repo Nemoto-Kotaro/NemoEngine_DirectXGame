@@ -1,6 +1,5 @@
 #include "Player.h"
 #include <algorithm>
-#include "../../System/LookOn/LockOn.h"
 
 using namespace NemoEngine;
 
@@ -10,7 +9,7 @@ using namespace NemoEngine;
 
 void Player::Initialize(const std::map<std::string, Model*>& models) {
 	collider_.SetOwner(this);
-	collider_.SetRadius(kColliderRadius);
+	collider_.SetShape(std::make_unique<SphereShape>(kColliderRadius));
 	collider_.SetLayer(CollisionLayer_Player);
 	collider_.SetMask(~(CollisionLayer_Player));
 
@@ -145,10 +144,8 @@ void Player::BehaviorRootUpdate() {
 	Move();
 	UpdateFloatingGimmick();
 
-	if (IsPadConnected()) {
-		if (IsPadTrigger(PadButton::A)) {
-			behaviorRequest_ = Behavior::kAttack;
-		}
+	if (IsPadTrigger(PadButton::A) || IsKeyTrigger(DIK_SPACE)) {
+		behaviorRequest_ = Behavior::kAttack;
 	}
 }
 
@@ -161,15 +158,6 @@ void  Player::BehaviorAttackInitialize() {
 
 void Player::BehaviorAttackUpdate() {
 	attackPhaseTimer_ += GetDeltaTime();
-	if (lockOn_ && lockOn_->ExistTarget()) {
-		//ロックオン中ならそっちの方向を向く
-		Vector3 lockOnTargetPos = lockOn_->GetTargetPosition();
-		Vector3 dir = Vector3Math::Normalize(lockOnTargetPos - worldTransform_.translate);
-
-		Quaternion yaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), std::atan2(dir.x, dir.z));
-		LookRotate(yaw);
-	}
-
 	switch (attackPhase_) {
 		case Player::AttacPhase::kCharge:
 		{
@@ -206,15 +194,6 @@ void Player::BehaviorAttackUpdate() {
 			Vector3 forward = QuaternionMath::RotateVector(localTransform_.rotation, Vector3(0.0f, 0.0f, 1.0f));
 
 			float moveDistance = 10.0f * GetDeltaTime();
-
-			if (lockOn_ && lockOn_->ExistTarget()) {
-
-				Vector3 toTarget = lockOn_->GetTargetPosition() - worldTransform_.translate;
-				float distance = Vector3Math::Length(toTarget);
-				float minDistance = 1.2f;
-				float remain = (std::max)(distance - minDistance, 0.0f);
-				moveDistance = (std::min)(moveDistance, remain);
-			}
 
 			localTransform_.translate += forward * moveDistance;
 
@@ -260,15 +239,21 @@ void Player::InitializeFloatingGimmick() {
 }
 
 void Player::Move() {
-	if (!IsPadConnected()) {
-		return;
+	Vector3 move;
+	Vector2 moveInput = {};
+
+	// パッド入力。キーボード入力と同時に使った場合は加算する。
+	if (IsPadConnected()) {
+		moveInput += GetLeftStick();
 	}
 
+	// キーボード入力: WASD。
+	if (IsKeyPress(DIK_A)) { moveInput.x -= 1.0f; }
+	if (IsKeyPress(DIK_D)) { moveInput.x += 1.0f; }
+	if (IsKeyPress(DIK_W)) { moveInput.y += 1.0f; }
+	if (IsKeyPress(DIK_S)) { moveInput.y -= 1.0f; }
 
-	Vector3 move;
-	Vector2 stick = GetLeftStick();
-
-	if (Vector3Math::Length(Vector3(stick.x, 0.0f, stick.y)) > kMovingDeadZone) {
+	if (Vector3Math::Length(Vector3(moveInput.x, 0.0f, moveInput.y)) > kMovingDeadZone) {
 		Vector3 forward = QuaternionMath::RotateVector(cameraTransform_->rotation, Vector3(0.0f, 0.0f, 1.0f));
 		forward.y = 0.0f;
 		forward = Vector3Math::Normalize(forward);
@@ -278,7 +263,8 @@ void Player::Move() {
 		right.y = 0.0f;
 		right = Vector3Math::Normalize(right);
 
-		move = forward * stick.y + right * stick.x;
+		move = forward * moveInput.y + right * moveInput.x;
+		move = Vector3Math::Normalize(move);
 
 		localTransform_.translate += move * kCharacterSpeed * GetDeltaTime();
 	}
@@ -287,8 +273,6 @@ void Player::Move() {
 		Vector3 direction = Vector3Math::Normalize(move);
 		Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
 		LookRotate(targetRotation);
-	} else if (lockOn_ && lockOn_->ExistTarget()) {
-		LookAtLockOnTarget();
 	}
 }
 
@@ -317,6 +301,7 @@ void Player::ImGuiSetting() {
 #ifdef USE_IMGUI
 
 	ImGui::Begin("PlayerSetting");
+	ImGui::Text("Move: WASD / Attack: Space");
 	ImGui::Text("base");
 	ImGuiUtility::EditTransform(localTransform_, rotatedEdit_, "Base", 0.1f);
 
@@ -334,23 +319,6 @@ void Player::ImGuiSetting() {
 	
 
 }
-
-void Player::LookAtLockOnTarget() {
-	if (!lockOn_ || !lockOn_->ExistTarget()) {
-		return;
-	}
-
-	Vector3 direction = lockOn_->GetTargetPosition() - localTransform_.translate;
-	direction.y = 0.0f;
-
-	if (Vector3Math::LengthSq(direction) <= 0.0001f) {
-		return;
-	}
-
-	Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
-	LookRotate(targetRotation);
-}
-
 
 void Player::LookRotate(const Quaternion& targetRotation) {
 	const float rotateSpeed = kRotateSpeed * std::numbers::pi_v<float>;

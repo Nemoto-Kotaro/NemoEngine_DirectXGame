@@ -3,10 +3,8 @@
 #include "../Character/BaseCharacter.h"
 #include "Engine/NemoEngine.h"
 #include "Game/Collision/Collider.h"
-#include <list>
 #include <optional>
 #include <numbers>
-class LockOn;
 
 
 class Player :public BaseCharacter {
@@ -50,13 +48,9 @@ private:
 	void UpdateFloatingGimmick();
 
 private:
-	void LookAtLockOnTarget();
 	void LookRotate(const NemoEngine::Quaternion& targetRotation);
 private:
 	const NemoEngine::Transform* cameraTransform_ = nullptr;
-	const LockOn* lockOn_ = nullptr;
-	NemoEngine::Vector3 lockOnDir_;
-	bool hasLockOn_ = false;
 
 private:
 	static const inline char* className = "Player";
@@ -128,6 +122,5 @@ public:
 	const NemoEngine::Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
 	bool IsDead() const { return isDead_; };
-	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
 };
 

@@ -196,6 +196,9 @@
     <Filter Include="Game\Object">
       <UniqueIdentifier>{9b321618-474e-4ea4-a6ef-beb5b2875eaa}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Object\Boss">
+      <UniqueIdentifier>{3DC68A81-2F2D-48D2-909C-EB55FAAE3A23}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Game\Object\Player">
       <UniqueIdentifier>{8085bacf-09cf-4beb-b31a-2fcb47cdcc29}</UniqueIdentifier>
     </Filter>
@@ -418,6 +421,9 @@
     <ClCompile Include="Game\Object\GameObject.cpp">
       <Filter>Game\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Object\Boss\Boss.cpp">
+      <Filter>Game\Object\Boss</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
@@ -481,6 +487,9 @@
     <ClCompile Include="Game\Scene\CG2Demo.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
+	<ClCompile Include="Game\Scene\IntroScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
+	<ClCompile Include="Game\Scene\ResultScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
+	<ClCompile Include="Game\Scene\TitleScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
@@ -678,6 +687,9 @@
     <ClInclude Include="Game\Object\GameObject.h">
       <Filter>Game\Object</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Object\Boss\Boss.h">
+      <Filter>Game\Object\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
@@ -694,8 +706,11 @@
       <Filter>Game\Object\Player</Filter>
     </ClInclude>
     <ClInclude Include="Game\Collision\Collider.h">
-      <Filter>Game\Collision</Filter>
-    </ClInclude>
+        <Filter>Game\Collision</Filter>
+      </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionShape.h">
+        <Filter>Game\Collision</Filter>
+      </ClInclude>
     <ClInclude Include="Game\Collision\CollisionManager.h">
       <Filter>Game\Collision</Filter>
     </ClInclude>
@@ -744,6 +759,10 @@
     <ClInclude Include="Game\Scene\CG2Demo.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
+	<ClInclude Include="Game\Scene\BattleResult.h"><Filter>Game\Scene</Filter></ClInclude>
+	<ClInclude Include="Game\Scene\IntroScene.h"><Filter>Game\Scene</Filter></ClInclude>
+	<ClInclude Include="Game\Scene\ResultScene.h"><Filter>Game\Scene</Filter></ClInclude>
+	<ClInclude Include="Game\Scene\TitleScene.h"><Filter>Game\Scene</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">

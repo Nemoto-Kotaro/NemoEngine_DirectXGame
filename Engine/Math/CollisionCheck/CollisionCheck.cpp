@@ -17,6 +17,56 @@ bool Intersects(const Sphere& s1, const Sphere& s2) {
 	return false;
 }
 
+//==============球とY軸固定円柱の当たり判定==============
+bool Intersects(const Sphere& sphere, const Cylinder& cylinder) {
+	const Vector3 relative = sphere.center - cylinder.center;
+
+	// 円柱の側面からのXZ距離。半径内なら0、外側なら側面までの距離を使う。
+	const float horizontalDistanceSq = relative.x * relative.x + relative.z * relative.z;
+	const float horizontalDistance = std::sqrt(horizontalDistanceSq);
+	const float outsideRadius = (std::max)(horizontalDistance - cylinder.radius, 0.0f);
+
+	// 円柱の上下端からの距離。高さ範囲内なら0。
+	const float outsideHeight = (std::max)(std::abs(relative.y) - cylinder.halfHeight, 0.0f);
+
+	return outsideRadius * outsideRadius + outsideHeight * outsideHeight <= sphere.radius * sphere.radius;
+}
+
+bool Intersects(const Cylinder& cylinder, const Sphere& sphere) {
+	return Intersects(sphere, cylinder);
+}
+
+//==============Y軸固定円柱同士の当たり判定==============
+bool Intersects(const Cylinder& cylinderA, const Cylinder& cylinderB) {
+	const Vector3 difference = cylinderB.center - cylinderA.center;
+	const float horizontalDistanceSq = difference.x * difference.x + difference.z * difference.z;
+	const float combinedRadius = cylinderA.radius + cylinderB.radius;
+	const bool overlapsHorizontally = horizontalDistanceSq <= combinedRadius * combinedRadius;
+	const bool overlapsVertically = std::abs(difference.y) <= cylinderA.halfHeight + cylinderB.halfHeight;
+
+	return overlapsHorizontally && overlapsVertically;
+}
+
+//==============Y軸固定円柱とAABBの当たり判定==============
+bool Intersects(const Cylinder& cylinder, const AABB& aabb) {
+	// Y方向の範囲が重ならなければ、XZ方向に関係なく非接触。
+	if (cylinder.center.y + cylinder.halfHeight < aabb.min.y ||
+		cylinder.center.y - cylinder.halfHeight > aabb.max.y) {
+		return false;
+	}
+
+	// XZ平面で「円と長方形」の最近接点を取り、円柱の側面との接触を調べる。
+	const float closestX = std::clamp(cylinder.center.x, aabb.min.x, aabb.max.x);
+	const float closestZ = std::clamp(cylinder.center.z, aabb.min.z, aabb.max.z);
+	const float dx = cylinder.center.x - closestX;
+	const float dz = cylinder.center.z - closestZ;
+	return dx * dx + dz * dz <= cylinder.radius * cylinder.radius;
+}
+
+bool Intersects(const AABB& aabb, const Cylinder& cylinder) {
+	return Intersects(cylinder, aabb);
+}
+
 
 //==============球と平面の当たり判定==============
 bool Intersects(const Sphere& sphere, const Plane& plane) {

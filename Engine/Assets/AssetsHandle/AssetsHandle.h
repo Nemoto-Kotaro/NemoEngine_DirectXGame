@@ -18,6 +18,8 @@ namespace NemoEngine {
 		Quad,
 		Triangle,
 		Sphere,
+		Cube,
+		Cylinder,
 		Tunnel,
 	};
 

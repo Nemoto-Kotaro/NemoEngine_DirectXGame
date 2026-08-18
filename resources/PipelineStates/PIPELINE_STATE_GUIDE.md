@@ -36,6 +36,8 @@
 | 半透明モデル・スプライト | `transparent` | `alpha` | `read_only` |
 | 深度を無視するUI | `opaque` | `alpha` | `disabled` |
 
+`Skeleton` は当たり判定の確認用PSOです。通常の三角形メッシュを、両面・半透明・ワイヤーフレームで描画します。
+
 ## 注意
 
 - `name` の重複、存在しない Root Signature、存在しない `psoName` は起動時または描画時にエラーになります。

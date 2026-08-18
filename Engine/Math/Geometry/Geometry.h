@@ -13,6 +13,13 @@ struct Sphere {
 	float radius;
 };
 
+// Y軸固定の円柱。回転を扱う必要が出るまでは、だるまのコマや円形攻撃範囲に使用する。
+struct Cylinder {
+	Vector3 center;
+	float radius;
+	float halfHeight;
+};
+
 struct Line {
 	Vector3 origin;//!<始点
 	Vector3 diff;//!<終点への差分ベクトル
