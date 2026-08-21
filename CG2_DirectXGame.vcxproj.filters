@@ -487,7 +487,6 @@
     <ClCompile Include="Game\Scene\CG2Demo.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
-	<ClCompile Include="Game\Scene\IntroScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
 	<ClCompile Include="Game\Scene\ResultScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
 	<ClCompile Include="Game\Scene\TitleScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
   </ItemGroup>
@@ -760,7 +759,6 @@
       <Filter>Game\Scene</Filter>
     </ClInclude>
 	<ClInclude Include="Game\Scene\BattleResult.h"><Filter>Game\Scene</Filter></ClInclude>
-	<ClInclude Include="Game\Scene\IntroScene.h"><Filter>Game\Scene</Filter></ClInclude>
 	<ClInclude Include="Game\Scene\ResultScene.h"><Filter>Game\Scene</Filter></ClInclude>
 	<ClInclude Include="Game\Scene\TitleScene.h"><Filter>Game\Scene</Filter></ClInclude>
   </ItemGroup>

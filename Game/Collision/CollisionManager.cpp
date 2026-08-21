@@ -1,7 +1,77 @@
 #include "CollisionManager.h"
 #include "../Object/GameObject.h"
+#include <algorithm>
+#include <cmath>
 
 using namespace NemoEngine;
+
+namespace {
+
+CollisionInfo MakeSphereCylinderCollisionInfo(const Collider* sphereCollider, const Collider* cylinderCollider) {
+	const Sphere sphere = sphereCollider->GetWorldSphere();
+	const Cylinder cylinder = cylinderCollider->GetWorldCylinder();
+	const float cylinderTop = cylinder.center.y + cylinder.halfHeight;
+	const float cylinderBottom = cylinder.center.y - cylinder.halfHeight;
+
+	Vector3 horizontalDifference = sphere.center - cylinder.center;
+	horizontalDifference.y = 0.0f;
+	const float horizontalDistance = Vector3Math::Length(horizontalDifference);
+	const Vector3 horizontalDirection = horizontalDistance > 0.0001f ? horizontalDifference / horizontalDistance : Vector3{ 1.0f, 0.0f, 0.0f };
+
+	const float closestY = std::clamp(sphere.center.y, cylinderBottom, cylinderTop);
+	const float closestRadius = (std::min)(horizontalDistance, cylinder.radius);
+	const Vector3 closestPoint = cylinder.center + horizontalDirection * closestRadius + Vector3{ 0.0f, closestY - cylinder.center.y, 0.0f };
+	const Vector3 difference = sphere.center - closestPoint;
+	const float distance = Vector3Math::Length(difference);
+
+	CollisionInfo collisionInfo;
+	collisionInfo.self = sphereCollider;
+	collisionInfo.other = cylinderCollider;
+	collisionInfo.contactPoint = closestPoint;
+
+	if (distance > 0.0001f) {
+		collisionInfo.normal = difference / distance;
+		collisionInfo.penetration = (std::max)(0.0f, sphere.radius - distance);
+		return collisionInfo;
+	}
+
+	const float sideDistance = cylinder.radius - horizontalDistance;
+	const float topDistance = cylinderTop - sphere.center.y;
+	const float bottomDistance = sphere.center.y - cylinderBottom;
+	if (sideDistance <= topDistance && sideDistance <= bottomDistance) {
+		collisionInfo.normal = horizontalDirection;
+		collisionInfo.penetration = sphere.radius + sideDistance;
+		collisionInfo.contactPoint = cylinder.center + horizontalDirection * cylinder.radius + Vector3{ 0.0f, sphere.center.y - cylinder.center.y, 0.0f };
+	} else if (topDistance <= bottomDistance) {
+		collisionInfo.normal = { 0.0f, 1.0f, 0.0f };
+		collisionInfo.penetration = sphere.radius + topDistance;
+		collisionInfo.contactPoint = { sphere.center.x, cylinderTop, sphere.center.z };
+	} else {
+		collisionInfo.normal = { 0.0f, -1.0f, 0.0f };
+		collisionInfo.penetration = sphere.radius + bottomDistance;
+		collisionInfo.contactPoint = { sphere.center.x, cylinderBottom, sphere.center.z };
+	}
+
+	return collisionInfo;
+}
+
+CollisionInfo MakeCollisionInfo(const Collider* self, const Collider* other) {
+	if (self->GetShapeType() == CollisionShapeType::Sphere && other->GetShapeType() == CollisionShapeType::Cylinder) {
+		return MakeSphereCylinderCollisionInfo(self, other);
+	}
+
+	if (self->GetShapeType() == CollisionShapeType::Cylinder && other->GetShapeType() == CollisionShapeType::Sphere) {
+		CollisionInfo collisionInfo = MakeSphereCylinderCollisionInfo(other, self);
+		collisionInfo.self = self;
+		collisionInfo.other = other;
+		collisionInfo.normal = -collisionInfo.normal;
+		return collisionInfo;
+	}
+
+	return { self, other };
+}
+
+}
 
 void CollisionManager::CheckAllCollisions() {
 	auto itrA = colliders_.begin();
@@ -48,8 +118,10 @@ void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* collide
 	}
 
 	if (isHit) {
-		colliderA->GetOwner()->OnCollision();
-		colliderB->GetOwner()->OnCollision();
+		const CollisionInfo collisionInfoA = MakeCollisionInfo(colliderA, colliderB);
+		const CollisionInfo collisionInfoB = MakeCollisionInfo(colliderB, colliderA);
+		colliderA->GetOwner()->OnCollision(collisionInfoA);
+		colliderB->GetOwner()->OnCollision(collisionInfoB);
 	}
 }
 

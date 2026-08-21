@@ -115,7 +115,6 @@
 	<ClCompile Include="Game\System\FollowCamera\FollowCamera.cpp" />
 	<ClCompile Include="Game\System\LookOn\LockOn.cpp" />
 	<ClCompile Include="Game\System\LookOn\LockOnUI.cpp" />
-	<ClCompile Include="Game\Scene\IntroScene.cpp" />
 	<ClCompile Include="Game\Scene\ResultScene.cpp" />
 	<ClCompile Include="Game\Scene\TitleScene.cpp" />
     <ClCompile Include="Game\World\Ground.cpp" />
@@ -208,7 +207,6 @@
 	<ClInclude Include="Game\System\LookOn\LockOnUI.h" />
 	<ClInclude Include="Game\Scene\BattleResult.h" />
 	<ClInclude Include="Game\Scene\GameScene.h" />
-	<ClInclude Include="Game\Scene\IntroScene.h" />
 	<ClInclude Include="Game\Scene\ResultScene.h" />
 	<ClInclude Include="Game\Scene\TitleScene.h" />
     <ClInclude Include="Game\World\Ground.h" />

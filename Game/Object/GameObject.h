@@ -8,7 +8,7 @@ public:
 	virtual void Update() = 0;
 	virtual void PostUpdate() {};
 	virtual void Draw() {};
-	virtual void OnCollision() {}
+	virtual void OnCollision(const NemoEngine::CollisionInfo& collisionInfo) {}
 
 	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
 protected:

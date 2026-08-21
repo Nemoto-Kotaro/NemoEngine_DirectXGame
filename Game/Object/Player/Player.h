@@ -9,17 +9,21 @@
 
 class Player :public BaseCharacter {
 public:
+	//=============基本処理=============
 
 	void Initialize(const std::map<std::string, NemoEngine::Model*>& models) override;
 	void Update() override;
 	void PostUpdate() override;
-	void OnCollision() override;
+	void OnCollision(const NemoEngine::CollisionInfo& collisionInfo) override;
 	void Draw() override;
 
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
+	void ConstrainToCircle(const NemoEngine::Vector3& center, float radius);
 
 public:
+	//=============行動状態=============
+
 	enum class Behavior {
 		kRoot,
 		kAttack
@@ -32,9 +36,13 @@ public:
 	};
 
 public:
+	//=============外部設定=============
+
 	void SetCameraTransform(const NemoEngine::Transform* transform) { cameraTransform_ = transform; };
 
 private:
+	//=============行動更新=============
+
 	void BehaviorRootInitialize();
 	void BehaviorRootUpdate();
 	void BehaviorAttackInitialize();
@@ -46,13 +54,23 @@ private:
 
 	void InitializeFloatingGimmick();
 	void UpdateFloatingGimmick();
+	void UpdateVerticalMovement();
+	void UpdateAttackCollider();
+	bool TryPushOutSideways(const NemoEngine::CollisionInfo& collisionInfo);
 
 private:
+	//=============向き制御=============
+
 	void LookRotate(const NemoEngine::Quaternion& targetRotation);
+
 private:
+	//=============参照先=============
+
 	const NemoEngine::Transform* cameraTransform_ = nullptr;
 
 private:
+	//=============本体とモデル=============
+
 	static const inline char* className = "Player";
 	NemoEngine::Transform localTransform_;
 	NemoEngine::Vector3 rotatedEdit_;
@@ -81,30 +99,34 @@ private:
 	NemoEngine::Transform weaponLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
 	NemoEngine::Hierarchy  weaponParent_;
 
-	static inline NemoEngine::Vector3 kSize = { 1.0f,1.0f,1.0f };
-	static NemoEngine::Vector3 GetHalfSize() { return kSize / 2.0f; };
 	static inline float kColliderRadius = 0.5f;
 
 	Collider collider_;
-	bool isDead_ = false;
+	Collider attackCollider_;
+
+	//=============行動状態=============
 
 	Behavior behavior_ = Behavior::kRoot;
 	std::optional<Behavior> behaviorRequest_ = std::nullopt;
 
-
-	//======基礎行動移動など======
+	//=============基礎行動=============
 
 	static inline float kCharacterSpeed = 0.2f;
 
 	static inline float kFloatingCycle = 1.0f;
-	static inline float kFloatingHeight = 0.05f;
 	static inline float kArmAngle = 0.3f;
 	float floatingParameter_ = 0.0f;
+
+	static inline float kGravity = -15.0f;
+	static inline float kJumpSpeed = 4.5f;
+	NemoEngine::Vector3 velocity_{};
+	NemoEngine::Vector3 lastMoveDirection_ = { 0.0f, 0.0f, 1.0f };
+	bool isGrounded_ = false;
 
 	const float kRotateSpeed = 4.0f;
 	const float kMovingDeadZone = 0.4f;
 
-	//======攻撃行動など======
+	//=============攻撃行動=============
 
 	AttacPhase attackPhase_;
 	float attackPhaseTimer_;
@@ -117,10 +139,19 @@ private:
 	static inline float attackTargetAngle = 0.5f;
 	static inline float  recoveryTargetAngle = 0.5f;
 
+	static inline float weaponStartAngle = 0.0f;
+	static inline float weaponChargeTargetAngle = 0.0f;
+	static inline float weaponAttackTargetAngle = -1.0f;
+	static inline float weaponRecoveryTargetAngle = -1.0f;
+	static inline float kAttackColliderRadius = 0.85f;
+	static inline NemoEngine::Vector3 kAttackColliderWeaponPoint = { 0.0f, 1.0f, 0.0f };
+
 public:
+	//=============参照取得=============
+
 	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
-	const NemoEngine::Vector3& GetSize() const { return kSize; };
 	Collider* GetColliderPtr() { return &collider_; };
+	Collider* GetAttackColliderPtr() { return &attackCollider_; };
 	bool IsDead() const { return isDead_; };
 };
 

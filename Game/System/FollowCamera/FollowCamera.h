@@ -23,9 +23,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 
-	static void RegisterGlobalVariables();
-	static void ApplyGlobalVariables();
-
 #ifdef _DEBUG
 	void DrawDebugZone();
 #endif
@@ -44,9 +41,6 @@ private:
 	NemoEngine::Vector2 NormalizedOverflowToAngle(const NemoEngine::Vector2& overflow) const;
 	NemoEngine::Vector2 WorldToNormalizedScreen(const NemoEngine::Vector3& worldPosition) const;
 private:
-	static const inline char* className = "FollowCamera";
-
-
 	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
 
@@ -73,6 +67,10 @@ private:
 	static inline float pitchFar_ = 0.15f;
 
 	float compositionPitchOffset_ = 0.0f;
+	float lockOnDistanceOffset_ = 0.0f;
+	static inline float kTargetHeightDistanceRate_ = 1.2f;
+	static inline float kMaxTargetHeightDistance_ = 6.0f;
+	static inline float kTargetHeightDistanceFollowSpeed_ = 8.0f;
 
 	const LockOn* lockOn_ = nullptr;
 private:
@@ -80,8 +78,6 @@ private:
 	//========ロックオンカメラのゾーンの変数========
 
 	bool isZoneDisplay = true;
-	static inline float groupSoftSpeed_ = 10.0f;
-
 	// Playerをロックオン中に置く、0.0～1.0の正規化画面Y座標。
 	float playerScreenAnchorY_ = 0.70f;
 

@@ -1,11 +1,29 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+#include <vector>
 
-// Enemyを削除した現在は、既存のPlayer/FollowCameraとの接続だけを保つ空のロックオン。
-// Bossを実装した時点で、対象の設定処理をここへ置き換える。
 class LockOn {
 public:
-	void Initialize() {}
-	bool ExistTarget() const { return false; }
-	NemoEngine::Vector3 GetTargetPosition() const { return {}; }
+	void Initialize();
+	void Update(const NemoEngine::Camera& camera);
+	void SetTargets(const std::vector<const NemoEngine::Transform*>& targets);
+
+	bool ExistTarget() const;
+	NemoEngine::Vector3 GetTargetPosition() const;
+
+private:
+	void UpdateLocked(const NemoEngine::Camera& camera);
+	int32_t FindTarget(const NemoEngine::Camera& camera) const;
+	int32_t FindSwapTarget(const NemoEngine::Camera& camera, const NemoEngine::Vector2& inputDirection) const;
+	bool IsTargetInView(const NemoEngine::Vector3& positionView) const;
+
+	static inline float kMinDistance_ = 0.0f;
+	static inline float kMaxDistance_ = 30.0f;
+	static inline float kAngleRangeDeg_ = 20.0f;
+	static inline float kSwapInputThreshold_ = 0.75f;
+	static inline float kSwapInputReleaseThreshold_ = 0.25f;
+
+	std::vector<const NemoEngine::Transform*> targets_;
+	int32_t targetIndex_ = -1;
+	bool isSwapInputReady_ = true;
 };

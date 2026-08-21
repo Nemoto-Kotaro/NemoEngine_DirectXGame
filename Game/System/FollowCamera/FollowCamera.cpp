@@ -53,7 +53,11 @@ void FollowCamera::PostUpdate() {
 		Quaternion orbitRotation = orbitYaw * orbitPitch;
 
 		// Orbit中心の周りで、目標カメラ位置を決める。
-		Vector3 rotatedOffset = QuaternionMath::RotateVector(orbitRotation, orbitOffset_);
+		Vector3 cameraOffset = orbitOffset_;
+		if (lockOn_ && lockOn_->ExistTarget()) {
+			cameraOffset.z -= lockOnDistanceOffset_;
+		}
+		Vector3 rotatedOffset = QuaternionMath::RotateVector(orbitRotation, cameraOffset);
 		desiredCameraTransform_.translate = orbitCenter_ + rotatedOffset;
 
 		// ロック中は、Playerを画面下のアンカー位置へ置く。
@@ -97,19 +101,12 @@ void FollowCamera::ImGuiSetting() {
 	ImGui::Text("Enemy Screen: (%.3f, %.3f)", enemyScreenPos_.x, enemyScreenPos_.y);
 	ImGui::Text("Enemy Overflow   Soft:(%.3f, %.3f) Hard:(%.3f, %.3f)", enemySoftOverflow_.x, enemySoftOverflow_.y, enemyHardOverflow_.x, enemyHardOverflow_.y);
 
+	if(ImGui::Button("Shake")) {
+		StartShake(0.25f, { 0.15f, 0.10f, 0.0f }, 25.0f);
+	}
+
 	ImGui::End();
 #endif // USE_IMGUI
-}
-
-
-void FollowCamera::RegisterGlobalVariables() {
-	GetGlobalVariables()->CreatGroup(className);
-	GetGlobalVariables()->AddItem(className, " groupSoftSpeed", groupSoftSpeed_);
-
-}
-
-void FollowCamera::ApplyGlobalVariables() {
-	groupSoftSpeed_ = GetGlobalVariables()->GetValue<float>(className, " groupSoftSpeed");
 }
 
 //=============================================================================
@@ -123,6 +120,9 @@ void FollowCamera::UpdateLocked() {
 	orbitCenter_ = Vector3Math::SmoothDamp(orbitCenter_, GetTargetTransform().translate, orbitCenterVelocity_, orbitCenterSmoothTime_, GetDeltaTime());
 
 	Vector3 enemyWorldPos = lockOn_->GetTargetPosition();
+	const float targetDistanceOffset = std::clamp(enemyWorldPos.y * kTargetHeightDistanceRate_, 0.0f, kMaxTargetHeightDistance_);
+	const float distanceT = 1.0f - std::exp(-kTargetHeightDistanceFollowSpeed_ * dt);
+	lockOnDistanceOffset_ = std::lerp(lockOnDistanceOffset_, targetDistanceOffset, distanceT);
 
 	Vector3 horizontalToEnemy = enemyWorldPos - orbitCenter_;
 	horizontalToEnemy.y = 0.0f;
@@ -141,22 +141,8 @@ void FollowCamera::UpdateLocked() {
 	float yawT = 1.0f - std::exp(-orbitYawFollowSpeed_ * dt);
 	orbitYaw_ += yawDifference * yawT;
 
-	float enemyPitchCorrection = 0.0f;
-	if (enemyHardOverflow_.y != 0.0f) {
-		// Hard Zoneの外では、Zone境界へ戻す角度をそのまま適用する。
-		// 最終カメラTransform側の補間によって、見た目の回転だけは滑らかにする。
-		enemyPitchCorrection = NormalizedOverflowToAngle(enemyHardOverflow_).y;
-	} else {
-		// Soft Zoneの外では、時間をかけて中央側へ戻す。
-		enemyPitchCorrection = NormalizedOverflowToAngle(enemySoftOverflow_).y * groupSoftSpeed_ * dt;
-	}
-
-	// Playerは視線側で画面下のアンカー位置を保つ。
-	// PitchはEnemyを上側のZoneへ収めるためだけに使う。
-	compositionPitchOffset_ += enemyPitchCorrection;
-	compositionPitchOffset_ = std::clamp(compositionPitchOffset_, -1.5f, 0.5f);
-
-	orbitPitch_ = std::clamp(distancePitch + compositionPitchOffset_, -1.5f, 1.5f);
+	compositionPitchOffset_ = 0.0f;
+	orbitPitch_ = std::clamp(distancePitch, -1.5f, 1.5f);
 }
 
 //=======================はみ出し量→ラジアン========================
@@ -225,6 +211,7 @@ Quaternion FollowCamera::CalculatePlayerAnchoredRotation(const Vector3& cameraPo
 
 //=======================自由にカメラを動かす========================
 void FollowCamera::UpdateFree() {
+	lockOnDistanceOffset_ = 0.0f;
 	orbitCenter_ = GetTargetTransform().translate;
 
 	if (IsPadConnected()) {

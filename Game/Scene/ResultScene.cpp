@@ -4,7 +4,10 @@
 #include "Engine/NemoEngine.h"
 
 void ResultScene::Initialize() {
-	// TODO: result_ に応じてCLEARまたはGAME OVERのUIを準備する。
+	const char* texturePath = result_ == BattleResult::kClear
+		? "resources/Textures/clearKari.png"
+		: "resources/Textures/gameOverKari.png";
+	backgroundSprite_.texture_ = NemoEngine::TextureLoad(texturePath);
 }
 
 void ResultScene::Update() {
@@ -18,6 +21,13 @@ void ResultScene::Update() {
 }
 
 void ResultScene::Draw() {
+	const NemoEngine::Transform2D backgroundTransform = {
+		.scale{1280.0f, 720.0f},
+		.rotation{0.0f},
+		.position{640.0f, 360.0f},
+	};
+	NemoEngine::DrawSprite(backgroundSprite_, backgroundTransform);
+
 #ifdef USE_IMGUI
 	ImGui::Begin("Scene Debug");
 	ImGui::Text("Current Scene: ResultScene (%s)",

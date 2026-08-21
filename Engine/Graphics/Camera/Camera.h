@@ -43,6 +43,16 @@ private:
 	PerspectiveData camera3d_;
 	OrthographicData camera2d_;
 	CameraAxis axis_;
+
+	// ============================================================
+	// カメラシェイク
+	// ============================================================
+	float shakeRemainingTime_ = 0.0f;
+	float shakeDuration_ = 0.0f;
+	float shakeFrequency_ = 0.0f;
+	float shakeUpdateTimer_ = 0.0f;
+	Vector3 shakeAmplitude_{};
+	Vector3 shakeOffset_{};
 public:
 
 	void SetOrthographic(float left, float top, float right, float bottom, float nearClip = 0.1f, float farClip = 100.0f) {
@@ -125,6 +135,12 @@ public:
 	virtual void Update() {};
 	virtual void PostUpdate() {};
 
+	// ============================================================
+	// カメラシェイク
+	// ============================================================
+	void StartShake(float duration, const Vector3& amplitude, float frequency);
+	void StopShake();
+
 
 public:
 
@@ -139,6 +155,8 @@ public:
 	const Transform& GetTransform() const { return transform_; };
 	const Vector2& Get2DTargetScreenSize()const { return kTargetResolution; };
 protected:
+	void UpdateShake();
+
 	Matrix4x4 cameraMatrix_;
 	Matrix4x4 viewMatrix_;
 	Matrix4x4 projection2DMatrix_;
