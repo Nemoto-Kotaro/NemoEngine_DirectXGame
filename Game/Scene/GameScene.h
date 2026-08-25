@@ -7,6 +7,8 @@
 #include "../System/FollowCamera/FollowCamera.h"
 #include "../System/LookOn/LockOn.h"
 #include "../System/LookOn/LockOnUI.h"
+#include "../System/Particle/Particle.h"
+#include "../Object/Projectile/ShockWave.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -34,6 +36,7 @@ private:
 
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Boss> boss_;
+	std::vector<std::unique_ptr<ShockWave>> shockWaves_;
 	NemoEngine::Model playerBodyModel_;
 	NemoEngine::Model playerHeadModel_;
 	NemoEngine::Model playerArmLModel_;
@@ -41,6 +44,7 @@ private:
 	NemoEngine::Model playerWeaponModel_;
 	NemoEngine::Model bossKomaModel_;
 	NemoEngine::Model bossKomaHeadModel_;
+	NemoEngine::Model shockWaveModel_;
 
 	//=============衝突判定=============
 
@@ -55,6 +59,26 @@ private:
 	float komaSpawnShakeDuration_ = 0.15f;
 	NemoEngine::Vector3 komaSpawnShakeAmplitude_ = { 0.12f, 0.12f, 0.02f };
 
+	//=============コマ命中エフェクト=============
+
+	Particle komaHitEffect_;
+
+	//=============ヒットストップ=============
+
+	float hitStopTimer_ = 0.0f;
+	static inline float kHitStopDuration = 0.06f;
+
+	//=============ゲームオーバー=============
+
+	bool isGameOver_ = false;
+	float gameOverFadeTime_ = 0.0f;
+	float deathGameOverWaitTime_ = 0.0f;
+	NemoEngine::Sprite gameOverOverlaySprite_;
+	static constexpr const char* className = "GameScene";
+	static inline float kGameOverFadeDuration = 0.45f;
+	static inline float kGameOverMaxAlpha = 0.85f;
+	static inline float kDeathGameOverDelay = 0.45f;
+
 	//=============シーン内処理=============
 
 	void RegisterGlobalVariables();
@@ -62,4 +86,10 @@ private:
 	void ResolveCollisions();
 	void KeepPlayerInsideArena();
 	void DrawArenaBoundary() const;
+	void InitializeKomaHitEffect();
+	void EmitKomaHitEffect(const NemoEngine::Vector3& position, const NemoEngine::Vector3& direction);
+	void StartHitStop();
+	void StartGameOver();
+	void UpdateGameOver();
+	void DrawGameOver();
 };

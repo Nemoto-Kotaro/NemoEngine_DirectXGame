@@ -1,5 +1,7 @@
 #include "GameScene.h"
 #include "ResultScene.h"
+#include "TitleScene.h"
+#include <algorithm>
 #include <numbers>
 
 using namespace NemoEngine;
@@ -20,6 +22,9 @@ void GameScene::Initialize() {
 	lockOn_->Initialize();
 	reticle_.Initialize();
 	followCamera_.SetLockOn(lockOn_.get());
+	InitializeKomaHitEffect();
+	gameOverOverlaySprite_.texture_ = TextureLoad("resources/Textures/gameOverKari.png");
+	gameOverOverlaySprite_.material_.psoName = "Transparent";
 
 	playerBodyModel_ = ModelLoad("resources/Models/PlayerParts/float_Body.obj");
 	playerHeadModel_ = ModelLoad("resources/Models/PlayerParts/float_Head.obj");
@@ -28,6 +33,7 @@ void GameScene::Initialize() {
 	playerWeaponModel_ = ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
 	bossKomaModel_ = ModelLoad("resources/Models/Boss/koma.obj");
 	bossKomaHeadModel_ = ModelLoad("resources/Models/Boss/komaHead.obj");
+	shockWaveModel_ = ModelLoad("resources/Models/Cylinder/Cylinder.obj");
 	std::map<std::string, Model*> playerModels;
 	playerModels["Body"] = &playerBodyModel_;
 	playerModels["Head"] = &playerHeadModel_;
@@ -45,6 +51,7 @@ void GameScene::Initialize() {
 	bossModels["Koma"] = &bossKomaModel_;
 	bossModels["KomaHead"] = &bossKomaHeadModel_;
 	boss_->Initialize(bossModels);
+	boss_->SetPlayerTransform(&player_->GetWorldTransform());
 	const auto lockOnTargets = boss_->GetLockOnTargets();
 	lockOn_->SetTargets(std::vector<const Transform*>(lockOnTargets.begin(), lockOnTargets.end()));
 }
@@ -53,50 +60,84 @@ void GameScene::Update() {
 #ifdef _DEBUG
 	NemoEngine::GetGlobalVariables()->Update();
 #endif // _DEBUG
-
 	ApplyGlobalVariables();
+
+	if (isGameOver_) {
+		UpdateGameOver();
+		return;
+	}
+	if (hitStopTimer_ > 0.0f) {
+		followCamera_.SetHitStop(true);
+		hitStopTimer_ = (std::max)(0.0f, hitStopTimer_ - GetDeltaTime());
+		return;
+	}
+	followCamera_.SetHitStop(false);
+
 	lockOn_->Update(followCamera_);
 	player_->Update();
+#ifdef _DEBUG
+	if (IsKeyTrigger(DIK_H)) {
+		player_->TakeDamage(20);
+	}
+#endif // _DEBUG
+	if (player_->IsDead()) {
+		StartGameOver();
+		return;
+	}
+	followCamera_.SetMoveDirection(player_->GetMoveDirection(), player_->IsMoving());
 	KeepPlayerInsideArena();
 	boss_->SetArenaBoundary(arenaCenter_, arenaRadius_);
 	boss_->Update();
-	if (boss_->ConsumeKomaSpawnImpact() || boss_->ConsumeHeadFallImpact()) {
+	Vector3 shockWavePosition;
+	if (boss_->ConsumeShockWaveRequest(shockWavePosition)) {
+		auto shockWave = std::make_unique<ShockWave>();
+		shockWave->Initialize(shockWaveModel_, shockWavePosition);
+		shockWaves_.push_back(std::move(shockWave));
+	}
+	for (const std::unique_ptr<ShockWave>& shockWave : shockWaves_) {
+		shockWave->Update();
+	}
+	std::erase_if(shockWaves_, [](const std::unique_ptr<ShockWave>& shockWave) {
+		return shockWave->IsFinished();
+	});
+	followCamera_.SetCollisionObstacles({ boss_->GetBlockingCollider() });
+	if (boss_->ConsumeAttackHit()) {
+		StartHitStop();
+	}
+	const bool isKomaSpawnImpact = boss_->ConsumeKomaSpawnImpact();
+	if (isKomaSpawnImpact || boss_->ConsumeHeadFallImpact()) {
 		followCamera_.StartShake(komaSpawnShakeDuration_, komaSpawnShakeAmplitude_, 30.0f);
 	}
+	Vector3 hitEffectPosition;
+	Vector3 hitEffectDirection;
+	if (boss_->ConsumeKomaHitEffect(hitEffectPosition, hitEffectDirection)) {
+		EmitKomaHitEffect(hitEffectPosition, hitEffectDirection);
+	}
+	komaHitEffect_.Update();
 	const auto lockOnTargets = boss_->GetLockOnTargets();
 	lockOn_->SetTargets(std::vector<const Transform*>(lockOnTargets.begin(), lockOnTargets.end()));
+	if (isKomaSpawnImpact) {
+		lockOn_->LockTarget(lockOnTargets[1]);
+	}
 
-	// 仮の終了条件。実装後はBossの弱点HPとPlayerのHPで切り替える。
+	// デバッグ用の終了条件。本来はBossの弱点HPとPlayerのHPで切り替える。
+#ifdef _DEBUG
 	if (IsKeyTrigger(DIK_C)) {
-		ChangeScene(std::make_unique<ResultScene>(BattleResult::kClear));
+		ChangeScene(std::make_unique<ResultScene>());
 	}
 
 	if (IsKeyTrigger(DIK_G)) {
-		ChangeScene(std::make_unique<ResultScene>(BattleResult::kGameOver));
+		StartGameOver();
 	}
-
-}
-
-void GameScene::PostUpdate() {
-	player_->PostUpdate();
-	boss_->PostUpdate();
-	ResolveCollisions();
-}
-
-void GameScene::Draw() {
-	AxisDraw();
-	skyDome_->Draw();
-	ground_->Draw();
-	player_->Draw();
-	boss_->Draw();
-	collisionManager_.DebugDraw();
-	DrawArenaBoundary();
-	reticle_.Draw(*lockOn_, followCamera_);
+#endif // _DEBUG
 
 #ifdef USE_IMGUI
 	ImGui::Begin("Scene Debug");
 	ImGui::Text("Current Scene: GameScene");
-	ImGui::Text("C: Clear / G: Game Over");
+	ImGui::Text("[Debug] C: Clear / G: Game Over / H: Damage 20");
+	if (ImGui::DragFloat("Hit Stop Duration", &kHitStopDuration, 0.001f, 0.0f, 0.3f)) {
+		GetGlobalVariables()->SetValue(className, "HitStopDuration", kHitStopDuration);
+	}
 	ImGui::Text("Q / Right Stick Press: Lock-on / Unlock");
 	ImGui::Text("Right Stick Up / Down: Swap target");
 	ImGui::SeparatorText("Arena");
@@ -106,32 +147,59 @@ void GameScene::Draw() {
 	ImGui::DragFloat("Shake Duration", &komaSpawnShakeDuration_, 0.01f, 0.0f, 1.0f);
 	ImGui::DragFloat3("Shake Amplitude", &komaSpawnShakeAmplitude_.x, 0.01f, 0.0f, 1.0f);
 	ImGui::End();
-
-
-	ImGui::Begin("中間進捗報告");
-	ImGui::SetWindowFontScale(2.0f);
-	ImGui::Text("だるま落としボスアクション");
-	ImGui::Text("吹っ飛ばす挙動〇");
-	ImGui::Text("ステージ〇");
-	ImGui::Text("カメラ〇");
-	ImGui::Text("当たり判定〇");
-	ImGui::Text("ボス挙動×、ボスのモデル〇？");
-	ImGui::Text("プレイヤー〇？、モデル、アニメーションは仮");
-	ImGui::Text("タイトル、リザルト×");
-	ImGui::Text("ボスの挙動をここから全力でつくります");
-	ImGui::SetWindowFontScale(1.0f);
-	ImGui::End();
 #endif
+}
+
+void GameScene::PostUpdate() {
+	if (isGameOver_) {
+		return;
+	}
+
+	player_->PostUpdate();
+	boss_->PostUpdate();
+	if (hitStopTimer_ > 0.0f) {
+		return;
+	}
+	ResolveCollisions();
+}
+
+void GameScene::Draw() {
+	AxisDraw();
+	skyDome_->Draw();
+	ground_->Draw();
+	player_->Draw();
+	boss_->Draw();
+	for (const std::unique_ptr<ShockWave>& shockWave : shockWaves_) {
+		shockWave->Draw();
+	}
+	komaHitEffect_.Draw(*GetActiveCamera());
+	collisionManager_.DebugDraw();
+	DrawArenaBoundary();
+	if (!isGameOver_) {
+		reticle_.Draw(*lockOn_, followCamera_);
+	}
+	DrawGameOver();
 }
 
 void GameScene::RegisterGlobalVariables() {
 	Player::RegisterGlobalVariables();
 	Boss::RegisterGlobalVariables();
+	ShockWave::RegisterGlobalVariables();
+	GetGlobalVariables()->CreatGroup(className);
+	GetGlobalVariables()->AddItem(className, "GameOverFadeDuration", kGameOverFadeDuration);
+	GetGlobalVariables()->AddItem(className, "GameOverMaxAlpha", kGameOverMaxAlpha);
+	GetGlobalVariables()->AddItem(className, "DeathGameOverDelay", kDeathGameOverDelay);
+	GetGlobalVariables()->AddItem(className, "HitStopDuration", kHitStopDuration);
 }
 
 void GameScene::ApplyGlobalVariables() {
 	Player::ApplyGlobalVariables();
 	Boss::ApplyGlobalVariables();
+	ShockWave::ApplyGlobalVariables();
+	kGameOverFadeDuration = GetGlobalVariables()->GetValue<float>(className, "GameOverFadeDuration");
+	kGameOverMaxAlpha = GetGlobalVariables()->GetValue<float>(className, "GameOverMaxAlpha");
+	kDeathGameOverDelay = GetGlobalVariables()->GetValue<float>(className, "DeathGameOverDelay");
+	kHitStopDuration = GetGlobalVariables()->GetValue<float>(className, "HitStopDuration");
 }
 
 void GameScene::ResolveCollisions() {
@@ -143,6 +211,10 @@ void GameScene::ResolveCollisions() {
 	}
 	collisionManager_.AddColliders(boss_->GetHeadCollider());
 	collisionManager_.AddColliders(boss_->GetBlockingCollider());
+	collisionManager_.AddColliders(boss_->GetFistCollider());
+	for (const std::unique_ptr<ShockWave>& shockWave : shockWaves_) {
+		collisionManager_.AddColliders(shockWave->GetCollider());
+	}
 
 	collisionManager_.CheckAllCollisions();
 	player_->PostUpdate();
@@ -170,4 +242,95 @@ void GameScene::DrawArenaBoundary() const {
 		DrawLine(begin, end, kColor);
 	}
 #endif
+}
+
+// ============================================================
+// コマ命中エフェクト
+// ============================================================
+
+void GameScene::InitializeKomaHitEffect() {
+	komaHitEffect_.Initialize("resources/white1x1.png");
+}
+
+void GameScene::EmitKomaHitEffect(const Vector3& position, const Vector3& direction) {
+	constexpr uint32_t kParticleCount = 12;
+	constexpr float kTwoPi = 2.0f * std::numbers::pi_v<float>;
+
+	for (uint32_t i = 0; i < kParticleCount; ++i) {
+		const float angle = kTwoPi * static_cast<float>(i) / static_cast<float>(kParticleCount);
+		const Vector3 spread = { std::cos(angle), 0.25f + static_cast<float>(i % 3) * 0.18f, std::sin(angle) };
+
+		ParticleData particle;
+		particle.position = position;
+		particle.velocity = direction * 5.0f + spread * (2.5f + static_cast<float>(i % 4) * 0.5f);
+		particle.acceleration = { 0.0f, -8.0f, 0.0f };
+		particle.color = { 1.0f, 0.85f, 0.2f, 1.0f };
+		particle.scale = 0.12f + static_cast<float>(i % 3) * 0.05f;
+		particle.scaleVelocity = -0.25f;
+		particle.lifeTime = 0.18f + static_cast<float>(i % 4) * 0.03f;
+		komaHitEffect_.Emit(particle);
+	}
+}
+
+// ============================================================
+// ヒットストップ
+// ============================================================
+
+void GameScene::StartHitStop() {
+	hitStopTimer_ = (std::max)(hitStopTimer_, kHitStopDuration);
+	followCamera_.SetHitStop(true);
+}
+
+// ============================================================
+// ゲームオーバー
+// ============================================================
+
+void GameScene::StartGameOver() {
+	isGameOver_ = true;
+	gameOverFadeTime_ = 0.0f;
+	deathGameOverWaitTime_ = 0.0f;
+}
+
+void GameScene::UpdateGameOver() {
+	if (player_->IsDead() && !player_->IsDeathMotionFinished()) {
+		player_->Update();
+		player_->PostUpdate();
+		return;
+	}
+	if (player_->IsDead() && deathGameOverWaitTime_ < kDeathGameOverDelay) {
+		deathGameOverWaitTime_ += GetDeltaTime();
+		return;
+	}
+
+	gameOverFadeTime_ += GetDeltaTime();
+
+	if (IsKeyTrigger(DIK_R)) {
+		ChangeScene(std::make_unique<GameScene>());
+	}
+	if (IsKeyTrigger(DIK_RETURN)) {
+		ChangeScene(std::make_unique<TitleScene>());
+	}
+
+#ifdef USE_IMGUI
+	ImGui::Begin("Scene Debug");
+	ImGui::Text("Game Over: R Retry / Enter Title");
+	ImGui::End();
+#endif
+}
+
+void GameScene::DrawGameOver() {
+	if (!isGameOver_) {
+		return;
+	}
+
+	const float fadeDuration = (std::max)(kGameOverFadeDuration, 0.01f);
+	const float maxAlpha = std::clamp(kGameOverMaxAlpha, 0.0f, 1.0f);
+	const float alpha = (std::min)(gameOverFadeTime_ / fadeDuration, maxAlpha);
+	gameOverOverlaySprite_.material_.color = { 1.0f, 1.0f, 1.0f, alpha };
+	const Transform2D overlayTransform = {
+		.scale{1280.0f, 720.0f},
+		.rotation{0.0f},
+		.position{640.0f, 360.0f},
+	};
+	DrawSprite(gameOverOverlaySprite_, overlayTransform);
 }

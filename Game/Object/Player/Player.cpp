@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Game/Object/Boss/Boss.h"
+#include "Game/Object/Projectile/ShockWave.h"
 #include <algorithm>
 
 using namespace NemoEngine;
@@ -9,6 +10,14 @@ using namespace NemoEngine;
 //====================================================
 
 void Player::Initialize(const std::map<std::string, Model*>& models) {
+	ApplyGlobalVariables();
+	health_ = kMaxHealth;
+	invincibleTimer_ = 0.0f;
+	hitStateTimer_ = 0.0f;
+	deathStateTimer_ = 0.0f;
+	isDead_ = false;
+	isDeathMotionFinished_ = false;
+
 	collider_.SetOwner(this);
 	collider_.SetShape(std::make_unique<SphereShape>(kColliderRadius));
 	collider_.SetLayer(CollisionLayer_Player);
@@ -41,10 +50,21 @@ void Player::Initialize(const std::map<std::string, Model*>& models) {
 	weaponParent_.Initialize(&worldTransform_);
 	models_[weaponName] = models.at(weaponName);
 	modelTransforms_[weaponName];
+
+	for (const auto& model : models_) {
+		std::vector<Vector4>& baseColors = modelBaseColors_[model.first];
+		for (const SubMesh& subMesh : model.second->subMeshes_) {
+			baseColors.push_back(subMesh.material.color);
+		}
+	}
 }
 
 void Player::Update() {
 	ImGuiSetting();
+	collider_.SetSphereRadius(kColliderRadius);
+	isMoving_ = false;
+	invincibleTimer_ = (std::max)(0.0f, invincibleTimer_ - GetDeltaTime());
+	UpdateInvincibleBlink();
 
 	if (behaviorRequest_) {
 		behavior_ = behaviorRequest_.value();
@@ -55,6 +75,12 @@ void Player::Update() {
 			break;
 			case Player::Behavior::kAttack:
 			BehaviorAttackInitialize();
+			break;
+			case Player::Behavior::kHit:
+			BehaviorHitInitialize();
+			break;
+			case Player::Behavior::kDead:
+			BehaviorDeadInitialize();
 			break;
 			default:
 			break;
@@ -70,12 +96,53 @@ void Player::Update() {
 		case Player::Behavior::kAttack:
 		BehaviorAttackUpdate();
 		break;
+		case Player::Behavior::kHit:
+		BehaviorHitUpdate();
+		break;
+		case Player::Behavior::kDead:
+		BehaviorDeadUpdate();
+		break;
 		default:
 		break;
 	}
 
-	UpdateVerticalMovement();
+	if (behavior_ != Behavior::kDead) {
+		UpdateVerticalMovement();
+	}
 	UpdateAttackCollider();
+}
+
+// ============================================================
+// 体力と被弾
+// ============================================================
+
+bool Player::TakeDamage(int32_t damage) {
+	if (damage <= 0 || isDead_ || IsInvincible()) {
+		return false;
+	}
+
+	health_ = (std::max)(0, health_ - damage);
+	invincibleTimer_ = kInvincibleTime;
+
+	if (health_ == 0) {
+		isDead_ = true;
+		isDeathMotionFinished_ = false;
+		behaviorRequest_ = Behavior::kDead;
+	} else {
+		behaviorRequest_ = Behavior::kHit;
+	}
+
+	return true;
+}
+
+void Player::StartDeathMotionPreview() {
+	if (isDead_) {
+		return;
+	}
+
+	isDeathMotionPreview_ = true;
+	isDeathMotionFinished_ = false;
+	behaviorRequest_ = Behavior::kDead;
 }
 
 void Player::PostUpdate() {
@@ -125,7 +192,24 @@ void Player::OnCollision(const CollisionInfo& collisionInfo) {
 		if (boss) {
 			Vector3 attackDirection = QuaternionMath::RotateVector(localTransform_.rotation, Vector3{ 0.0f, 0.0f, 1.0f });
 			attackDirection.y = 0.0f;
-			boss->HitByAttack(collisionInfo.other, attackDirection);
+			boss->HitByAttack(collisionInfo, attackDirection);
+		}
+		return;
+	}
+	if (collisionInfo.other->GetLayer() == CollisionLayer_BossShockWave) {
+		if (!isGrounded_) {
+			return;
+		}
+		auto* shockWave = dynamic_cast<ShockWave*>(collisionInfo.other->GetOwner());
+		if (shockWave) {
+			TakeDamage(shockWave->GetDamage());
+		}
+		return;
+	}
+	if (collisionInfo.other->GetLayer() == CollisionLayer_BossAttack) {
+		auto* boss = dynamic_cast<Boss*>(collisionInfo.other->GetOwner());
+		if (boss) {
+			TakeDamage(boss->GetFistDamage());
 		}
 		return;
 	}
@@ -171,6 +255,15 @@ void Player::RegisterGlobalVariables() {
 	GetGlobalVariables()->AddItem(className, "kFloatingCycle", kFloatingCycle);
 	GetGlobalVariables()->AddItem(className, "kArmAngle", kArmAngle);
 	GetGlobalVariables()->AddItem(className, "kJumpSpeed", kJumpSpeed);
+	GetGlobalVariables()->AddItem(className, "kMaxHealth", kMaxHealth);
+	GetGlobalVariables()->AddItem(className, "kInvincibleTime", kInvincibleTime);
+	GetGlobalVariables()->AddItem(className, "kInvincibleBlinkCycle", kInvincibleBlinkCycle);
+	GetGlobalVariables()->AddItem(className, "kHitStateTime", kHitStateTime);
+	GetGlobalVariables()->AddItem(className, "kHitTiltAngle", kHitTiltAngle);
+	GetGlobalVariables()->AddItem(className, "kHitSquashScale", kHitSquashScale);
+	GetGlobalVariables()->AddItem(className, "kDeathSpinTime", kDeathSpinTime);
+	GetGlobalVariables()->AddItem(className, "kDeathFallTime", kDeathFallTime);
+	GetGlobalVariables()->AddItem(className, "kDeathSpinAngle", kDeathSpinAngle);
 	GetGlobalVariables()->AddItem(className, "kChargeTime", kChargeTime);
 	GetGlobalVariables()->AddItem(className, "kAttackTime", kAttackTime);
 	GetGlobalVariables()->AddItem(className, "kRecoveryTime", kRecoveryTime);
@@ -190,6 +283,15 @@ void Player::ApplyGlobalVariables() {
 	kFloatingCycle = GetGlobalVariables()->GetValue<float>(className, "kFloatingCycle");
 	kArmAngle = GetGlobalVariables()->GetValue<float>(className, "kArmAngle");
 	kJumpSpeed = GetGlobalVariables()->GetValue<float>(className, "kJumpSpeed");
+	kMaxHealth = GetGlobalVariables()->GetValue<int32_t>(className, "kMaxHealth");
+	kInvincibleTime = GetGlobalVariables()->GetValue<float>(className, "kInvincibleTime");
+	kInvincibleBlinkCycle = GetGlobalVariables()->GetValue<float>(className, "kInvincibleBlinkCycle");
+	kHitStateTime = GetGlobalVariables()->GetValue<float>(className, "kHitStateTime");
+	kHitTiltAngle = GetGlobalVariables()->GetValue<float>(className, "kHitTiltAngle");
+	kHitSquashScale = GetGlobalVariables()->GetValue<float>(className, "kHitSquashScale");
+	kDeathSpinTime = GetGlobalVariables()->GetValue<float>(className, "kDeathSpinTime");
+	kDeathFallTime = GetGlobalVariables()->GetValue<float>(className, "kDeathFallTime");
+	kDeathSpinAngle = GetGlobalVariables()->GetValue<float>(className, "kDeathSpinAngle");
 	kChargeTime = GetGlobalVariables()->GetValue<float>(className, "kChargeTime");
 	kAttackTime = GetGlobalVariables()->GetValue<float>(className, "kAttackTime");
 	kRecoveryTime = GetGlobalVariables()->GetValue<float>(className, "kRecoveryTime");
@@ -315,6 +417,81 @@ void Player::BehaviorAttackUpdate() {
 	}
 }
 
+//==============Hit(被弾)==============
+void Player::BehaviorHitInitialize() {
+	hitStateTimer_ = 0.0f;
+	hitBodyBaseTransform_ = bodyLocalTransform_;
+	hitHeadBaseTransform_ = headLocalTransform_;
+	hitArmLBaseTransform_ = arm_LLocalTransform_;
+	hitArmRBaseTransform_ = arm_RLocalTransform_;
+}
+
+void Player::BehaviorHitUpdate() {
+	hitStateTimer_ += GetDeltaTime();
+	const float t = std::clamp(hitStateTimer_ / (std::max)(kHitStateTime, 0.01f), 0.0f, 1.0f);
+	const float reaction = std::sin(t * std::numbers::pi_v<float>);
+	const Quaternion tilt = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), -kHitTiltAngle * reaction);
+	const float bodyScale = 1.0f - kHitSquashScale * reaction;
+
+	// 現在の仮モデルでも確認できる簡易被弾。最終モデルの専用モーションへ差し替える前提。
+	bodyLocalTransform_ = hitBodyBaseTransform_;
+	bodyLocalTransform_.scale = hitBodyBaseTransform_.scale * bodyScale;
+	bodyLocalTransform_.rotation = tilt * hitBodyBaseTransform_.rotation;
+	bodyLocalTransform_.translate.y -= 0.06f * reaction;
+
+	headLocalTransform_ = hitHeadBaseTransform_;
+	headLocalTransform_.rotation = tilt * hitHeadBaseTransform_.rotation;
+	headLocalTransform_.translate.y += 0.05f * reaction;
+
+	arm_LLocalTransform_ = hitArmLBaseTransform_;
+	arm_RLocalTransform_ = hitArmRBaseTransform_;
+	arm_LLocalTransform_.rotation = tilt * hitArmLBaseTransform_.rotation;
+	arm_RLocalTransform_.rotation = tilt * hitArmRBaseTransform_.rotation;
+
+	if (hitStateTimer_ >= kHitStateTime) {
+		RestoreHitMotion();
+		behaviorRequest_ = Behavior::kRoot;
+	}
+}
+
+//==============Dead(死亡)==============
+void Player::BehaviorDeadInitialize() {
+	attackCollider_.SetEnabled(false);
+	deathStateTimer_ = 0.0f;
+	isDeathMotionFinished_ = false;
+	deathBaseTransform_ = localTransform_;
+}
+
+void Player::BehaviorDeadUpdate() {
+	deathStateTimer_ += GetDeltaTime();
+	const float spinProgress = std::clamp(deathStateTimer_ / (std::max)(kDeathSpinTime, 0.01f), 0.0f, 1.0f);
+	const float fallTime = std::clamp((deathStateTimer_ - kDeathSpinTime) / (std::max)(kDeathFallTime, 0.01f), 0.0f, 1.0f);
+	const float fallProgress = Easing(deathFallEasing_, fallTime);
+
+	// くるっと一回転してから、横へばたんと倒れ込む。
+	const Quaternion spinRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), kDeathSpinAngle * spinProgress);
+	const Quaternion fallRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 0.0f, 1.0f), -0.5f * std::numbers::pi_v<float> * fallProgress);
+	localTransform_ = deathBaseTransform_;
+	localTransform_.rotation = fallRotation * spinRotation * deathBaseTransform_.rotation;
+	localTransform_.translate.y -= 0.26f * fallProgress;
+
+	if (fallTime >= 1.0f) {
+		isDeathMotionFinished_ = true;
+		if (isDeathMotionPreview_) {
+			localTransform_ = deathBaseTransform_;
+			isDeathMotionPreview_ = false;
+			behaviorRequest_ = Behavior::kRoot;
+		}
+	}
+}
+
+void Player::RestoreHitMotion() {
+	bodyLocalTransform_ = hitBodyBaseTransform_;
+	headLocalTransform_ = hitHeadBaseTransform_;
+	arm_LLocalTransform_ = hitArmLBaseTransform_;
+	arm_RLocalTransform_ = hitArmRBaseTransform_;
+}
+
 //====================================================
 //更新の内部関数
 //====================================================
@@ -352,6 +529,7 @@ void Player::Move() {
 		move = Vector3Math::Normalize(move);
 
 		localTransform_.translate += move * kCharacterSpeed * GetDeltaTime();
+		isMoving_ = true;
 	}
 
 	if (Vector3Math::Length(move) > 0.0f) {
@@ -432,34 +610,124 @@ bool Player::TryPushOutSideways(const CollisionInfo& collisionInfo) {
 
 void Player::ImGuiSetting() {
 #ifdef USE_IMGUI
-
 	ImGui::Begin("PlayerSetting");
-	ImGui::Text("Move: WASD / Attack: Space");
-	if (ImGui::DragFloat("Jump Speed", &kJumpSpeed, 0.1f, 0.0f, 30.0f)) {
-		GetGlobalVariables()->SetValue(className, "kJumpSpeed", kJumpSpeed);
+	ImGui::Text("移動: WASD / 攻撃: Space");
+	ImGui::Text("HP: %d / %d", health_, kMaxHealth);
+	ImGui::Text("無敵残り時間: %.2f", invincibleTimer_);
+
+	if (ImGui::CollapsingHeader("基本移動", ImGuiTreeNodeFlags_DefaultOpen)) {
+		const bool changed =
+			ImGui::DragFloat("当たり判定半径", &kColliderRadius, 0.01f, 0.1f, 3.0f) |
+			ImGui::DragFloat("移動速度", &kCharacterSpeed, 0.01f, 0.0f, 3.0f) |
+			ImGui::DragFloat("ジャンプ速度", &kJumpSpeed, 0.1f, 0.0f, 30.0f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kColliderRadius", kColliderRadius);
+			GetGlobalVariables()->SetValue(className, "kCharacterSpeed", kCharacterSpeed);
+			GetGlobalVariables()->SetValue(className, "kJumpSpeed", kJumpSpeed);
+		}
 	}
-	ImGui::Text("base");
-	ImGuiUtility::EditTransform(localTransform_, rotatedEdit_, "Base", 0.1f);
 
-	ImGui::Text("Body");
-	ImGuiUtility::EditTransform(bodyLocalTransform_, bodyRotatedEdit_, "Body", 0.001f);
-	ImGui::Text("Head");
-	ImGuiUtility::EditTransform(headLocalTransform_, headRotatedEdit_, "Head", 0.001f);
-	ImGui::Text("Arm_L");
-	ImGuiUtility::EditTransform(arm_LLocalTransform_, arm_LRotatedEdit_, "Arm_L", 0.001f);
-	ImGui::Text("Arm_R");
-	ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
+	if (ImGui::CollapsingHeader("浮遊モーション")) {
+		const bool changed =
+			ImGui::DragFloat("浮遊周期", &kFloatingCycle, 0.01f, 0.05f, 5.0f) |
+			ImGui::DragFloat("腕の振れ幅", &kArmAngle, 0.01f, 0.0f, 3.14f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kFloatingCycle", kFloatingCycle);
+			GetGlobalVariables()->SetValue(className, "kArmAngle", kArmAngle);
+		}
+	}
 
-	ImGui::SeparatorText("Weapon Swing");
-	ImGui::DragFloat("Weapon Start", &weaponStartAngle, 0.01f);
-	ImGui::DragFloat("Weapon Charge", &weaponChargeTargetAngle, 0.01f);
-	ImGui::DragFloat("Weapon Attack", &weaponAttackTargetAngle, 0.01f);
-	ImGui::DragFloat("Weapon Recovery", &weaponRecoveryTargetAngle, 0.01f);
+	if (ImGui::CollapsingHeader("体力・被弾")) {
+		const bool changed =
+			ImGui::DragInt("最大HP（次回初期化時）", &kMaxHealth, 1.0f, 1, 999) |
+			ImGui::DragFloat("無敵時間", &kInvincibleTime, 0.01f, 0.0f, 3.0f) |
+			ImGui::DragFloat("無敵点滅の周期", &kInvincibleBlinkCycle, 0.01f, 0.02f, 1.0f) |
+			ImGui::DragFloat("被弾時間", &kHitStateTime, 0.01f, 0.01f, 2.0f) |
+			ImGui::DragFloat("被弾の傾き", &kHitTiltAngle, 0.01f, 0.0f, 3.14f) |
+			ImGui::DragFloat("被弾のつぶれ", &kHitSquashScale, 0.01f, 0.0f, 0.9f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kMaxHealth", kMaxHealth);
+			GetGlobalVariables()->SetValue(className, "kInvincibleTime", kInvincibleTime);
+			GetGlobalVariables()->SetValue(className, "kInvincibleBlinkCycle", kInvincibleBlinkCycle);
+			GetGlobalVariables()->SetValue(className, "kHitStateTime", kHitStateTime);
+			GetGlobalVariables()->SetValue(className, "kHitTiltAngle", kHitTiltAngle);
+			GetGlobalVariables()->SetValue(className, "kHitSquashScale", kHitSquashScale);
+		}
+	}
+
+	if (ImGui::CollapsingHeader("死亡モーション")) {
+		const bool changed =
+			ImGui::DragFloat("回転時間", &kDeathSpinTime, 0.01f, 0.01f, 3.0f) |
+			ImGui::DragFloat("倒れ込み時間", &kDeathFallTime, 0.01f, 0.01f, 3.0f) |
+			ImGui::DragFloat("回転角度", &kDeathSpinAngle, 0.01f, 0.0f, 6.28f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kDeathSpinTime", kDeathSpinTime);
+			GetGlobalVariables()->SetValue(className, "kDeathFallTime", kDeathFallTime);
+			GetGlobalVariables()->SetValue(className, "kDeathSpinAngle", kDeathSpinAngle);
+		}
+		ImGuiUtility::EditEasing(deathFallEasing_, "倒れ込みイージング");
+		if (ImGui::Button("死亡モーション再生")) {
+			StartDeathMotionPreview();
+		}
+	}
+
+	if (ImGui::CollapsingHeader("攻撃タイミング", ImGuiTreeNodeFlags_DefaultOpen)) {
+		const bool changed =
+			ImGui::DragFloat("溜め時間", &kChargeTime, 0.01f, 0.01f, 3.0f) |
+			ImGui::DragFloat("振り時間", &kAttackTime, 0.01f, 0.01f, 3.0f) |
+			ImGui::DragFloat("硬直時間", &kRecoveryTime, 0.01f, 0.01f, 3.0f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kChargeTime", kChargeTime);
+			GetGlobalVariables()->SetValue(className, "kAttackTime", kAttackTime);
+			GetGlobalVariables()->SetValue(className, "kRecoveryTime", kRecoveryTime);
+		}
+	}
+
+	if (ImGui::CollapsingHeader("攻撃の角度")) {
+		const bool changed =
+			ImGui::DragFloat("体: 開始", &startAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("体: 溜め", &chargeTargetAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("体: 振り", &attackTargetAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("体: 戻り", &recoveryTargetAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("武器: 開始", &weaponStartAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("武器: 溜め", &weaponChargeTargetAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("武器: 振り", &weaponAttackTargetAngle, 0.01f, -6.28f, 6.28f) |
+			ImGui::DragFloat("武器: 戻り", &weaponRecoveryTargetAngle, 0.01f, -6.28f, 6.28f);
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "startAngle", startAngle);
+			GetGlobalVariables()->SetValue(className, "chargeTargetAngle", chargeTargetAngle);
+			GetGlobalVariables()->SetValue(className, "attackTargetAngle", attackTargetAngle);
+			GetGlobalVariables()->SetValue(className, "recoveryTargetAngle", recoveryTargetAngle);
+			GetGlobalVariables()->SetValue(className, "weaponStartAngle", weaponStartAngle);
+			GetGlobalVariables()->SetValue(className, "weaponChargeTargetAngle", weaponChargeTargetAngle);
+			GetGlobalVariables()->SetValue(className, "weaponAttackTargetAngle", weaponAttackTargetAngle);
+			GetGlobalVariables()->SetValue(className, "weaponRecoveryTargetAngle", weaponRecoveryTargetAngle);
+		}
+	}
+
+	if (ImGui::CollapsingHeader("モデル配置（仮モデル用）")) {
+		ImGuiUtility::EditTransform(localTransform_, rotatedEdit_, "Base", 0.1f);
+		ImGuiUtility::EditTransform(bodyLocalTransform_, bodyRotatedEdit_, "Body", 0.001f);
+		ImGuiUtility::EditTransform(headLocalTransform_, headRotatedEdit_, "Head", 0.001f);
+		ImGuiUtility::EditTransform(arm_LLocalTransform_, arm_LRotatedEdit_, "Arm_L", 0.001f);
+		ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
+	}
 
 	ImGui::End();
 #endif // USE_IMGUI
-	
+}
 
+void Player::UpdateInvincibleBlink() {
+	const bool isBlinkOff = IsInvincible() && std::fmod(invincibleTimer_, kInvincibleBlinkCycle) < kInvincibleBlinkCycle * 0.5f;
+	const float brightness = isBlinkOff ? kInvincibleBlinkBrightness : 1.0f;
+
+	for (const auto& model : models_) {
+		const std::vector<Vector4>& baseColors = modelBaseColors_.at(model.first);
+		for (size_t i = 0; i < model.second->subMeshes_.size(); ++i) {
+			const Vector4& baseColor = baseColors[i];
+			model.second->subMeshes_[i].material.color = { baseColor.x * brightness, baseColor.y * brightness, baseColor.z * brightness, baseColor.w };
+		}
+	}
 }
 
 void Player::LookRotate(const Quaternion& targetRotation) {

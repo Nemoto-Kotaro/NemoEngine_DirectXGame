@@ -46,6 +46,9 @@
     <Filter Include="Engine\Utility">
       <UniqueIdentifier>{db36d6e8-3b07-4b68-bae4-eb3934542e90}</UniqueIdentifier>
     </Filter>
+	<Filter Include="Engine\Utility\Easing">
+	  <UniqueIdentifier>{c5ef4067-303c-4f0b-986b-8f3cc4bf4eef}</UniqueIdentifier>
+	</Filter>
     <Filter Include="Engine\Assets">
       <UniqueIdentifier>{59bf72e1-b388-4365-a21e-abb34205bab8}</UniqueIdentifier>
     </Filter>
@@ -202,6 +205,9 @@
     <Filter Include="Game\Object\Player">
       <UniqueIdentifier>{8085bacf-09cf-4beb-b31a-2fcb47cdcc29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\Object\Projectile">
+      <UniqueIdentifier>{4C5377BA-10B0-4325-A946-8A02B3409C8B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Game\Setting">
       <UniqueIdentifier>{5c5a4316-30e0-4c84-b3e3-cb916c97920d}</UniqueIdentifier>
     </Filter>
@@ -252,6 +258,9 @@
     </Filter>
     <Filter Include="Game\System\LockOn">
       <UniqueIdentifier>{452f8d55-7fc1-4abf-ad08-1e3a678834aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\System\Particle">
+      <UniqueIdentifier>{b8d44a8f-3a2e-4dc9-8bbf-9085d8457943}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -355,6 +364,9 @@
     <ClCompile Include="Engine\NemoEngine.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
+	<ClCompile Include="Engine\Utility\Easing\Easing.cpp">
+	  <Filter>Engine\Utility\Easing</Filter>
+	</ClCompile>
     <ClCompile Include="Engine\Core\Clock\Clock.cpp">
       <Filter>Engine\Core\Clock</Filter>
     </ClCompile>
@@ -436,6 +448,9 @@
     <ClCompile Include="Game\Object\Player\Player.cpp">
       <Filter>Game\Object\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Object\Projectile\ShockWave.cpp">
+      <Filter>Game\Object\Projectile</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Collision\Collider.cpp">
       <Filter>Game\Collision</Filter>
     </ClCompile>
@@ -480,6 +495,9 @@
     </ClCompile>
     <ClCompile Include="Game\System\LookOn\LockOnUI.cpp">
       <Filter>Game\System\LockOn</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\System\Particle\Particle.cpp">
+      <Filter>Game\System\Particle</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -605,6 +623,9 @@
     <ClInclude Include="Engine\NemoEngine.h">
       <Filter>Engine</Filter>
     </ClInclude>
+	<ClInclude Include="Engine\Utility\Easing\Easing.h">
+	  <Filter>Engine\Utility\Easing</Filter>
+	</ClInclude>
     <ClInclude Include="Engine\Core\Clock\Clock.h">
       <Filter>Engine\Core\Clock</Filter>
     </ClInclude>
@@ -701,6 +722,9 @@
     <ClInclude Include="Game\Object\Player\Player.h">
       <Filter>Game\Object\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Object\Projectile\ShockWave.h">
+      <Filter>Game\Object\Projectile</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Object\Player\PlayerContext.h">
       <Filter>Game\Object\Player</Filter>
     </ClInclude>
@@ -754,6 +778,9 @@
     </ClInclude>
     <ClInclude Include="Game\System\LookOn\LockOnUI.h">
       <Filter>Game\System\LockOn</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\System\Particle\Particle.h">
+      <Filter>Game\System\Particle</Filter>
     </ClInclude>
     <ClInclude Include="Game\Scene\CG2Demo.h">
       <Filter>Game\Scene</Filter>

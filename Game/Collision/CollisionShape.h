@@ -6,6 +6,7 @@
 enum class CollisionShapeType {
 	Sphere,
 	Cylinder,
+	Ring,
 	AABB,
 };
 
@@ -36,6 +37,21 @@ public:
 	NemoEngine::PrimitiveType GetDebugPrimitiveType() const override { return NemoEngine::PrimitiveType::Cylinder; }
 
 	float radius_ = 0.5f;
+	float halfHeight_ = 0.5f;
+};
+
+//地面を広がる衝撃波用の輪状コライダー
+class RingShape final : public CollisionShape {
+public:
+	RingShape(float innerRadius, float outerRadius, float halfHeight) :
+		innerRadius_(innerRadius), outerRadius_(outerRadius), halfHeight_(halfHeight) {}
+
+	CollisionShapeType GetType() const override { return CollisionShapeType::Ring; }
+	// 現状は輪専用のデバッグプリミティブがないため、外周の円柱で表示する。
+	NemoEngine::PrimitiveType GetDebugPrimitiveType() const override { return NemoEngine::PrimitiveType::Cylinder; }
+
+	float innerRadius_ = 0.0f;
+	float outerRadius_ = 0.5f;
 	float halfHeight_ = 0.5f;
 };
 

@@ -26,6 +26,17 @@ void LockOn::SetTargets(const std::vector<const Transform*>& targets) {
 	isSwapInputReady_ = true;
 }
 
+void LockOn::LockTarget(const Transform* target) {
+	targetIndex_ = -1;
+	for (size_t i = 0; i < targets_.size(); ++i) {
+		if (targets_[i] == target) {
+			targetIndex_ = static_cast<int32_t>(i);
+			break;
+		}
+	}
+	isSwapInputReady_ = true;
+}
+
 // ============================================================
 // ターゲット切り替え
 // ============================================================

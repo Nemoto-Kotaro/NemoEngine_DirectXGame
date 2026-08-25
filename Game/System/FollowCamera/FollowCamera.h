@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+#include <vector>
 class LockOn;
+class Collider;
 
 //========画面上の範囲の構造体(他クラスで必要になったら分ける)========
 struct ScreenZone {
@@ -33,6 +35,8 @@ private:
 	void ImGuiSetting();
 	void UpdateLocked();
 	void UpdateFree();
+	bool ResolveCameraCollision();
+	bool CanPlaceCameraAtOrbitPitch(float orbitPitch) const;
 
 	float CalculateTargetOrbitYaw(const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector3& enemyPosition) const;
 	float CalculateTargetOrbitPitch(float enemyDistance) const;
@@ -60,6 +64,14 @@ private:
 	float orbitYaw_;
 	float orbitPitch_;
 	static inline float orbitYawFollowSpeed_ = 8.0f;
+
+	//=============非ロック時の自動追従=============
+
+	NemoEngine::Vector3 moveDirection_ = { 0.0f, 0.0f, 1.0f };
+	bool isTargetMoving_ = false;
+	float manualCameraInputTimer_ = 0.0f;
+	static inline float freeCameraSideFollowSpeed_ = 0.8f;
+	static inline float manualCameraInputDelay_ = 0.5f;
 
 	static inline float pitchNearDistance_ = 3.0f;
 	static inline float pitchFarDistance_ = 20.0f;
@@ -99,7 +111,21 @@ private:
 public:
 	const NemoEngine::Transform& GetTransform() const { return transform_; };
 	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };
+	void SetMoveDirection(const NemoEngine::Vector3& direction, bool isMoving) { moveDirection_ = direction; isTargetMoving_ = isMoving; }
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
+	void SetHitStop(bool isHitStopping) { isHitStopping_ = isHitStopping; }
+	void SetCollisionObstacles(const std::vector<const Collider*>& colliders) { collisionObstacles_ = colliders; }
+
+private:
+	bool isHitStopping_ = false;
+
+	//=============カメラのめり込み防止=============
+
+	std::vector<const Collider*> collisionObstacles_;
+	static inline bool isCollisionEnabled_ = true;
+	static inline float kCollisionRadius = 0.35f;
+	static inline float kCollisionPadding = 0.05f;
+	static inline float kGroundHeight = 0.0f;
 };
 
 #ifdef USE_IMGUI

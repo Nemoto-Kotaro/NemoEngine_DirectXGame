@@ -7,6 +7,7 @@ public:
 	void Initialize();
 	void Update(const NemoEngine::Camera& camera);
 	void SetTargets(const std::vector<const NemoEngine::Transform*>& targets);
+	void LockTarget(const NemoEngine::Transform* target);
 
 	bool ExistTarget() const;
 	NemoEngine::Vector3 GetTargetPosition() const;

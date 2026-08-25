@@ -26,10 +26,33 @@ Sphere Collider::GetWorldSphere() const {
 	return { GetWorldCenter(*this), shape->radius_ };
 }
 
+void Collider::SetSphereRadius(float radius) {
+	assert(GetShapeType() == CollisionShapeType::Sphere);
+	static_cast<SphereShape*>(shape_.get())->radius_ = radius;
+}
+
 Cylinder Collider::GetWorldCylinder() const {
 	assert(GetShapeType() == CollisionShapeType::Cylinder);
 	const auto* shape = static_cast<const CylinderShape*>(shape_.get());
 	return { GetWorldCenter(*this), shape->radius_, shape->halfHeight_ };
+}
+
+Ring Collider::GetWorldRing() const {
+	assert(GetShapeType() == CollisionShapeType::Ring);
+	const auto* shape = static_cast<const RingShape*>(shape_.get());
+	return { GetWorldCenter(*this), shape->innerRadius_, shape->outerRadius_, shape->halfHeight_ };
+}
+
+void Collider::SetRingRadii(float innerRadius, float outerRadius) {
+	assert(GetShapeType() == CollisionShapeType::Ring);
+	auto* shape = static_cast<RingShape*>(shape_.get());
+	shape->innerRadius_ = innerRadius;
+	shape->outerRadius_ = outerRadius;
+}
+
+void Collider::SetRingHalfHeight(float halfHeight) {
+	assert(GetShapeType() == CollisionShapeType::Ring);
+	static_cast<RingShape*>(shape_.get())->halfHeight_ = halfHeight;
 }
 
 AABB Collider::GetWorldAABB() const {
@@ -59,6 +82,13 @@ void Collider::DebugDraw() {
 		const Cylinder cylinder = GetWorldCylinder();
 		transform.scale = { cylinder.radius, cylinder.halfHeight, cylinder.radius };
 		transform.translate = cylinder.center;
+		break;
+	}
+	case CollisionShapeType::Ring:
+	{
+		const Ring ring = GetWorldRing();
+		transform.scale = { ring.outerRadius, ring.halfHeight, ring.outerRadius };
+		transform.translate = ring.center;
 		break;
 	}
 	case CollisionShapeType::AABB:

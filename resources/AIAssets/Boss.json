@@ -1,0 +1,20 @@
+{
+    "links": [
+        {
+            "endPinId": 3,
+            "linkId": 1,
+            "startPinId": 2
+        }
+    ],
+    "tree": {
+        "child": {
+            "id": "BallSlam",
+            "posX": 449.0,
+            "posY": 122.0,
+            "type": "Action"
+        },
+        "posX": 100.0,
+        "posY": 100.0,
+        "type": "Root"
+    }
+}

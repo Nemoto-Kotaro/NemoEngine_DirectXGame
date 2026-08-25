@@ -1,0 +1,8 @@
+{
+    "GameScene": {
+        "DeathGameOverDelay": 0.44999998807907104,
+        "GameOverFadeDuration": 1.75,
+        "GameOverMaxAlpha": 0.8500000238418579,
+        "HitStopDuration": 0.019999999552965164
+    }
+}

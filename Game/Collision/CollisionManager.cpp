@@ -71,6 +71,15 @@ CollisionInfo MakeCollisionInfo(const Collider* self, const Collider* other) {
 	return { self, other };
 }
 
+bool IntersectsSphereRing(const Sphere& sphere, const Ring& ring) {
+	const Vector3 difference = sphere.center - ring.center;
+	const float horizontalDistance = std::sqrt(difference.x * difference.x + difference.z * difference.z);
+	const float closestRadius = std::clamp(horizontalDistance, ring.innerRadius, ring.outerRadius);
+	const float outsideRing = std::abs(horizontalDistance - closestRadius);
+	const float outsideHeight = (std::max)(std::abs(difference.y) - ring.halfHeight, 0.0f);
+	return outsideRing * outsideRing + outsideHeight * outsideHeight <= sphere.radius * sphere.radius;
+}
+
 }
 
 void CollisionManager::CheckAllCollisions() {
@@ -105,6 +114,10 @@ void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* collide
 		isHit = Intersects(colliderA->GetWorldCylinder(), colliderB->GetWorldSphere());
 	} else if (shapeA == CollisionShapeType::Cylinder && shapeB == CollisionShapeType::Cylinder) {
 		isHit = Intersects(colliderA->GetWorldCylinder(), colliderB->GetWorldCylinder());
+	} else if (shapeA == CollisionShapeType::Sphere && shapeB == CollisionShapeType::Ring) {
+		isHit = IntersectsSphereRing(colliderA->GetWorldSphere(), colliderB->GetWorldRing());
+	} else if (shapeA == CollisionShapeType::Ring && shapeB == CollisionShapeType::Sphere) {
+		isHit = IntersectsSphereRing(colliderB->GetWorldSphere(), colliderA->GetWorldRing());
 	} else if (shapeA == CollisionShapeType::Sphere && shapeB == CollisionShapeType::AABB) {
 		isHit = Intersects(colliderA->GetWorldSphere(), colliderB->GetWorldAABB());
 	} else if (shapeA == CollisionShapeType::AABB && shapeB == CollisionShapeType::Sphere) {

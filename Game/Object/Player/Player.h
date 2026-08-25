@@ -3,8 +3,10 @@
 #include "../Character/BaseCharacter.h"
 #include "Engine/NemoEngine.h"
 #include "Game/Collision/Collider.h"
+#include "Engine/Utility/Easing/Easing.h"
 #include <optional>
 #include <numbers>
+#include <vector>
 
 
 class Player :public BaseCharacter {
@@ -26,7 +28,9 @@ public:
 
 	enum class Behavior {
 		kRoot,
-		kAttack
+		kAttack,
+		kHit,
+		kDead
 	};
 
 	enum class AttacPhase {
@@ -40,6 +44,17 @@ public:
 
 	void SetCameraTransform(const NemoEngine::Transform* transform) { cameraTransform_ = transform; };
 
+	//=============体力と被弾=============
+
+	bool TakeDamage(int32_t damage);
+	int32_t GetHealth() const { return health_; }
+	int32_t GetMaxHealth() const { return kMaxHealth; }
+	bool IsInvincible() const { return invincibleTimer_ > 0.0f; }
+	bool IsDead() const { return isDead_; }
+	bool IsDeathMotionFinished() const { return isDeathMotionFinished_; }
+	Behavior GetBehavior() const { return behavior_; }
+	void StartDeathMotionPreview();
+
 private:
 	//=============行動更新=============
 
@@ -47,6 +62,11 @@ private:
 	void BehaviorRootUpdate();
 	void BehaviorAttackInitialize();
 	void BehaviorAttackUpdate();
+	void BehaviorHitInitialize();
+	void BehaviorHitUpdate();
+	void BehaviorDeadInitialize();
+	void BehaviorDeadUpdate();
+	void RestoreHitMotion();
 
 private:
 	void ImGuiSetting();
@@ -56,6 +76,7 @@ private:
 	void UpdateFloatingGimmick();
 	void UpdateVerticalMovement();
 	void UpdateAttackCollider();
+	void UpdateInvincibleBlink();
 	bool TryPushOutSideways(const NemoEngine::CollisionInfo& collisionInfo);
 
 private:
@@ -98,6 +119,7 @@ private:
 	const char* weaponName = "Weapon";
 	NemoEngine::Transform weaponLocalTransform_ = { {1.0f,1.0f,1.0f}, { 0.0f,0.0f,0.0f,1.0f} ,{0.0f,0.0f,0.0f} };
 	NemoEngine::Hierarchy  weaponParent_;
+	std::map<std::string, std::vector<NemoEngine::Vector4>> modelBaseColors_;
 
 	static inline float kColliderRadius = 0.5f;
 
@@ -108,6 +130,32 @@ private:
 
 	Behavior behavior_ = Behavior::kRoot;
 	std::optional<Behavior> behaviorRequest_ = std::nullopt;
+
+	//=============体力と被弾状態=============
+
+	static inline int32_t kMaxHealth = 100;
+	static inline float kInvincibleTime = 0.7f;
+	static inline float kHitStateTime = 0.2f;
+	static inline float kHitTiltAngle = 0.7f;
+	static inline float kHitSquashScale = 0.15f;
+	static inline float kDeathSpinTime = 0.32f;
+	static inline float kDeathFallTime = 0.36f;
+	static inline float kDeathSpinAngle = 1.2f * std::numbers::pi_v<float>;
+	int32_t health_ = kMaxHealth;
+	float invincibleTimer_ = 0.0f;
+	static inline float kInvincibleBlinkCycle = 0.12f;
+	static constexpr float kInvincibleBlinkBrightness = 0.28f;
+	float hitStateTimer_ = 0.0f;
+	float deathStateTimer_ = 0.0f;
+	bool isDead_ = false;
+	bool isDeathMotionFinished_ = false;
+	bool isDeathMotionPreview_ = false;
+	NemoEngine::Transform deathBaseTransform_;
+	EaseSelect deathFallEasing_ = { QUAD, EASE_IN };
+	NemoEngine::Transform hitBodyBaseTransform_;
+	NemoEngine::Transform hitHeadBaseTransform_;
+	NemoEngine::Transform hitArmLBaseTransform_;
+	NemoEngine::Transform hitArmRBaseTransform_;
 
 	//=============基礎行動=============
 
@@ -121,6 +169,7 @@ private:
 	static inline float kJumpSpeed = 4.5f;
 	NemoEngine::Vector3 velocity_{};
 	NemoEngine::Vector3 lastMoveDirection_ = { 0.0f, 0.0f, 1.0f };
+	bool isMoving_ = false;
 	bool isGrounded_ = false;
 
 	const float kRotateSpeed = 4.0f;
@@ -152,6 +201,7 @@ public:
 	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
 	Collider* GetColliderPtr() { return &collider_; };
 	Collider* GetAttackColliderPtr() { return &attackCollider_; };
-	bool IsDead() const { return isDead_; };
+	const NemoEngine::Vector3& GetMoveDirection() const { return lastMoveDirection_; }
+	bool IsMoving() const { return isMoving_; }
 };
 

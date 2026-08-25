@@ -32,7 +32,11 @@ public:
 	bool IsEnabled() const { return isEnabled_; }
 
 	NemoEngine::Sphere GetWorldSphere() const;
+	void SetSphereRadius(float radius);
 	NemoEngine::Cylinder GetWorldCylinder() const;
+	NemoEngine::Ring GetWorldRing() const;
+	void SetRingRadii(float innerRadius, float outerRadius);
+	void SetRingHalfHeight(float halfHeight);
 	NemoEngine::AABB GetWorldAABB() const;
 
 	// 呼び出されたときだけ Skeleton PSO でワイヤーフレームを描画する。

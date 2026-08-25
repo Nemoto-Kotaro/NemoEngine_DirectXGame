@@ -2,6 +2,7 @@
 #include "Game/Object/Character/BaseCharacter.h"
 #include "Game/Collision/Collider.h"
 #include "Engine/NemoEngine.h"
+#include "Engine/AI/BehaviorTree/BehaviorTree.h"
 #include <array>
 
 // 現段階では「積まれた見た目」を担当するボス本体。
@@ -15,16 +16,24 @@ public:
 	static void RegisterGlobalVariables();
 	static void ApplyGlobalVariables();
 	void StartKomaSpawn();
+	void SetStackedState();
+	void SetDisplayTransform(const NemoEngine::Transform& transform) { displayTransform_ = transform; }
+	void SetPlayerTransform(const NemoEngine::Transform* transform) { playerTransform_ = transform; }
 	bool ConsumeKomaSpawnImpact();
 	bool ConsumeHeadFallImpact();
-	bool HitKoma(const Collider* collider, const NemoEngine::Vector3& direction);
-	bool HitByAttack(const Collider* collider, const NemoEngine::Vector3& direction);
+	bool ConsumeAttackHit();
+	bool ConsumeKomaHitEffect(NemoEngine::Vector3& position, NemoEngine::Vector3& direction);
+	bool HitKoma(const Collider* collider, const NemoEngine::Vector3& direction, const NemoEngine::Vector3& contactPoint);
+	bool HitByAttack(const NemoEngine::CollisionInfo& collisionInfo, const NemoEngine::Vector3& direction);
 	void SetArenaBoundary(const NemoEngine::Vector3& center, float radius);
 
 	//=============参照取得=============
 	std::array<Collider*, 3> GetKomaColliders();
 	Collider* GetHeadCollider() { return &headCollider_; }
 	Collider* GetBlockingCollider() { return &blockingCollider_; }
+	Collider* GetFistCollider() { return &fistCollider_; }
+	int32_t GetFistDamage() const { return kFistDamage; }
+	bool ConsumeShockWaveRequest(NemoEngine::Vector3& position);
 	std::array<const NemoEngine::Transform*, 2> GetLockOnTargets() const;
 
 private:
@@ -64,6 +73,12 @@ private:
 	size_t GetLowestStackedKomaIndex() const;
 	void ConfigureBlockingCollider();
 	void EnableStackColliders(bool enabled);
+	void BeginFistRaise();
+	NemoEngine::NodeState UpdateFistAttack();
+	void StopFistAttack();
+	void UpdateFistCollider();
+	void DrawFistTargetMarker();
+	NemoEngine::Transform MakeDisplayTransform(const NemoEngine::Transform& transform) const;
 	void ImGuiSetting();
 
 	//=============モデル寸法=============
@@ -79,11 +94,18 @@ private:
 	//=============モデルと当たり判定=============
 	static constexpr const char* kKomaModelName = "Koma";
 	static constexpr const char* kKomaHeadModelName = "KomaHead";
+	static constexpr const char* kBehaviorTreeFilePath = "resources/AIAssets/Boss.json";
 	std::array<NemoEngine::Transform, kKomaCount> komaTransforms_;
 	NemoEngine::Transform headTransform_;
+	NemoEngine::Transform displayTransform_;
 	std::array<Collider, kKomaCount> komaColliders_;
 	Collider headCollider_;
 	Collider blockingCollider_;
+	Collider fistCollider_;
+	NemoEngine::Model fistModel_;
+	NemoEngine::Transform fistTransform_;
+	NemoEngine::Sprite fistTargetMarkerSprite_;
+	const NemoEngine::Transform* playerTransform_ = nullptr;
 
 	//=============出現演出の状態=============
 	SpawnPhase spawnPhase_ = SpawnPhase::kHeadOnly;
@@ -96,6 +118,12 @@ private:
 	static inline float kSpawnRiseTime = 0.22f;
 	bool isKomaSpawnImpact_ = false;
 	bool isHeadFallImpact_ = false;
+	bool isAttackHit_ = false;
+	bool isKomaHitEffect_ = false;
+	NemoEngine::Vector3 komaHitEffectPosition_{};
+	NemoEngine::Vector3 komaHitEffectDirection_{};
+	bool isShockWaveRequested_ = false;
+	NemoEngine::Vector3 shockWaveRequestPosition_{};
 
 	//=============コマの吹き飛びと落下=============
 	std::array<KomaState, kKomaCount> komaStates_{};
@@ -111,4 +139,35 @@ private:
 	static inline float kKomaFallTime = 0.22f;
 	static inline float kHeadFallShakeTiming = 0.80f;
 	static inline float kKomaDespawnDistance = 12.0f;
+
+	//=============仮の球型拳攻撃=============
+
+	enum class FistAttackPhase {
+		kInactive,
+		kRaise,
+		kSlam,
+		kCooldown,
+	};
+
+	bool isActive_ = false;
+	NemoEngine::Blackboard behaviorBlackboard_;
+	NemoEngine::BTComponent behaviorTree_{ &behaviorBlackboard_ };
+	FistAttackPhase fistAttackPhase_ = FistAttackPhase::kInactive;
+	float fistAttackTimer_ = 0.0f;
+	NemoEngine::Vector3 fistStartPosition_{};
+	NemoEngine::Vector3 fistSlamTarget_{};
+	NemoEngine::Vector3 fistTargetMarkerPosition_{};
+	bool isFistTargetMarkerVisible_ = false;
+	static inline float kFistRadius = 0.85f;
+	static inline float kFistRaiseHeight = 7.0f;
+	static inline float kFistRaiseTime = 0.75f;
+	static inline float kFistSlamTime = 0.22f;
+	static inline float kFistCooldownTime = 0.65f;
+	static inline float kFistShakeAmplitude = 0.12f;
+	static inline float kFistShakeFrequency = 32.0f;
+	static inline float kFistTargetMarkerScale = 2.4f;
+	static inline NemoEngine::Vector3 kFistTargetMarkerColor = { 1.0f, 0.2f, 0.2f };
+	static inline float kFistTargetMarkerAlpha = 0.85f;
+	static inline int32_t kFistDamage = 20;
+
 };
