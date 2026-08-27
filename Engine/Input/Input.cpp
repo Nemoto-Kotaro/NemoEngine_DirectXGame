@@ -17,7 +17,9 @@ namespace {
 		default:
 			return (gamepad.wButtons & static_cast<WORD>(button)) != 0;
 		}
+
 	}
+
 }
 
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
@@ -35,6 +37,20 @@ void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
 	//排他制御のレベルセット
 	hr = keyboard_->SetCooperativeLevel(hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
 	assert(SUCCEEDED(hr));
+
+	RAWINPUTDEVICE rawMouse{};
+	rawMouse.usUsagePage = 0x01;
+	rawMouse.usUsage = 0x02;
+	rawMouse.dwFlags = 0;
+	rawMouse.hwndTarget = hwnd_;
+	const BOOL isRawInputRegistered = RegisterRawInputDevices(&rawMouse, 1, sizeof(rawMouse));
+	assert(isRawInputRegistered == TRUE);
+
+	POINT point{};
+	GetCursorPos(&point);
+	ScreenToClient(hwnd_, &point);
+	mousePoint_ = { static_cast<float>(point.x), static_cast<float>(point.y) };
+	preMousePoint_ = mousePoint_;
 	Logger::Log("Input::SceneInitialize END\n");
 }
 
@@ -51,6 +67,10 @@ void Input::Update() {
 	preMousePoint_ = mousePoint_;
 	mousePoint_.x = static_cast<float>(point.x);
 	mousePoint_.y = static_cast<float>(point.y);
+	// Raw Inputは現在位置ではなく、OSが通知した移動量をフレーム内で合算する。
+	// 従来のGetMouseMovementと同じ符号になるよう反転して公開する。
+	mouseMovement_ = { -pendingRawMouseMovement_.x, -pendingRawMouseMovement_.y };
+	pendingRawMouseMovement_ = {};
 
 	memcpy(preMouseButton_, mouseButton_, sizeof(mouseButton_));
 	mouseButton_[MouseLeft] = GetAsyncKeyState(VK_LBUTTON) & 0x8000;
@@ -69,6 +89,27 @@ void Input::Update() {
 		isPadConnect_ = true;
 	}
 
+}
+
+void Input::ProcessRawInput(LPARAM lParam) {
+	RAWINPUT rawInput{};
+	UINT rawInputSize = sizeof(rawInput);
+	const UINT readSize = GetRawInputData(
+		reinterpret_cast<HRAWINPUT>(lParam),
+		RID_INPUT,
+		&rawInput,
+		&rawInputSize,
+		sizeof(RAWINPUTHEADER));
+	if (readSize == static_cast<UINT>(-1) || rawInput.header.dwType != RIM_TYPEMOUSE) {
+		return;
+	}
+
+	if ((rawInput.data.mouse.usFlags & MOUSE_MOVE_ABSOLUTE) != 0) {
+		return;
+	}
+
+	pendingRawMouseMovement_.x += static_cast<float>(rawInput.data.mouse.lLastX);
+	pendingRawMouseMovement_.y += static_cast<float>(rawInput.data.mouse.lLastY);
 }
 
 

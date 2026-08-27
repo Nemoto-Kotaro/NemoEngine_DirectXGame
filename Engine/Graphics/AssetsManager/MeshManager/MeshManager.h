@@ -19,6 +19,8 @@ private:
 	void CreateQuadMash(GraphicsDevice* graphicsDevice);
 	void CreateTriangle(GraphicsDevice* graphicsDevice);
 	void CreateSphere(GraphicsDevice* graphicsDevice);
+	void CreateCube(GraphicsDevice* graphicsDevice);
+	void CreateCylinder(GraphicsDevice* graphicsDevice);
 	void CreateTunnelMesh(GraphicsDevice* graphicsDevice);
 	
 	GraphicsDevice* graphicsDevice_;

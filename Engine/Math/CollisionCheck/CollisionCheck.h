@@ -5,6 +5,14 @@ namespace NemoEngine {
 
 bool Intersects(const Sphere& s1, const Sphere& s2);
 
+bool Intersects(const Sphere& sphere, const Cylinder& cylinder);
+bool Intersects(const Cylinder& cylinder, const Sphere& sphere);
+
+bool Intersects(const Cylinder& cylinderA, const Cylinder& cylinderB);
+
+bool Intersects(const Cylinder& cylinder, const AABB& aabb);
+bool Intersects(const AABB& aabb, const Cylinder& cylinder);
+
 bool Intersects(const Sphere& sphere, const Plane& plane);
 bool Intersects(const Plane& plane, const Sphere& sphere);
 

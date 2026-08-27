@@ -78,6 +78,27 @@ namespace NemoEngine {
 			}
 		}
 
+		bool EditEasing(EaseSelect& easing, const char* text) {
+			constexpr const char* kTypeNames[] = {
+				"None", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic", "Bounce"
+			};
+			constexpr const char* kModeNames[] = { "In", "Out", "InOut" };
+
+			ImGui::PushID(text);
+			ImGui::SeparatorText(text);
+			int type = static_cast<int>(easing.type);
+			int mode = static_cast<int>(easing.mode);
+			const bool isChanged =
+				ImGui::Combo("Type", &type, kTypeNames, IM_ARRAYSIZE(kTypeNames)) |
+				ImGui::Combo("Mode", &mode, kModeNames, IM_ARRAYSIZE(kModeNames));
+			if (isChanged) {
+				easing.type = static_cast<EasingType>(type);
+				easing.mode = static_cast<EasingMode>(mode);
+			}
+			ImGui::PopID();
+			return isChanged;
+		}
+
 	}
 
 } // namespace NemoEngine

@@ -1,5 +1,52 @@
 {
     "Player": {
-        "kCharacterSpeed": 3.3329999446868896
+        "kAttackSeVolume": 0.30000001192092896,
+        "kAttackTime": 0.15000000596046448,
+        "kCharacterSpeed": 3.3329999446868896,
+        "kChargeTime": 0.30000001192092896,
+        "kColliderRadius": 0.5,
+        "kDamageSeVolume": 0.5899999737739563,
+        "kDeathFallTime": 0.5699999928474426,
+        "kDeathSeVolume": 0.8500000238418579,
+        "kDeathSpinAngle": 3.769911527633667,
+        "kDeathSpinTime": 0.3199999928474426,
+        "kFloatingAmplitude": 0.03999999910593033,
+        "kFloatingCycle": 1.0,
+        "kHandIdleYawAngle": -0.4699999988079071,
+        "kHitColliderOffsetY": 0.10000000149011612,
+        "kHitColliderRadius": 0.23000000417232513,
+        "kHitSquashScale": 0.15000000596046448,
+        "kHitStateTime": 0.20000000298023224,
+        "kHitTiltAngle": 0.699999988079071,
+        "kInvincibleBlinkCycle": 0.11999999731779099,
+        "kInvincibleTime": 0.699999988079071,
+        "kJumpSeVolume": 0.10000000149011612,
+        "kJumpSpeed": 4.5,
+        "kLeftHandIdlePosition": [
+            -0.4000000059604645,
+            -0.12999999523162842,
+            0.0
+        ],
+        "kMaxHealth": 5,
+        "kRecoveryTime": 0.10000000149011612,
+        "kRightHandIdlePosition": [
+            0.4000000059604645,
+            -0.12999999523162842,
+            0.0
+        ],
+        "kWeaponLeftHandGrip": [
+            0.0,
+            0.5799999833106995,
+            0.0
+        ],
+        "kWeaponRightHandGrip": [
+            0.0,
+            0.7799999713897705,
+            0.0
+        ],
+        "weaponAttackTargetAngle": -1.0,
+        "weaponChargeTargetAngle": 0.0,
+        "weaponRecoveryTargetAngle": -1.0,
+        "weaponStartAngle": 0.0
     }
 }

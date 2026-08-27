@@ -4,29 +4,84 @@
 
 using namespace NemoEngine;
 
-//==================ロックオンシステム==================
+// ============================================================
+// 初期化と候補設定
+// ============================================================
+
 void LockOn::Initialize() {
-
+	targets_.clear();
+	targetIndex_ = -1;
 }
 
-void LockOn::Update(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera, const Vector3& playerPosition) {
-	if (target_) {
-		UpdateLocked(enemies, playerPosition);
-	} else {
-		UpdateUnLocked(enemies, camera);
+void LockOn::SetTargets(const std::vector<LockOnTarget>& targets) {
+	const Transform* currentTarget = ExistTarget() ? targets_[targetIndex_].transform : nullptr;
+	targets_ = targets;
+	targetIndex_ = -1;
+	for (size_t i = 0; i < targets_.size(); ++i) {
+		if (targets_[i].transform == currentTarget) {
+			targetIndex_ = static_cast<int32_t>(i);
+			break;
+		}
+
 	}
+
+	isSwapInputReady_ = true;
 }
 
+void LockOn::LockTarget(const Transform* target) {
+	targetIndex_ = -1;
+	for (size_t i = 0; i < targets_.size(); ++i) {
+		if (targets_[i].transform == target) {
+			targetIndex_ = static_cast<int32_t>(i);
+			break;
+		}
 
-void LockOn::UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, const Vector3& playerPosition) {
-	if (IsPadTrigger(PadButton::RightStick)) {
-		target_ = nullptr;
+	}
+
+	isSwapInputReady_ = true;
+}
+
+void LockOn::Unlock() {
+	targetIndex_ = -1;
+	isSwapInputReady_ = true;
+}
+
+// ============================================================
+// ターゲット切り替え
+// ============================================================
+
+void LockOn::Update(const Camera& camera) {
+	if (IsPadTrigger(PadButton::RightStick) || IsKeyTrigger(DIK_Q)) {
+		targetIndex_ = ExistTarget() ? -1 : FindTarget(camera);
+		isSwapInputReady_ = true;
 		return;
 	}
 
-	Vector2 stick = GetRightStick();
-	float stickLengthSq = stick.x * stick.x + stick.y * stick.y;
+	if (ExistTarget()) {
+		UpdateLocked(camera);
+	}
 
+}
+
+bool LockOn::ExistTarget() const {
+	return targetIndex_ >= 0 && targetIndex_ < static_cast<int32_t>(targets_.size()) && targets_[targetIndex_].transform != nullptr;
+}
+
+Vector3 LockOn::GetTargetPosition() const {
+	return ExistTarget() ? targets_[targetIndex_].transform->translate : Vector3{};
+}
+
+float LockOn::GetTargetRadius() const {
+	return ExistTarget() ? targets_[targetIndex_].radius : 0.0f;
+}
+
+// ============================================================
+// ロック中のターゲット切り替え
+// ============================================================
+
+void LockOn::UpdateLocked(const Camera& camera) {
+	const Vector2 stick = GetRightStick();
+	const float stickLengthSq = stick.x * stick.x + stick.y * stick.y;
 	if (stickLengthSq <= kSwapInputReleaseThreshold_ * kSwapInputReleaseThreshold_) {
 		isSwapInputReady_ = true;
 		return;
@@ -36,160 +91,84 @@ void LockOn::UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, cons
 		return;
 	}
 
-	Enemy* swapTarget = FindSwapTarget(enemies, playerPosition, stick);
-	if (swapTarget) {
-		target_ = swapTarget;
+	const int32_t swapTargetIndex = FindSwapTarget(camera, stick);
+	if (swapTargetIndex >= 0) {
+		targetIndex_ = swapTargetIndex;
 	}
 
 	isSwapInputReady_ = false;
 }
 
-void LockOn::UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	if (IsPadTrigger(PadButton::RightStick)) {
-		target_ = FindTarget(enemies, camera);
+// ============================================================
+// ターゲット検索
+// ============================================================
+
+bool LockOn::IsTargetInView(const Vector3& positionView) const {
+	if (positionView.z < kMinDistance_ || positionView.z > kMaxDistance_) {
+		return false;
 	}
+
+	const float viewAngle = std::atan2(std::sqrt(positionView.x * positionView.x + positionView.y * positionView.y), positionView.z);
+	return std::abs(viewAngle) <= AngleMath::DegreeToRadian(kAngleRangeDeg_);
 }
 
-
-//================ターゲットがViewのなかにいるか================
-bool LockOn::IsTargetInView(const Vector3& enemyWorld, const Vector3& positionView) {
-	if (kMinDistance <= positionView.z && positionView.z <= kMaxDistance) {
-		float arcTangent = std::atan2(std::sqrt(positionView.x * positionView.x + positionView.y * positionView.y), positionView.z);
-
-		if (std::abs(arcTangent) <= AngleMath::DegreeToRadian(kAngleRangeDeg_)) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
-//================ターゲットを検索================
-Enemy* LockOn::FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const Camera& camera) {
-	std::list<std::pair<float, Enemy*>> targets_;
-
-	for (const std::unique_ptr<Enemy>& enemy : enemies) {
-		Vector3 enemyWorld = enemy->GetWorldTransform().translate;
-		Vector3 positionView = TransformCoord(enemyWorld, camera.GetViewMatrix());
-
-		if (IsTargetInView(enemyWorld, positionView)) {
-			targets_.emplace_back(positionView.z, enemy.get());
-		}
-	}
-
-	if (!targets_.empty()) {
-		targets_.sort();
-		return targets_.front().second;
-	}
-
-	return nullptr;
-}
-
-//================ターゲット切り替え先を検索================
-Enemy* LockOn::FindSwapTarget(const std::list<std::unique_ptr<Enemy>>& enemies, const Vector3& playerPosition, const Vector2& inputDirection) const {
-	// スティック入力を切替先の目標角度へ変換
-	float desiredAngle = 0.0f;
-	if (std::abs(inputDirection.x) >= std::abs(inputDirection.y)) {
-		desiredAngle = inputDirection.x > 0.0f ? -AngleMath::DegreeToRadian(90.0f) : AngleMath::DegreeToRadian(90.0f);
-	} else {
-		desiredAngle = inputDirection.y > 0.0f ? AngleMath::DegreeToRadian(180.0f) : 0.0f;
-	}
-
-	// 入力方向に最も近い候補の角度差を探す
-	float smallestAngleDifference = FLT_MAX;
-
-	for (const std::unique_ptr<Enemy>& enemy : enemies) {
-		if (enemy.get() == target_) {
-			continue;
-		}
-
-		Vector3 candidatePosition = enemy->GetWorldTransform().translate;
-		Vector3 fromPlayer = candidatePosition - playerPosition;
-		fromPlayer.y = 0.0f;
-
-		// プレイヤーから遠すぎる敵は候補にしない
-		if (Vector3Math::LengthSq(fromPlayer) > kMaxDistance * kMaxDistance) {
-			continue;
-		}
-
-		float candidateAngle = GetSwapTargetAngle(playerPosition, candidatePosition);
-		float angleDifference = std::atan2(std::sin(candidateAngle - desiredAngle), std::cos(candidateAngle - desiredAngle));
-		angleDifference = std::abs(angleDifference);
-
-		if (angleDifference < smallestAngleDifference) {
-			smallestAngleDifference = angleDifference;
-		}
-	}
-
-	// 切替可能な候補が存在しない
-	if (smallestAngleDifference == FLT_MAX) {
-		return nullptr;
-	}
-
-	// 方向が近い候補の中から、現在の敵に最も近い敵を選ぶ
-	Enemy* closestTarget = nullptr;
+int32_t LockOn::FindTarget(const Camera& camera) const {
+	int32_t closestIndex = -1;
 	float closestDistance = FLT_MAX;
-	float closestAngleDifference = FLT_MAX;
-	float maxSelectableAngle = smallestAngleDifference + AngleMath::DegreeToRadian(kSwapAngleToleranceDeg_);
 
-	for (const std::unique_ptr<Enemy>& enemy : enemies) {
-		if (enemy.get() == target_) {
+	for (size_t i = 0; i < targets_.size(); ++i) {
+		if (!targets_[i].transform) {
 			continue;
 		}
 
-		Vector3 candidatePosition = enemy->GetWorldTransform().translate;
-		Vector3 fromPlayer = candidatePosition - playerPosition;
-		fromPlayer.y = 0.0f;
-
-		if (Vector3Math::LengthSq(fromPlayer) > kMaxDistance * kMaxDistance) {
-			continue;
+		const Vector3 positionView = TransformCoord(targets_[i].transform->translate, camera.GetViewMatrix());
+		if (IsTargetInView(positionView) && positionView.z < closestDistance) {
+			closestIndex = static_cast<int32_t>(i);
+			closestDistance = positionView.z;
 		}
 
-		float candidateAngle = GetSwapTargetAngle(playerPosition, candidatePosition);
-		float angleDifference = std::atan2(std::sin(candidateAngle - desiredAngle), std::cos(candidateAngle - desiredAngle));
-		angleDifference = std::abs(angleDifference);
-
-		// 最小角度との差が許容範囲を超える候補は除外
-		if (angleDifference > maxSelectableAngle) {
-			continue;
-		}
-
-		float candidateDistance = Vector3Math::LengthSq(candidatePosition - target_->GetWorldTransform().translate);
-		if (candidateDistance < closestDistance || (candidateDistance == closestDistance && angleDifference < closestAngleDifference)) {
-			closestTarget = enemy.get();
-			closestDistance = candidateDistance;
-			closestAngleDifference = angleDifference;
-		}
 	}
 
-	return closestTarget;
+	return closestIndex;
 }
 
-//================Player方向を0度とした切り替え角度を取得================
-float LockOn::GetSwapTargetAngle(const Vector3& playerPosition, const Vector3& candidatePosition) const {
-	Vector3 targetPosition = target_->GetWorldTransform().translate;
-	Vector3 targetToPlayer = playerPosition - targetPosition;
-	Vector3 targetToCandidate = candidatePosition - targetPosition;
-	targetToPlayer.y = 0.0f;
-	targetToCandidate.y = 0.0f;
-
-	if (Vector3Math::LengthSq(targetToPlayer) <= 0.0001f || Vector3Math::LengthSq(targetToCandidate) <= 0.0001f) {
-		return 0.0f;
+int32_t LockOn::FindSwapTarget(const Camera& camera, const Vector2& inputDirection) const {
+	if (!ExistTarget()) {
+		return -1;
 	}
 
-	targetToPlayer = Vector3Math::Normalize(targetToPlayer);
-	targetToCandidate = Vector3Math::Normalize(targetToCandidate);
-
-	float sin = Vector3Math::Dot(Vector3(0.0f, 1.0f, 0.0f), Vector3Math::Cross(targetToPlayer, targetToCandidate));
-	float cos = Vector3Math::Dot(targetToPlayer, targetToCandidate);
-	return std::atan2(sin, cos);
-}
-
-//================ターゲットの位置を取得================
-Vector3 LockOn::GetTargetPosition() const {
-	if (target_) {
-		return target_->GetWorldTransform().translate;
+	Vector2 desiredDirection = { inputDirection.x, -inputDirection.y };
+	const float desiredLength = std::sqrt(desiredDirection.x * desiredDirection.x + desiredDirection.y * desiredDirection.y);
+	if (desiredLength <= 0.0001f) {
+		return -1;
 	}
 
-	return Vector3();
+	desiredDirection /= desiredLength;
+
+	const Vector2 currentScreenPosition = camera.WorldToScreen(targets_[targetIndex_].transform->translate);
+	int32_t bestIndex = -1;
+	float bestDot = 0.0f;
+
+	for (size_t i = 0; i < targets_.size(); ++i) {
+		if (static_cast<int32_t>(i) == targetIndex_ || !targets_[i].transform) {
+			continue;
+		}
+
+		Vector2 screenDirection = camera.WorldToScreen(targets_[i].transform->translate) - currentScreenPosition;
+		const float screenDistance = std::sqrt(screenDirection.x * screenDirection.x + screenDirection.y * screenDirection.y);
+		if (screenDistance <= 0.0001f) {
+			continue;
+		}
+
+		screenDirection /= screenDistance;
+
+		const float directionDot = screenDirection.x * desiredDirection.x + screenDirection.y * desiredDirection.y;
+		if (directionDot > bestDot) {
+			bestIndex = static_cast<int32_t>(i);
+			bestDot = directionDot;
+		}
+
+	}
+
+	return bestIndex;
 }

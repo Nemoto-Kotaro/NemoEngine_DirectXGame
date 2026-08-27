@@ -21,18 +21,63 @@ void Camera::Initialize(float windowWidth, float windowHeight) {
 }
 
 void Camera::UpdateMatrix() {
+	UpdateShake();
 
 #ifdef _DEBUG
 	UpdateAxis();
 #endif // _DEBUG
 
-	cameraMatrix_ = MakeAffineMatrix(transform_.scale, transform_.rotation, transform_.translate);
+	Transform renderTransform = transform_;
+	renderTransform.translate += shakeOffset_;
+	cameraMatrix_ = MakeAffineMatrix(renderTransform.scale, renderTransform.rotation, renderTransform.translate);
 	viewMatrix_ = MatrixMath::Inverse(cameraMatrix_);
 	projection2DMatrix_ = MakeOrthographicMatrix(camera2d_.left, camera2d_.top, camera2d_.right, camera2d_.bottom, camera2d_.nearClip, camera2d_.farClip);
 	assert(camera3d_.nearClip > 0.0f);
 	projection3DMatrix_ = MakePerspectiveFovMatrix(camera3d_.fovY, camera3d_.aspectRatio, camera3d_.nearClip, camera3d_.farClip);
 	viewProjection2DMatrix_ = projection2DMatrix_;
 	viewProjection3DMatrix_ = MatrixMath::Multiply(viewMatrix_, projection3DMatrix_);
+}
+
+// ============================================================
+// カメラシェイク
+// ============================================================
+
+void Camera::StartShake(float duration, const Vector3& amplitude, float frequency) {
+	shakeDuration_ = duration;
+	shakeRemainingTime_ = duration;
+	shakeAmplitude_ = amplitude;
+	shakeFrequency_ = frequency;
+	shakeUpdateTimer_ = 0.0f;
+	shakeOffset_ = {};
+}
+
+void Camera::StopShake() {
+	shakeRemainingTime_ = 0.0f;
+	shakeOffset_ = {};
+}
+
+void Camera::UpdateShake() {
+	if (shakeRemainingTime_ <= 0.0f || shakeDuration_ <= 0.0f || shakeFrequency_ <= 0.0f) {
+		shakeOffset_ = {};
+		return;
+	}
+
+	const float deltaTime = GetDeltaTime();
+	shakeRemainingTime_ = (std::max)(0.0f, shakeRemainingTime_ - deltaTime);
+	shakeUpdateTimer_ -= deltaTime;
+
+	if (shakeUpdateTimer_ > 0.0f) {
+		return;
+	}
+
+	const float intensity = shakeRemainingTime_ / shakeDuration_;
+	const Vector3 localOffset = {
+		Random(-shakeAmplitude_.x, shakeAmplitude_.x) * intensity,
+		Random(-shakeAmplitude_.y, shakeAmplitude_.y) * intensity,
+		Random(-shakeAmplitude_.z, shakeAmplitude_.z) * intensity,
+	};
+	shakeOffset_ = QuaternionMath::RotateVector(transform_.rotation, localOffset);
+	shakeUpdateTimer_ = 1.0f / shakeFrequency_;
 }
 
 #ifdef _DEBUG

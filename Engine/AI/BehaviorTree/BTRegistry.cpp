@@ -44,6 +44,7 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 	if (dataMap_.contains(name)) {
 #ifdef USE_IMGUI
 		//ロードだけする
+		editorMap_[name]->EditorContextSet();
 		editorMap_[name]->LoadFromJson(filePath);
 		editorMap_[name]->SetEditorIsOpen(true);
 #endif // USE_IMGUI
@@ -61,6 +62,7 @@ void  BTRegistry::RegisterData(const std::string& name, const std::string& fileP
 		editor->SetBTEditorName(name);
 		editor->SetBTFileData(dataMap_[name].get());
 		editor->SetBTRegistry(this);
+		editor->EditorContextSet();
 		editor->LoadFromJson(filePath);
 		editorMap_[name] = std::move(editor);
 #endif // USE_IMGUI

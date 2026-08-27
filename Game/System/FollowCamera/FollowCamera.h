@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+#include <vector>
 class LockOn;
+class Collider;
 
 //========画面上の範囲の構造体(他クラスで必要になったら分ける)========
 struct ScreenZone {
@@ -23,9 +25,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 
-	static void RegisterGlobalVariables();
-	static void ApplyGlobalVariables();
-
 #ifdef _DEBUG
 	void DrawDebugZone();
 #endif
@@ -34,8 +33,14 @@ private:
 	//========非公開部分========
 	NemoEngine::Transform GetTargetTransform() const;
 	void ImGuiSetting();
+	void UpdateCameraState();
 	void UpdateLocked();
 	void UpdateFree();
+	NemoEngine::Transform CalculateIdealTransform() const;
+	void UpdateDesiredCameraTransform();
+	void ApplyOrbitRotation(const NemoEngine::Vector2& rotationInput);
+	bool ResolveCameraCollision();
+	bool CanPlaceCameraAtOrbitPitch(float orbitPitch) const;
 
 	float CalculateTargetOrbitYaw(const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector3& enemyPosition) const;
 	float CalculateTargetOrbitPitch(float enemyDistance) const;
@@ -44,11 +49,9 @@ private:
 	NemoEngine::Vector2 NormalizedOverflowToAngle(const NemoEngine::Vector2& overflow) const;
 	NemoEngine::Vector2 WorldToNormalizedScreen(const NemoEngine::Vector3& worldPosition) const;
 private:
-	static const inline char* className = "FollowCamera";
-
-
 	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
+	static inline float mouseRotateSensitivity_ = 0.0025f;
 
 	//最終的に目指すカメラのTransform
 	NemoEngine::Transform desiredCameraTransform_;
@@ -67,12 +70,24 @@ private:
 	float orbitPitch_;
 	static inline float orbitYawFollowSpeed_ = 8.0f;
 
+	//=============非ロック時の自動追従=============
+
+	NemoEngine::Vector3 moveDirection_ = { 0.0f, 0.0f, 1.0f };
+	bool isTargetMoving_ = false;
+	float manualCameraInputTimer_ = 0.0f;
+	static inline float freeCameraSideFollowSpeed_ = 0.8f;
+	static inline float manualCameraInputDelay_ = 0.5f;
+
 	static inline float pitchNearDistance_ = 3.0f;
 	static inline float pitchFarDistance_ = 20.0f;
 	static inline float pitchNear_ = 0.45f;
 	static inline float pitchFar_ = 0.15f;
 
 	float compositionPitchOffset_ = 0.0f;
+	float lockOnDistanceOffset_ = 0.0f;
+	static inline float kTargetHeightDistanceRate_ = 1.2f;
+	static inline float kTargetRadiusDistanceRate_ = 2.0f;
+	static inline float kTargetHeightDistanceFollowSpeed_ = 8.0f;
 
 	const LockOn* lockOn_ = nullptr;
 private:
@@ -80,8 +95,6 @@ private:
 	//========ロックオンカメラのゾーンの変数========
 
 	bool isZoneDisplay = true;
-	static inline float groupSoftSpeed_ = 10.0f;
-
 	// Playerをロックオン中に置く、0.0～1.0の正規化画面Y座標。
 	float playerScreenAnchorY_ = 0.70f;
 
@@ -103,7 +116,28 @@ private:
 public:
 	const NemoEngine::Transform& GetTransform() const { return transform_; };
 	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };
+	void SetMoveDirection(const NemoEngine::Vector3& direction, bool isMoving) { moveDirection_ = direction; isTargetMoving_ = isMoving; }
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
+	void SetDirectionFixed(bool isFixed);
+	void SetFixedDirection(const NemoEngine::Quaternion& direction);
+	void SnapToIdealTransform();
+	void SetHitStop(bool isHitStopping) { isHitStopping_ = isHitStopping; }
+	void SetCollisionObstacles(const std::vector<const Collider*>& colliders) { collisionObstacles_ = colliders; }
+	void SetCollisionTargetCollider(const Collider* collider) { collisionTargetCollider_ = collider; }
+
+private:
+	bool isHitStopping_ = false;
+	bool isDirectionFixed_ = false;
+	NemoEngine::Quaternion fixedDirection_{};
+
+	//=============カメラのめり込み防止=============
+
+	std::vector<const Collider*> collisionObstacles_;
+	const Collider* collisionTargetCollider_ = nullptr;
+	static inline bool isCollisionEnabled_ = true;
+	static inline float kCollisionRadius = 0.35f;
+	static inline float kCollisionPadding = 0.05f;
+	static inline float kGroundHeight = 0.0f;
 };
 
 #ifdef USE_IMGUI

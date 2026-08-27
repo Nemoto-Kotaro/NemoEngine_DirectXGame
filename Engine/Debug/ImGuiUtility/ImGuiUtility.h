@@ -3,6 +3,7 @@
 #include "externals/imgui/imgui.h"
 #include "Engine/Math/Math.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
+#include "Engine/Utility/Easing/Easing.h"
 
 namespace NemoEngine {
 
@@ -12,6 +13,7 @@ namespace ImGuiUtility {
 	void EditUVTransform2D(Transform2D& transform, const char* text);
 	void EditTransform(Transform& transform,Vector3& editEuler, const char* text, float editSpeed = 0.05f);
 	void EditMaterial(Material& material, const char* text);
+	bool EditEasing(EaseSelect& easing, const char* text);
 }
 
 } // namespace NemoEngine

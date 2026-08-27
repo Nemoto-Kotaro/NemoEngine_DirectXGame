@@ -9,6 +9,8 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	CreateQuadMash(graphicsDevice);
 	CreateTriangle(graphicsDevice);
 	CreateSphere(graphicsDevice);
+	CreateCube(graphicsDevice);
+	CreateCylinder(graphicsDevice);
 	CreateTunnelMesh(graphicsDevice);
 }
 
@@ -161,7 +163,8 @@ void MeshManager::CreateTriangle(GraphicsDevice* graphicsDevice) {
 }
 void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 
-	const uint32_t kSphereSubdivision_ = 16;
+	// 現在は Collider の Skeleton 表示専用。デバッグ用途なので低分割でよい。
+	const uint32_t kSphereSubdivision_ = 8;
 
 	//==============vertex==============
 	uint32_t vertexCount = kSphereSubdivision_ * kSphereSubdivision_ * 4;
@@ -246,6 +249,92 @@ void MeshManager::CreateSphere(GraphicsDevice* graphicsDevice) {
 	}
 
 	meshes_[PrimitiveType::Sphere] = sphereMesh;
+}
+
+void MeshManager::CreateCube(GraphicsDevice* graphicsDevice) {
+	MeshResource cubeMesh = CreateMesh(24, 36);
+
+	const Vector3 normals[] = {
+		{ 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f },
+		{ -1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f },
+		{ 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f },
+	};
+	const Vector3 corners[][4] = {
+		{ { -1.0f, -1.0f, -1.0f }, { -1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f } },
+		{ {  1.0f, -1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f }, { -1.0f, -1.0f,  1.0f } },
+		{ { -1.0f, -1.0f,  1.0f }, { -1.0f,  1.0f,  1.0f }, { -1.0f,  1.0f, -1.0f }, { -1.0f, -1.0f, -1.0f } },
+		{ {  1.0f, -1.0f, -1.0f }, {  1.0f,  1.0f, -1.0f }, {  1.0f,  1.0f,  1.0f }, {  1.0f, -1.0f,  1.0f } },
+		{ { -1.0f,  1.0f, -1.0f }, { -1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f,  1.0f }, {  1.0f,  1.0f, -1.0f } },
+		{ { -1.0f, -1.0f,  1.0f }, { -1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f, -1.0f }, {  1.0f, -1.0f,  1.0f } },
+	};
+
+	for (uint32_t face = 0; face < 6; ++face) {
+		const uint32_t start = face * 4;
+		for (uint32_t vertex = 0; vertex < 4; ++vertex) {
+			cubeMesh.vertexData_[start + vertex].position = { corners[face][vertex].x, corners[face][vertex].y, corners[face][vertex].z, 1.0f };
+			cubeMesh.vertexData_[start + vertex].normal = normals[face];
+			cubeMesh.vertexData_[start + vertex].texcoord = { vertex == 1 || vertex == 2 ? 1.0f : 0.0f, vertex >= 2 ? 0.0f : 1.0f };
+		}
+
+		const uint32_t index = face * 6;
+		cubeMesh.indexData_[index + 0] = start + 0;
+		cubeMesh.indexData_[index + 1] = start + 1;
+		cubeMesh.indexData_[index + 2] = start + 2;
+		cubeMesh.indexData_[index + 3] = start + 0;
+		cubeMesh.indexData_[index + 4] = start + 2;
+		cubeMesh.indexData_[index + 5] = start + 3;
+	}
+
+	meshes_[PrimitiveType::Cube] = cubeMesh;
+}
+
+void MeshManager::CreateCylinder(GraphicsDevice* graphicsDevice) {
+	constexpr uint32_t kSubdivision = 12;
+	constexpr float kRadius = 1.0f;
+	constexpr float kHalfHeight = 1.0f;
+	constexpr uint32_t kVerticesPerSection = 12; // 側面2三角形、上下の蓋を各1三角形。
+
+	MeshResource cylinderMesh = CreateMesh(kSubdivision * kVerticesPerSection, kSubdivision * kVerticesPerSection);
+	uint32_t vertexIndex = 0;
+
+	auto SetVertex = [&cylinderMesh, &vertexIndex](const Vector3& position, const Vector3& normal, const Vector2& uv) {
+		cylinderMesh.vertexData_[vertexIndex].position = { position.x, position.y, position.z, 1.0f };
+		cylinderMesh.vertexData_[vertexIndex].normal = normal;
+		cylinderMesh.vertexData_[vertexIndex].texcoord = uv;
+		cylinderMesh.indexData_[vertexIndex] = vertexIndex;
+		++vertexIndex;
+	};
+
+	for (uint32_t segment = 0; segment < kSubdivision; ++segment) {
+		const float angle0 = (2.0f * std::numbers::pi_v<float> * segment) / kSubdivision;
+		const float angle1 = (2.0f * std::numbers::pi_v<float> * (segment + 1)) / kSubdivision;
+		const Vector3 bottom0 = { std::cos(angle0) * kRadius, -kHalfHeight, std::sin(angle0) * kRadius };
+		const Vector3 bottom1 = { std::cos(angle1) * kRadius, -kHalfHeight, std::sin(angle1) * kRadius };
+		const Vector3 top0 = { bottom0.x, kHalfHeight, bottom0.z };
+		const Vector3 top1 = { bottom1.x, kHalfHeight, bottom1.z };
+		const Vector3 normal0 = Vector3Math::Normalize(Vector3{ bottom0.x, 0.0f, bottom0.z });
+		const Vector3 normal1 = Vector3Math::Normalize(Vector3{ bottom1.x, 0.0f, bottom1.z });
+
+		// 側面
+		SetVertex(bottom0, normal0, { float(segment) / kSubdivision, 1.0f });
+		SetVertex(top0, normal0, { float(segment) / kSubdivision, 0.0f });
+		SetVertex(top1, normal1, { float(segment + 1) / kSubdivision, 0.0f });
+		SetVertex(bottom0, normal0, { float(segment) / kSubdivision, 1.0f });
+		SetVertex(top1, normal1, { float(segment + 1) / kSubdivision, 0.0f });
+		SetVertex(bottom1, normal1, { float(segment + 1) / kSubdivision, 1.0f });
+
+		// 上面
+		SetVertex({ 0.0f, kHalfHeight, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.5f, 0.5f });
+		SetVertex(top0, { 0.0f, 1.0f, 0.0f }, { bottom0.x * 0.5f + 0.5f, bottom0.z * 0.5f + 0.5f });
+		SetVertex(top1, { 0.0f, 1.0f, 0.0f }, { bottom1.x * 0.5f + 0.5f, bottom1.z * 0.5f + 0.5f });
+
+		// 下面
+		SetVertex({ 0.0f, -kHalfHeight, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 0.5f, 0.5f });
+		SetVertex(bottom1, { 0.0f, -1.0f, 0.0f }, { bottom1.x * 0.5f + 0.5f, bottom1.z * 0.5f + 0.5f });
+		SetVertex(bottom0, { 0.0f, -1.0f, 0.0f }, { bottom0.x * 0.5f + 0.5f, bottom0.z * 0.5f + 0.5f });
+	}
+
+	meshes_[PrimitiveType::Cylinder] = cylinderMesh;
 }
 
 

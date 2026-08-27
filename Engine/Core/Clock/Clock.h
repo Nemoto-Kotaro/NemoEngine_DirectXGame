@@ -7,6 +7,7 @@ class Clock {
 public:
     void Initialize();
     void Update();
+	void ResetFrameTime();
 
     float GetDeltaTime() const { return deltaTime_; };
     float GetTotalTime() const { return totalTime_; };

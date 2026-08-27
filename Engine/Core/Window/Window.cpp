@@ -72,15 +72,14 @@ void Window::Finalize() {
 bool Window::ProcessMessage() {
 	MSG msg{};
 
-	if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
-
+	while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
 		TranslateMessage(&msg);
-
 		DispatchMessage(&msg);
 
 		if (msg.message == WM_QUIT) {
 			return false;
 		}
+
 	}
 
 	return true;
@@ -90,11 +89,20 @@ bool Window::ProcessMessage() {
 //==========関数定義==========
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+	if (msg == WM_INPUT) {
+		EngineCore::GetInput()->ProcessRawInput(lparam);
+
+#ifdef USE_IMGUI
+		::ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam);
+#endif // USE_IMGUI
+		return DefWindowProc(hwnd, msg, wparam, lparam);
+	}
 
 #ifdef USE_IMGUI
 	if (::ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
 		return true;
 	}
+
 #endif // USE_IMGUI
 
 	//メッセージに応じてゲームの処理を行う
@@ -111,6 +119,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 
 			return 0;
 		}
+
 		//ウィンドウが破棄された
 		case WM_DESTROY:
 		//OSにアプリ終了を伝える

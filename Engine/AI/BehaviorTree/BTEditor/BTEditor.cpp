@@ -541,6 +541,8 @@ void BTEditor::LoadFromJson(const std::string& filePath) {
 		std::make_unique<RootEditorNode>(GetGenerators());
 	RootEditorNode* rootPtr = root.get();
 	nodes_.emplace_back(std::move(root));
+	ImNodes::SetNodeGridSpacePos(rootPtr->nodeId,
+		ImVec2(json["tree"].value("posX", 0.0f), json["tree"].value("posY", 0.0f)));
 
 	// Rootから再帰的に生成
 	if (json["tree"].contains("child")) {

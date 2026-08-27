@@ -1,39 +1,38 @@
 #pragma once
 #include "Engine/NemoEngine.h"
-#include "../../Object/Enemy/Enemy.h"
-#include <list>
-#include <memory>
-#include <utility>
+#include <vector>
+
+//=============ロックオン候補=============
+struct LockOnTarget {
+	const NemoEngine::Transform* transform = nullptr;
+	float radius = 0.0f;
+};
 
 class LockOn {
 public:
 	void Initialize();
-	void Update(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera, const NemoEngine::Vector3& playerPosition);
+	void Update(const NemoEngine::Camera& camera);
+	void SetTargets(const std::vector<LockOnTarget>& targets);
+	void LockTarget(const NemoEngine::Transform* target);
+	void Unlock();
 
-
-	Enemy* GetTarget_() const { return target_; };
-	bool ExistTarget() const { return target_ != nullptr; };
+	bool ExistTarget() const;
 	NemoEngine::Vector3 GetTargetPosition() const;
+	float GetTargetRadius() const;
 
 private:
-	bool IsTargetInView(const NemoEngine::Vector3& enemyWorld, const NemoEngine::Vector3& positionView);
-	Enemy* FindTarget(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera);
-	Enemy* FindSwapTarget(const std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector2& inputDirection) const;
-	float GetSwapTargetAngle(const NemoEngine::Vector3& playerPosition, const NemoEngine::Vector3& candidatePosition) const;
+	void UpdateLocked(const NemoEngine::Camera& camera);
+	int32_t FindTarget(const NemoEngine::Camera& camera) const;
+	int32_t FindSwapTarget(const NemoEngine::Camera& camera, const NemoEngine::Vector2& inputDirection) const;
+	bool IsTargetInView(const NemoEngine::Vector3& positionView) const;
 
-	void UpdateLocked(const std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Vector3& playerPosition);
-	void UpdateUnLocked(std::list<std::unique_ptr<Enemy>>& enemies, const NemoEngine::Camera& camera);
-
-private:
-	Enemy* target_ = nullptr;
-
-
-	static inline float kMinDistance = 0.0f;
-	static inline float kMaxDistance = 30.0f;
+	static inline float kMinDistance_ = 0.0f;
+	static inline float kMaxDistance_ = 30.0f;
 	static inline float kAngleRangeDeg_ = 20.0f;
-
 	static inline float kSwapInputThreshold_ = 0.75f;
 	static inline float kSwapInputReleaseThreshold_ = 0.25f;
-	static inline float kSwapAngleToleranceDeg_ = 15.0f;
+
+	std::vector<LockOnTarget> targets_;
+	int32_t targetIndex_ = -1;
 	bool isSwapInputReady_ = true;
 };

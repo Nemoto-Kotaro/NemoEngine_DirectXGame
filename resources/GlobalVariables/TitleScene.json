@@ -1,0 +1,38 @@
+{
+    "TitleScene": {
+        "BgmVolume": 0.10000000149011612,
+        "BossBasePosition": [
+            0.0,
+            0.0,
+            8.0
+        ],
+        "BossDepthAmplitude": 0.699999988079071,
+        "BossDepthSpeed": 0.41999998688697815,
+        "BossRotationSpeed": 0.44999998807907104,
+        "BossSlideAmplitude": 2.200000047683716,
+        "BossSlideSpeed": 0.9800000190734863,
+        "ButtonBlinkMinAlphaRate": 0.25,
+        "ButtonBlinkSpeed": 3.0,
+        "CameraDistance": 17.200000762939453,
+        "CameraHeight": 6.199999809265137,
+        "CameraOrbitAngle": 0.3799999952316284,
+        "CameraOrbitSpeed": 0.15000000596046448,
+        "CameraTarget": [
+            0.0,
+            4.800000190734863,
+            8.0
+        ],
+        "EnterSeVolume": 0.8500000238418579,
+        "GameTitleAlpha": 1.0,
+        "GameTitleBounceAmount": 0.02500000037252903,
+        "GameTitleBounceSpeed": 2.200000047683716,
+        "GameTitleOffsetX": 0.0,
+        "GameTitleOffsetY": 0.0,
+        "KeyboardButtonAlpha": 1.0,
+        "KeyboardButtonOffsetX": 0.0,
+        "KeyboardButtonOffsetY": 0.0,
+        "PadButtonAlpha": 1.0,
+        "PadButtonOffsetX": 0.0,
+        "PadButtonOffsetY": 0.0
+    }
+}

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include "../LookOn/LockOn.h"
+#include "Game/Collision/Collider.h"
 
 using namespace NemoEngine;
 
@@ -24,6 +25,7 @@ void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 	enemyHardZoneSprite_.material_.color = { 1.0f,1.0f,0.0f,0.05f };
 	orbitYaw_ = 0.0f;
 	orbitPitch_ = 0.0f;
+	fixedDirection_ = transform_.rotation;
 
 }
 
@@ -32,37 +34,33 @@ void FollowCamera::Initialize(float windowWidth, float windowHeight) {
 //=======================更新処理========================
 void FollowCamera::Update() {
 	ImGuiSetting();
+	if (isHitStopping_) {
+		return;
+	}
+
+	UpdateCameraState();
+}
+
+void FollowCamera::UpdateCameraState() {
 	if (lockOn_ && lockOn_->ExistTarget()) {
 		UpdateLocked();
 	} else {
 		compositionPitchOffset_ = 0.0f;
 		UpdateFree();
 	}
+
 }
 
 
 //=======================後更新処理========================
 void FollowCamera::PostUpdate() {
+	if (isHitStopping_) {
+		return;
+	}
+
 	//world計算の値を取るのでPostで処理
 	if (target_) {
-
-		// Orbit位置を決める回転を作る。
-		Quaternion orbitYaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), orbitYaw_);
-		Quaternion orbitPitch = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), orbitPitch_);
-
-		Quaternion orbitRotation = orbitYaw * orbitPitch;
-
-		// Orbit中心の周りで、目標カメラ位置を決める。
-		Vector3 rotatedOffset = QuaternionMath::RotateVector(orbitRotation, orbitOffset_);
-		desiredCameraTransform_.translate = orbitCenter_ + rotatedOffset;
-
-		// ロック中は、Playerを画面下のアンカー位置へ置く。
-		if (lockOn_ && lockOn_->ExistTarget()) {
-			desiredCameraTransform_.rotation = CalculatePlayerAnchoredRotation(desiredCameraTransform_.translate, orbitCenter_);
-		} else {
-			// 非ロック中は、従来どおりOrbit回転がそのままカメラの向きになる。
-			desiredCameraTransform_.rotation = orbitRotation;
-		}
+		UpdateDesiredCameraTransform();
 
 		// 実際のカメラを、各状態から求めた目標Transformへ滑らかに追従させる。
 		transform_.translate = Vector3Math::SmoothDamp(transform_.translate, desiredCameraTransform_.translate, cameraPositionVelocity_, cameraPositionSmoothTime_, GetDeltaTime());
@@ -70,6 +68,167 @@ void FollowCamera::PostUpdate() {
 		float rotationT = 1.0f - std::exp(-cameraRotationFollowSpeed_ * GetDeltaTime());
 		transform_.rotation = QuaternionMath::Slerp(transform_.rotation, desiredCameraTransform_.rotation, rotationT);
 	}
+
+}
+
+Transform FollowCamera::CalculateIdealTransform() const {
+	const Quaternion orbitYaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), orbitYaw_);
+	const Quaternion orbitPitch = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), orbitPitch_);
+	const Quaternion orbitRotation = orbitYaw * orbitPitch;
+
+	Vector3 cameraOffset = orbitOffset_;
+	if (lockOn_ && lockOn_->ExistTarget()) {
+		cameraOffset.z -= lockOnDistanceOffset_;
+	}
+
+	Transform idealTransform = Transform::Identity();
+	idealTransform.translate = orbitCenter_ + QuaternionMath::RotateVector(orbitRotation, cameraOffset);
+	idealTransform.rotation = lockOn_ && lockOn_->ExistTarget()
+		? CalculatePlayerAnchoredRotation(idealTransform.translate, orbitCenter_)
+		: orbitRotation;
+	return idealTransform;
+}
+
+void FollowCamera::UpdateDesiredCameraTransform() {
+	desiredCameraTransform_ = CalculateIdealTransform();
+
+	const bool isCameraBlocked = ResolveCameraCollision();
+	if (isCameraBlocked) {
+		if (lockOn_ && lockOn_->ExistTarget()) {
+			desiredCameraTransform_.rotation = CalculatePlayerAnchoredRotation(desiredCameraTransform_.translate, orbitCenter_);
+		} else {
+			desiredCameraTransform_.rotation = QuaternionMath::LookRotation(GetTargetTransform().translate - desiredCameraTransform_.translate, { 0.0f, 1.0f, 0.0f });
+		}
+
+	}
+
+	if (isDirectionFixed_) {
+		desiredCameraTransform_.rotation = fixedDirection_;
+	}
+
+}
+
+void FollowCamera::SetDirectionFixed(bool isFixed) {
+	if (isFixed && !isDirectionFixed_) {
+		fixedDirection_ = transform_.rotation;
+	}
+
+	isDirectionFixed_ = isFixed;
+}
+
+void FollowCamera::SetFixedDirection(const Quaternion& direction) {
+	fixedDirection_ = direction;
+	isDirectionFixed_ = true;
+}
+
+void FollowCamera::SnapToIdealTransform() {
+	if (!target_) {
+		return;
+	}
+
+	// 通常更新と同じ状態更新を一度通してから、補間なしで理想Transformへ置く。
+	UpdateCameraState();
+	UpdateDesiredCameraTransform();
+	transform_ = desiredCameraTransform_;
+	cameraPositionVelocity_ = {};
+}
+
+bool FollowCamera::CanPlaceCameraAtOrbitPitch(float orbitPitch) const {
+	if (!isCollisionEnabled_) {
+		return true;
+	}
+
+	const Quaternion orbitYaw = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), orbitYaw_);
+	const Quaternion pitch = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), orbitPitch);
+	const Vector3 candidatePosition = orbitCenter_ + QuaternionMath::RotateVector(orbitYaw * pitch, orbitOffset_);
+	return candidatePosition.y >= kGroundHeight + kCollisionRadius;
+}
+
+bool FollowCamera::ResolveCameraCollision() {
+	if (!isCollisionEnabled_) {
+		return false;
+	}
+
+	bool isPositionAdjusted = false;
+	if (desiredCameraTransform_.translate.y < kGroundHeight + kCollisionRadius) {
+		desiredCameraTransform_.translate.y = kGroundHeight + kCollisionRadius;
+		isPositionAdjusted = true;
+	}
+
+	const Vector3 startPosition = GetTargetTransform().translate;
+	const Vector3 endPosition = desiredCameraTransform_.translate;
+	const Vector3 segment = endPosition - startPosition;
+	const float segmentLength = Vector3Math::Length(segment);
+	float nearestHitT = 1.0f;
+
+	for (const Collider* collider : collisionObstacles_) {
+		if (!collider || !collider->IsEnabled() || collider->GetShapeType() != CollisionShapeType::Cylinder) {
+			continue;
+		}
+
+		const Cylinder obstacle = collider->GetWorldCylinder();
+		const float expandedRadius = obstacle.radius + kCollisionRadius;
+		const float expandedTop = obstacle.center.y + obstacle.halfHeight + kCollisionRadius;
+		const float expandedBottom = obstacle.center.y - obstacle.halfHeight - kCollisionRadius;
+		const float startX = startPosition.x - obstacle.center.x;
+		const float startZ = startPosition.z - obstacle.center.z;
+		const bool isStartInsideExpandedObstacle = startX * startX + startZ * startZ <= expandedRadius * expandedRadius && startPosition.y >= expandedBottom && startPosition.y <= expandedTop;
+
+		// プレイヤーがボスに密着している時は、カメラ半径で膨らませたColliderの内側から
+		// 線分が始まる。ここで出口を衝突扱いすると、カメラだけが不自然に拘束される。
+		if (isStartInsideExpandedObstacle) {
+			continue;
+		}
+
+		auto TryRegisterHit = [&](float t, bool isSideHit) {
+			if (t < 0.0f || t > nearestHitT) {
+				return;
+			}
+
+			const Vector3 hitPosition = startPosition + segment * t;
+			const float horizontalX = hitPosition.x - obstacle.center.x;
+			const float horizontalZ = hitPosition.z - obstacle.center.z;
+			const float horizontalDistanceSq = horizontalX * horizontalX + horizontalZ * horizontalZ;
+			if (isSideHit) {
+				if (hitPosition.y < expandedBottom || hitPosition.y > expandedTop) {
+					return;
+				}
+
+			} else if (horizontalDistanceSq > expandedRadius * expandedRadius) {
+				return;
+			}
+
+			nearestHitT = t;
+		};
+
+		const float a = segment.x * segment.x + segment.z * segment.z;
+		const float b = 2.0f * (startX * segment.x + startZ * segment.z);
+		const float c = startX * startX + startZ * startZ - expandedRadius * expandedRadius;
+		const float discriminant = b * b - 4.0f * a * c;
+		if (a > 0.000001f && discriminant >= 0.0f) {
+			const float sqrtDiscriminant = std::sqrt(discriminant);
+			TryRegisterHit((-b - sqrtDiscriminant) / (2.0f * a), true);
+			TryRegisterHit((-b + sqrtDiscriminant) / (2.0f * a), true);
+		}
+
+		if (std::abs(segment.y) > 0.000001f) {
+			TryRegisterHit((expandedTop - startPosition.y) / segment.y, false);
+			TryRegisterHit((expandedBottom - startPosition.y) / segment.y, false);
+		}
+
+	}
+
+	if (nearestHitT < 1.0f && segmentLength > 0.0001f) {
+		const float paddingT = kCollisionPadding / segmentLength;
+		desiredCameraTransform_.translate = startPosition + segment * (std::max)(0.0f, nearestHitT - paddingT);
+		isPositionAdjusted = true;
+	}
+
+	if (isPositionAdjusted) {
+		cameraPositionVelocity_ = {};
+	}
+
+	return isPositionAdjusted;
 }
 
 
@@ -86,9 +245,20 @@ void FollowCamera::ImGuiSetting() {
 	ImGui::DragFloat3("FCameraTrans", &transform_.translate.x, 0.1f);
 	if (ImGui::DragFloat3("FCameraRot", &rotationEdit_.x, 0.05f)) {
 		transform_.rotation = QuaternionMath::FromEuler(rotationEdit_);
-	};
+	}
 
-	ImGui::DragFloat("Player Screen Anchor Y", &playerScreenAnchorY_, 0.001f, 0.0f, 1.0f);
+	ImGui::DragFloat("Player Screen Anchor Y", &playerScreenAnchorY_, 0.001f);
+	ImGui::DragFloat("Target Radius Distance Rate", &kTargetRadiusDistanceRate_, 0.1f);
+	ImGui::SeparatorText("Free Camera Auto Follow");
+	ImGui::DragFloat("Side Follow Speed", &freeCameraSideFollowSpeed_, 0.1f);
+	ImGui::DragFloat("Manual Input Delay", &manualCameraInputDelay_, 0.01f);
+	ImGui::DragFloat("Mouse Rotate Sensitivity", &mouseRotateSensitivity_, 0.0001f);
+	if (ImGui::CollapsingHeader("Camera Collision")) {
+		ImGui::Checkbox("Enable", &isCollisionEnabled_);
+		ImGui::DragFloat("Collision Radius", &kCollisionRadius, 0.01f);
+		ImGui::DragFloat("Collision Padding", &kCollisionPadding, 0.01f);
+	}
+
 	ImGuiScreenZone("Enemy Soft", enemySoftZone_);
 	ImGuiScreenZone("Enemy Hard", enemyHardZone_);
 	//はみ出てる量を書き出しておく
@@ -97,19 +267,12 @@ void FollowCamera::ImGuiSetting() {
 	ImGui::Text("Enemy Screen: (%.3f, %.3f)", enemyScreenPos_.x, enemyScreenPos_.y);
 	ImGui::Text("Enemy Overflow   Soft:(%.3f, %.3f) Hard:(%.3f, %.3f)", enemySoftOverflow_.x, enemySoftOverflow_.y, enemyHardOverflow_.x, enemyHardOverflow_.y);
 
+	if(ImGui::Button("Shake")) {
+		StartShake(0.25f, { 0.15f, 0.10f, 0.0f }, 25.0f);
+	}
+
 	ImGui::End();
 #endif // USE_IMGUI
-}
-
-
-void FollowCamera::RegisterGlobalVariables() {
-	GetGlobalVariables()->CreatGroup(className);
-	GetGlobalVariables()->AddItem(className, " groupSoftSpeed", groupSoftSpeed_);
-
-}
-
-void FollowCamera::ApplyGlobalVariables() {
-	groupSoftSpeed_ = GetGlobalVariables()->GetValue<float>(className, " groupSoftSpeed");
 }
 
 //=============================================================================
@@ -123,6 +286,11 @@ void FollowCamera::UpdateLocked() {
 	orbitCenter_ = Vector3Math::SmoothDamp(orbitCenter_, GetTargetTransform().translate, orbitCenterVelocity_, orbitCenterSmoothTime_, GetDeltaTime());
 
 	Vector3 enemyWorldPos = lockOn_->GetTargetPosition();
+	// 対象の高さと設定球の半径から、ロックオン中の理想Orbit距離を直接決める。
+	const float targetDistanceOffset = (std::max)(enemyWorldPos.y * kTargetHeightDistanceRate_, 0.0f) +
+		lockOn_->GetTargetRadius() * kTargetRadiusDistanceRate_;
+	const float distanceT = 1.0f - std::exp(-kTargetHeightDistanceFollowSpeed_ * dt);
+	lockOnDistanceOffset_ = std::lerp(lockOnDistanceOffset_, targetDistanceOffset, distanceT);
 
 	Vector3 horizontalToEnemy = enemyWorldPos - orbitCenter_;
 	horizontalToEnemy.y = 0.0f;
@@ -141,22 +309,8 @@ void FollowCamera::UpdateLocked() {
 	float yawT = 1.0f - std::exp(-orbitYawFollowSpeed_ * dt);
 	orbitYaw_ += yawDifference * yawT;
 
-	float enemyPitchCorrection = 0.0f;
-	if (enemyHardOverflow_.y != 0.0f) {
-		// Hard Zoneの外では、Zone境界へ戻す角度をそのまま適用する。
-		// 最終カメラTransform側の補間によって、見た目の回転だけは滑らかにする。
-		enemyPitchCorrection = NormalizedOverflowToAngle(enemyHardOverflow_).y;
-	} else {
-		// Soft Zoneの外では、時間をかけて中央側へ戻す。
-		enemyPitchCorrection = NormalizedOverflowToAngle(enemySoftOverflow_).y * groupSoftSpeed_ * dt;
-	}
-
-	// Playerは視線側で画面下のアンカー位置を保つ。
-	// PitchはEnemyを上側のZoneへ収めるためだけに使う。
-	compositionPitchOffset_ += enemyPitchCorrection;
-	compositionPitchOffset_ = std::clamp(compositionPitchOffset_, -1.5f, 0.5f);
-
-	orbitPitch_ = std::clamp(distancePitch + compositionPitchOffset_, -1.5f, 1.5f);
+	compositionPitchOffset_ = 0.0f;
+	orbitPitch_ = std::clamp(distancePitch, -1.5f, 1.5f);
 }
 
 //=======================はみ出し量→ラジアン========================
@@ -225,16 +379,65 @@ Quaternion FollowCamera::CalculatePlayerAnchoredRotation(const Vector3& cameraPo
 
 //=======================自由にカメラを動かす========================
 void FollowCamera::UpdateFree() {
+	lockOnDistanceOffset_ = 0.0f;
 	orbitCenter_ = GetTargetTransform().translate;
+	// 討伐演出中は、カメラ入力・自動回転のどちらも受け付けない。
+	if (isDirectionFixed_) {
+		return;
+	}
+
+	const float deltaTime = GetDeltaTime();
+	manualCameraInputTimer_ = (std::max)(0.0f, manualCameraInputTimer_ - deltaTime);
+	bool isManualCameraInput = false;
 
 	if (IsPadConnected()) {
 		Vector2 stick = GetRightStick();
+		isManualCameraInput = stick.x * stick.x + stick.y * stick.y > 0.01f;
+		ApplyOrbitRotation({ stick.x * kRotateSpeed * deltaTime, stick.y * -kRotateSpeed * deltaTime });
+	}
 
-		orbitYaw_ += stick.x * kRotateSpeed * GetDeltaTime();
-		//リバースカメラ派なのでspeed反転
-		orbitPitch_ += stick.y * -kRotateSpeed * GetDeltaTime();
-		orbitPitch_ = std::clamp(orbitPitch_, -1.5f, 1.5f);
+	bool isMouseCapturedByImGui = false;
+#ifdef USE_IMGUI
+	// 全画面DockSpaceではWantCaptureMouseがゲーム画面上でもtrueになるため、
+	// 実際のImGui項目を操作している時だけカメラ入力を止める。
+	isMouseCapturedByImGui = ImGui::IsAnyItemHovered() || ImGui::IsAnyItemActive();
+#endif
+	if (!isMouseCapturedByImGui) {
+		const Vector2 mouseMove = GetMouseMovement();
+		const Vector2 mouseInput = { -mouseMove.x * mouseRotateSensitivity_, -mouseMove.y * mouseRotateSensitivity_ };
+		isManualCameraInput = isManualCameraInput || mouseInput.x * mouseInput.x + mouseInput.y * mouseInput.y > 0.000001f;
+		ApplyOrbitRotation(mouseInput);
+	}
 
+	if (isManualCameraInput) {
+		manualCameraInputTimer_ = manualCameraInputDelay_;
+		return;
+	}
+
+	if (!isTargetMoving_ || manualCameraInputTimer_ > 0.0f) {
+		return;
+	}
+
+	//横移動の割合を見てその方向にカメラを向ける
+	Vector3 cameraRight = QuaternionMath::RotateVector(transform_.rotation, { 1.0f, 0.0f, 0.0f });
+	cameraRight.y = 0.0f;
+	cameraRight = Vector3Math::Normalize(cameraRight);
+	const float sideMoveAmount = Vector3Math::Dot(moveDirection_, cameraRight);
+	if (std::abs(sideMoveAmount) <= 0.01f) {
+		return;
+	}
+
+	orbitYaw_ += sideMoveAmount * freeCameraSideFollowSpeed_ * deltaTime;
+}
+
+//=======================回転入力の反映========================
+void FollowCamera::ApplyOrbitRotation(const Vector2& rotationInput) {
+	orbitYaw_ += rotationInput.x;
+
+	// リバースカメラ。地面へ潜るピッチ入力は受け付けない。
+	const float candidatePitch = std::clamp(orbitPitch_ + rotationInput.y, -1.5f, 1.5f);
+	if (CanPlaceCameraAtOrbitPitch(candidatePitch)) {
+		orbitPitch_ = candidatePitch;
 	}
 
 }
@@ -269,6 +472,7 @@ void FollowCamera::DrawDebugZone() {
 		DrawSprite(enemyHardZoneSprite_, MakeZoneTransform(enemyHardZone_));
 		DrawSprite(enemySoftZoneSprite_, MakeZoneTransform(enemySoftZone_));
 	}
+
 }
 
 #endif

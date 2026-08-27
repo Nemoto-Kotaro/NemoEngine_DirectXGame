@@ -17,4 +17,5 @@ void LockOnReticle::Draw(const LockOn& lockOn, const Camera& camera) {
 		Transform2D targetTransform_ = { .scale{size_},.rotation{0.0f},.position{positionScreen} };
 		DrawSprite(sprite_, targetTransform_);
 	}
+
 }

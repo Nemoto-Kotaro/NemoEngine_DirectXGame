@@ -1,10 +1,11 @@
 #include "Ground.h"
+#include "Game/Initialize/InitializeGame.h"
 
 using namespace NemoEngine;
 
 void Ground::Initialize() {
-	model_ = ModelLoad("resources/Models/Ground/Ground.obj");
-
+	model_ = LoadGameModel("resources/Models/Stage/stage.obj");
+	
 }
 
 
