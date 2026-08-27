@@ -6,6 +6,7 @@ namespace NemoEngine {
 	void Initialize(const EngineSettings& settings) { EngineCore::Initialize(settings); }
 	void Ran() { EngineCore::Ran(); };
 	void Finalize() { EngineCore::Finalize(); }
+	void RequestExit() { EngineCore::RequestExit(); }
 
 
 	void ChangeScene(std::unique_ptr<BaseScene> scene, const FadeInOutSetting& fadeSetting) { EngineCore::GetSceneManager()->ChangeScene(std::move(scene), fadeSetting); };

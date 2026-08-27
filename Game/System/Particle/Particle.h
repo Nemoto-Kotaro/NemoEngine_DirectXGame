@@ -22,6 +22,7 @@ public:
 	void Initialize(const std::string& texturePath);
 	void Update();
 	void Draw(const NemoEngine::Camera& camera);
+	void DrawScreenSpace(const NemoEngine::Camera& camera, float pixelsPerUnit);
 	void Emit(const ParticleData& particle);
 	void Clear();
 

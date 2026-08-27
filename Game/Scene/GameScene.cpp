@@ -1,18 +1,37 @@
 #include "GameScene.h"
 #include "ResultScene.h"
 #include "TitleScene.h"
+#include "Game/Initialize/InitializeGame.h"
 #include "Engine/Utility/Easing/Easing.h"
 #include <algorithm>
+#include <cmath>
 #include <numbers>
+#include <string>
 
 using namespace NemoEngine;
 
+GameScene::~GameScene() {
+	if (bgmInstance_) {
+		bgmInstance_->Stop();
+	}
+
+}
+
 void GameScene::Initialize() {
 	RegisterGlobalVariables();
+	bgm_ = &LoadGameSound("resources/Sounds/battleBGM.mp3");
+	enterSe_ = &LoadGameSound("resources/Sounds/Enter.mp3");
+	backTitleSe_ = &LoadGameSound("resources/Sounds/BackTitle.mp3");
+	cutInSe_ = &LoadGameSound("resources/Sounds/CutIn.mp3");
+	starSe_ = &LoadGameSound("resources/Sounds/Star.mp3");
+	gameOverSe_ = &LoadGameSound("resources/Sounds/GameOver.mp3");
 
 	//=============ステージとカメラ=============
+	clearSkyDome_ = std::make_unique<SkyDome>();
+	clearSkyDome_->Initialize("resources/Models/SkySphere/skydemo.png", false, false);
+	clearSkyDome_->SetScale(1.03f);
 	skyDome_ = std::make_unique<SkyDome>();
-	skyDome_->Initialize();
+	skyDome_->Initialize("", true);
 	ground_ = std::make_unique<Ground>();
 	ground_->Initialize();
 
@@ -27,24 +46,63 @@ void GameScene::Initialize() {
 	followCamera_.SetLockOn(lockOn_.get());
 	InitializeKomaHitEffect();
 	InitializeDefeatStarEffect();
-	gameOverOverlaySprite_.texture_ = TextureLoad("resources/Textures/gameOverKari.png");
+	gameOverOverlaySprite_.texture_ = TextureLoad("resources/Textures/black.png");
 	gameOverOverlaySprite_.material_.psoName = "Transparent";
+	gameOverOverlaySprite_.material_.enableLighting = false;
+	gameOverMaSprite_.texture_ = TextureLoad("resources/Textures/GameOverMa.png");
+	gameOverMaSprite_.material_.psoName = "Transparent";
+	gameOverMaSprite_.material_.enableLighting = false;
+	gameOverKeSprite_.texture_ = TextureLoad("resources/Textures/GameOverKe.png");
+	gameOverKeSprite_.material_.psoName = "Transparent";
+	gameOverKeSprite_.material_.enableLighting = false;
+	gameOverKeyboardButtonSprite_.texture_ = TextureLoad("resources/Textures/GameOverKeybordButton.png");
+	gameOverKeyboardButtonSprite_.material_.psoName = "Transparent";
+	gameOverKeyboardButtonSprite_.material_.enableLighting = false;
+	gameOverPadButtonSprite_.texture_ = TextureLoad("resources/Textures/GameOverPadButton.png");
+	gameOverPadButtonSprite_.material_.psoName = "Transparent";
+	gameOverPadButtonSprite_.material_.enableLighting = false;
 	battleStartFlashSprite_.texture_ = GetWhiteTexture1x1();
 	battleStartFlashSprite_.material_.psoName = "Transparent";
 	battleStartFlashSprite_.material_.enableLighting = false;
-	battleStartCutInSprite_.texture_ = TextureLoad("resources/Textures/titleKari.png");
+	battleStartCutInSprite_.texture_ = TextureLoad("resources/Textures/cutIn.png");
 	battleStartCutInSprite_.material_.psoName = "Transparent";
 	battleStartCutInSprite_.material_.enableLighting = false;
+	bossNameSprite_.texture_ = TextureLoad("resources/Textures/BossName.png");
+	bossNameSprite_.material_.psoName = "Transparent";
+	bossNameSprite_.material_.enableLighting = false;
+	bossHpBarSprite_.texture_ = TextureLoad("resources/Textures/HPbar.png");
+	bossHpBarSprite_.material_.psoName = "Transparent";
+	bossHpBarSprite_.material_.enableLighting = false;
+	for (size_t i = 0; i < bossHpSprites_.size(); ++i) {
+		const std::string texturePath = "resources/Textures/HP" + std::to_string(i + 1) + ".png";
+		bossHpSprites_[i].texture_ = TextureLoad(texturePath);
+		bossHpSprites_[i].material_.psoName = "Transparent";
+		bossHpSprites_[i].material_.enableLighting = false;
+	}
+
+	for (size_t i = 0; i < playerHpSprites_.size(); ++i) {
+		const std::string texturePath = "resources/Textures/PHP" + std::to_string(i + 1) + ".png";
+		playerHpSprites_[i].texture_ = TextureLoad(texturePath);
+		playerHpSprites_[i].material_.psoName = "Transparent";
+		playerHpSprites_[i].material_.enableLighting = false;
+	}
+
+	keyboardOperationSprite_.texture_ = TextureLoad("resources/Textures/UIKeybord.png");
+	keyboardOperationSprite_.material_.psoName = "Transparent";
+	keyboardOperationSprite_.material_.enableLighting = false;
+	padOperationSprite_.texture_ = TextureLoad("resources/Textures/PadUI.png");
+	padOperationSprite_.material_.psoName = "Transparent";
+	padOperationSprite_.material_.enableLighting = false;
 
 	//=============使用モデルの読み込み=============
-	playerModel_ = ModelLoad("resources/Models/PlayerParts/Player.obj");
-	playerHandModel_ = ModelLoad("resources/Models/PlayerParts/PlayerHand.obj");
-	playerWeaponModel_ = ModelLoad("resources/Models/Weapon/PlayerWeapon.obj");
-	bossKomaModel_ = ModelLoad("resources/Models/Boss/koma.obj");
-	bossKomaHeadModel_ = ModelLoad("resources/Models/Boss/komaHead.obj");
-	bossLeftHandModel_ = ModelLoad("resources/Models/Boss/leftHand.obj");
-	bossRightHandModel_ = ModelLoad("resources/Models/Boss/rightHand.obj");
-	shockWaveModel_ = ModelLoad("resources/Models/Cylinder/Cylinder.obj");
+	playerModel_ = LoadGameModel("resources/Models/PlayerParts/Player.obj");
+	playerHandModel_ = LoadGameModel("resources/Models/PlayerParts/PlayerHand.obj");
+	playerWeaponModel_ = LoadGameModel("resources/Models/Weapon/PlayerWeapon.obj");
+	bossKomaModel_ = LoadGameModel("resources/Models/Boss/koma.obj");
+	bossKomaHeadModel_ = LoadGameModel("resources/Models/Boss/komaHead.obj");
+	bossLeftHandModel_ = LoadGameModel("resources/Models/Boss/leftHand.obj");
+	bossRightHandModel_ = LoadGameModel("resources/Models/Boss/rightHand.obj");
+	shockWaveModel_ = LoadGameModel("resources/Models/Cylinder/Cylinder.obj");
 	std::map<std::string, Model*> playerModels;
 	playerModels["Player"] = &playerModel_;
 	playerModels["Hand_L"] = &playerHandModel_;
@@ -78,6 +136,21 @@ void GameScene::Update() {
 	NemoEngine::GetGlobalVariables()->Update();
 #endif // _DEBUG
 	ApplyGlobalVariables();
+
+	//=============タイトルへ戻る入力=============
+	if (IsKeyTrigger(DIK_ESCAPE)) {
+		SoundPlay(*backTitleSe_, kBackTitleSeVolume, false);
+		ChangeScene(std::make_unique<TitleScene>());
+		return;
+	}
+
+	if (bgmInstance_) {
+		bgmInstance_->SetVolume((std::max)(kBgmVolume, 0.0f));
+	}
+
+	UpdateSkyClearEffect();
+	UpdateHud();
+
 	//=============ゲームオーバーとヒットストップ=============
 	if (isGameOver_) {
 		UpdateGameOver();
@@ -95,6 +168,8 @@ void GameScene::Update() {
 	//=============プレイヤーとボスの進行=============
 	const bool isBattleIntroActive = boss_->IsBattleIntroActive();
 	player_->SetInputEnabled(!isBattleIntroActive);
+	const float playerSpeedMultiplier = boss_->IsWaitingForFinalHit() ? kFinalChasePlayerSpeedMultiplier : 1.0f;
+	player_->SetMoveSpeedMultiplier(playerSpeedMultiplier);
 	if (!isBattleIntroActive) {
 		lockOn_->Update(followCamera_);
 	} else {
@@ -105,7 +180,7 @@ void GameScene::Update() {
 	player_->Update();
 #ifdef _DEBUG
 	if (IsKeyTrigger(DIK_H)) {
-		player_->TakeDamage(20);
+		player_->TakeDamage(1);
 	}
 
 #endif // _DEBUG
@@ -121,11 +196,21 @@ void GameScene::Update() {
 	KeepPlayerInsideArena();
 	boss_->SetArenaBoundary(arenaCenter_, arenaRadius_);
 	boss_->Update();
+	if (!bgmInstance_ && (boss_->IsHandEntranceActive() || boss_->IsBattleStartWaiting())) {
+		bgmInstance_.emplace(SoundPlay(*bgm_, (std::max)(kBgmVolume, 0.0f), true));
+	}
+
 	if (boss_->IsBattleStartWaiting()) {
+		if (!isBattleStartCutInSePlayed_) {
+			SoundPlay(*cutInSe_, kCutInSeVolume, false);
+			isBattleStartCutInSePlayed_ = true;
+		}
+
 		battleStartCutInTimer_ += GetDeltaTime();
 		const bool isBattleStartTriggered = !isBattleStartCutInExiting_ && battleStartCutInTimer_ >= kBattleStartInputWaitTime &&
 			(IsKeyTrigger(DIK_RETURN) || IsKeyTrigger(DIK_SPACE) || IsPadTrigger(PadButton::A) || IsPadTrigger(PadButton::Start));
 		if (isBattleStartTriggered) {
+			SoundPlay(*enterSe_, kEnterSeVolume, false);
 			isBattleStartCutInExiting_ = true;
 			battleStartCutInExitTimer_ = 0.0f;
 		}
@@ -183,10 +268,18 @@ void GameScene::Update() {
 	//=============ボス演出と討伐遷移=============
 	Vector3 defeatStarPosition;
 	if (boss_->ConsumeDefeatStarEffect(defeatStarPosition)) {
+		SoundPlay(*starSe_, kStarSeVolume, false);
 		EmitDefeatStarEffect(defeatStarPosition);
+		isSkyClearFadeActive_ = true;
+		skyClearFadeTimer_ = 0.0f;
 	}
 
 	if (boss_->ConsumeDefeatRequest()) {
+		isDefeatTransitionPending_ = true;
+	}
+
+	const float skyEffectEndTime = (std::max)(kSkyClearFadeDelay, 0.0f) + (std::max)(kSkyClearFadeDuration, 0.01f);
+	if (isDefeatTransitionPending_ && skyClearFadeTimer_ >= skyEffectEndTime) {
 		ChangeScene(std::make_unique<ResultScene>());
 		return;
 	}
@@ -272,7 +365,7 @@ void GameScene::Update() {
 	//=============ゲームシーン調整UI=============
 	ImGui::Begin("Scene Debug");
 	ImGui::Text("Current Scene: GameScene");
-	ImGui::Text("[Debug] C: Clear / G: Game Over / H: Damage 20");
+	ImGui::Text("[Debug] C: Clear / G: Game Over / H: Damage 1");
 	if (ImGui::DragFloat("Hit Stop Duration", &kHitStopDuration, 0.001f)) {
 		GetGlobalVariables()->SetValue(className, "HitStopDuration", kHitStopDuration);
 	}
@@ -285,6 +378,30 @@ void GameScene::Update() {
 	ImGui::SeparatorText("Koma Spawn Shake");
 	ImGui::DragFloat("Shake Duration", &komaSpawnShakeDuration_, 0.01f);
 	ImGui::DragFloat3("Shake Amplitude", &komaSpawnShakeAmplitude_.x, 0.01f);
+	if (ImGui::DragFloat("最終追撃時の移動速度倍率", &kFinalChasePlayerSpeedMultiplier, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "FinalChasePlayerSpeedMultiplier", kFinalChasePlayerSpeedMultiplier);
+	}
+
+	if (ImGui::DragFloat("戦闘BGM音量", &kBgmVolume, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "BgmVolume", kBgmVolume);
+	}
+
+	if (ImGui::CollapsingHeader("サウンド", ImGuiTreeNodeFlags_DefaultOpen)) {
+		bool changed = ImGui::DragFloat("決定SE", &kEnterSeVolume, 0.01f);
+		changed = ImGui::DragFloat("タイトルへ戻るSE", &kBackTitleSeVolume, 0.01f) || changed;
+		changed = ImGui::DragFloat("カットインSE", &kCutInSeVolume, 0.01f) || changed;
+		changed = ImGui::DragFloat("討伐の星SE", &kStarSeVolume, 0.01f) || changed;
+		changed = ImGui::DragFloat("ゲームオーバー文字SE", &kGameOverSeVolume, 0.01f) || changed;
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "EnterSeVolume", kEnterSeVolume);
+			GetGlobalVariables()->SetValue(className, "BackTitleSeVolume", kBackTitleSeVolume);
+			GetGlobalVariables()->SetValue(className, "CutInSeVolume", kCutInSeVolume);
+			GetGlobalVariables()->SetValue(className, "StarSeVolume", kStarSeVolume);
+			GetGlobalVariables()->SetValue(className, "GameOverSeVolume", kGameOverSeVolume);
+		}
+
+	}
+
 	if (ImGui::DragFloat("カットイン明滅時間", &kBattleStartFlashDuration, 0.01f)) {
 		GetGlobalVariables()->SetValue(className, "BattleStartFlashDuration", kBattleStartFlashDuration);
 	}
@@ -299,6 +416,82 @@ void GameScene::Update() {
 
 	if (ImGui::DragFloat("カットイン退出時間", &kBattleStartCutInExitTime, 0.01f)) {
 		GetGlobalVariables()->SetValue(className, "BattleStartCutInExitTime", kBattleStartCutInExitTime);
+	}
+
+	if (ImGui::CollapsingHeader("討伐後の空演出")) {
+		if (ImGui::DragFloat("空が変わり始めるまで", &kSkyClearFadeDelay, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "SkyClearFadeDelay", kSkyClearFadeDelay);
+		}
+
+		if (ImGui::DragFloat("空の切り替え時間", &kSkyClearFadeDuration, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "SkyClearFadeDuration", kSkyClearFadeDuration);
+		}
+
+	}
+
+	if (ImGui::CollapsingHeader("戦闘HUD調整")) {
+		ImGui::Text("ボスHP 実値: %d / 表示: %d", boss_->GetHealth(), displayedBossHealth_);
+		if (ImGui::DragFloat("ボスUI出現時間", &kBossHudAppearTime, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "BossHudAppearTime", kBossHudAppearTime);
+		}
+
+		if (ImGui::DragFloat("ボスUIスライド距離", &kBossHudSlideDistance, 1.0f)) {
+			GetGlobalVariables()->SetValue(className, "BossHudSlideDistance", kBossHudSlideDistance);
+		}
+
+		if (ImGui::DragFloat("HP点滅時間", &kBossHpBlinkTime, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "BossHpBlinkTime", kBossHpBlinkTime);
+		}
+
+		if (ImGui::DragFloat("HP点滅速度", &kBossHpBlinkFrequency, 0.1f)) {
+			GetGlobalVariables()->SetValue(className, "BossHpBlinkFrequency", kBossHpBlinkFrequency);
+		}
+
+		if (ImGui::DragFloat3("ボスHP色倍率", &kBossHpColorMultiplier.x, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "BossHpColorMultiplier", kBossHpColorMultiplier);
+		}
+
+		if (ImGui::DragFloat("操作UIが戻るまで", &kOperationUiIdleDelay, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "OperationUiIdleDelay", kOperationUiIdleDelay);
+		}
+
+		if (ImGui::DragFloat("操作中の透明度", &kOperationUiActiveAlpha, 0.01f)) {
+			GetGlobalVariables()->SetValue(className, "OperationUiActiveAlpha", kOperationUiActiveAlpha);
+		}
+
+		if (ImGui::DragFloat("操作UIフェード速度", &kOperationUiFadeSpeed, 0.1f)) {
+			GetGlobalVariables()->SetValue(className, "OperationUiFadeSpeed", kOperationUiFadeSpeed);
+		}
+
+	}
+
+	ImGui::SeparatorText("ゲームオーバー演出");
+	if (ImGui::DragFloat("暗転時間", &kGameOverFadeDuration, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverFadeDuration", kGameOverFadeDuration);
+	}
+
+	if (ImGui::DragFloat("暗転の濃さ", &kGameOverMaxAlpha, 0.01f, 0.0f, 1.0f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverMaxAlpha", kGameOverMaxAlpha);
+	}
+
+	if (ImGui::DragFloat("負の表示開始", &kGameOverMaDelay, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverMaDelay", kGameOverMaDelay);
+	}
+
+	if (ImGui::DragFloat("けの表示開始", &kGameOverKeDelay, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverKeDelay", kGameOverKeDelay);
+	}
+
+	if (ImGui::DragFloat("文字の出現時間", &kGameOverLetterAppearTime, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverLetterAppearTime", kGameOverLetterAppearTime);
+	}
+
+	if (ImGui::DragFloat("ボタンの表示開始", &kGameOverButtonDelay, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverButtonDelay", kGameOverButtonDelay);
+	}
+
+	if (ImGui::DragFloat("ボタンの出現時間", &kGameOverButtonAppearTime, 0.01f)) {
+		GetGlobalVariables()->SetValue(className, "GameOverButtonAppearTime", kGameOverButtonAppearTime);
 	}
 
 	ImGui::End();
@@ -327,6 +520,7 @@ void GameScene::PostUpdate() {
 void GameScene::Draw() {
 	//=============ステージとキャラクター=============
 	AxisDraw();
+	clearSkyDome_->Draw();
 	skyDome_->Draw();
 	ground_->Draw();
 	player_->Draw();
@@ -337,7 +531,7 @@ void GameScene::Draw() {
 
 	//=============演出とデバッグ表示=============
 	komaHitEffect_.Draw(*GetActiveCamera());
-	defeatStarEffect_.Draw(*GetActiveCamera());
+	defeatStarEffect_.DrawScreenSpace(*GetActiveCamera(), 160.0f);
 	collisionManager_.DebugDraw();
 	DrawArenaBoundary();
 
@@ -351,6 +545,7 @@ void GameScene::Draw() {
 
 	DrawBattleStartCutIn();
 	DrawBattleStartFlash();
+	DrawHud();
 	DrawGameOver();
 }
 
@@ -363,11 +558,33 @@ void GameScene::RegisterGlobalVariables() {
 	GetGlobalVariables()->AddItem(className, "GameOverFadeDuration", kGameOverFadeDuration);
 	GetGlobalVariables()->AddItem(className, "GameOverMaxAlpha", kGameOverMaxAlpha);
 	GetGlobalVariables()->AddItem(className, "DeathGameOverDelay", kDeathGameOverDelay);
+	GetGlobalVariables()->AddItem(className, "GameOverMaDelay", kGameOverMaDelay);
+	GetGlobalVariables()->AddItem(className, "GameOverKeDelay", kGameOverKeDelay);
+	GetGlobalVariables()->AddItem(className, "GameOverLetterAppearTime", kGameOverLetterAppearTime);
+	GetGlobalVariables()->AddItem(className, "GameOverButtonDelay", kGameOverButtonDelay);
+	GetGlobalVariables()->AddItem(className, "GameOverButtonAppearTime", kGameOverButtonAppearTime);
 	GetGlobalVariables()->AddItem(className, "HitStopDuration", kHitStopDuration);
 	GetGlobalVariables()->AddItem(className, "BattleStartFlashDuration", kBattleStartFlashDuration);
 	GetGlobalVariables()->AddItem(className, "BattleStartFlashMaxAlpha", kBattleStartFlashMaxAlpha);
 	GetGlobalVariables()->AddItem(className, "BattleStartFlashCount", kBattleStartFlashCount);
 	GetGlobalVariables()->AddItem(className, "BattleStartCutInExitTime", kBattleStartCutInExitTime);
+	GetGlobalVariables()->AddItem(className, "FinalChasePlayerSpeedMultiplier", kFinalChasePlayerSpeedMultiplier);
+	GetGlobalVariables()->AddItem(className, "BgmVolume", kBgmVolume);
+	GetGlobalVariables()->AddItem(className, "SkyClearFadeDelay", kSkyClearFadeDelay);
+	GetGlobalVariables()->AddItem(className, "SkyClearFadeDuration", kSkyClearFadeDuration);
+	GetGlobalVariables()->AddItem(className, "BossHudAppearTime", kBossHudAppearTime);
+	GetGlobalVariables()->AddItem(className, "BossHudSlideDistance", kBossHudSlideDistance);
+	GetGlobalVariables()->AddItem(className, "BossHpBlinkTime", kBossHpBlinkTime);
+	GetGlobalVariables()->AddItem(className, "BossHpBlinkFrequency", kBossHpBlinkFrequency);
+	GetGlobalVariables()->AddItem(className, "BossHpColorMultiplier", kBossHpColorMultiplier);
+	GetGlobalVariables()->AddItem(className, "OperationUiIdleDelay", kOperationUiIdleDelay);
+	GetGlobalVariables()->AddItem(className, "OperationUiActiveAlpha", kOperationUiActiveAlpha);
+	GetGlobalVariables()->AddItem(className, "OperationUiFadeSpeed", kOperationUiFadeSpeed);
+	GetGlobalVariables()->AddItem(className, "EnterSeVolume", kEnterSeVolume);
+	GetGlobalVariables()->AddItem(className, "BackTitleSeVolume", kBackTitleSeVolume);
+	GetGlobalVariables()->AddItem(className, "CutInSeVolume", kCutInSeVolume);
+	GetGlobalVariables()->AddItem(className, "StarSeVolume", kStarSeVolume);
+	GetGlobalVariables()->AddItem(className, "GameOverSeVolume", kGameOverSeVolume);
 }
 
 void GameScene::ApplyGlobalVariables() {
@@ -378,11 +595,33 @@ void GameScene::ApplyGlobalVariables() {
 	kGameOverFadeDuration = GetGlobalVariables()->GetValue<float>(className, "GameOverFadeDuration");
 	kGameOverMaxAlpha = GetGlobalVariables()->GetValue<float>(className, "GameOverMaxAlpha");
 	kDeathGameOverDelay = GetGlobalVariables()->GetValue<float>(className, "DeathGameOverDelay");
+	kGameOverMaDelay = GetGlobalVariables()->GetValue<float>(className, "GameOverMaDelay");
+	kGameOverKeDelay = GetGlobalVariables()->GetValue<float>(className, "GameOverKeDelay");
+	kGameOverLetterAppearTime = GetGlobalVariables()->GetValue<float>(className, "GameOverLetterAppearTime");
+	kGameOverButtonDelay = GetGlobalVariables()->GetValue<float>(className, "GameOverButtonDelay");
+	kGameOverButtonAppearTime = GetGlobalVariables()->GetValue<float>(className, "GameOverButtonAppearTime");
 	kHitStopDuration = GetGlobalVariables()->GetValue<float>(className, "HitStopDuration");
 	kBattleStartFlashDuration = GetGlobalVariables()->GetValue<float>(className, "BattleStartFlashDuration");
 	kBattleStartFlashMaxAlpha = GetGlobalVariables()->GetValue<float>(className, "BattleStartFlashMaxAlpha");
 	kBattleStartFlashCount = GetGlobalVariables()->GetValue<int32_t>(className, "BattleStartFlashCount");
 	kBattleStartCutInExitTime = GetGlobalVariables()->GetValue<float>(className, "BattleStartCutInExitTime");
+	kFinalChasePlayerSpeedMultiplier = GetGlobalVariables()->GetValue<float>(className, "FinalChasePlayerSpeedMultiplier");
+	kBgmVolume = GetGlobalVariables()->GetValue<float>(className, "BgmVolume");
+	kSkyClearFadeDelay = GetGlobalVariables()->GetValue<float>(className, "SkyClearFadeDelay");
+	kSkyClearFadeDuration = GetGlobalVariables()->GetValue<float>(className, "SkyClearFadeDuration");
+	kBossHudAppearTime = GetGlobalVariables()->GetValue<float>(className, "BossHudAppearTime");
+	kBossHudSlideDistance = GetGlobalVariables()->GetValue<float>(className, "BossHudSlideDistance");
+	kBossHpBlinkTime = GetGlobalVariables()->GetValue<float>(className, "BossHpBlinkTime");
+	kBossHpBlinkFrequency = GetGlobalVariables()->GetValue<float>(className, "BossHpBlinkFrequency");
+	kBossHpColorMultiplier = GetGlobalVariables()->GetValue<Vector3>(className, "BossHpColorMultiplier");
+	kOperationUiIdleDelay = GetGlobalVariables()->GetValue<float>(className, "OperationUiIdleDelay");
+	kOperationUiActiveAlpha = GetGlobalVariables()->GetValue<float>(className, "OperationUiActiveAlpha");
+	kOperationUiFadeSpeed = GetGlobalVariables()->GetValue<float>(className, "OperationUiFadeSpeed");
+	kEnterSeVolume = GetGlobalVariables()->GetValue<float>(className, "EnterSeVolume");
+	kBackTitleSeVolume = GetGlobalVariables()->GetValue<float>(className, "BackTitleSeVolume");
+	kCutInSeVolume = GetGlobalVariables()->GetValue<float>(className, "CutInSeVolume");
+	kStarSeVolume = GetGlobalVariables()->GetValue<float>(className, "StarSeVolume");
+	kGameOverSeVolume = GetGlobalVariables()->GetValue<float>(className, "GameOverSeVolume");
 }
 
 void GameScene::ResolveCollisions() {
@@ -469,8 +708,8 @@ void GameScene::EmitDefeatStarEffect(const Vector3& position) {
 	particle.position = position;
 	particle.color = { 1.0f, 0.82f, 0.18f, 1.0f };
 	// 拡大させず、最初から大きく一瞬だけ見せて「キラーン」の瞬間感を作る。
-	particle.scale = 0.7f;
-	particle.scaleVelocity = 3.5f;
+	particle.scale = 1.15f;
+	particle.scaleVelocity = 4.5f;
 	particle.lifeTime = 0.22f;
 	defeatStarEffect_.Emit(particle);
 }
@@ -511,11 +750,179 @@ void GameScene::DrawBattleStartCutIn() {
 	}
 
 	const Transform2D cutInTransform = {
-		.scale{720.0f, 405.0f},
+		.scale{1280.0f, 720.0f},
 		.rotation{0.0f},
 		.position{positionX, 360.0f},
 	};
 	DrawSprite(battleStartCutInSprite_, cutInTransform);
+}
+
+//=============討伐後の空演出=============
+
+void GameScene::UpdateSkyClearEffect() {
+	if (!isSkyClearFadeActive_) {
+		skyDome_->SetOpacity(1.0f);
+		return;
+	}
+
+	skyClearFadeTimer_ += GetDeltaTime();
+	const float fadeDuration = (std::max)(kSkyClearFadeDuration, 0.01f);
+	const float progress = std::clamp((skyClearFadeTimer_ - (std::max)(kSkyClearFadeDelay, 0.0f)) / fadeDuration, 0.0f, 1.0f);
+	skyDome_->SetOpacity(1.0f - Ease::InOutCubic(progress));
+}
+
+//=============戦闘HUD=============
+
+void GameScene::UpdateHud() {
+	const float deltaTime = GetDeltaTime();
+	playerHudIntroTimer_ += deltaTime;
+	const int32_t currentPlayerHpCount = GetPlayerHudHealthCount();
+	if (blinkingPlayerHpIndex_ < 0 && currentPlayerHpCount < displayedPlayerHpCount_) {
+		blinkingPlayerHpIndex_ = displayedPlayerHpCount_ - 1;
+		playerHpBlinkTimer_ = 0.0f;
+	} else if (currentPlayerHpCount > displayedPlayerHpCount_) {
+		displayedPlayerHpCount_ = currentPlayerHpCount;
+	}
+
+	if (blinkingPlayerHpIndex_ >= 0) {
+		playerHpBlinkTimer_ += deltaTime;
+		if (playerHpBlinkTimer_ >= (std::max)(kBossHpBlinkTime, 0.01f)) {
+			displayedPlayerHpCount_ = (std::max)(displayedPlayerHpCount_ - 1, currentPlayerHpCount);
+			blinkingPlayerHpIndex_ = -1;
+			playerHpBlinkTimer_ = 0.0f;
+		}
+
+	}
+
+	if (!isBossHudVisible_ && boss_->IsBattleIntroActive()) {
+		isBossHudVisible_ = true;
+		bossHudIntroTimer_ = 0.0f;
+		displayedBossHealth_ = boss_->GetMaxHealth();
+	}
+
+	if (isBossHudVisible_) {
+		bossHudIntroTimer_ += deltaTime;
+		const int32_t currentHealth = boss_->GetHealth();
+		if (blinkingBossHpIndex_ < 0 && currentHealth < displayedBossHealth_) {
+			blinkingBossHpIndex_ = displayedBossHealth_ - 1;
+			bossHpBlinkTimer_ = 0.0f;
+		}
+
+		if (blinkingBossHpIndex_ >= 0) {
+			bossHpBlinkTimer_ += deltaTime;
+			if (bossHpBlinkTimer_ >= (std::max)(kBossHpBlinkTime, 0.01f)) {
+				displayedBossHealth_ = (std::max)(displayedBossHealth_ - 1, currentHealth);
+				blinkingBossHpIndex_ = -1;
+				bossHpBlinkTimer_ = 0.0f;
+			}
+
+		}
+
+	}
+
+	if (HasGameplayInput()) {
+		operationIdleTimer_ = 0.0f;
+	} else {
+		operationIdleTimer_ += deltaTime;
+	}
+
+	const float targetAlpha = operationIdleTimer_ >= (std::max)(kOperationUiIdleDelay, 0.0f) ? 1.0f : std::clamp(kOperationUiActiveAlpha, 0.0f, 1.0f);
+	const float fadeT = 1.0f - std::exp(-(std::max)(kOperationUiFadeSpeed, 0.0f) * deltaTime);
+	operationUiAlpha_ = std::lerp(operationUiAlpha_, targetAlpha, fadeT);
+}
+
+void GameScene::DrawHud() {
+	const Transform2D operationTransform = {
+		.scale{1280.0f, 720.0f},
+		.rotation{0.0f},
+		.position{640.0f, 360.0f},
+	};
+	if (IsPadConnected()) {
+		padOperationSprite_.material_.color = { 1.0f, 1.0f, 1.0f, operationUiAlpha_ };
+		DrawSprite(padOperationSprite_, operationTransform);
+	} else {
+		keyboardOperationSprite_.material_.color = { 1.0f, 1.0f, 1.0f, operationUiAlpha_ };
+		DrawSprite(keyboardOperationSprite_, operationTransform);
+	}
+
+	const float playerAppearTime = (std::max)(kBossHudAppearTime, 0.01f);
+	const float playerAppearProgress = std::clamp(playerHudIntroTimer_ / playerAppearTime, 0.0f, 1.0f);
+	const float playerAppearEase = Ease::OutCubic(playerAppearProgress);
+	const float playerHudPositionX = 640.0f + std::lerp(kBossHudSlideDistance, 0.0f, playerAppearEase);
+	const Transform2D playerHudTransform = {
+		.scale{1280.0f, 720.0f},
+		.rotation{0.0f},
+		.position{playerHudPositionX, 360.0f},
+	};
+	const int32_t playerHpCount = std::clamp(displayedPlayerHpCount_, 0, static_cast<int32_t>(playerHpSprites_.size()));
+	for (int32_t i = 0; i < playerHpCount; ++i) {
+		float hpAlpha = playerAppearEase;
+		if (i == blinkingPlayerHpIndex_) {
+			const float blinkWave = 0.5f + 0.5f * std::cos(playerHpBlinkTimer_ * kBossHpBlinkFrequency * 2.0f * std::numbers::pi_v<float>);
+			hpAlpha *= blinkWave;
+		}
+
+		playerHpSprites_[i].material_.color = { 1.0f, 1.0f, 1.0f, hpAlpha };
+		DrawSprite(playerHpSprites_[i], playerHudTransform);
+	}
+
+	if (!isBossHudVisible_) {
+		return;
+	}
+
+	const float appearTime = (std::max)(kBossHudAppearTime, 0.01f);
+	const float appearProgress = std::clamp(bossHudIntroTimer_ / appearTime, 0.0f, 1.0f);
+	const float appearEase = Ease::OutCubic(appearProgress);
+	const float hudPositionX = 640.0f - std::lerp(kBossHudSlideDistance, 0.0f, appearEase);
+	const Transform2D hudTransform = {
+		.scale{1280.0f, 720.0f},
+		.rotation{0.0f},
+		.position{hudPositionX, 360.0f},
+	};
+	bossHpBarSprite_.material_.color = { 1.0f, 1.0f, 1.0f, appearEase };
+	DrawSprite(bossHpBarSprite_, hudTransform);
+	bossNameSprite_.material_.color = { 1.0f, 1.0f, 1.0f, appearEase };
+	DrawSprite(bossNameSprite_, hudTransform);
+
+	const int32_t healthCount = std::clamp(displayedBossHealth_, 0, static_cast<int32_t>(bossHpSprites_.size()));
+	for (int32_t i = 0; i < healthCount; ++i) {
+		float hpAlpha = appearEase;
+		if (i == blinkingBossHpIndex_) {
+			const float blinkWave = 0.5f + 0.5f * std::cos(bossHpBlinkTimer_ * kBossHpBlinkFrequency * 2.0f * std::numbers::pi_v<float>);
+			hpAlpha *= blinkWave;
+		}
+
+		bossHpSprites_[i].material_.color = { kBossHpColorMultiplier.x, kBossHpColorMultiplier.y, kBossHpColorMultiplier.z, hpAlpha };
+		DrawSprite(bossHpSprites_[i], hudTransform);
+	}
+
+}
+
+bool GameScene::HasGameplayInput() const {
+	const Vector2 mouseMovement = GetMouseMovement();
+	const bool hasMouseInput = Vector3Math::LengthSq(Vector3{ mouseMovement.x, 0.0f, mouseMovement.y }) > 0.01f ||
+		IsMousePress(MouseLeft) || IsMousePress(MouseRight) || std::abs(GetMouseScroll()) > 0.01f;
+	if (IsPadConnected()) {
+		const Vector2 leftStick = GetLeftStick();
+		const Vector2 rightStick = GetRightStick();
+		const bool hasStickInput = Vector3Math::LengthSq(Vector3{ leftStick.x, 0.0f, leftStick.y }) > 0.01f ||
+			Vector3Math::LengthSq(Vector3{ rightStick.x, 0.0f, rightStick.y }) > 0.01f;
+		return hasStickInput || IsPadPress(PadButton::A) || IsPadPress(PadButton::B) || IsPadPress(PadButton::RightStick);
+	}
+
+	return hasMouseInput || IsKeyPress(DIK_W) || IsKeyPress(DIK_A) || IsKeyPress(DIK_S) || IsKeyPress(DIK_D) ||
+		IsKeyPress(DIK_SPACE) || IsKeyPress(DIK_LSHIFT) || IsKeyPress(DIK_Q);
+}
+
+int32_t GameScene::GetPlayerHudHealthCount() const {
+	const int32_t maxHealth = (std::max)(player_->GetMaxHealth(), 1);
+	const int32_t health = std::clamp(player_->GetHealth(), 0, maxHealth);
+	if (health == 0) {
+		return 0;
+	}
+
+	const int32_t hpSlotCount = static_cast<int32_t>(playerHpSprites_.size());
+	return std::clamp((health * hpSlotCount + maxHealth - 1) / maxHealth, 1, hpSlotCount);
 }
 
 //=============ヒットストップ=============
@@ -531,6 +938,8 @@ void GameScene::StartGameOver() {
 	isGameOver_ = true;
 	gameOverFadeTime_ = 0.0f;
 	deathGameOverWaitTime_ = 0.0f;
+	isGameOverMaSePlayed_ = false;
+	isGameOverKeSePlayed_ = false;
 	boss_->StartGameOverBehavior();
 }
 
@@ -549,21 +958,33 @@ void GameScene::UpdateGameOver() {
 	}
 
 	gameOverFadeTime_ += GetDeltaTime();
+	if (!isGameOverMaSePlayed_ && gameOverFadeTime_ >= kGameOverMaDelay) {
+		SoundPlay(*gameOverSe_, kGameOverSeVolume, false);
+		isGameOverMaSePlayed_ = true;
+	}
+
+	if (!isGameOverKeSePlayed_ && gameOverFadeTime_ >= kGameOverKeDelay) {
+		SoundPlay(*gameOverSe_, kGameOverSeVolume, false);
+		isGameOverKeSePlayed_ = true;
+	}
 
 	//=============ゲームオーバー後の画面遷移入力=============
-	const bool isRetryTriggered = IsKeyTrigger(DIK_R) || IsPadTrigger(PadButton::A) || IsPadTrigger(PadButton::X);
+	const bool canAcceptInput = gameOverFadeTime_ >= kGameOverButtonDelay;
+	const bool isRetryTriggered = canAcceptInput && (IsKeyTrigger(DIK_SPACE) || IsPadTrigger(PadButton::A));
 	if (isRetryTriggered) {
+		SoundPlay(*enterSe_, kEnterSeVolume, false);
 		ChangeScene(std::make_unique<GameScene>());
 	}
 
-	const bool isTitleTriggered = IsKeyTrigger(DIK_RETURN) || IsKeyTrigger(DIK_ESCAPE) || IsPadTrigger(PadButton::B);
+	const bool isTitleTriggered = canAcceptInput && (IsKeyTrigger(DIK_RETURN) || IsKeyTrigger(DIK_ESCAPE) || IsPadTrigger(PadButton::B));
 	if (isTitleTriggered) {
+		SoundPlay(*backTitleSe_, kBackTitleSeVolume, false);
 		ChangeScene(std::make_unique<TitleScene>());
 	}
 
 #ifdef USE_IMGUI
 	ImGui::Begin("Scene Debug");
-	ImGui::Text("Retry: R / Pad A or X");
+	ImGui::Text("Retry: Space / Pad A");
 	ImGui::Text("Title: Enter / Esc / Pad B");
 	ImGui::End();
 #endif
@@ -624,8 +1045,8 @@ void GameScene::DrawGameOver() {
 
 	const float fadeDuration = (std::max)(kGameOverFadeDuration, 0.01f);
 	const float maxAlpha = std::clamp(kGameOverMaxAlpha, 0.0f, 1.0f);
-	const float alpha = (std::min)(gameOverFadeTime_ / fadeDuration, maxAlpha);
-	gameOverOverlaySprite_.material_.color = { 1.0f, 1.0f, 1.0f, alpha };
+	const float fadeProgress = std::clamp(gameOverFadeTime_ / fadeDuration, 0.0f, 1.0f);
+	gameOverOverlaySprite_.material_.color = { 1.0f, 1.0f, 1.0f, fadeProgress * maxAlpha };
 	const Transform2D overlayTransform = {
 		.scale{1280.0f, 720.0f},
 		.rotation{0.0f},
@@ -633,4 +1054,35 @@ void GameScene::DrawGameOver() {
 	};
 
 	DrawSprite(gameOverOverlaySprite_, overlayTransform);
+
+	const float letterAppearTime = (std::max)(kGameOverLetterAppearTime, 0.01f);
+	const float maProgress = std::clamp((gameOverFadeTime_ - kGameOverMaDelay) / letterAppearTime, 0.0f, 1.0f);
+	const float keProgress = std::clamp((gameOverFadeTime_ - kGameOverKeDelay) / letterAppearTime, 0.0f, 1.0f);
+	const float maScale = std::lerp(1.2f, 1.0f, Ease::OutBack(maProgress));
+	const float keScale = std::lerp(1.2f, 1.0f, Ease::OutBack(keProgress));
+	const Transform2D maTransform = {
+		.scale{1280.0f * maScale, 720.0f * maScale},
+		.rotation{0.0f},
+		.position{640.0f, 360.0f},
+	};
+	const Transform2D keTransform = {
+		.scale{1280.0f * keScale, 720.0f * keScale},
+		.rotation{0.0f},
+		.position{640.0f, 360.0f},
+	};
+	gameOverMaSprite_.material_.color = { 1.0f, 1.0f, 1.0f, Ease::OutCubic(maProgress) };
+	gameOverKeSprite_.material_.color = { 1.0f, 1.0f, 1.0f, Ease::OutCubic(keProgress) };
+	DrawSprite(gameOverMaSprite_, maTransform);
+	DrawSprite(gameOverKeSprite_, keTransform);
+
+	const float buttonAppearTime = (std::max)(kGameOverButtonAppearTime, 0.01f);
+	const float buttonProgress = std::clamp((gameOverFadeTime_ - kGameOverButtonDelay) / buttonAppearTime, 0.0f, 1.0f);
+	if (IsPadConnected()) {
+		gameOverPadButtonSprite_.material_.color = { 1.0f, 1.0f, 1.0f, Ease::OutCubic(buttonProgress) };
+		DrawSprite(gameOverPadButtonSprite_, overlayTransform);
+	} else {
+		gameOverKeyboardButtonSprite_.material_.color = { 1.0f, 1.0f, 1.0f, Ease::OutCubic(buttonProgress) };
+		DrawSprite(gameOverKeyboardButtonSprite_, overlayTransform);
+	}
+
 }

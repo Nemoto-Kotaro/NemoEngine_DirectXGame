@@ -29,6 +29,11 @@ void Clock::Update() {
 	}
 }
 
+void Clock::ResetFrameTime() {
+	lastTime_ = std::chrono::steady_clock::now();
+	deltaTime_ = 0.0f;
+}
+
 
 void Clock::ImGuiDebugDraw() {
 #ifdef USE_IMGUI

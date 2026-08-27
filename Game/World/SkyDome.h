@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/NemoEngine.h"
+#include <string>
 
 class SkyDome {
 private:
@@ -7,8 +8,10 @@ private:
 	NemoEngine::Model model_;
 
 public:
-	void Initialize();
+	void Initialize(const std::string& texturePath = "", bool useTransparency = false, bool enableLighting = true);
 	void Draw();
+	void SetScale(float scale);
+	void SetOpacity(float opacity);
 
 };
 

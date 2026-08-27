@@ -4,10 +4,12 @@
 #include "Engine/NemoEngine.h"
 #include "Engine/AI/BehaviorTree/BehaviorTree.h"
 #include "Game/System/LookOn/LockOn.h"
+#include "BossMovement.h"
+#include "BossHands.h"
 #include <array>
+#include <vector>
 
-// 現段階では「積まれた見た目」を担当するボス本体。
-// コマのHP・吹き飛び・落下状態は、ここへ後から追加していく。
+// ボス全体の状態と、各機能の更新順を管理する。
 class Boss : public BaseCharacter {
 public:
 	//=============基本処理=============
@@ -32,6 +34,7 @@ public:
 	bool ConsumeDefeatStarEffect(NemoEngine::Vector3& position);
 	bool HitKoma(const Collider* collider, const NemoEngine::Vector3& direction, const NemoEngine::Vector3& contactPoint);
 	bool HitByAttack(const NemoEngine::CollisionInfo& collisionInfo, const NemoEngine::Vector3& direction);
+	bool GetKomaShotSideDirection(const Collider* collider, const NemoEngine::Vector3& playerPosition, NemoEngine::Vector3& direction) const;
 	void SetArenaBoundary(const NemoEngine::Vector3& center, float radius);
 
 	//=============参照取得=============
@@ -41,13 +44,15 @@ public:
 	std::array<Collider*, 2> GetFistColliders();
 	std::array<Collider*, 2> GetHandBodyColliders();
 	int32_t GetFistDamage() const { return kFistDamage; }
+	float GetKomaShotPlayerKnockbackSpeed() const { return kKomaShotPlayerKnockbackSpeed; }
 	int32_t GetHealth() const { return health_; }
 	int32_t GetMaxHealth() const { return kMaxHealth; }
 	bool ConsumeShockWaveRequest(NemoEngine::Vector3& position);
 	bool IsFinalLaunchActive() const { return finalDefeatPhase_ == FinalDefeatPhase::kFinalLaunch; }
-	bool IsHandEntranceActive() const { return isHandsEntranceActive_; }
+	bool IsWaitingForFinalHit() const { return finalDefeatPhase_ == FinalDefeatPhase::kStaggerLaunch || finalDefeatPhase_ == FinalDefeatPhase::kBalance; }
+	bool IsHandEntranceActive() const { return hands_.IsEntranceActive(); }
 	bool IsBattleStartWaiting() const { return isBattleStartWaiting_; }
-	bool IsBattleIntroActive() const { return isInitialBattleSequenceActive_ || isHandsEntranceActive_ || isBattleStartWaiting_; }
+	bool IsBattleIntroActive() const { return isInitialBattleSequenceActive_ || hands_.IsEntranceActive() || isBattleStartWaiting_; }
 	bool IsFinalLaunchCameraActive() const {
 		return IsFinalLaunchActive() && finalDefeatTimer_ < kFinalLaunchTime * 0.86f + kFinalStarCameraHoldTime;
 	}
@@ -84,12 +89,13 @@ private:
 	void UpdateKomaSpawn();
 	void UpdateKomaStates();
 	void LaunchKoma(size_t index, const NemoEngine::Vector3& direction);
-	void StartFallingKoma(size_t index, float delay);
-	void StartFallingHead(float delay);
+	void StartFallingKoma(size_t index, float delay, float targetY);
+	void StartFallingHead(float delay, float targetY);
 	void StartPendingStackFall();
 	void UpdateFallingKoma(size_t index);
 	void UpdateFallingHead();
 	size_t GetLowestStackedKomaIndex() const;
+	size_t GetLowestRemainingKomaIndex() const;
 	void ConfigureBlockingCollider();
 	void EnableStackColliders(bool enabled);
 	void BeginFistRaise();
@@ -101,7 +107,6 @@ private:
 	NemoEngine::NodeState UpdatePincerAttack();
 	NemoEngine::NodeState UpdateTripleShockWave();
 	NemoEngine::NodeState UpdateOrbitHandsAttack();
-	NemoEngine::NodeState UpdateChaseBlockAttack();
 	NemoEngine::NodeState UpdateKomaShotAttack();
 	void CancelKomaShotPreparation();
 	NemoEngine::NodeState UpdateScriptedAttack(int32_t attackType);
@@ -111,6 +116,12 @@ private:
 	void HitBossWithReflectedKoma(size_t index);
 	size_t GetStackedKomaCount() const;
 	void StopFistAttack();
+	void UpdateDebugAction();
+	void UpdateForcedAction();
+	NemoEngine::NodeState UpdateBehaviorAction(int32_t actionIndex);
+	NemoEngine::NodeState UpdateActionByIndex(int32_t actionIndex);
+	NemoEngine::NodeState TrackActionResult(int32_t actionIndex, NemoEngine::NodeState result);
+	void OnBattleActionFinished(int32_t actionIndex);
 	void UpdateFistColliders();
 	void UpdateHandFormation();
 	void StartHandsEntrance();
@@ -132,24 +143,20 @@ private:
 	void UpdateFinalDefeat();
 	void UpdateMovement();
 	void UpdateFacingPlayer();
-	void UpdateBounceMovement();
-	void UpdateCircleMovement();
-	void UpdateKeepDistanceMovement();
-	void UpdatePlayerOrbitMovement();
 	void MoveBoss(const NemoEngine::Vector3& delta);
 	void ResetMovementState();
-	float GetMovementBoundaryRadius() const;
 	void DrawMovementBoundary() const;
 	void DrawFistTargetMarker();
 	void DrawRocketPunchTelegraph();
 	float GetKomaShotBlinkAlpha() const;
 	NemoEngine::Transform MakeDisplayTransform(const NemoEngine::Transform& transform) const;
+	void SetDebugPhase(int32_t phaseIndex);
 	void ImGuiSetting();
 
 	//=============モデル寸法=============
 	static const inline char* className = "Boss";
 	static constexpr size_t kMaxKomaCount = 10;
-	static constexpr size_t kHandCount = 2;
+	static constexpr size_t kHandCount = BossHands::kHandCount;
 	static constexpr int32_t kMaxHealth = 4;
 	static constexpr std::array<size_t, kMaxHealth> kPhaseKomaCounts = { 3, 5, 7, 10 };
 	// OBJを確認した実寸。通常コマは原点中心、頭コマは下端が原点から -0.525 の位置
@@ -177,22 +184,30 @@ private:
 	std::array<Collider, kMaxKomaCount> komaColliders_;
 	Collider headCollider_;
 	Collider blockingCollider_;
-	struct Hand {
-		NemoEngine::Transform transform;
-		NemoEngine::Vector3 homePosition{};
-		NemoEngine::Vector3 entranceStartPosition{};
-		NemoEngine::Vector3 fallVelocity{};
-		Collider collider;
-		Collider bodyCollider;
-		bool isReturning = false;
-		bool isEntering = false;
-		bool isFalling = false;
-		bool isFallen = false;
-	};
-	std::array<Hand, kHandCount> hands_;
+	BossHands hands_;
 	NemoEngine::Sprite fistTargetMarkerSprite_;
 	NemoEngine::Sprite rocketPunchTelegraphSprite_;
 	const NemoEngine::Transform* playerTransform_ = nullptr;
+
+	//=============効果音=============
+
+	const NemoEngine::Sound* spawnKomaSe_ = nullptr;
+	const NemoEngine::Sound* hitKomaSe_ = nullptr;
+	const NemoEngine::Sound* hitHeadSe_ = nullptr;
+	const NemoEngine::Sound* slamSe_ = nullptr;
+	const NemoEngine::Sound* rocketPunchSe_ = nullptr;
+	const NemoEngine::Sound* komaShotSe_ = nullptr;
+	const NemoEngine::Sound* lastAttackSe_ = nullptr;
+	static inline float kSpawnKomaSeVolume = 0.85f;
+	static inline float kHitKomaSeVolume = 0.85f;
+	static inline float kHitHeadSeVolume = 0.85f;
+	static inline float kSlamSeVolume = 0.85f;
+	static inline float kRocketPunchSeVolume = 0.85f;
+	static inline float kKomaShotSeVolume = 0.85f;
+	static inline float kLastAttackSeVolume = 0.85f;
+	std::vector<NemoEngine::Texture> normalHeadTextures_;
+	NemoEngine::Texture sadHeadTexture_{};
+	NemoEngine::Texture damageHeadTexture_{};
 
 	//=============出現演出の状態=============
 	SpawnPhase spawnPhase_ = SpawnPhase::kHeadOnly;
@@ -207,12 +222,9 @@ private:
 	bool isAwakened_ = false;
 	bool isDefeated_ = false;
 	bool isDefeatRequested_ = false;
-	bool isHandsEntranceActive_ = false;
-	bool areHandsVisible_ = false;
 	bool isBattleStartWaiting_ = false;
 	bool isInitialBattleSequenceActive_ = false;
 	bool hasIntroHandsStarted_ = false;
-	float handEntranceTimer_ = 0.0f;
 	size_t pendingStackFallLaunchIndex_ = kMaxKomaCount;
 	float spawnTimer_ = 0.0f;
 	static inline float kSpawnInterval = 0.12f;
@@ -306,44 +318,28 @@ private:
 	static inline float kKomaSupportReleaseDistance = kKomaRadius * 2.0f;
 
 	//=============通常移動=============
-
-	enum class MovementType {
-		kBounce,
-		kCircle,
-		kKeepDistance,
-		kOrbitPlayer,
-	};
-	enum class KeepDistancePhase {
-		kMove,
-		kWait,
-	};
-	// フェーズごとに異なる移動を割り当て、起動後の戦い方に変化を付ける。
-	static inline std::array<MovementType, kMaxHealth> phaseMovementTypes_ = {
-		MovementType::kBounce,
-		MovementType::kCircle,
-		MovementType::kKeepDistance,
-		MovementType::kBounce,
-	};
-	MovementType movementType_ = phaseMovementTypes_[0];
-	KeepDistancePhase keepDistancePhase_ = KeepDistancePhase::kMove;
-	NemoEngine::Vector3 bounceVelocity_ = { 3.5f, 0.0f, 2.5f };
-	NemoEngine::Vector3 keepDistanceTarget_{};
-	float circleAngle_ = 0.0f;
-	float keepDistanceTimer_ = 0.0f;
-	bool isMovementBoundaryVisible_ = true;
+	BossMovement movement_;
 	bool isGameOverBehaviorActive_ = false;
-	static inline float kMoveSpeed = 3.5f;
 	static inline float kFacingFollowSpeed = 5.0f;
-	static inline float kBounceMoveRadius = 11.0f;
-	static inline NemoEngine::Vector3 kCircleCenter = { 0.0f, 0.0f, 0.0f };
-	static inline float kCircleMoveRadius = 8.0f;
-	static inline float kCircleAngularSpeed = 0.45f;
-	static inline float kKeepDistance = 10.0f;
-	static inline float kKeepDistanceWaitTime = 0.80f;
-	static inline float kPlayerOrbitDistance = 9.0f;
-	static inline float kPlayerOrbitAngularSpeed = 0.75f;
 	static inline float kAttackInterval = 1.20f;
+	static inline float kPhaseTransitionSafetyTime = 0.75f;
 	float attackIntervalTimer_ = kAttackInterval;
+	float phaseTransitionSafetyTimer_ = 0.0f;
+	int32_t debugSelectedPhase_ = 0;
+	int32_t debugSelectedAction_ = 0;
+	int32_t debugQueuedAction_ = -1;
+	int32_t debugRunningAction_ = -1;
+	int32_t forcedQueuedAction_ = -1;
+	int32_t forcedRunningAction_ = -1;
+	int32_t currentBattleAction_ = -1;
+	int32_t lastCompletedAction_ = -1;
+	int32_t consecutiveSameActionCount_ = 0;
+	int32_t actionsSinceKomaShot_ = 0;
+	static constexpr int32_t kMaxConsecutiveSameActionCount = 3;
+	static constexpr int32_t kPincerActionIndex = 4;
+	static constexpr int32_t kTripleShockWaveActionIndex = 5;
+	static constexpr int32_t kKomaShotActionIndex = 7;
+	static constexpr int32_t kActionsBeforeForcedKomaShot = 5;
 
 	//=============仮の球型拳攻撃=============
 
@@ -368,10 +364,10 @@ private:
 		kPincer,
 		kTripleShockWave,
 		kOrbitHands,
-		kChaseBlock,
 	};
 	enum class ScriptedAttackPhase {
 		kPrepare,
+		kTelegraph,
 		kAttack,
 		kWait,
 		kReturn,
@@ -393,6 +389,7 @@ private:
 	float komaShotPrepareTimer_ = 0.0f;
 	bool isKomaShotPreparing_ = false;
 	NemoEngine::Vector3 komaShotTarget_{};
+	NemoEngine::Vector3 komaShotDirection_{};
 	size_t shotKomaIndex_ = kMaxKomaCount;
 	bool isShotKomaReflected_ = false;
 	size_t attackingHandIndex_ = 0;
@@ -401,12 +398,14 @@ private:
 	NemoEngine::Vector3 fistStartPosition_{};
 	NemoEngine::Vector3 fistSlamTarget_{};
 	NemoEngine::Vector3 rocketPunchChargePosition_{};
+	NemoEngine::Vector3 rocketPunchLockedTargetPosition_{};
 	NemoEngine::Vector3 rocketPunchTargetPosition_{};
 	NemoEngine::Vector3 rocketPunchDirection_{};
 	NemoEngine::Vector3 rocketPunchTelegraphPosition_{};
 	float attackTelegraphLength_ = 0.0f;
 	NemoEngine::Vector3 fistTargetMarkerPosition_{};
 	bool isFistTargetMarkerVisible_ = false;
+	bool isOrbitTelegraphVisible_ = false;
 	bool isRocketPunchTelegraphVisible_ = false;
 	static inline float kFistRadius = 0.85f;
 	static inline float kFistRaiseHeight = 7.0f;
@@ -418,6 +417,8 @@ private:
 	static inline float kFistShakeAmplitude = 0.12f;
 	static inline float kFistShakeFrequency = 32.0f;
 	static inline float kHandReturnSpeed = 24.0f;
+	static inline float kPhase3HandReturnSpeedMultiplier = 1.6f;
+	static inline float kPhase3AttackWaitTimeMultiplier = 0.55f;
 	static inline float kHandFollowSpeed = 12.0f;
 	static inline float kHandRotationSpeed = 16.0f;
 	static inline float kHandIdleYawOffset = 0.30f;
@@ -427,14 +428,14 @@ private:
 	static inline float kFistTargetMarkerScale = 2.4f;
 	static inline NemoEngine::Vector3 kFistTargetMarkerColor = { 1.0f, 0.2f, 0.2f };
 	static inline float kFistTargetMarkerAlpha = 0.85f;
-	static inline int32_t kFistDamage = 20;
+	static inline int32_t kFistDamage = 1;
 	static inline float kRocketPunchLowerTime = 0.45f;
-	static inline float kRocketPunchChargeTime = 0.45f;
+	static inline float kRocketPunchChargeTime = 1.20f;
 	static inline float kRocketPunchLaunchTime = 0.28f;
 	static inline float kRocketPunchImpactWaitTime = 0.30f;
 	static inline float kRocketPunchCooldownTime = 0.35f;
 	static inline float kRocketPunchBossOffset = 0.60f;
-	static inline float kRocketPunchTravelDistance = 16.0f;
+	static inline float kRocketPunchTravelDistance = 20.8f;
 	static inline float kRocketPunchChargeShake = 0.10f;
 	static inline float kRocketPunchTelegraphWidth = 2.0f;
 	static inline NemoEngine::Vector3 kRocketPunchTelegraphColor = { 1.0f, 0.16f, 0.08f };
@@ -446,16 +447,24 @@ private:
 	static inline float kPatternAttackTime = 0.42f;
 	static inline float kPatternWaitTime = 0.28f;
 	static inline float kPincerDistance = 7.0f;
+	static inline float kPincerHeight = 4.0f;
+	static inline float kPincerHoldTime = 0.75f;
 	static inline float kOrbitHandRadius = 5.0f;
-	static inline float kOrbitHandTime = 2.2f;
-	static inline float kChaseTime = 1.8f;
+	static inline float kOrbitTelegraphRadius = 5.85f;
+	static inline float kOrbitHandLowerTime = 0.55f;
+	static inline float kOrbitHandWarningTime = 1.20f;
+	static inline float kOrbitHandTime = 2.0f;
+	static inline int32_t kOrbitHandRevolutions = 3;
 	static inline int32_t kAlternatingSlamCount = 3;
 	static inline int32_t kDoubleRocketCount = 2;
 	static inline float kTripleShockWaveInterval = 0.32f;
+	static inline float kTripleShockWaveHandHopHeight = 1.0f;
+	static inline float kTripleShockWaveRaiseRatio = 0.65f;
 
 	//=============コマ射出=============
 	static inline float kKomaShotPrepareTime = 1.80f;
 	static inline float kKomaShotSpeed = 18.0f;
+	static inline float kKomaShotPlayerKnockbackSpeed = 18.0f;
 	static inline float kKomaReflectSpeed = 42.0f;
 	static inline float kKomaReflectCorrectionAngle = 20.0f;
 	static inline float kKomaCollisionSplitAngle = 30.0f;

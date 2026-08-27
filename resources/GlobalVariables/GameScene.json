@@ -1,12 +1,38 @@
 {
     "GameScene": {
+        "BackTitleSeVolume": 0.8500000238418579,
         "BattleStartCutInExitTime": 0.25,
         "BattleStartFlashCount": 3,
-        "BattleStartFlashDuration": 0.36,
-        "BattleStartFlashMaxAlpha": 0.65,
+        "BattleStartFlashDuration": 0.36000001430511475,
+        "BattleStartFlashMaxAlpha": 0.6499999761581421,
+        "BgmVolume": 0.12999999523162842,
+        "BossHpBlinkFrequency": 7.0,
+        "BossHpBlinkTime": 0.550000011920929,
+        "BossHpColorMultiplier": [
+            1.149999976158142,
+            0.6499999761581421,
+            0.6499999761581421
+        ],
+        "BossHudAppearTime": 0.550000011920929,
+        "BossHudSlideDistance": 70.0,
+        "CutInSeVolume": 0.8500000238418579,
         "DeathGameOverDelay": 0.44999998807907104,
+        "EnterSeVolume": 0.8500000238418579,
+        "FinalChasePlayerSpeedMultiplier": 2.200000047683716,
+        "GameOverButtonAppearTime": 0.25,
+        "GameOverButtonDelay": 1.25,
         "GameOverFadeDuration": 1.75,
+        "GameOverKeDelay": 0.8199999928474426,
+        "GameOverLetterAppearTime": 0.2199999988079071,
+        "GameOverMaDelay": 0.550000011920929,
         "GameOverMaxAlpha": 0.8500000238418579,
-        "HitStopDuration": 0.019999999552965164
+        "GameOverSeVolume": 0.8500000238418579,
+        "HitStopDuration": 0.019999999552965164,
+        "OperationUiActiveAlpha": 0.2800000011920929,
+        "OperationUiFadeSpeed": 4.0,
+        "OperationUiIdleDelay": 1.399999976158142,
+        "SkyClearFadeDelay": 0.11999999731779099,
+        "SkyClearFadeDuration": 1.2000000476837158,
+        "StarSeVolume": 0.8500000238418579
     }
 }

@@ -396,7 +396,13 @@ void FollowCamera::UpdateFree() {
 		ApplyOrbitRotation({ stick.x * kRotateSpeed * deltaTime, stick.y * -kRotateSpeed * deltaTime });
 	}
 
-	if (IsMousePress(MouseRight)) {
+	bool isMouseCapturedByImGui = false;
+#ifdef USE_IMGUI
+	// 全画面DockSpaceではWantCaptureMouseがゲーム画面上でもtrueになるため、
+	// 実際のImGui項目を操作している時だけカメラ入力を止める。
+	isMouseCapturedByImGui = ImGui::IsAnyItemHovered() || ImGui::IsAnyItemActive();
+#endif
+	if (!isMouseCapturedByImGui) {
 		const Vector2 mouseMove = GetMouseMovement();
 		const Vector2 mouseInput = { -mouseMove.x * mouseRotateSensitivity_, -mouseMove.y * mouseRotateSensitivity_ };
 		isManualCameraInput = isManualCameraInput || mouseInput.x * mouseInput.x + mouseInput.y * mouseInput.y > 0.000001f;

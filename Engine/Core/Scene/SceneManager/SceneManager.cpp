@@ -1,4 +1,5 @@
 #include "SceneManager.h"
+#include "Engine/EngineCore.h"
 #include "Engine/NemoEngine.h"
 
 namespace NemoEngine {
@@ -52,6 +53,8 @@ void SceneManager::ApplySceneChange() {
     if (nextScene_) {
         currentScene_ = std::move(nextScene_);
         currentScene_->SceneInitialize();
+		// シーンの読み込み時間をフェードインの経過時間へ含めない。
+		EngineCore::GetTimeManger()->ResetFrameTime();
     }
 }
 

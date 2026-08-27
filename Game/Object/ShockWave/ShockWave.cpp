@@ -104,16 +104,15 @@ void ShockWave::ApplyGlobalVariables() {
 void ShockWave::ImGuiSetting() {
 #ifdef USE_IMGUI
 	ImGui::Text("広がり時間を大きくすると衝撃波は遅くなります。");
-	const bool changed =
-		ImGui::DragFloat("開始半径", &kStartRadius, 0.05f) |
-		ImGui::DragFloat("最大半径", &kMaxRadius, 0.1f) |
-		ImGui::DragFloat("広がり時間（大きいほど遅い）", &kDuration, 0.01f) |
-		ImGui::DragFloat("波の幅", &kThickness, 0.05f) |
-		ImGui::DragFloat("薄くなり始める割合", &kFadeStart, 0.01f) |
-		ImGui::DragFloat("見た目の高さ", &kVisualHeight, 0.01f) |
-		ImGui::DragFloat("当たり判定の高さ", &kColliderHalfHeight, 0.01f) |
-		ImGui::DragInt("衝撃波ダメージ", &kDamage, 1.0f) |
-		ImGui::ColorEdit3("衝撃波の色", &kColor.x);
+	bool changed = ImGui::DragFloat("開始半径", &kStartRadius, 0.05f);
+	changed = ImGui::DragFloat("最大半径", &kMaxRadius, 0.1f) || changed;
+	changed = ImGui::DragFloat("広がり時間（大きいほど遅い）", &kDuration, 0.01f) || changed;
+	changed = ImGui::DragFloat("波の幅", &kThickness, 0.05f) || changed;
+	changed = ImGui::DragFloat("薄くなり始める割合", &kFadeStart, 0.01f) || changed;
+	changed = ImGui::DragFloat("見た目の高さ", &kVisualHeight, 0.01f) || changed;
+	changed = ImGui::DragFloat("当たり判定の高さ", &kColliderHalfHeight, 0.01f) || changed;
+	changed = ImGui::DragInt("衝撃波ダメージ", &kDamage, 1.0f) || changed;
+	changed = ImGui::ColorEdit3("衝撃波の色", &kColor.x) || changed;
 	if (changed) {
 		GetGlobalVariables()->SetValue(className, "StartRadius", kStartRadius);
 		GetGlobalVariables()->SetValue(className, "MaxRadius", kMaxRadius);

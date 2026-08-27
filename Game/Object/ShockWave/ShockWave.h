@@ -46,6 +46,6 @@ private:
 	static inline float kFadeStart = 0.62f;
 	static inline float kVisualHeight = 0.16f;
 	static inline float kColliderHalfHeight = 0.12f;
-	static inline int32_t kDamage = 15;
+	static inline int32_t kDamage = 1;
 	static inline NemoEngine::Vector3 kColor = { 1.0f, 0.55f, 0.12f };
 };

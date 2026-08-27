@@ -60,7 +60,8 @@ public:
 	bool IsMouseRelease(MouseButton button);
 
 	Vector2 GetMousePoint() { return mousePoint_; };
-	Vector2 GetMouseMovement() { return preMousePoint_ - mousePoint_; };
+	Vector2 GetMouseMovement() { return mouseMovement_; };
+	void ProcessRawInput(LPARAM lParam);
 
 	float GetMouseScroll() { return wheelDelta_; };
 
@@ -85,6 +86,8 @@ private:
 	BYTE preKey_[256] = {};
 	Vector2 mousePoint_;
 	Vector2 preMousePoint_;
+	Vector2 mouseMovement_;
+	Vector2 pendingRawMouseMovement_;
 
 	bool mouseButton_[3] = {};
 	bool preMouseButton_[3] = {};

@@ -42,6 +42,24 @@ void Particle::Draw(const Camera& camera) {
 
 }
 
+void Particle::DrawScreenSpace(const Camera& camera, float pixelsPerUnit) {
+	for (const ParticleData& particle : particles_) {
+		const float lifeRatio = particle.elapsedTime / particle.lifeTime;
+		const float alpha = particle.color.w * (1.0f - lifeRatio);
+		const float screenScale = particle.scale * pixelsPerUnit;
+		const Vector2 screenPosition = camera.WorldToScreen(particle.position);
+
+		sprite_.material_.color = { particle.color.x, particle.color.y, particle.color.z, alpha };
+		const Transform2D transform = {
+			.scale{screenScale, screenScale},
+			.rotation{0.0f},
+			.position{screenPosition.x, screenPosition.y},
+		};
+		DrawSprite(sprite_, transform);
+	}
+
+}
+
 void Particle::Emit(const ParticleData& particle) {
 	particles_.push_back(particle);
 }

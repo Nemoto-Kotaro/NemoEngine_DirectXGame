@@ -51,6 +51,7 @@ private:
 	AISystem aiSystem_;
 
 	SceneManager sceneManager_;
+	bool isExitRequested_ = false;
 
 #ifdef USE_IMGUI
 	ImGuiManager imGuiManager_;
@@ -86,6 +87,7 @@ public:
 	static void Initialize(const EngineSettings& settings);
 	static void Ran();
 	static void Finalize();
+	static void RequestExit() { Get()->isExitRequested_ = true; }
 
 
 	static Texture GetWhite1x1Texture();

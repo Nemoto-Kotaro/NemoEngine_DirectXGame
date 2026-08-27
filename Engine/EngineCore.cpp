@@ -11,6 +11,7 @@ namespace NemoEngine {
 
 void EngineCore::InitializeImpl(const EngineSettings& settings) {
 	SetUnhandledExceptionFilter(ExportDump);
+	isExitRequested_ = false;
 	resolution_ = settings.resolution;
 	windowSize_ = settings.windowSize;
 	if (settings.isFullscreen) {
@@ -84,7 +85,7 @@ void EngineCore::BeginFrameImpl() {
 ///=======================================
 
 void EngineCore::RanImpl() {
-	while (window_.ProcessMessage()) {
+	while (!isExitRequested_ && window_.ProcessMessage()) {
 		BeginFrameImpl();
 
 		sceneManager_.Update();
@@ -94,9 +95,6 @@ void EngineCore::RanImpl() {
 
 		EndFrameImpl();
 
-		if (input_.IsKeyTrigger(DIK_ESCAPE)) {
-			break;
-		}
 	}
 }
 

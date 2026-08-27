@@ -12,7 +12,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		.resolution = { 1920, 1080 }, // ゲーム内の描画解像度
 		.windowSize = { 1920, 1080 }, // ウィンドウのクライアント領域のサイズ
 		.isFullscreen = false,        // true にするとフルスクリーン表示
-		.windowTitle = L"LE2A_19_ネモト_コタロウ_exeTest",         // タイトルバーに表示する名前
+		.windowTitle = L"LE2A_19_ネモト_コタロウ_だるまチャレンジ",         // タイトルバーに表示する名前
 	};
 
 	NemoEngine::Initialize(settings);

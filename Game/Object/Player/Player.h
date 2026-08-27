@@ -44,6 +44,7 @@ public:
 
 	void SetCameraTransform(const NemoEngine::Transform* transform) { cameraTransform_ = transform; };
 	void SetInputEnabled(bool enabled) { isInputEnabled_ = enabled; }
+	void SetMoveSpeedMultiplier(float multiplier) { moveSpeedMultiplier_ = multiplier; }
 
 	//=============体力と被弾=============
 
@@ -123,6 +124,17 @@ private:
 	NemoEngine::Hierarchy  weaponParent_;
 	std::map<std::string, std::vector<NemoEngine::Vector4>> modelBaseColors_;
 
+	//=============効果音=============
+
+	const NemoEngine::Sound* attackSe_ = nullptr;
+	const NemoEngine::Sound* jumpSe_ = nullptr;
+	const NemoEngine::Sound* damageSe_ = nullptr;
+	const NemoEngine::Sound* deathSe_ = nullptr;
+	static inline float kAttackSeVolume = 0.85f;
+	static inline float kJumpSeVolume = 0.85f;
+	static inline float kDamageSeVolume = 0.85f;
+	static inline float kDeathSeVolume = 0.85f;
+
 	static inline float kColliderRadius = 0.5f;
 
 	// 地形・ボス本体との押し出しにだけ使う、足元側のCollider。
@@ -140,7 +152,7 @@ private:
 
 	//=============体力と被弾状態=============
 
-	static inline int32_t kMaxHealth = 100;
+	static inline int32_t kMaxHealth = 5;
 	static inline float kInvincibleTime = 0.7f;
 	static inline float kHitStateTime = 0.2f;
 	static inline float kHitTiltAngle = 0.7f;
@@ -166,6 +178,7 @@ private:
 	//=============基礎行動=============
 
 	static inline float kCharacterSpeed = 0.2f;
+	float moveSpeedMultiplier_ = 1.0f;
 
 	static inline float kFloatingCycle = 1.0f;
 	static inline float kFloatingAmplitude = 0.04f;

@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Game/Object/Boss/Boss.h"
+#include "Game/Initialize/InitializeGame.h"
 #include <algorithm>
 
 using namespace NemoEngine;
@@ -10,6 +11,10 @@ using namespace NemoEngine;
 
 void Player::Initialize(const std::map<std::string, Model*>& models) {
 	ApplyGlobalVariables();
+	attackSe_ = &LoadGameSound("resources/Sounds/PlayerAttack.mp3");
+	jumpSe_ = &LoadGameSound("resources/Sounds/PlayerJump.mp3");
+	damageSe_ = &LoadGameSound("resources/Sounds/PlayerDamage.mp3");
+	deathSe_ = &LoadGameSound("resources/Sounds/PlayerDeath.mp3");
 	health_ = kMaxHealth;
 	invincibleTimer_ = 0.0f;
 	hitStateTimer_ = 0.0f;
@@ -143,10 +148,12 @@ bool Player::TakeDamage(int32_t damage) {
 	invincibleTimer_ = kInvincibleTime;
 
 	if (health_ == 0) {
+		SoundPlay(*deathSe_, kDeathSeVolume, false);
 		isDead_ = true;
 		isDeathMotionFinished_ = false;
 		behaviorRequest_ = Behavior::kDead;
 	} else {
+		SoundPlay(*damageSe_, kDamageSeVolume, false);
 		behaviorRequest_ = Behavior::kHit;
 	}
 
@@ -262,6 +269,14 @@ void Player::OnCollision(const CollisionInfo& collisionInfo) {
 		auto* boss = dynamic_cast<Boss*>(collisionInfo.other->GetOwner());
 		if (boss) {
 			TakeDamage(boss->GetFistDamage());
+			if (collisionInfo.other->GetLayer() == CollisionLayer_BossProjectile) {
+				Vector3 sideDirection{};
+				if (boss->GetKomaShotSideDirection(collisionInfo.other, localTransform_.translate, sideDirection)) {
+					ApplyKnockback(sideDirection, boss->GetKomaShotPlayerKnockbackSpeed());
+				}
+
+			}
+
 		}
 
 		return;
@@ -336,6 +351,10 @@ void Player::RegisterGlobalVariables() {
 	GetGlobalVariables()->AddItem(className, "weaponRecoveryTargetAngle", weaponRecoveryTargetAngle);
 	GetGlobalVariables()->AddItem(className, "kWeaponLeftHandGrip", kWeaponLeftHandGrip);
 	GetGlobalVariables()->AddItem(className, "kWeaponRightHandGrip", kWeaponRightHandGrip);
+	GetGlobalVariables()->AddItem(className, "kAttackSeVolume", kAttackSeVolume);
+	GetGlobalVariables()->AddItem(className, "kJumpSeVolume", kJumpSeVolume);
+	GetGlobalVariables()->AddItem(className, "kDamageSeVolume", kDamageSeVolume);
+	GetGlobalVariables()->AddItem(className, "kDeathSeVolume", kDeathSeVolume);
 }
 
 void Player::ApplyGlobalVariables() {
@@ -367,6 +386,10 @@ void Player::ApplyGlobalVariables() {
 	weaponRecoveryTargetAngle = GetGlobalVariables()->GetValue<float>(className, "weaponRecoveryTargetAngle");
 	kWeaponLeftHandGrip = GetGlobalVariables()->GetValue<Vector3>(className, "kWeaponLeftHandGrip");
 	kWeaponRightHandGrip = GetGlobalVariables()->GetValue<Vector3>(className, "kWeaponRightHandGrip");
+	kAttackSeVolume = GetGlobalVariables()->GetValue<float>(className, "kAttackSeVolume");
+	kJumpSeVolume = GetGlobalVariables()->GetValue<float>(className, "kJumpSeVolume");
+	kDamageSeVolume = GetGlobalVariables()->GetValue<float>(className, "kDamageSeVolume");
+	kDeathSeVolume = GetGlobalVariables()->GetValue<float>(className, "kDeathSeVolume");
 }
 
 
@@ -416,6 +439,7 @@ void Player::BehaviorAttackUpdate() {
 			if (attackPhaseTimer_ >= kChargeTime) {
 				attackPhaseTimer_ = 0.0f;
 				attackPhase_ = AttacPhase::kAttack;
+				SoundPlay(*attackSe_, kAttackSeVolume, false);
 			}
 
 		}
@@ -587,7 +611,7 @@ void Player::Move() {
 		move = forward * moveInput.y + right * moveInput.x;
 		move = Vector3Math::Normalize(move);
 
-		localTransform_.translate += move * kCharacterSpeed * GetDeltaTime();
+		localTransform_.translate += move * kCharacterSpeed * moveSpeedMultiplier_ * GetDeltaTime();
 		isMoving_ = true;
 	}
 
@@ -636,6 +660,7 @@ void Player::UpdateVerticalMovement() {
 	if (isInputEnabled_ && isGrounded_ && (IsKeyTrigger(DIK_LSHIFT) || IsPadTrigger(PadButton::B))) {
 		velocity_.y = kJumpSpeed;
 		isGrounded_ = false;
+		SoundPlay(*jumpSe_, kJumpSeVolume, false);
 	}
 
 	velocity_.y += kGravity * GetDeltaTime();
@@ -690,12 +715,11 @@ void Player::ImGuiSetting() {
 	ImGui::Text("無敵残り時間: %.2f", invincibleTimer_);
 
 	if (ImGui::CollapsingHeader("基本移動", ImGuiTreeNodeFlags_DefaultOpen)) {
-		const bool changed =
-			ImGui::DragFloat("地形判定半径", &kColliderRadius, 0.01f) |
-			ImGui::DragFloat("被弾判定半径", &kHitColliderRadius, 0.01f) |
-			ImGui::DragFloat("被弾判定の高さ", &kHitColliderOffsetY, 0.01f) |
-			ImGui::DragFloat("移動速度", &kCharacterSpeed, 0.01f) |
-			ImGui::DragFloat("ジャンプ速度", &kJumpSpeed, 0.1f);
+		bool changed = ImGui::DragFloat("地形判定半径", &kColliderRadius, 0.01f);
+		changed = ImGui::DragFloat("被弾判定半径", &kHitColliderRadius, 0.01f) || changed;
+		changed = ImGui::DragFloat("被弾判定の高さ", &kHitColliderOffsetY, 0.01f) || changed;
+		changed = ImGui::DragFloat("移動速度", &kCharacterSpeed, 0.01f) || changed;
+		changed = ImGui::DragFloat("ジャンプ速度", &kJumpSpeed, 0.1f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kColliderRadius", kColliderRadius);
 			GetGlobalVariables()->SetValue(className, "kHitColliderRadius", kHitColliderRadius);
@@ -707,12 +731,11 @@ void Player::ImGuiSetting() {
 	}
 
 	if (ImGui::CollapsingHeader("浮遊モーション")) {
-		const bool changed =
-			ImGui::DragFloat("浮遊周期", &kFloatingCycle, 0.01f) |
-			ImGui::DragFloat("全体の上下幅", &kFloatingAmplitude, 0.01f) |
-			ImGui::DragFloat("待機中の手の外向きYaw", &kHandIdleYawAngle, 0.01f) |
-			ImGui::DragFloat3("左手の待機位置", &kLeftHandIdlePosition.x, 0.01f) |
-			ImGui::DragFloat3("右手の待機位置", &kRightHandIdlePosition.x, 0.01f);
+		bool changed = ImGui::DragFloat("浮遊周期", &kFloatingCycle, 0.01f);
+		changed = ImGui::DragFloat("全体の上下幅", &kFloatingAmplitude, 0.01f) || changed;
+		changed = ImGui::DragFloat("待機中の手の外向きYaw", &kHandIdleYawAngle, 0.01f) || changed;
+		changed = ImGui::DragFloat3("左手の待機位置", &kLeftHandIdlePosition.x, 0.01f) || changed;
+		changed = ImGui::DragFloat3("右手の待機位置", &kRightHandIdlePosition.x, 0.01f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kFloatingCycle", kFloatingCycle);
 			GetGlobalVariables()->SetValue(className, "kFloatingAmplitude", kFloatingAmplitude);
@@ -723,14 +746,27 @@ void Player::ImGuiSetting() {
 
 	}
 
+	if (ImGui::CollapsingHeader("サウンド", ImGuiTreeNodeFlags_DefaultOpen)) {
+		bool changed = ImGui::DragFloat("攻撃", &kAttackSeVolume, 0.01f);
+		changed = ImGui::DragFloat("ジャンプ", &kJumpSeVolume, 0.01f) || changed;
+		changed = ImGui::DragFloat("被弾", &kDamageSeVolume, 0.01f) || changed;
+		changed = ImGui::DragFloat("死亡", &kDeathSeVolume, 0.01f) || changed;
+		if (changed) {
+			GetGlobalVariables()->SetValue(className, "kAttackSeVolume", kAttackSeVolume);
+			GetGlobalVariables()->SetValue(className, "kJumpSeVolume", kJumpSeVolume);
+			GetGlobalVariables()->SetValue(className, "kDamageSeVolume", kDamageSeVolume);
+			GetGlobalVariables()->SetValue(className, "kDeathSeVolume", kDeathSeVolume);
+		}
+
+	}
+
 	if (ImGui::CollapsingHeader("体力・被弾")) {
-		const bool changed =
-			ImGui::DragInt("最大HP（次回初期化時）", &kMaxHealth, 1.0f) |
-			ImGui::DragFloat("無敵時間", &kInvincibleTime, 0.01f) |
-			ImGui::DragFloat("無敵点滅の周期", &kInvincibleBlinkCycle, 0.01f) |
-			ImGui::DragFloat("被弾時間", &kHitStateTime, 0.01f) |
-			ImGui::DragFloat("被弾の傾き", &kHitTiltAngle, 0.01f) |
-			ImGui::DragFloat("被弾のつぶれ", &kHitSquashScale, 0.01f);
+		bool changed = ImGui::DragInt("最大HP（次回初期化時）", &kMaxHealth, 1.0f);
+		changed = ImGui::DragFloat("無敵時間", &kInvincibleTime, 0.01f) || changed;
+		changed = ImGui::DragFloat("無敵点滅の周期", &kInvincibleBlinkCycle, 0.01f) || changed;
+		changed = ImGui::DragFloat("被弾時間", &kHitStateTime, 0.01f) || changed;
+		changed = ImGui::DragFloat("被弾の傾き", &kHitTiltAngle, 0.01f) || changed;
+		changed = ImGui::DragFloat("被弾のつぶれ", &kHitSquashScale, 0.01f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kMaxHealth", kMaxHealth);
 			GetGlobalVariables()->SetValue(className, "kInvincibleTime", kInvincibleTime);
@@ -743,7 +779,9 @@ void Player::ImGuiSetting() {
 	}
 
 	if (ImGui::CollapsingHeader("死亡モーション")) {
-		const bool changed = ImGui::DragFloat("回転時間", &kDeathSpinTime, 0.01f) | ImGui::DragFloat("倒れ込み時間", &kDeathFallTime, 0.01f) | ImGui::DragFloat("回転角度", &kDeathSpinAngle, 0.01f);
+		bool changed = ImGui::DragFloat("回転時間", &kDeathSpinTime, 0.01f);
+		changed = ImGui::DragFloat("倒れ込み時間", &kDeathFallTime, 0.01f) || changed;
+		changed = ImGui::DragFloat("回転角度", &kDeathSpinAngle, 0.01f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kDeathSpinTime", kDeathSpinTime);
 			GetGlobalVariables()->SetValue(className, "kDeathFallTime", kDeathFallTime);
@@ -758,7 +796,9 @@ void Player::ImGuiSetting() {
 	}
 
 	if (ImGui::CollapsingHeader("攻撃タイミング", ImGuiTreeNodeFlags_DefaultOpen)) {
-		const bool changed = ImGui::DragFloat("溜め時間", &kChargeTime, 0.01f) | ImGui::DragFloat("振り時間", &kAttackTime, 0.01f) | ImGui::DragFloat("硬直時間", &kRecoveryTime, 0.01f);
+		bool changed = ImGui::DragFloat("溜め時間", &kChargeTime, 0.01f);
+		changed = ImGui::DragFloat("振り時間", &kAttackTime, 0.01f) || changed;
+		changed = ImGui::DragFloat("硬直時間", &kRecoveryTime, 0.01f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kChargeTime", kChargeTime);
 			GetGlobalVariables()->SetValue(className, "kAttackTime", kAttackTime);
@@ -768,13 +808,12 @@ void Player::ImGuiSetting() {
 	}
 
 	if (ImGui::CollapsingHeader("攻撃の角度")) {
-		const bool changed =
-			ImGui::DragFloat("武器: 開始", &weaponStartAngle, 0.01f) |
-			ImGui::DragFloat("武器: 溜め", &weaponChargeTargetAngle, 0.01f) |
-			ImGui::DragFloat("武器: 振り", &weaponAttackTargetAngle, 0.01f) |
-			ImGui::DragFloat("武器: 戻り", &weaponRecoveryTargetAngle, 0.01f) |
-			ImGui::DragFloat3("武器上の左手位置", &kWeaponLeftHandGrip.x, 0.01f) |
-			ImGui::DragFloat3("武器上の右手位置", &kWeaponRightHandGrip.x, 0.01f);
+		bool changed = ImGui::DragFloat("武器: 開始", &weaponStartAngle, 0.01f);
+		changed = ImGui::DragFloat("武器: 溜め", &weaponChargeTargetAngle, 0.01f) || changed;
+		changed = ImGui::DragFloat("武器: 振り", &weaponAttackTargetAngle, 0.01f) || changed;
+		changed = ImGui::DragFloat("武器: 戻り", &weaponRecoveryTargetAngle, 0.01f) || changed;
+		changed = ImGui::DragFloat3("武器上の左手位置", &kWeaponLeftHandGrip.x, 0.01f) || changed;
+		changed = ImGui::DragFloat3("武器上の右手位置", &kWeaponRightHandGrip.x, 0.01f) || changed;
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "weaponStartAngle", weaponStartAngle);
 			GetGlobalVariables()->SetValue(className, "weaponChargeTargetAngle", weaponChargeTargetAngle);
