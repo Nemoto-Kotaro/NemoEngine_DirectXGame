@@ -39,6 +39,7 @@ void Particle::Draw(const Camera& camera) {
 			{ particle.scale, particle.scale, particle.scale }, cameraRotation, particle.position);
 		DrawSprite(sprite_, world, RenderDimension::Render3D);
 	}
+
 }
 
 void Particle::Emit(const ParticleData& particle) {

@@ -33,8 +33,12 @@ private:
 	//========非公開部分========
 	NemoEngine::Transform GetTargetTransform() const;
 	void ImGuiSetting();
+	void UpdateCameraState();
 	void UpdateLocked();
 	void UpdateFree();
+	NemoEngine::Transform CalculateIdealTransform() const;
+	void UpdateDesiredCameraTransform();
+	void ApplyOrbitRotation(const NemoEngine::Vector2& rotationInput);
 	bool ResolveCameraCollision();
 	bool CanPlaceCameraAtOrbitPitch(float orbitPitch) const;
 
@@ -47,6 +51,7 @@ private:
 private:
 	const NemoEngine::Transform* target_ = nullptr;
 	static inline float kRotateSpeed = 1.0f;
+	static inline float mouseRotateSensitivity_ = 0.0025f;
 
 	//最終的に目指すカメラのTransform
 	NemoEngine::Transform desiredCameraTransform_;
@@ -81,7 +86,7 @@ private:
 	float compositionPitchOffset_ = 0.0f;
 	float lockOnDistanceOffset_ = 0.0f;
 	static inline float kTargetHeightDistanceRate_ = 1.2f;
-	static inline float kMaxTargetHeightDistance_ = 6.0f;
+	static inline float kTargetRadiusDistanceRate_ = 2.0f;
 	static inline float kTargetHeightDistanceFollowSpeed_ = 8.0f;
 
 	const LockOn* lockOn_ = nullptr;
@@ -113,15 +118,22 @@ public:
 	void SetTarget(const NemoEngine::Transform* target) { target_ = target; };
 	void SetMoveDirection(const NemoEngine::Vector3& direction, bool isMoving) { moveDirection_ = direction; isTargetMoving_ = isMoving; }
 	void SetLockOn(const LockOn* lockOn) { lockOn_ = lockOn; };
+	void SetDirectionFixed(bool isFixed);
+	void SetFixedDirection(const NemoEngine::Quaternion& direction);
+	void SnapToIdealTransform();
 	void SetHitStop(bool isHitStopping) { isHitStopping_ = isHitStopping; }
 	void SetCollisionObstacles(const std::vector<const Collider*>& colliders) { collisionObstacles_ = colliders; }
+	void SetCollisionTargetCollider(const Collider* collider) { collisionTargetCollider_ = collider; }
 
 private:
 	bool isHitStopping_ = false;
+	bool isDirectionFixed_ = false;
+	NemoEngine::Quaternion fixedDirection_{};
 
 	//=============カメラのめり込み防止=============
 
 	std::vector<const Collider*> collisionObstacles_;
+	const Collider* collisionTargetCollider_ = nullptr;
 	static inline bool isCollisionEnabled_ = true;
 	static inline float kCollisionRadius = 0.35f;
 	static inline float kCollisionPadding = 0.05f;

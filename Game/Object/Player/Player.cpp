@@ -1,6 +1,5 @@
 #include "Player.h"
 #include "Game/Object/Boss/Boss.h"
-#include "Game/Object/Projectile/ShockWave.h"
 #include <algorithm>
 
 using namespace NemoEngine;
@@ -17,35 +16,38 @@ void Player::Initialize(const std::map<std::string, Model*>& models) {
 	deathStateTimer_ = 0.0f;
 	isDead_ = false;
 	isDeathMotionFinished_ = false;
+	isExternalKnockbackActive_ = false;
 
-	collider_.SetOwner(this);
-	collider_.SetShape(std::make_unique<SphereShape>(kColliderRadius));
-	collider_.SetLayer(CollisionLayer_Player);
-	collider_.SetMask(~(CollisionLayer_Player));
+	terrainCollider_.SetOwner(this);
+	terrainCollider_.SetShape(std::make_unique<SphereShape>(kColliderRadius));
+	terrainCollider_.SetLayer(CollisionLayer_Player);
+	terrainCollider_.SetMask(CollisionLayer_BossBody | CollisionLayer_BossHand);
+
+	hitCollider_.SetOwner(this);
+	hitCollider_.SetShape(std::make_unique<SphereShape>(kHitColliderRadius));
+	hitCollider_.SetOffset({ 0.0f, kHitColliderOffsetY, 0.0f });
+	hitCollider_.SetLayer(CollisionLayer_PlayerHit);
+	hitCollider_.SetMask(CollisionLayer_BossAttack | CollisionLayer_BossShockWave | CollisionLayer_BossProjectile);
 
 	attackCollider_.SetOwner(this);
 	attackCollider_.SetShape(std::make_unique<SphereShape>(kAttackColliderRadius));
 	attackCollider_.SetOffset(kAttackColliderWeaponPoint);
 	attackCollider_.SetLayer(CollisionLayer_PlayerAttack);
-	attackCollider_.SetMask(CollisionLayer_BossBody);
+	attackCollider_.SetMask(CollisionLayer_BossBody | CollisionLayer_BossProjectile);
 	attackCollider_.SetEnabled(false);
 
 
-	bodyParent_.Initialize(&worldTransform_);
-	models_[bodyName] = models.at(bodyName);
-	modelTransforms_[bodyName];
+	playerModelParent_.Initialize(&worldTransform_);
+	models_[playerModelName_] = models.at(playerModelName_);
+	modelTransforms_[playerModelName_];
 
-	headParent_.Initialize(&worldTransform_);
-	models_[headName] = models.at(headName);
-	modelTransforms_[headName];
+	leftHandParent_.Initialize(&worldTransform_);
+	models_[leftHandName_] = models.at(leftHandName_);
+	modelTransforms_[leftHandName_];
 
-	arm_LParent_.Initialize(&worldTransform_);
-	models_[arm_LName] = models.at(arm_LName);
-	modelTransforms_[arm_LName];
-
-	arm_RParent_.Initialize(&worldTransform_);
-	models_[arm_RName] = models.at(arm_RName);
-	modelTransforms_[arm_RName];
+	rightHandParent_.Initialize(&worldTransform_);
+	models_[rightHandName_] = models.at(rightHandName_);
+	modelTransforms_[rightHandName_];
 
 	weaponParent_.Initialize(&worldTransform_);
 	models_[weaponName] = models.at(weaponName);
@@ -56,12 +58,22 @@ void Player::Initialize(const std::map<std::string, Model*>& models) {
 		for (const SubMesh& subMesh : model.second->subMeshes_) {
 			baseColors.push_back(subMesh.material.color);
 		}
+
 	}
+
+	// 最初のUpdate前から地面用Sphereが接地した高さになるようにする。
+	localTransform_.translate.y = kColliderRadius;
+	isGrounded_ = true;
+	InitializeFloatingGimmick();
+	UpdateFloatingGimmick();
+	PostUpdate();
 }
 
 void Player::Update() {
 	ImGuiSetting();
-	collider_.SetSphereRadius(kColliderRadius);
+	terrainCollider_.SetSphereRadius(kColliderRadius);
+	hitCollider_.SetSphereRadius(kHitColliderRadius);
+	hitCollider_.SetOffset({ 0.0f, kHitColliderOffsetY, 0.0f });
 	isMoving_ = false;
 	invincibleTimer_ = (std::max)(0.0f, invincibleTimer_ - GetDeltaTime());
 	UpdateInvincibleBlink();
@@ -107,8 +119,14 @@ void Player::Update() {
 	}
 
 	if (behavior_ != Behavior::kDead) {
-		UpdateVerticalMovement();
+		if (isExternalKnockbackActive_) {
+			UpdateExternalKnockback();
+		} else {
+			UpdateVerticalMovement();
+		}
+
 	}
+
 	UpdateAttackCollider();
 }
 
@@ -135,6 +153,25 @@ bool Player::TakeDamage(int32_t damage) {
 	return true;
 }
 
+void Player::ApplyKnockback(const Vector3& direction, float speed, float elevationAngle) {
+	if (isDead_) {
+		return;
+	}
+
+	Vector3 horizontalDirection = direction;
+	horizontalDirection.y = 0.0f;
+	if (Vector3Math::LengthSq(horizontalDirection) <= 0.0001f) {
+		return;
+	}
+
+	const float horizontalSpeed = std::cos(elevationAngle) * speed;
+	knockbackVelocity_ = Vector3Math::Normalize(horizontalDirection) * horizontalSpeed;
+	knockbackVelocity_.y = std::sin(elevationAngle) * speed;
+	isExternalKnockbackActive_ = true;
+	velocity_.y = 0.0f;
+	isGrounded_ = false;
+}
+
 void Player::StartDeathMotionPreview() {
 	if (isDead_) {
 		return;
@@ -147,10 +184,9 @@ void Player::StartDeathMotionPreview() {
 
 void Player::PostUpdate() {
 	worldTransform_ = localTransform_;
-	modelTransforms_[bodyName] = bodyParent_.EvaluateParentTransform() * bodyLocalTransform_;
-	modelTransforms_[headName] = headParent_.EvaluateParentTransform() * headLocalTransform_;
-	modelTransforms_[arm_LName] = arm_LParent_.EvaluateParentTransform() * arm_LLocalTransform_;
-	modelTransforms_[arm_RName] = arm_RParent_.EvaluateParentTransform() * arm_RLocalTransform_;
+	modelTransforms_[playerModelName_] = playerModelParent_.EvaluateParentTransform() * playerModelLocalTransform_;
+	modelTransforms_[leftHandName_] = leftHandParent_.EvaluateParentTransform() * leftHandLocalTransform_;
+	modelTransforms_[rightHandName_] = rightHandParent_.EvaluateParentTransform() * rightHandLocalTransform_;
 	modelTransforms_[weaponName] = weaponParent_.EvaluateParentTransform() * weaponLocalTransform_;
 }
 
@@ -179,7 +215,9 @@ void Player::Draw() {
 		if (weaponName != name || (behavior_ == Behavior::kAttack)) {
 			DrawModel(*model.second, modelTransforms_[name]);
 		}
+
 	}
+
 }
 
 // ============================================================
@@ -190,31 +228,50 @@ void Player::OnCollision(const CollisionInfo& collisionInfo) {
 	if (collisionInfo.self == &attackCollider_) {
 		auto* boss = dynamic_cast<Boss*>(collisionInfo.other->GetOwner());
 		if (boss) {
-			Vector3 attackDirection = QuaternionMath::RotateVector(localTransform_.rotation, Vector3{ 0.0f, 0.0f, 1.0f });
+			// 武器の攻撃コライダー中心から、実際に当たった部位の中心へ向かうXZ方向を使う。
+			const Vector3 weaponCenter = attackCollider_.GetWorldSphere().center;
+			Vector3 hitTargetCenter{};
+			switch (collisionInfo.other->GetShapeType()) {
+			case CollisionShapeType::Sphere:
+				hitTargetCenter = collisionInfo.other->GetWorldSphere().center;
+				break;
+			case CollisionShapeType::Cylinder:
+				hitTargetCenter = collisionInfo.other->GetWorldCylinder().center;
+				break;
+			case CollisionShapeType::Ring:
+				hitTargetCenter = collisionInfo.other->GetWorldRing().center;
+				break;
+			case CollisionShapeType::AABB:
+			{
+				const AABB aabb = collisionInfo.other->GetWorldAABB();
+				hitTargetCenter = (aabb.min + aabb.max) * 0.5f;
+				break;
+			}
+
+			}
+
+			Vector3 attackDirection = hitTargetCenter - weaponCenter;
 			attackDirection.y = 0.0f;
 			boss->HitByAttack(collisionInfo, attackDirection);
 		}
+
 		return;
 	}
-	if (collisionInfo.other->GetLayer() == CollisionLayer_BossShockWave) {
-		if (!isGrounded_) {
-			return;
-		}
-		auto* shockWave = dynamic_cast<ShockWave*>(collisionInfo.other->GetOwner());
-		if (shockWave) {
-			TakeDamage(shockWave->GetDamage());
-		}
-		return;
-	}
-	if (collisionInfo.other->GetLayer() == CollisionLayer_BossAttack) {
+
+	if (collisionInfo.self == &hitCollider_ && (collisionInfo.other->GetLayer() == CollisionLayer_BossAttack || collisionInfo.other->GetLayer() == CollisionLayer_BossProjectile)) {
 		auto* boss = dynamic_cast<Boss*>(collisionInfo.other->GetOwner());
 		if (boss) {
 			TakeDamage(boss->GetFistDamage());
 		}
+
 		return;
 	}
 
-	if (collisionInfo.other->GetLayer() != CollisionLayer_BossBody) {
+	if (collisionInfo.self != &terrainCollider_ || (collisionInfo.other->GetLayer() != CollisionLayer_BossBody && collisionInfo.other->GetLayer() != CollisionLayer_BossHand)) {
+		return;
+	}
+
+	if (isExternalKnockbackActive_) {
 		return;
 	}
 
@@ -235,6 +292,7 @@ void Player::OnCollision(const CollisionInfo& collisionInfo) {
 		if (velocity_.y > 0.0f) {
 			velocity_.y = 0.0f;
 		}
+
 		return;
 	}
 
@@ -251,9 +309,14 @@ void Player::RegisterGlobalVariables() {
 	GetGlobalVariables()->CreatGroup(className);
 
 	GetGlobalVariables()->AddItem(className, "kColliderRadius", kColliderRadius);
+	GetGlobalVariables()->AddItem(className, "kHitColliderRadius", kHitColliderRadius);
+	GetGlobalVariables()->AddItem(className, "kHitColliderOffsetY", kHitColliderOffsetY);
 	GetGlobalVariables()->AddItem(className, "kCharacterSpeed", kCharacterSpeed);
 	GetGlobalVariables()->AddItem(className, "kFloatingCycle", kFloatingCycle);
-	GetGlobalVariables()->AddItem(className, "kArmAngle", kArmAngle);
+	GetGlobalVariables()->AddItem(className, "kFloatingAmplitude", kFloatingAmplitude);
+	GetGlobalVariables()->AddItem(className, "kHandIdleYawAngle", kHandIdleYawAngle);
+	GetGlobalVariables()->AddItem(className, "kLeftHandIdlePosition", kLeftHandIdlePosition);
+	GetGlobalVariables()->AddItem(className, "kRightHandIdlePosition", kRightHandIdlePosition);
 	GetGlobalVariables()->AddItem(className, "kJumpSpeed", kJumpSpeed);
 	GetGlobalVariables()->AddItem(className, "kMaxHealth", kMaxHealth);
 	GetGlobalVariables()->AddItem(className, "kInvincibleTime", kInvincibleTime);
@@ -267,21 +330,24 @@ void Player::RegisterGlobalVariables() {
 	GetGlobalVariables()->AddItem(className, "kChargeTime", kChargeTime);
 	GetGlobalVariables()->AddItem(className, "kAttackTime", kAttackTime);
 	GetGlobalVariables()->AddItem(className, "kRecoveryTime", kRecoveryTime);
-	GetGlobalVariables()->AddItem(className, "startAngle", startAngle);
-	GetGlobalVariables()->AddItem(className, "chargeTargetAngle", chargeTargetAngle);
-	GetGlobalVariables()->AddItem(className, "attackTargetAngle", attackTargetAngle);
-	GetGlobalVariables()->AddItem(className, "recoveryTargetAngle", recoveryTargetAngle);
 	GetGlobalVariables()->AddItem(className, "weaponStartAngle", weaponStartAngle);
 	GetGlobalVariables()->AddItem(className, "weaponChargeTargetAngle", weaponChargeTargetAngle);
 	GetGlobalVariables()->AddItem(className, "weaponAttackTargetAngle", weaponAttackTargetAngle);
 	GetGlobalVariables()->AddItem(className, "weaponRecoveryTargetAngle", weaponRecoveryTargetAngle);
+	GetGlobalVariables()->AddItem(className, "kWeaponLeftHandGrip", kWeaponLeftHandGrip);
+	GetGlobalVariables()->AddItem(className, "kWeaponRightHandGrip", kWeaponRightHandGrip);
 }
 
 void Player::ApplyGlobalVariables() {
 	kColliderRadius = GetGlobalVariables()->GetValue<float>(className, "kColliderRadius");
+	kHitColliderRadius = GetGlobalVariables()->GetValue<float>(className, "kHitColliderRadius");
+	kHitColliderOffsetY = GetGlobalVariables()->GetValue<float>(className, "kHitColliderOffsetY");
 	kCharacterSpeed = GetGlobalVariables()->GetValue<float>(className, "kCharacterSpeed");
 	kFloatingCycle = GetGlobalVariables()->GetValue<float>(className, "kFloatingCycle");
-	kArmAngle = GetGlobalVariables()->GetValue<float>(className, "kArmAngle");
+	kFloatingAmplitude = GetGlobalVariables()->GetValue<float>(className, "kFloatingAmplitude");
+	kHandIdleYawAngle = GetGlobalVariables()->GetValue<float>(className, "kHandIdleYawAngle");
+	kLeftHandIdlePosition = GetGlobalVariables()->GetValue<Vector3>(className, "kLeftHandIdlePosition");
+	kRightHandIdlePosition = GetGlobalVariables()->GetValue<Vector3>(className, "kRightHandIdlePosition");
 	kJumpSpeed = GetGlobalVariables()->GetValue<float>(className, "kJumpSpeed");
 	kMaxHealth = GetGlobalVariables()->GetValue<int32_t>(className, "kMaxHealth");
 	kInvincibleTime = GetGlobalVariables()->GetValue<float>(className, "kInvincibleTime");
@@ -295,14 +361,12 @@ void Player::ApplyGlobalVariables() {
 	kChargeTime = GetGlobalVariables()->GetValue<float>(className, "kChargeTime");
 	kAttackTime = GetGlobalVariables()->GetValue<float>(className, "kAttackTime");
 	kRecoveryTime = GetGlobalVariables()->GetValue<float>(className, "kRecoveryTime");
-	startAngle = GetGlobalVariables()->GetValue<float>(className, "startAngle");
-	chargeTargetAngle = GetGlobalVariables()->GetValue<float>(className, "chargeTargetAngle");
-	attackTargetAngle = GetGlobalVariables()->GetValue<float>(className, "attackTargetAngle");
-	recoveryTargetAngle = GetGlobalVariables()->GetValue<float>(className, "recoveryTargetAngle");
 	weaponStartAngle = GetGlobalVariables()->GetValue<float>(className, "weaponStartAngle");
 	weaponChargeTargetAngle = GetGlobalVariables()->GetValue<float>(className, "weaponChargeTargetAngle");
 	weaponAttackTargetAngle = GetGlobalVariables()->GetValue<float>(className, "weaponAttackTargetAngle");
 	weaponRecoveryTargetAngle = GetGlobalVariables()->GetValue<float>(className, "weaponRecoveryTargetAngle");
+	kWeaponLeftHandGrip = GetGlobalVariables()->GetValue<Vector3>(className, "kWeaponLeftHandGrip");
+	kWeaponRightHandGrip = GetGlobalVariables()->GetValue<Vector3>(className, "kWeaponRightHandGrip");
 }
 
 
@@ -316,12 +380,16 @@ void  Player::BehaviorRootInitialize() {
 }
 
 void Player::BehaviorRootUpdate() {
-	Move();
+	if (isInputEnabled_) {
+		Move();
+	}
+
 	UpdateFloatingGimmick();
 
-	if (IsPadTrigger(PadButton::A) || IsKeyTrigger(DIK_SPACE)) {
+	if (isInputEnabled_ && (IsPadTrigger(PadButton::A) || IsKeyTrigger(DIK_SPACE))) {
 		behaviorRequest_ = Behavior::kAttack;
 	}
+
 }
 
 //==============Attack(攻撃)==============
@@ -339,16 +407,11 @@ void Player::BehaviorAttackUpdate() {
 			float t = attackPhaseTimer_ / kChargeTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(startAngle, chargeTargetAngle, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			const float weaponAngle = std::lerp(weaponStartAngle, weaponChargeTargetAngle, t);
 			const Quaternion weaponBaseRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 0.0f, 1.0f), -0.5f * std::numbers::pi_v<float>);
 			const Quaternion weaponSwingRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), weaponAngle * std::numbers::pi_v<float>);
-			Quaternion weaponRotation = weaponSwingRotation * weaponBaseRotation;
-			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
-			weaponLocalTransform_.rotation = weaponRotation;
-			arm_LLocalTransform_.rotation = rotation * offset;
-			arm_RLocalTransform_.rotation = rotation * offset;
+			weaponLocalTransform_.rotation = weaponSwingRotation * weaponBaseRotation;
+			UpdateHandsForWeapon();
 
 			if (attackPhaseTimer_ >= kChargeTime) {
 				attackPhaseTimer_ = 0.0f;
@@ -356,22 +419,18 @@ void Player::BehaviorAttackUpdate() {
 			}
 
 		}
+
 		break;
 		case Player::AttacPhase::kAttack:
 		{
 			float t = attackPhaseTimer_ / kAttackTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(chargeTargetAngle, attackTargetAngle, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			const float weaponAngle = std::lerp(weaponChargeTargetAngle, weaponAttackTargetAngle, t);
 			const Quaternion weaponBaseRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 0.0f, 1.0f), -0.5f * std::numbers::pi_v<float>);
 			const Quaternion weaponSwingRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), weaponAngle * std::numbers::pi_v<float>);
-			Quaternion weaponRotation = weaponSwingRotation * weaponBaseRotation;
-			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
-			weaponLocalTransform_.rotation = weaponRotation;
-			arm_LLocalTransform_.rotation = rotation * offset;
-			arm_RLocalTransform_.rotation = rotation * offset;
+			weaponLocalTransform_.rotation = weaponSwingRotation * weaponBaseRotation;
+			UpdateHandsForWeapon();
 
 
 			Vector3 forward = QuaternionMath::RotateVector(localTransform_.rotation, Vector3(0.0f, 0.0f, 1.0f));
@@ -387,22 +446,18 @@ void Player::BehaviorAttackUpdate() {
 			}
 
 		}
+
 		break;
 		case Player::AttacPhase::kRecovery:
 		{
 			float t = attackPhaseTimer_ / kRecoveryTime;
 			t = std::clamp(t, 0.0f, 1.0f);
 
-			float currentAngle_ = std::lerp(attackTargetAngle, recoveryTargetAngle, t);
-			Quaternion rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), currentAngle_ * std::numbers::pi_v<float>);
 			const float weaponAngle = std::lerp(weaponAttackTargetAngle, weaponRecoveryTargetAngle, t);
 			const Quaternion weaponBaseRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 0.0f, 1.0f), -0.5f * std::numbers::pi_v<float>);
 			const Quaternion weaponSwingRotation = QuaternionMath::AxisAngle(Vector3(0.0f, 1.0f, 0.0f), weaponAngle * std::numbers::pi_v<float>);
-			Quaternion weaponRotation = weaponSwingRotation * weaponBaseRotation;
-			Quaternion offset = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), std::numbers::pi_v<float> *1.0f);
-			weaponLocalTransform_.rotation = weaponRotation;
-			arm_LLocalTransform_.rotation = rotation * offset;
-			arm_RLocalTransform_.rotation = rotation * offset;
+			weaponLocalTransform_.rotation = weaponSwingRotation * weaponBaseRotation;
+			UpdateHandsForWeapon();
 
 			if (attackPhaseTimer_ >= kRecoveryTime) {
 				behaviorRequest_ = Behavior::kRoot;
@@ -410,20 +465,21 @@ void Player::BehaviorAttackUpdate() {
 
 
 		}
+
 		break;
 		default:
 		behaviorRequest_ = Behavior::kRoot;
 		break;
 	}
+
 }
 
 //==============Hit(被弾)==============
 void Player::BehaviorHitInitialize() {
 	hitStateTimer_ = 0.0f;
-	hitBodyBaseTransform_ = bodyLocalTransform_;
-	hitHeadBaseTransform_ = headLocalTransform_;
-	hitArmLBaseTransform_ = arm_LLocalTransform_;
-	hitArmRBaseTransform_ = arm_RLocalTransform_;
+	hitPlayerModelBaseTransform_ = playerModelLocalTransform_;
+	hitLeftHandBaseTransform_ = leftHandLocalTransform_;
+	hitRightHandBaseTransform_ = rightHandLocalTransform_;
 }
 
 void Player::BehaviorHitUpdate() {
@@ -433,25 +489,24 @@ void Player::BehaviorHitUpdate() {
 	const Quaternion tilt = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), -kHitTiltAngle * reaction);
 	const float bodyScale = 1.0f - kHitSquashScale * reaction;
 
-	// 現在の仮モデルでも確認できる簡易被弾。最終モデルの専用モーションへ差し替える前提。
-	bodyLocalTransform_ = hitBodyBaseTransform_;
-	bodyLocalTransform_.scale = hitBodyBaseTransform_.scale * bodyScale;
-	bodyLocalTransform_.rotation = tilt * hitBodyBaseTransform_.rotation;
-	bodyLocalTransform_.translate.y -= 0.06f * reaction;
+	// 一体化した本体とのけぞる手を同じ方向へ傾ける。
+	playerModelLocalTransform_ = hitPlayerModelBaseTransform_;
+	playerModelLocalTransform_.scale = hitPlayerModelBaseTransform_.scale * bodyScale;
+	playerModelLocalTransform_.rotation = tilt * hitPlayerModelBaseTransform_.rotation;
+	playerModelLocalTransform_.translate.y -= 0.06f * reaction;
 
-	headLocalTransform_ = hitHeadBaseTransform_;
-	headLocalTransform_.rotation = tilt * hitHeadBaseTransform_.rotation;
-	headLocalTransform_.translate.y += 0.05f * reaction;
-
-	arm_LLocalTransform_ = hitArmLBaseTransform_;
-	arm_RLocalTransform_ = hitArmRBaseTransform_;
-	arm_LLocalTransform_.rotation = tilt * hitArmLBaseTransform_.rotation;
-	arm_RLocalTransform_.rotation = tilt * hitArmRBaseTransform_.rotation;
+	leftHandLocalTransform_ = hitLeftHandBaseTransform_;
+	rightHandLocalTransform_ = hitRightHandBaseTransform_;
+	leftHandLocalTransform_.rotation = tilt * hitLeftHandBaseTransform_.rotation;
+	rightHandLocalTransform_.rotation = tilt * hitRightHandBaseTransform_.rotation;
+	leftHandLocalTransform_.translate.y += 0.04f * reaction;
+	rightHandLocalTransform_.translate.y += 0.04f * reaction;
 
 	if (hitStateTimer_ >= kHitStateTime) {
 		RestoreHitMotion();
 		behaviorRequest_ = Behavior::kRoot;
 	}
+
 }
 
 //==============Dead(死亡)==============
@@ -482,14 +537,15 @@ void Player::BehaviorDeadUpdate() {
 			isDeathMotionPreview_ = false;
 			behaviorRequest_ = Behavior::kRoot;
 		}
+
 	}
+
 }
 
 void Player::RestoreHitMotion() {
-	bodyLocalTransform_ = hitBodyBaseTransform_;
-	headLocalTransform_ = hitHeadBaseTransform_;
-	arm_LLocalTransform_ = hitArmLBaseTransform_;
-	arm_RLocalTransform_ = hitArmRBaseTransform_;
+	playerModelLocalTransform_ = hitPlayerModelBaseTransform_;
+	leftHandLocalTransform_ = hitLeftHandBaseTransform_;
+	rightHandLocalTransform_ = hitRightHandBaseTransform_;
 }
 
 //====================================================
@@ -511,8 +567,11 @@ void Player::Move() {
 
 	// キーボード入力: WASD。
 	if (IsKeyPress(DIK_A)) { moveInput.x -= 1.0f; }
+
 	if (IsKeyPress(DIK_D)) { moveInput.x += 1.0f; }
+
 	if (IsKeyPress(DIK_W)) { moveInput.y += 1.0f; }
+
 	if (IsKeyPress(DIK_S)) { moveInput.y -= 1.0f; }
 
 	if (Vector3Math::Length(Vector3(moveInput.x, 0.0f, moveInput.y)) > kMovingDeadZone) {
@@ -538,18 +597,35 @@ void Player::Move() {
 		Quaternion targetRotation = QuaternionMath::LookRotation(direction, Vector3(0.0f, 1.0f, 0.0f));
 		LookRotate(targetRotation);
 	}
+
 }
 
 
 void Player::UpdateFloatingGimmick() {
-
-
 	floatingParameter_ += (2.0f * std::numbers::pi_v<float>) * GetDeltaTime() / kFloatingCycle;
 	floatingParameter_ = std::fmod(floatingParameter_, 2.0f * std::numbers::pi_v<float>);
 
-	float angle = std::sin(floatingParameter_) * kArmAngle;
-	arm_LLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
-	arm_RLocalTransform_.rotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), angle);
+	const float floatOffset = std::sin(floatingParameter_) * kFloatingAmplitude;
+	playerModelLocalTransform_.translate.y = floatOffset;
+	leftHandLocalTransform_.translate = kLeftHandIdlePosition + Vector3(0.0f, floatOffset, 0.0f);
+	rightHandLocalTransform_.translate = kRightHandIdlePosition + Vector3(0.0f, floatOffset, 0.0f);
+
+	// OBJ読み込み時にXだけ反転するため、書き出し後のY-up/Z-forwardはそのまま使用する。
+	leftHandLocalTransform_.rotation = QuaternionMath::AxisAngle(
+		Vector3(0.0f, 1.0f, 0.0f), std::numbers::pi_v<float> + kHandIdleYawAngle);
+	rightHandLocalTransform_.rotation = QuaternionMath::AxisAngle(
+		Vector3(0.0f, 1.0f, 0.0f), std::numbers::pi_v<float> - kHandIdleYawAngle);
+}
+
+void Player::UpdateHandsForWeapon() {
+	// 武器モデルのローカルY軸上に握り位置を置き、横振りの回転へ直接追従させる。
+	leftHandLocalTransform_.translate = weaponLocalTransform_.translate + QuaternionMath::RotateVector(weaponLocalTransform_.rotation, kWeaponLeftHandGrip);
+	rightHandLocalTransform_.translate = weaponLocalTransform_.translate + QuaternionMath::RotateVector(weaponLocalTransform_.rotation, kWeaponRightHandGrip);
+
+	const Quaternion leftGripRotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), -0.5f * std::numbers::pi_v<float>);
+	const Quaternion rightGripRotation = QuaternionMath::AxisAngle(Vector3(1.0f, 0.0f, 0.0f), 0.5f * std::numbers::pi_v<float>);
+	leftHandLocalTransform_.rotation = weaponLocalTransform_.rotation * leftGripRotation;
+	rightHandLocalTransform_.rotation = weaponLocalTransform_.rotation * rightGripRotation;
 }
 
 // ============================================================
@@ -557,7 +633,7 @@ void Player::UpdateFloatingGimmick() {
 // ============================================================
 
 void Player::UpdateVerticalMovement() {
-	if (isGrounded_ && (IsKeyTrigger(DIK_LSHIFT) || IsPadTrigger(PadButton::B))) {
+	if (isInputEnabled_ && isGrounded_ && (IsKeyTrigger(DIK_LSHIFT) || IsPadTrigger(PadButton::B))) {
 		velocity_.y = kJumpSpeed;
 		isGrounded_ = false;
 	}
@@ -572,6 +648,7 @@ void Player::UpdateVerticalMovement() {
 	} else {
 		isGrounded_ = false;
 	}
+
 }
 
 void Player::UpdateAttackCollider() {
@@ -591,10 +668,7 @@ bool Player::TryPushOutSideways(const CollisionInfo& collisionInfo) {
 	float distance = Vector3Math::Length(difference);
 	Vector3 direction = distance > 0.0001f ? difference / distance : lastMoveDirection_;
 	direction.y = 0.0f;
-	if (Vector3Math::LengthSq(direction) <= 0.0001f) {
-		direction = { 1.0f, 0.0f, 0.0f };
-	}
-	direction = Vector3Math::Normalize(direction);
+	direction = Vector3Math::NormalizeWithFallback(direction, { 1.0f, 0.0f, 0.0f });
 
 	const float targetDistance = otherCylinder.radius + kColliderRadius + 0.001f;
 	const float moveDistance = (std::max)(0.0f, targetDistance - distance);
@@ -617,34 +691,46 @@ void Player::ImGuiSetting() {
 
 	if (ImGui::CollapsingHeader("基本移動", ImGuiTreeNodeFlags_DefaultOpen)) {
 		const bool changed =
-			ImGui::DragFloat("当たり判定半径", &kColliderRadius, 0.01f, 0.1f, 3.0f) |
-			ImGui::DragFloat("移動速度", &kCharacterSpeed, 0.01f, 0.0f, 3.0f) |
-			ImGui::DragFloat("ジャンプ速度", &kJumpSpeed, 0.1f, 0.0f, 30.0f);
+			ImGui::DragFloat("地形判定半径", &kColliderRadius, 0.01f) |
+			ImGui::DragFloat("被弾判定半径", &kHitColliderRadius, 0.01f) |
+			ImGui::DragFloat("被弾判定の高さ", &kHitColliderOffsetY, 0.01f) |
+			ImGui::DragFloat("移動速度", &kCharacterSpeed, 0.01f) |
+			ImGui::DragFloat("ジャンプ速度", &kJumpSpeed, 0.1f);
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kColliderRadius", kColliderRadius);
+			GetGlobalVariables()->SetValue(className, "kHitColliderRadius", kHitColliderRadius);
+			GetGlobalVariables()->SetValue(className, "kHitColliderOffsetY", kHitColliderOffsetY);
 			GetGlobalVariables()->SetValue(className, "kCharacterSpeed", kCharacterSpeed);
 			GetGlobalVariables()->SetValue(className, "kJumpSpeed", kJumpSpeed);
 		}
+
 	}
 
 	if (ImGui::CollapsingHeader("浮遊モーション")) {
 		const bool changed =
-			ImGui::DragFloat("浮遊周期", &kFloatingCycle, 0.01f, 0.05f, 5.0f) |
-			ImGui::DragFloat("腕の振れ幅", &kArmAngle, 0.01f, 0.0f, 3.14f);
+			ImGui::DragFloat("浮遊周期", &kFloatingCycle, 0.01f) |
+			ImGui::DragFloat("全体の上下幅", &kFloatingAmplitude, 0.01f) |
+			ImGui::DragFloat("待機中の手の外向きYaw", &kHandIdleYawAngle, 0.01f) |
+			ImGui::DragFloat3("左手の待機位置", &kLeftHandIdlePosition.x, 0.01f) |
+			ImGui::DragFloat3("右手の待機位置", &kRightHandIdlePosition.x, 0.01f);
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kFloatingCycle", kFloatingCycle);
-			GetGlobalVariables()->SetValue(className, "kArmAngle", kArmAngle);
+			GetGlobalVariables()->SetValue(className, "kFloatingAmplitude", kFloatingAmplitude);
+			GetGlobalVariables()->SetValue(className, "kHandIdleYawAngle", kHandIdleYawAngle);
+			GetGlobalVariables()->SetValue(className, "kLeftHandIdlePosition", kLeftHandIdlePosition);
+			GetGlobalVariables()->SetValue(className, "kRightHandIdlePosition", kRightHandIdlePosition);
 		}
+
 	}
 
 	if (ImGui::CollapsingHeader("体力・被弾")) {
 		const bool changed =
-			ImGui::DragInt("最大HP（次回初期化時）", &kMaxHealth, 1.0f, 1, 999) |
-			ImGui::DragFloat("無敵時間", &kInvincibleTime, 0.01f, 0.0f, 3.0f) |
-			ImGui::DragFloat("無敵点滅の周期", &kInvincibleBlinkCycle, 0.01f, 0.02f, 1.0f) |
-			ImGui::DragFloat("被弾時間", &kHitStateTime, 0.01f, 0.01f, 2.0f) |
-			ImGui::DragFloat("被弾の傾き", &kHitTiltAngle, 0.01f, 0.0f, 3.14f) |
-			ImGui::DragFloat("被弾のつぶれ", &kHitSquashScale, 0.01f, 0.0f, 0.9f);
+			ImGui::DragInt("最大HP（次回初期化時）", &kMaxHealth, 1.0f) |
+			ImGui::DragFloat("無敵時間", &kInvincibleTime, 0.01f) |
+			ImGui::DragFloat("無敵点滅の周期", &kInvincibleBlinkCycle, 0.01f) |
+			ImGui::DragFloat("被弾時間", &kHitStateTime, 0.01f) |
+			ImGui::DragFloat("被弾の傾き", &kHitTiltAngle, 0.01f) |
+			ImGui::DragFloat("被弾のつぶれ", &kHitSquashScale, 0.01f);
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kMaxHealth", kMaxHealth);
 			GetGlobalVariables()->SetValue(className, "kInvincibleTime", kInvincibleTime);
@@ -653,68 +739,83 @@ void Player::ImGuiSetting() {
 			GetGlobalVariables()->SetValue(className, "kHitTiltAngle", kHitTiltAngle);
 			GetGlobalVariables()->SetValue(className, "kHitSquashScale", kHitSquashScale);
 		}
+
 	}
 
 	if (ImGui::CollapsingHeader("死亡モーション")) {
-		const bool changed =
-			ImGui::DragFloat("回転時間", &kDeathSpinTime, 0.01f, 0.01f, 3.0f) |
-			ImGui::DragFloat("倒れ込み時間", &kDeathFallTime, 0.01f, 0.01f, 3.0f) |
-			ImGui::DragFloat("回転角度", &kDeathSpinAngle, 0.01f, 0.0f, 6.28f);
+		const bool changed = ImGui::DragFloat("回転時間", &kDeathSpinTime, 0.01f) | ImGui::DragFloat("倒れ込み時間", &kDeathFallTime, 0.01f) | ImGui::DragFloat("回転角度", &kDeathSpinAngle, 0.01f);
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kDeathSpinTime", kDeathSpinTime);
 			GetGlobalVariables()->SetValue(className, "kDeathFallTime", kDeathFallTime);
 			GetGlobalVariables()->SetValue(className, "kDeathSpinAngle", kDeathSpinAngle);
 		}
+
 		ImGuiUtility::EditEasing(deathFallEasing_, "倒れ込みイージング");
 		if (ImGui::Button("死亡モーション再生")) {
 			StartDeathMotionPreview();
 		}
+
 	}
 
 	if (ImGui::CollapsingHeader("攻撃タイミング", ImGuiTreeNodeFlags_DefaultOpen)) {
-		const bool changed =
-			ImGui::DragFloat("溜め時間", &kChargeTime, 0.01f, 0.01f, 3.0f) |
-			ImGui::DragFloat("振り時間", &kAttackTime, 0.01f, 0.01f, 3.0f) |
-			ImGui::DragFloat("硬直時間", &kRecoveryTime, 0.01f, 0.01f, 3.0f);
+		const bool changed = ImGui::DragFloat("溜め時間", &kChargeTime, 0.01f) | ImGui::DragFloat("振り時間", &kAttackTime, 0.01f) | ImGui::DragFloat("硬直時間", &kRecoveryTime, 0.01f);
 		if (changed) {
 			GetGlobalVariables()->SetValue(className, "kChargeTime", kChargeTime);
 			GetGlobalVariables()->SetValue(className, "kAttackTime", kAttackTime);
 			GetGlobalVariables()->SetValue(className, "kRecoveryTime", kRecoveryTime);
 		}
+
 	}
 
 	if (ImGui::CollapsingHeader("攻撃の角度")) {
 		const bool changed =
-			ImGui::DragFloat("体: 開始", &startAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("体: 溜め", &chargeTargetAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("体: 振り", &attackTargetAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("体: 戻り", &recoveryTargetAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("武器: 開始", &weaponStartAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("武器: 溜め", &weaponChargeTargetAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("武器: 振り", &weaponAttackTargetAngle, 0.01f, -6.28f, 6.28f) |
-			ImGui::DragFloat("武器: 戻り", &weaponRecoveryTargetAngle, 0.01f, -6.28f, 6.28f);
+			ImGui::DragFloat("武器: 開始", &weaponStartAngle, 0.01f) |
+			ImGui::DragFloat("武器: 溜め", &weaponChargeTargetAngle, 0.01f) |
+			ImGui::DragFloat("武器: 振り", &weaponAttackTargetAngle, 0.01f) |
+			ImGui::DragFloat("武器: 戻り", &weaponRecoveryTargetAngle, 0.01f) |
+			ImGui::DragFloat3("武器上の左手位置", &kWeaponLeftHandGrip.x, 0.01f) |
+			ImGui::DragFloat3("武器上の右手位置", &kWeaponRightHandGrip.x, 0.01f);
 		if (changed) {
-			GetGlobalVariables()->SetValue(className, "startAngle", startAngle);
-			GetGlobalVariables()->SetValue(className, "chargeTargetAngle", chargeTargetAngle);
-			GetGlobalVariables()->SetValue(className, "attackTargetAngle", attackTargetAngle);
-			GetGlobalVariables()->SetValue(className, "recoveryTargetAngle", recoveryTargetAngle);
 			GetGlobalVariables()->SetValue(className, "weaponStartAngle", weaponStartAngle);
 			GetGlobalVariables()->SetValue(className, "weaponChargeTargetAngle", weaponChargeTargetAngle);
 			GetGlobalVariables()->SetValue(className, "weaponAttackTargetAngle", weaponAttackTargetAngle);
 			GetGlobalVariables()->SetValue(className, "weaponRecoveryTargetAngle", weaponRecoveryTargetAngle);
+			GetGlobalVariables()->SetValue(className, "kWeaponLeftHandGrip", kWeaponLeftHandGrip);
+			GetGlobalVariables()->SetValue(className, "kWeaponRightHandGrip", kWeaponRightHandGrip);
 		}
+
 	}
 
-	if (ImGui::CollapsingHeader("モデル配置（仮モデル用）")) {
+	if (ImGui::CollapsingHeader("モデル配置")) {
 		ImGuiUtility::EditTransform(localTransform_, rotatedEdit_, "Base", 0.1f);
-		ImGuiUtility::EditTransform(bodyLocalTransform_, bodyRotatedEdit_, "Body", 0.001f);
-		ImGuiUtility::EditTransform(headLocalTransform_, headRotatedEdit_, "Head", 0.001f);
-		ImGuiUtility::EditTransform(arm_LLocalTransform_, arm_LRotatedEdit_, "Arm_L", 0.001f);
-		ImGuiUtility::EditTransform(arm_RLocalTransform_, arm_RRotatedEdit_, "Arm_R", 0.001f);
+		ImGuiUtility::EditTransform(playerModelLocalTransform_, playerModelRotatedEdit_, "Player", 0.001f);
 	}
 
 	ImGui::End();
 #endif // USE_IMGUI
+}
+
+void Player::UpdateExternalKnockback() {
+	// 外部ノックバックは横・縦を同じ速度ベクトルとして扱い、放物線の途中で別の押し出しを混ぜない。
+	knockbackVelocity_.y += kGravity * GetDeltaTime();
+	localTransform_.translate += knockbackVelocity_ * GetDeltaTime();
+
+	const float damping = (std::max)(0.0f, 1.0f - kKnockbackDamping * GetDeltaTime());
+	knockbackVelocity_ *= damping;
+	if (localTransform_.translate.y > kColliderRadius) {
+		isGrounded_ = false;
+		return;
+	}
+
+	localTransform_.translate.y = kColliderRadius;
+	knockbackVelocity_.y = 0.0f;
+	isGrounded_ = true;
+	const Vector3 horizontalVelocity = { knockbackVelocity_.x, 0.0f, knockbackVelocity_.z };
+	if (Vector3Math::LengthSq(horizontalVelocity) <= 0.01f) {
+		knockbackVelocity_ = {};
+		isExternalKnockbackActive_ = false;
+	}
+
 }
 
 void Player::UpdateInvincibleBlink() {
@@ -727,7 +828,9 @@ void Player::UpdateInvincibleBlink() {
 			const Vector4& baseColor = baseColors[i];
 			model.second->subMeshes_[i].material.color = { baseColor.x * brightness, baseColor.y * brightness, baseColor.z * brightness, baseColor.w };
 		}
+
 	}
+
 }
 
 void Player::LookRotate(const Quaternion& targetRotation) {

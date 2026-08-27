@@ -2,15 +2,23 @@
 #include "Engine/NemoEngine.h"
 #include <vector>
 
+//=============ロックオン候補=============
+struct LockOnTarget {
+	const NemoEngine::Transform* transform = nullptr;
+	float radius = 0.0f;
+};
+
 class LockOn {
 public:
 	void Initialize();
 	void Update(const NemoEngine::Camera& camera);
-	void SetTargets(const std::vector<const NemoEngine::Transform*>& targets);
+	void SetTargets(const std::vector<LockOnTarget>& targets);
 	void LockTarget(const NemoEngine::Transform* target);
+	void Unlock();
 
 	bool ExistTarget() const;
 	NemoEngine::Vector3 GetTargetPosition() const;
+	float GetTargetRadius() const;
 
 private:
 	void UpdateLocked(const NemoEngine::Camera& camera);
@@ -24,7 +32,7 @@ private:
 	static inline float kSwapInputThreshold_ = 0.75f;
 	static inline float kSwapInputReleaseThreshold_ = 0.25f;
 
-	std::vector<const NemoEngine::Transform*> targets_;
+	std::vector<LockOnTarget> targets_;
 	int32_t targetIndex_ = -1;
 	bool isSwapInputReady_ = true;
 };

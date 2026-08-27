@@ -56,6 +56,17 @@ CollisionInfo MakeSphereCylinderCollisionInfo(const Collider* sphereCollider, co
 }
 
 CollisionInfo MakeCollisionInfo(const Collider* self, const Collider* other) {
+	if (self->GetShapeType() == CollisionShapeType::Sphere && other->GetShapeType() == CollisionShapeType::Sphere) {
+		const Sphere selfSphere = self->GetWorldSphere();
+		const Sphere otherSphere = other->GetWorldSphere();
+		const Vector3 difference = selfSphere.center - otherSphere.center;
+		const float distance = Vector3Math::Length(difference);
+		const Vector3 normal = distance > 0.0001f ? difference / distance : Vector3{ 1.0f, 0.0f, 0.0f };
+		return { self, other, normal,
+			(std::max)(0.0f, selfSphere.radius + otherSphere.radius - distance),
+			otherSphere.center + normal * otherSphere.radius };
+	}
+
 	if (self->GetShapeType() == CollisionShapeType::Sphere && other->GetShapeType() == CollisionShapeType::Cylinder) {
 		return MakeSphereCylinderCollisionInfo(self, other);
 	}
@@ -93,7 +104,9 @@ void CollisionManager::CheckAllCollisions() {
 			Collider* colliderB = *itrB;
 			CheckCollisionPair(colliderA,colliderB);
 		}
+
 	}
+
 }
 
 void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* colliderB) {
@@ -136,6 +149,7 @@ void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* collide
 		colliderA->GetOwner()->OnCollision(collisionInfoA);
 		colliderB->GetOwner()->OnCollision(collisionInfoB);
 	}
+
 }
 
 void CollisionManager::DebugDraw() {
@@ -144,6 +158,8 @@ void CollisionManager::DebugDraw() {
 		if (collider) {
 			collider->DebugDraw();
 		}
+
 	}
+
 #endif
 }

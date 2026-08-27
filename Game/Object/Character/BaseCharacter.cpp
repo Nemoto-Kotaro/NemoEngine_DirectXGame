@@ -9,4 +9,5 @@ void BaseCharacter::Draw() {
 		const std::string& name = model.first;
 		DrawModel(*model.second,modelTransforms_[name]);
 	}
+
 }

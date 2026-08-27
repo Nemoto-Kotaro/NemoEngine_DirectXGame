@@ -8,10 +8,74 @@
     ],
     "tree": {
         "child": {
-            "id": "BallSlam",
-            "posX": 449.0,
-            "posY": 122.0,
-            "type": "Action"
+            "children": [
+                {
+                    "id": "BallSlam",
+                    "posX": 449.0,
+                    "posY": 80.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "RocketPunch",
+                    "posX": 449.0,
+                    "posY": 180.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "AlternatingSlam",
+                    "posX": 620.0,
+                    "posY": 80.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "DoubleRocketPunch",
+                    "posX": 620.0,
+                    "posY": 180.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "Pincer",
+                    "posX": 790.0,
+                    "posY": 180.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "TripleShockWave",
+                    "posX": 960.0,
+                    "posY": 80.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "OrbitHands",
+                    "posX": 1130.0,
+                    "posY": 80.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "ChaseBlock",
+                    "posX": 1130.0,
+                    "posY": 180.0,
+                    "type": "Action",
+                    "weight": 1.0
+                },
+                {
+                    "id": "KomaShot",
+                    "posX": 1300.0,
+                    "posY": 130.0,
+                    "type": "Action",
+                    "weight": 1.0
+                }
+            ],
+            "posX": 300.0,
+            "posY": 120.0,
+            "type": "RandomSelector"
         },
         "posX": 100.0,
         "posY": 100.0,

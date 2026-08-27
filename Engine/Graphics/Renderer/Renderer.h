@@ -109,6 +109,7 @@ private:
 
 	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+	void RenderTransparent2D(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 
 	//========Draw関係========
 	void ExecuteDrawCall(const RenderItem& sprite, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);

@@ -39,18 +39,22 @@ void ResultScene::Update() {
 	cameraTransform.rotation = NemoEngine::QuaternionMath::LookRotation(cameraTarget - cameraPosition, { 0.0f, 1.0f, 0.0f });
 	defaultCamera_.SetTransform(cameraTransform);
 
-	// R: リトライ、Enter: タイトルへ戻る。
-	if (NemoEngine::IsKeyTrigger(DIK_R)) {
+	//=============クリア後の画面遷移入力=============
+	const bool isRetryTriggered = NemoEngine::IsKeyTrigger(DIK_R) || NemoEngine::IsPadTrigger(NemoEngine::PadButton::A) || NemoEngine::IsPadTrigger(NemoEngine::PadButton::X);
+	if (isRetryTriggered) {
 		NemoEngine::ChangeScene(std::make_unique<GameScene>());
 	}
-	if (NemoEngine::IsKeyTrigger(DIK_RETURN)) {
+
+	const bool isTitleTriggered = NemoEngine::IsKeyTrigger(DIK_RETURN) || NemoEngine::IsKeyTrigger(DIK_ESCAPE) || NemoEngine::IsPadTrigger(NemoEngine::PadButton::B);
+	if (isTitleTriggered) {
 		NemoEngine::ChangeScene(std::make_unique<TitleScene>());
 	}
 
 #ifdef USE_IMGUI
 	ImGui::Begin("Scene Debug");
 	ImGui::Text("Current Scene: ClearScene");
-	ImGui::Text("R: Retry / Enter: Title");
+	ImGui::Text("R / Pad A or X: Retry");
+	ImGui::Text("Enter / Esc / Pad B: Title");
 	ImGui::End();
 #endif
 }
@@ -61,6 +65,7 @@ void ResultScene::Draw() {
 	for (const NemoEngine::Transform& transform : komaTransforms_) {
 		NemoEngine::DrawModel(komaModel_, transform);
 	}
+
 	NemoEngine::DrawModel(komaHeadModel_, headTransform_);
 
 	const NemoEngine::Transform2D overlayTransform = {

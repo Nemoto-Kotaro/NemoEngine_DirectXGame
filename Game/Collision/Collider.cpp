@@ -10,6 +10,7 @@ Vector3 GetWorldCenter(const Collider& collider) {
 	// offset は所有者の向きに追従する。形状そのものは AABB / Y軸固定円柱のまま回転しない。
 	return ownerTransform.translate + QuaternionMath::RotateVector(ownerTransform.rotation, collider.GetOffset());
 }
+
 }
 
 void Collider::SetShape(std::unique_ptr<CollisionShape> shape) {
@@ -77,6 +78,7 @@ void Collider::DebugDraw() {
 		transform.translate = sphere.center;
 		break;
 	}
+
 	case CollisionShapeType::Cylinder:
 	{
 		const Cylinder cylinder = GetWorldCylinder();
@@ -84,6 +86,7 @@ void Collider::DebugDraw() {
 		transform.translate = cylinder.center;
 		break;
 	}
+
 	case CollisionShapeType::Ring:
 	{
 		const Ring ring = GetWorldRing();
@@ -91,6 +94,7 @@ void Collider::DebugDraw() {
 		transform.translate = ring.center;
 		break;
 	}
+
 	case CollisionShapeType::AABB:
 	{
 		const AABB aabb = GetWorldAABB();
@@ -98,6 +102,7 @@ void Collider::DebugDraw() {
 		transform.translate = (aabb.min + aabb.max) / 2.0f;
 		break;
 	}
+
 	}
 
 	DrawModel(debugModel_, transform);

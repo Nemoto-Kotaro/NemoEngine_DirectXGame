@@ -112,7 +112,8 @@
     <ClCompile Include="Game\Object\GameObject.cpp" />
 	<ClCompile Include="Game\Object\Boss\Boss.cpp" />
 	<ClCompile Include="Game\Object\Player\Player.cpp" />
-	<ClCompile Include="Game\Object\Projectile\ShockWave.cpp" />
+	<ClCompile Include="Game\Object\ShockWave\ShockWave.cpp" />
+	<ClCompile Include="Game\System\FadeInOut\FadeInOut.cpp" />
 	<ClCompile Include="Game\Scene\GameScene.cpp" />
 	<ClCompile Include="Game\System\FollowCamera\FollowCamera.cpp" />
 	<ClCompile Include="Game\System\LookOn\LockOn.cpp" />
@@ -148,6 +149,7 @@
     <ClInclude Include="Engine\Core\Random\Random.h" />
     <ClInclude Include="Engine\Core\Scene\BaseScene\BaseScene.h" />
     <ClInclude Include="Engine\Core\Scene\SceneManager\SceneManager.h" />
+	<ClInclude Include="Game\System\FadeInOut\FadeInOut.h" />
     <ClInclude Include="Engine\Core\Window\Window.h" />
     <ClInclude Include="Engine\Debug\DebugCamera\DebugCamera.h" />
     <ClInclude Include="Engine\Debug\DebugUtility\DebugUtility.h" />
@@ -206,7 +208,7 @@
     <ClInclude Include="Game\Object\GameObject.h" />
 	<ClInclude Include="Game\Object\Boss\Boss.h" />
 	<ClInclude Include="Game\Object\Player\Player.h" />
-	<ClInclude Include="Game\Object\Projectile\ShockWave.h" />
+	<ClInclude Include="Game\Object\ShockWave\ShockWave.h" />
 	<ClInclude Include="Game\System\FollowCamera\FollowCamera.h" />
 	<ClInclude Include="Game\System\LookOn\LockOn.h" />
 	<ClInclude Include="Game\System\LookOn\LockOnUI.h" />
@@ -249,6 +251,12 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Shaders\Opaque.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\RocketPunchTelegraph.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>

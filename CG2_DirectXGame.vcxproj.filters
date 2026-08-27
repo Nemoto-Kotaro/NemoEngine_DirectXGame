@@ -205,7 +205,7 @@
     <Filter Include="Game\Object\Player">
       <UniqueIdentifier>{8085bacf-09cf-4beb-b31a-2fcb47cdcc29}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Object\Projectile">
+    <Filter Include="Game\Object\ShockWave">
       <UniqueIdentifier>{4C5377BA-10B0-4325-A946-8A02B3409C8B}</UniqueIdentifier>
     </Filter>
     <Filter Include="Game\Setting">
@@ -448,8 +448,8 @@
     <ClCompile Include="Game\Object\Player\Player.cpp">
       <Filter>Game\Object\Player</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object\Projectile\ShockWave.cpp">
-      <Filter>Game\Object\Projectile</Filter>
+    <ClCompile Include="Game\Object\ShockWave\ShockWave.cpp">
+      <Filter>Game\Object\ShockWave</Filter>
     </ClCompile>
     <ClCompile Include="Game\Collision\Collider.cpp">
       <Filter>Game\Collision</Filter>
@@ -498,6 +498,9 @@
     </ClCompile>
     <ClCompile Include="Game\System\Particle\Particle.cpp">
       <Filter>Game\System\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\System\FadeInOut\FadeInOut.cpp">
+      <Filter>Game\System</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Renderer\Renderer.cpp">
       <Filter>Engine\Graphics\Renderer</Filter>
@@ -722,8 +725,8 @@
     <ClInclude Include="Game\Object\Player\Player.h">
       <Filter>Game\Object\Player</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\Projectile\ShockWave.h">
-      <Filter>Game\Object\Projectile</Filter>
+    <ClInclude Include="Game\Object\ShockWave\ShockWave.h">
+      <Filter>Game\Object\ShockWave</Filter>
     </ClInclude>
     <ClInclude Include="Game\Object\Player\PlayerContext.h">
       <Filter>Game\Object\Player</Filter>
@@ -782,6 +785,9 @@
     <ClInclude Include="Game\System\Particle\Particle.h">
       <Filter>Game\System\Particle</Filter>
     </ClInclude>
+    <ClInclude Include="Game\System\FadeInOut\FadeInOut.h">
+      <Filter>Game\System</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Scene\CG2Demo.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
@@ -811,6 +817,9 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\OpaqueNoUV.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\RocketPunchTelegraph.PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Object3d.VS.hlsl">

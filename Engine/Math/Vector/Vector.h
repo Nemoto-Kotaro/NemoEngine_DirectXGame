@@ -61,6 +61,7 @@ namespace Vector3Math{
 	float Length(const Vector3& v);
 	float LengthSq(const Vector3& v);
 	Vector3 Normalize(const Vector3& v);
+	Vector3 NormalizeWithFallback(const Vector3& v, const Vector3& fallback);
 	Vector3 Cross(const Vector3& v1, const Vector3& v2);
 	Vector3 Project(const Vector3& v1, const Vector3& v2);
 	Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t);

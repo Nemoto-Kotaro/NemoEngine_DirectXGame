@@ -13,27 +13,36 @@ void LockOn::Initialize() {
 	targetIndex_ = -1;
 }
 
-void LockOn::SetTargets(const std::vector<const Transform*>& targets) {
-	const Transform* currentTarget = ExistTarget() ? targets_[targetIndex_] : nullptr;
+void LockOn::SetTargets(const std::vector<LockOnTarget>& targets) {
+	const Transform* currentTarget = ExistTarget() ? targets_[targetIndex_].transform : nullptr;
 	targets_ = targets;
 	targetIndex_ = -1;
 	for (size_t i = 0; i < targets_.size(); ++i) {
-		if (targets_[i] == currentTarget) {
+		if (targets_[i].transform == currentTarget) {
 			targetIndex_ = static_cast<int32_t>(i);
 			break;
 		}
+
 	}
+
 	isSwapInputReady_ = true;
 }
 
 void LockOn::LockTarget(const Transform* target) {
 	targetIndex_ = -1;
 	for (size_t i = 0; i < targets_.size(); ++i) {
-		if (targets_[i] == target) {
+		if (targets_[i].transform == target) {
 			targetIndex_ = static_cast<int32_t>(i);
 			break;
 		}
+
 	}
+
+	isSwapInputReady_ = true;
+}
+
+void LockOn::Unlock() {
+	targetIndex_ = -1;
 	isSwapInputReady_ = true;
 }
 
@@ -51,14 +60,19 @@ void LockOn::Update(const Camera& camera) {
 	if (ExistTarget()) {
 		UpdateLocked(camera);
 	}
+
 }
 
 bool LockOn::ExistTarget() const {
-	return targetIndex_ >= 0 && targetIndex_ < static_cast<int32_t>(targets_.size()) && targets_[targetIndex_] != nullptr;
+	return targetIndex_ >= 0 && targetIndex_ < static_cast<int32_t>(targets_.size()) && targets_[targetIndex_].transform != nullptr;
 }
 
 Vector3 LockOn::GetTargetPosition() const {
-	return ExistTarget() ? targets_[targetIndex_]->translate : Vector3{};
+	return ExistTarget() ? targets_[targetIndex_].transform->translate : Vector3{};
+}
+
+float LockOn::GetTargetRadius() const {
+	return ExistTarget() ? targets_[targetIndex_].radius : 0.0f;
 }
 
 // ============================================================
@@ -81,6 +95,7 @@ void LockOn::UpdateLocked(const Camera& camera) {
 	if (swapTargetIndex >= 0) {
 		targetIndex_ = swapTargetIndex;
 	}
+
 	isSwapInputReady_ = false;
 }
 
@@ -102,15 +117,16 @@ int32_t LockOn::FindTarget(const Camera& camera) const {
 	float closestDistance = FLT_MAX;
 
 	for (size_t i = 0; i < targets_.size(); ++i) {
-		if (!targets_[i]) {
+		if (!targets_[i].transform) {
 			continue;
 		}
 
-		const Vector3 positionView = TransformCoord(targets_[i]->translate, camera.GetViewMatrix());
+		const Vector3 positionView = TransformCoord(targets_[i].transform->translate, camera.GetViewMatrix());
 		if (IsTargetInView(positionView) && positionView.z < closestDistance) {
 			closestIndex = static_cast<int32_t>(i);
 			closestDistance = positionView.z;
 		}
+
 	}
 
 	return closestIndex;
@@ -126,22 +142,24 @@ int32_t LockOn::FindSwapTarget(const Camera& camera, const Vector2& inputDirecti
 	if (desiredLength <= 0.0001f) {
 		return -1;
 	}
+
 	desiredDirection /= desiredLength;
 
-	const Vector2 currentScreenPosition = camera.WorldToScreen(targets_[targetIndex_]->translate);
+	const Vector2 currentScreenPosition = camera.WorldToScreen(targets_[targetIndex_].transform->translate);
 	int32_t bestIndex = -1;
 	float bestDot = 0.0f;
 
 	for (size_t i = 0; i < targets_.size(); ++i) {
-		if (static_cast<int32_t>(i) == targetIndex_ || !targets_[i]) {
+		if (static_cast<int32_t>(i) == targetIndex_ || !targets_[i].transform) {
 			continue;
 		}
 
-		Vector2 screenDirection = camera.WorldToScreen(targets_[i]->translate) - currentScreenPosition;
+		Vector2 screenDirection = camera.WorldToScreen(targets_[i].transform->translate) - currentScreenPosition;
 		const float screenDistance = std::sqrt(screenDirection.x * screenDirection.x + screenDirection.y * screenDirection.y);
 		if (screenDistance <= 0.0001f) {
 			continue;
 		}
+
 		screenDirection /= screenDistance;
 
 		const float directionDot = screenDirection.x * desiredDirection.x + screenDirection.y * desiredDirection.y;
@@ -149,6 +167,7 @@ int32_t LockOn::FindSwapTarget(const Camera& camera, const Vector2& inputDirecti
 			bestIndex = static_cast<int32_t>(i);
 			bestDot = directionDot;
 		}
+
 	}
 
 	return bestIndex;

@@ -8,7 +8,7 @@
 #include "../System/LookOn/LockOn.h"
 #include "../System/LookOn/LockOnUI.h"
 #include "../System/Particle/Particle.h"
-#include "../Object/Projectile/ShockWave.h"
+#include "../Object/ShockWave/ShockWave.h"
 #include "../World/SkyDome.h"
 #include "../World/Ground.h"
 #include <memory>
@@ -37,13 +37,13 @@ private:
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Boss> boss_;
 	std::vector<std::unique_ptr<ShockWave>> shockWaves_;
-	NemoEngine::Model playerBodyModel_;
-	NemoEngine::Model playerHeadModel_;
-	NemoEngine::Model playerArmLModel_;
-	NemoEngine::Model playerArmRModel_;
+	NemoEngine::Model playerModel_;
+	NemoEngine::Model playerHandModel_;
 	NemoEngine::Model playerWeaponModel_;
 	NemoEngine::Model bossKomaModel_;
 	NemoEngine::Model bossKomaHeadModel_;
+	NemoEngine::Model bossLeftHandModel_;
+	NemoEngine::Model bossRightHandModel_;
 	NemoEngine::Model shockWaveModel_;
 
 	//=============衝突判定=============
@@ -62,10 +62,22 @@ private:
 	//=============コマ命中エフェクト=============
 
 	Particle komaHitEffect_;
+	Particle defeatStarEffect_;
+	NemoEngine::Sprite battleStartFlashSprite_;
+	NemoEngine::Sprite battleStartCutInSprite_;
+	float battleStartCutInTimer_ = 0.0f;
+	float battleStartCutInExitTimer_ = 0.0f;
+	bool isBattleStartCutInExiting_ = false;
+	static inline float kBattleStartFlashDuration = 0.36f;
+	static inline float kBattleStartFlashMaxAlpha = 0.65f;
+	static inline int32_t kBattleStartFlashCount = 3;
+	static inline float kBattleStartCutInExitTime = 0.25f;
+	static constexpr float kBattleStartInputWaitTime = 0.15f;
 
 	//=============ヒットストップ=============
 
 	float hitStopTimer_ = 0.0f;
+	bool isBossIntroCameraActive_ = false;
 	static inline float kHitStopDuration = 0.06f;
 
 	//=============ゲームオーバー=============
@@ -88,8 +100,13 @@ private:
 	void DrawArenaBoundary() const;
 	void InitializeKomaHitEffect();
 	void EmitKomaHitEffect(const NemoEngine::Vector3& position, const NemoEngine::Vector3& direction);
+	void InitializeDefeatStarEffect();
+	void EmitDefeatStarEffect(const NemoEngine::Vector3& position);
+	void DrawBattleStartFlash();
+	void DrawBattleStartCutIn();
 	void StartHitStop();
 	void StartGameOver();
 	void UpdateGameOver();
+	void UpdateGameOverBackground();
 	void DrawGameOver();
 };

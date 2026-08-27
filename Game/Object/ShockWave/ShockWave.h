@@ -2,6 +2,8 @@
 #include "Game/Object/GameObject.h"
 #include "Game/Collision/Collider.h"
 #include "Engine/NemoEngine.h"
+#include <unordered_map>
+#include <unordered_set>
 
 //=============地面を広がる衝撃波=============
 // Bossなどの発生元から切り離した、独立して更新される攻撃オブジェクト。
@@ -19,6 +21,9 @@ public:
 	Collider* GetCollider() { return &collider_; }
 	int32_t GetDamage() const { return kDamage; }
 	bool IsFinished() const { return isFinished_; }
+	// 波の中心線が対象を通過したフレームだけ true を返す。
+	// 対象側・波側のどちらが動いても、内側／外側の両方から判定できる。
+	bool CheckPassHit(const GameObject* target, const NemoEngine::Vector3& targetPosition, bool isGrounded);
 
 private:
 	//=============見た目と当たり判定=============
@@ -26,7 +31,11 @@ private:
 	NemoEngine::Model model_;
 	NemoEngine::Transform visualTransform_;
 	Collider collider_;
+	std::unordered_set<const GameObject*> hitTargets_;
+	std::unordered_map<const GameObject*, float> previousTargetDistances_;
 	float elapsedTime_ = 0.0f;
+	float previousRingRadius_ = 0.0f;
+	float currentRingRadius_ = 0.0f;
 	bool isFinished_ = false;
 
 	//=============調整値=============

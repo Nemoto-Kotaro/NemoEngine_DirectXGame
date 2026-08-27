@@ -184,7 +184,7 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	ExecuteLineDrawCall(camera, commandList, currentFrame->index);
 
 	RenderOpaque(renderOpaque2DQueue_, camera->GetViewProjection2DMatrix(), currentFrame);
-	RenderTransparent(renderTransparent2DQueue_, camera, camera->GetViewProjection2DMatrix(), currentFrame);
+	RenderTransparent2D(renderTransparent2DQueue_, camera->GetViewProjection2DMatrix(), currentFrame);
 }
 
 void Renderer::RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix,FrameContext* currentFrame) {
@@ -228,6 +228,23 @@ void Renderer::RenderTransparent(const std::vector<RenderItem>& queue, Camera* c
 	// ソートの順を崩さないためPSO変更回数<描画順を優先
 	for (const auto& [depth, itemPtr] : sortKeys) {
 		const RenderItem& renderItem = *itemPtr;
+		if (renderItem.material.psoName != currentPSO) {
+			currentPSO = renderItem.material.psoName;
+			commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(currentPSO));
+			commandList->SetPipelineState(psoManager_.GetPSO(currentPSO));
+			commandList->SetGraphicsRootConstantBufferView(RootSlot::kRootFrame, frameBufferResource_[currentFrame->index]->GetGPUVirtualAddress());
+		}
+		ExecuteDrawCall(renderItem, cameraMatrix, commandList, currentFrame->index);
+	}
+}
+
+void Renderer::RenderTransparent2D(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame) {
+	ID3D12GraphicsCommandList* commandList = currentFrame->commandList.Get();
+	std::string currentPSO;
+
+	// 2Dは奥行きではなく、Submitされた順番を重ね順として扱う。
+	// SceneManagerが最後に送るフェードは、常に画面の最前面へ描画される。
+	for (const RenderItem& renderItem : queue) {
 		if (renderItem.material.psoName != currentPSO) {
 			currentPSO = renderItem.material.psoName;
 			commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(currentPSO));

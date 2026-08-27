@@ -21,6 +21,8 @@ private:
 	std::unique_ptr<Boss> boss_;
 	NemoEngine::Model bossKomaModel_;
 	NemoEngine::Model bossKomaHeadModel_;
+	NemoEngine::Model bossLeftHandModel_;
+	NemoEngine::Model bossRightHandModel_;
 	float cameraTime_ = 0.0f;
 
 	//=============タイトル演出の調整=============
