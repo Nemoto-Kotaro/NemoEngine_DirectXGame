@@ -125,7 +125,8 @@ void GameScene::Initialize() {
 	bossModels["LeftHand"] = &bossLeftHandModel_;
 	bossModels["RightHand"] = &bossRightHandModel_;
 	boss_->Initialize(bossModels);
-	boss_->SetPlayerTransform(&player_->GetWorldTransform());
+	// ボスの照準は、PostUpdate前でも現在位置を参照できるプレイヤーTransformを使う。
+	boss_->SetPlayerTransform(&player_->GetCurrentTransform());
 	const auto lockOnTargets = boss_->GetLockOnTargets();
 	lockOn_->SetTargets(std::vector<LockOnTarget>(lockOnTargets.begin(), lockOnTargets.end()));
 }
