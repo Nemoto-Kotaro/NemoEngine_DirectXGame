@@ -912,7 +912,7 @@ bool GameScene::HasGameplayInput() const {
 	}
 
 	return hasMouseInput || IsKeyPress(DIK_W) || IsKeyPress(DIK_A) || IsKeyPress(DIK_S) || IsKeyPress(DIK_D) ||
-		IsKeyPress(DIK_SPACE) || IsKeyPress(DIK_LSHIFT) || IsKeyPress(DIK_Q);
+		IsKeyPress(DIK_SPACE) || IsKeyPress(DIK_J) || IsKeyPress(DIK_LSHIFT) || IsKeyPress(DIK_Q);
 }
 
 int32_t GameScene::GetPlayerHudHealthCount() const {
