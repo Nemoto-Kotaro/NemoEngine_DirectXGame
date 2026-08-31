@@ -125,7 +125,8 @@ void GameScene::Initialize() {
 	bossModels["LeftHand"] = &bossLeftHandModel_;
 	bossModels["RightHand"] = &bossRightHandModel_;
 	boss_->Initialize(bossModels);
-	boss_->SetPlayerTransform(&player_->GetWorldTransform());
+	// ボスの照準は、PostUpdate前でも現在位置を参照できるプレイヤーTransformを使う。
+	boss_->SetPlayerTransform(&player_->GetCurrentTransform());
 	const auto lockOnTargets = boss_->GetLockOnTargets();
 	lockOn_->SetTargets(std::vector<LockOnTarget>(lockOnTargets.begin(), lockOnTargets.end()));
 }
@@ -911,7 +912,7 @@ bool GameScene::HasGameplayInput() const {
 	}
 
 	return hasMouseInput || IsKeyPress(DIK_W) || IsKeyPress(DIK_A) || IsKeyPress(DIK_S) || IsKeyPress(DIK_D) ||
-		IsKeyPress(DIK_SPACE) || IsKeyPress(DIK_LSHIFT) || IsKeyPress(DIK_Q);
+		IsKeyPress(DIK_SPACE) || IsKeyPress(DIK_J) || IsKeyPress(DIK_LSHIFT) || IsKeyPress(DIK_Q);
 }
 
 int32_t GameScene::GetPlayerHudHealthCount() const {

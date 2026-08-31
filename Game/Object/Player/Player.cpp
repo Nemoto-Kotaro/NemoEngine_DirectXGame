@@ -409,7 +409,7 @@ void Player::BehaviorRootUpdate() {
 
 	UpdateFloatingGimmick();
 
-	if (isInputEnabled_ && (IsPadTrigger(PadButton::A) || IsKeyTrigger(DIK_SPACE))) {
+	if (isInputEnabled_ && (IsPadTrigger(PadButton::A) || IsKeyTrigger(DIK_SPACE) || IsKeyTrigger(DIK_J))) {
 		behaviorRequest_ = Behavior::kAttack;
 	}
 

@@ -329,6 +329,7 @@ void Boss::RegisterGlobalVariables() {
 	GetGlobalVariables()->AddItem(className, "kKomaReflectCorrectionAngle", kKomaReflectCorrectionAngle);
 	GetGlobalVariables()->AddItem(className, "kKomaCollisionSplitAngle", kKomaCollisionSplitAngle);
 	GetGlobalVariables()->AddItem(className, "kKomaShotTelegraphWidth", kKomaShotTelegraphWidth);
+	GetGlobalVariables()->AddItem(className, "kKomaShotTrackingRatio", kKomaShotTrackingRatio);
 	GetGlobalVariables()->AddItem(className, "kKomaShotBlinkStartSpeed", kKomaShotBlinkStartSpeed);
 	GetGlobalVariables()->AddItem(className, "kKomaShotBlinkEndSpeed", kKomaShotBlinkEndSpeed);
 	GetGlobalVariables()->AddItem(className, "kFistTargetMarkerScale", kFistTargetMarkerScale);
@@ -429,6 +430,7 @@ void Boss::ApplyGlobalVariables() {
 	kKomaReflectCorrectionAngle = GetGlobalVariables()->GetValue<float>(className, "kKomaReflectCorrectionAngle");
 	kKomaCollisionSplitAngle = GetGlobalVariables()->GetValue<float>(className, "kKomaCollisionSplitAngle");
 	kKomaShotTelegraphWidth = GetGlobalVariables()->GetValue<float>(className, "kKomaShotTelegraphWidth");
+	kKomaShotTrackingRatio = GetGlobalVariables()->GetValue<float>(className, "kKomaShotTrackingRatio");
 	kKomaShotBlinkStartSpeed = GetGlobalVariables()->GetValue<float>(className, "kKomaShotBlinkStartSpeed");
 	kKomaShotBlinkEndSpeed = GetGlobalVariables()->GetValue<float>(className, "kKomaShotBlinkEndSpeed");
 	kFistTargetMarkerScale = GetGlobalVariables()->GetValue<float>(className, "kFistTargetMarkerScale");
@@ -921,6 +923,7 @@ void Boss::ImGuiSetting() {
 		changed = ImGui::DragFloat("ボス方向へ補正する角度", &kKomaReflectCorrectionAngle, 0.5f) || changed;
 		changed = ImGui::DragFloat("コマ衝突時の分岐角度", &kKomaCollisionSplitAngle, 0.5f) || changed;
 		changed = ImGui::DragFloat("予測線の幅", &kKomaShotTelegraphWidth, 0.1f) || changed;
+		changed = ImGui::DragFloat("追尾時間の割合", &kKomaShotTrackingRatio, 0.01f, 0.0f, 1.0f) || changed;
 		changed = ImGui::DragFloat("点滅開始速度", &kKomaShotBlinkStartSpeed, 0.1f) || changed;
 		changed = ImGui::DragFloat("射出直前の点滅速度", &kKomaShotBlinkEndSpeed, 0.1f) || changed;
 		if (changed) {
@@ -931,6 +934,7 @@ void Boss::ImGuiSetting() {
 			GetGlobalVariables()->SetValue(className, "kKomaReflectCorrectionAngle", kKomaReflectCorrectionAngle);
 			GetGlobalVariables()->SetValue(className, "kKomaCollisionSplitAngle", kKomaCollisionSplitAngle);
 			GetGlobalVariables()->SetValue(className, "kKomaShotTelegraphWidth", kKomaShotTelegraphWidth);
+			GetGlobalVariables()->SetValue(className, "kKomaShotTrackingRatio", kKomaShotTrackingRatio);
 			GetGlobalVariables()->SetValue(className, "kKomaShotBlinkStartSpeed", kKomaShotBlinkStartSpeed);
 			GetGlobalVariables()->SetValue(className, "kKomaShotBlinkEndSpeed", kKomaShotBlinkEndSpeed);
 		}

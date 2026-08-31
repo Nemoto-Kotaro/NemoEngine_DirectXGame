@@ -469,6 +469,7 @@ private:
 	static inline float kKomaReflectCorrectionAngle = 20.0f;
 	static inline float kKomaCollisionSplitAngle = 30.0f;
 	static inline float kKomaShotTelegraphWidth = 4.0f;
+	static inline float kKomaShotTrackingRatio = 0.45f;
 	static inline float kKomaShotBlinkStartSpeed = 2.0f;
 	static inline float kKomaShotBlinkEndSpeed = 8.0f;
 

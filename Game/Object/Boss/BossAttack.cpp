@@ -667,7 +667,17 @@ NodeState Boss::UpdateKomaShotAttack() {
 
 	komaShotPrepareTimer_ += GetDeltaTime();
 
-	// 射出方向は予告開始時に固定し、予告線の始点だけ現在の最下段へ追従させる。
+	const float prepareDuration = (std::max)(kKomaShotPrepareTime, 0.01f);
+	const float trackingEndTime = prepareDuration * std::clamp(kKomaShotTrackingRatio, 0.0f, 1.0f);
+	if (komaShotPrepareTimer_ < trackingEndTime) {
+		// 点滅が始まるまでは現在のプレイヤー位置を追い、点滅開始後は最後の位置を保持する。
+		komaShotTarget_ = playerTransform_->translate;
+		komaShotTarget_.y = komaTransforms_[shotKomaIndex_].translate.y;
+	}
+
+	Vector3 toLockedTarget = komaShotTarget_ - komaTransforms_[shotKomaIndex_].translate;
+	toLockedTarget.y = 0.0f;
+	komaShotDirection_ = Vector3Math::NormalizeWithFallback(toLockedTarget, komaShotDirection_);
 	attackTelegraphLength_ = arenaRadius_ * 2.0f + kKomaDespawnDistance;
 	rocketPunchDirection_ = komaShotDirection_;
 	rocketPunchTelegraphPosition_ = komaTransforms_[shotKomaIndex_].translate + komaShotDirection_ * (attackTelegraphLength_ * 0.5f);
@@ -1009,6 +1019,21 @@ void Boss::DrawRocketPunchTelegraph() {
 		return;
 	}
 
+	Vector3 drawDirection = rocketPunchDirection_;
+	Vector3 drawPosition = rocketPunchTelegraphPosition_;
+	if (isKomaShotPreparing_) {
+		const float duration = (std::max)(kKomaShotPrepareTime, 0.01f);
+		const float trackingEndTime = duration * std::clamp(kKomaShotTrackingRatio, 0.0f, 1.0f);
+		const bool isTracking = komaShotPrepareTimer_ < trackingEndTime && playerTransform_;
+		const Vector3 targetPosition = isTracking ? playerTransform_->translate : komaShotTarget_;
+		// 追尾中は現在のプレイヤー座標を直接使い、点滅開始後だけ固定済み座標へ切り替える。
+		Vector3 toTarget = targetPosition - worldTransform_.translate;
+		toTarget.y = 0.0f;
+		drawDirection = Vector3Math::NormalizeWithFallback(toTarget, komaShotDirection_);
+		drawPosition = worldTransform_.translate + drawDirection * (attackTelegraphLength_ * 0.5f);
+		drawPosition.y = kRocketPunchTelegraphGroundHeight;
+	}
+
 	// 射程の両端より少し大きなQuadを置き、シェーダーで一定幅の縁とフェードを描く。
 	constexpr float kBorderAndFade = 0.36f;
 	const float blinkAlpha = isKomaShotPreparing_ ? GetKomaShotBlinkAlpha() : 1.0f;
@@ -1024,10 +1049,10 @@ void Boss::DrawRocketPunchTelegraph() {
 		attackTelegraphLength_ + kBorderAndFade * 2.0f,
 		1.0f,
 	};
-	const float yaw = std::atan2(rocketPunchDirection_.x, rocketPunchDirection_.z);
+	const float yaw = std::atan2(drawDirection.x, drawDirection.z);
 	const Quaternion groundRotation = QuaternionMath::AxisAngle({ 1.0f, 0.0f, 0.0f }, 0.5f * std::numbers::pi_v<float>);
 	telegraphTransform.rotation = QuaternionMath::AxisAngle({ 0.0f, 1.0f, 0.0f }, yaw) * groundRotation;
-	telegraphTransform.translate = rocketPunchTelegraphPosition_;
+	telegraphTransform.translate = drawPosition;
 	DrawSprite(rocketPunchTelegraphSprite_, MakeAffineMatrix(telegraphTransform.scale, telegraphTransform.rotation, telegraphTransform.translate), RenderDimension::Render3D);
 }
 
@@ -1036,13 +1061,22 @@ float Boss::GetKomaShotBlinkAlpha() const {
 		return 1.0f;
 	}
 
-	const float progress = std::clamp(komaShotPrepareTimer_ / (std::max)(kKomaShotPrepareTime, 0.01f), 0.0f, 1.0f);
-	// 前半はゆっくり、発射直前ほど速く点滅し、最後だけ完全に表示して射出の瞬間を伝える。
-	if (progress >= 0.92f) {
+	const float duration = (std::max)(kKomaShotPrepareTime, 0.01f);
+	const float progress = std::clamp(komaShotPrepareTimer_ / duration, 0.0f, 1.0f);
+	const float trackingRatio = std::clamp(kKomaShotTrackingRatio, 0.0f, 1.0f);
+	if (progress < trackingRatio) {
 		return 1.0f;
 	}
 
-	const float blinkSpeed = kKomaShotBlinkStartSpeed + (kKomaShotBlinkEndSpeed - kKomaShotBlinkStartSpeed) * progress;
-	const float pulse = std::sin(komaShotPrepareTimer_ * blinkSpeed * 2.0f * std::numbers::pi_v<float>) * 0.5f + 0.5f;
+	const float blinkDurationRatio = (std::max)(1.0f - trackingRatio, 0.001f);
+	const float blinkProgress = std::clamp((progress - trackingRatio) / blinkDurationRatio, 0.0f, 1.0f);
+	// 前半はゆっくり、発射直前ほど速く点滅し、最後だけ完全に表示して射出の瞬間を伝える。
+	if (blinkProgress >= 0.92f) {
+		return 1.0f;
+	}
+
+	const float blinkSpeed = kKomaShotBlinkStartSpeed + (kKomaShotBlinkEndSpeed - kKomaShotBlinkStartSpeed) * blinkProgress;
+	const float blinkElapsedTime = (std::max)(komaShotPrepareTimer_ - duration * trackingRatio, 0.0f);
+	const float pulse = std::cos(blinkElapsedTime * blinkSpeed * 2.0f * std::numbers::pi_v<float>) * 0.5f + 0.5f;
 	return 0.18f + pulse * 0.82f;
 }

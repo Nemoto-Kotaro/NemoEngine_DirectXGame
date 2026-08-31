@@ -222,6 +222,7 @@ public:
 	//=============参照取得=============
 
 	const NemoEngine::Transform& GetWorldTransform() const { return worldTransform_; };
+	const NemoEngine::Transform& GetCurrentTransform() const { return localTransform_; }
 	Collider* GetTerrainColliderPtr() { return &terrainCollider_; };
 	Collider* GetHitColliderPtr() { return &hitCollider_; };
 	Collider* GetAttackColliderPtr() { return &attackCollider_; };
