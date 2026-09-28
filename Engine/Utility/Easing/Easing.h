@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 //イージングの種類
 enum EasingType {
@@ -22,19 +22,44 @@ enum EasingMode {
 	EASE_INOUT,
 };
 
-//イージング選択変数
-typedef struct EaseSelect {
-	EasingType type;
-	EasingMode mode;
-}EaseSelect;
-
 /// <summary>
-/// イージングの関数（変数で選択型）
+/// イージングの種類をもつクラス
+/// 種類に応じたイージング処理をできる
 /// </summary>
-/// <param name="ease"> イージング種類の選択 </param>
-/// <param name="t"> 0.0fから1.0fの間 </param>
-/// <returns>easeT</returns>
-float Easing(const EaseSelect& ease, float t);
+class Easing {
+public:
+	Easing() = default;
+	Easing(EasingType type, EasingMode mode)
+		: type_(type), mode_(mode) {}
+
+	/// <summary>
+	/// 現在設定されているイージングを適用
+	/// </summary>
+	/// <param name="t">0.0f～1.0fの補間値</param>
+	/// <returns>イージング適用後の補間値</returns>
+	float Evaluate(float t) const;
+
+	/// <summary>
+	/// ImGui上でイージングの種類とモードを選択
+	/// </summary>
+	void ImGuiSelect();
+
+	/// <summary>
+	/// イージングの種類を設定
+	/// </summary>
+	void SetType(EasingType type) { type_ = type; }
+
+	/// <summary>
+	/// イージングのモードを設定
+	/// </summary>
+	void SetMode(EasingMode mode) { mode_ = mode; }
+
+private:
+	EasingType type_ = EasingType::NONE;
+	EasingMode mode_ = EasingMode::EASE_INOUT;
+};
+
+
 
 //イージング
 //Ease::で呼び出し

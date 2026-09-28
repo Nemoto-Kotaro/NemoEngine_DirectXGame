@@ -16,7 +16,6 @@
 #include "Engine/Logger/Logger.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Core/Scene/SceneManager/SceneManager.h"
-#include "Game/System/FadeInOut/FadeInOut.h"
 #include "Engine/Debug/GlobalVariables/GlobalVariables.h"
 
 #ifdef USE_IMGUI
@@ -41,7 +40,7 @@ namespace NemoEngine {
 	void RequestExit();
 
 	//シーン切り替え(初期化にも使える)
-	void ChangeScene(std::unique_ptr<BaseScene> scene, const FadeInOutSetting& fadeSetting = {});
+	void ChangeScene(std::unique_ptr<BaseScene> scene);
 
 
 	//=================

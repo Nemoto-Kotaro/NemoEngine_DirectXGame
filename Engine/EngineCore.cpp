@@ -63,9 +63,10 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 
 
 void EngineCore::BeginFrameImpl() {
-	directXCommon_.BeginFrame();
+	// GPUのフレームコンテキストを取得する前に待機する。
+	clock_.BeginFrame();
 	input_.Update();
-	clock_.Update();
+	directXCommon_.BeginFrame();
 
 	soundManager_.Update();
 

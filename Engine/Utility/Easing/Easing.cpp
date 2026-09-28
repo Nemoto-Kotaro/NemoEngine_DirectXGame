@@ -1,145 +1,185 @@
-﻿#define _USE_MATH_DEFINES
+#define _USE_MATH_DEFINES
 #include <math.h>
 #include "Easing.h"
+#ifdef USE_IMGUI
+#include "imgui.h"
+#endif // USE_IMGUI
 
-//変数でイージング指定
-float Easing(const EaseSelect& ease, float t) {
-	switch (ease.type) {
-	case SINE:
-		switch (ease.mode) {
-		case EASE_IN:
+
+
+float Easing::Evaluate(float t) const {
+	switch (type_) {
+		case SINE:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InSine(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutSine(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutSine(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case QUAD:
-		switch (ease.mode) {
-		case EASE_IN:
+		case QUAD:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InQuad(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutQuad(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutQuad(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case CUBIC:
-		switch (ease.mode) {
-		case EASE_IN:
+		case CUBIC:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InCubic(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutCubic(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutCubic(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case QUART:
-		switch (ease.mode) {
-		case EASE_IN:
+		case QUART:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InQuart(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutQuart(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutQuart(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case QUINT:
-		switch (ease.mode) {
-		case EASE_IN:
+		case QUINT:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InQuint(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutQuint(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutQuint(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case EXPO:
-		switch (ease.mode) {
-		case EASE_IN:
+		case EXPO:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InExpo(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutExpo(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutExpo(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case CIRC:
-		switch (ease.mode) {
-		case EASE_IN:
+		case CIRC:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InCirc(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutCirc(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutCirc(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case BACK:
-		switch (ease.mode) {
-		case EASE_IN:
+		case BACK:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InBack(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutBack(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutBack(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case ELASTIC:
-		switch (ease.mode) {
-		case EASE_IN:
+		case ELASTIC:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InElastic(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutElastic(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutElastic(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	case BOUNCE:
-		switch (ease.mode) {
-		case EASE_IN:
+		case BOUNCE:
+		switch (mode_) {
+			case EASE_IN:
 			return Ease::InBounce(t);
-		case EASE_OUT:
+			case EASE_OUT:
 			return Ease::OutBounce(t);
-		case EASE_INOUT:
+			case EASE_INOUT:
 			return Ease::InOutBounce(t);
-		default:
+			default:
 			break;
 		}
 
 		break;
-	default:
+		default:
 		break;
 	}
 
 	return t;
+}
+
+
+void Easing::ImGuiSelect() {
+#ifdef USE_IMGUI
+	const char* typeItems[] = {
+		"NONE",
+		"SINE",
+		"QUAD",
+		"CUBIC",
+		"QUART",
+		"QUINT",
+		"EXPO",
+		"CIRC",
+		"BACK",
+		"ELASTIC",
+		"BOUNCE",
+	};
+
+	const char* modeItems[] = {
+		"EASE_IN",
+		"EASE_OUT",
+		"EASE_INOUT",
+	};
+
+	int type = static_cast<int>(type_);
+	int mode = static_cast<int>(mode_);
+
+	if (ImGui::Combo("Easing Type", &type, typeItems, IM_ARRAYSIZE(typeItems))) {
+		type_ = static_cast<EasingType>(type);
+	}
+
+	if (ImGui::Combo("Easing Mode", &mode, modeItems, IM_ARRAYSIZE(modeItems))) {
+		mode_ = static_cast<EasingMode>(mode);
+	}
+#endif // USE_IMGUI
 }
 
 //=============ここからイージング処理=============

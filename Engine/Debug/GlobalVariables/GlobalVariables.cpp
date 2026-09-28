@@ -4,7 +4,9 @@
 #include <fstream>
 #include <json.hpp>
 #include <sstream>
+#include <format>
 #include <imgui.h>
+#include "Engine/Logger/Logger.h"
 
 namespace NemoEngine {
 
@@ -24,8 +26,10 @@ void GlobalVariables::Update() {
 		return;
 	}
 
-	if (!ImGui::BeginMenuBar())
+	if (!ImGui::BeginMenuBar()) {
+		ImGui::End();
 		return;
+	}
 
 	for (std::map<std::string, Group>::iterator itGroup = datas_.begin(); itGroup != datas_.end(); ++itGroup) {
 		const std::string& groupName = itGroup->first;
@@ -72,18 +76,23 @@ void GlobalVariables::Update() {
 #endif //  USE_IMGUI
 }
 
-void GlobalVariables::CreatGroup(const std::string& groupName) { datas_[groupName]; }
+void GlobalVariables::CreateGroup(const std::string& groupName) { datas_[groupName]; }
+
+void GlobalVariables::CreatGroup(const std::string& groupName) { CreateGroup(groupName); }
 
 void GlobalVariables::SaveFile(const std::string& groupName) {
-	std::map<std::string, Group>::iterator itGroup = datas_.find(groupName);
-	assert(itGroup != datas_.end());
+	const std::map<std::string, Group>::iterator itGroup = datas_.find(groupName);
+	if (itGroup == datas_.end()) {
+		Logger::Log(std::format("GlobalVariables: group '{}' was not registered. Save skipped.\n", groupName));
+		return;
+	}
 
 	json root;
 	root = json::object();
 	root[groupName] = json::object();
-	for (std::map<std::string, Item>::iterator itItem = itGroup->second.begin(); itItem != itGroup->second.end(); ++itItem) {
+	for (std::map<std::string, Item>::const_iterator itItem = itGroup->second.begin(); itItem != itGroup->second.end(); ++itItem) {
 		const std::string& itemName = itItem->first;
-		Item& item = itItem->second;
+		const Item& item = itItem->second;
 
 		if (std::holds_alternative<int32_t>(item)) {
 			root[groupName][itemName] = std::get<int32_t>(item);
@@ -94,36 +103,38 @@ void GlobalVariables::SaveFile(const std::string& groupName) {
 			root[groupName][itemName] = json::array({ value.x, value.y, value.z });
 		}
 
-		std::filesystem::path dir(kDirectoryPath);
-
-		if (!std::filesystem::exists(dir)) {
-			std::filesystem::create_directory(dir);
-		}
-
-		std::string filePath = kDirectoryPath + groupName + ".json";
-		std::ofstream ofs;
-		ofs.open(filePath);
-
-		if (ofs.fail()) {
-			std::string message = "Failed open data file for write";
-			MessageBoxA(nullptr, message.c_str(), "GlobalVariables", 0);
-			assert(0);
-			return;
-		}
-
-		ofs << std::setw(4) << root << std::endl;
-		ofs.close();
 	}
-}
 
-void GlobalVariables::LoadFiles() {
-	std::filesystem::path dir(kDirectoryPath);
-	if (!std::filesystem::exists(dir)) {
+	std::error_code error;
+	std::filesystem::create_directories(kDirectoryPath, error);
+	if (error) {
+		Logger::Log(std::format("GlobalVariables: failed to create '{}': {}\n", kDirectoryPath, error.message()));
 		return;
 	}
 
-	std::filesystem::directory_iterator dir_it(dir);
-	for (const std::filesystem::directory_entry& entry : dir_it) {
+	const std::string filePath = kDirectoryPath + groupName + ".json";
+	std::ofstream ofs(filePath);
+	if (!ofs) {
+		Logger::Log(std::format("GlobalVariables: failed to open '{}' for writing.\n", filePath));
+		return;
+	}
+
+	ofs << std::setw(4) << root << std::endl;
+}
+
+void GlobalVariables::LoadFiles() {
+	const std::filesystem::path dir(kDirectoryPath);
+	std::error_code error;
+	if (!std::filesystem::exists(dir, error) || error) {
+		return;
+	}
+
+	std::filesystem::directory_iterator dirIt(dir, error);
+	for (const std::filesystem::directory_entry& entry : dirIt) {
+		if (error) {
+			Logger::Log(std::format("GlobalVariables: failed while reading '{}': {}\n", kDirectoryPath, error.message()));
+			return;
+		}
 		const std::filesystem::path& filePath = entry.path();
 
 		std::string extension = filePath.extension().string();
@@ -137,33 +148,38 @@ void GlobalVariables::LoadFiles() {
 
 void GlobalVariables::LoadFile(const std::string& groupName) {
 	std::string filePath = kDirectoryPath + groupName + ".json";
-	std::ifstream ifs;
-	ifs.open(filePath);
-	if (ifs.fail()) {
-		std::string message = "Failed open data file for read";
-		MessageBoxA(nullptr, message.c_str(), "GlobalVariables", 0);
-		assert(0);
+	std::ifstream ifs(filePath);
+	if (!ifs) {
+		Logger::Log(std::format("GlobalVariables: failed to open '{}' for reading.\n", filePath));
 		return;
 	}
 
-	json root;
-	ifs >> root;
-	ifs.close();
+	const json root = json::parse(ifs, nullptr, false);
+	if (root.is_discarded() || !root.is_object()) {
+		Logger::Log(std::format("GlobalVariables: '{}' is not valid JSON. Defaults will be used.\n", filePath));
+		return;
+	}
 
-	json::iterator itGroup = root.find(groupName);
-	assert(itGroup != root.end());
+	const json::const_iterator itGroup = root.find(groupName);
+	if (itGroup == root.end() || !itGroup->is_object()) {
+		Logger::Log(std::format("GlobalVariables: group '{}' is missing in '{}'. Defaults will be used.\n", groupName, filePath));
+		return;
+	}
 
-	for (json::iterator itItem = itGroup->begin(); itItem != itGroup->end(); ++itItem) {
+	for (json::const_iterator itItem = itGroup->begin(); itItem != itGroup->end(); ++itItem) {
 		const std::string& itemName = itItem.key();
-		if (itItem->is_number_integer()) {
+		if (itItem->is_number_integer() && itItem->is_number()) {
 			int32_t value = itItem->get<int32_t>();
 			SetValue(groupName, itemName, value);
 		} else if (itItem->is_number_float()) {
 			float value = itItem->get<float>();
 			SetValue(groupName, itemName, value);
-		} else if (itItem->is_array() && itItem->size() == 3) {
-			Vector3 value = { itItem->at(0), itItem->at(1), itItem->at(2) };
+		} else if (itItem->is_array() && itItem->size() == 3 &&
+			itItem->at(0).is_number() && itItem->at(1).is_number() && itItem->at(2).is_number()) {
+			Vector3 value = { itItem->at(0).get<float>(), itItem->at(1).get<float>(), itItem->at(2).get<float>() };
 			SetValue(groupName, itemName, value);
+		} else {
+			Logger::Log(std::format("GlobalVariables: ignored unsupported value '{}.{}'.\n", groupName, itemName));
 		}
 	}
 }

@@ -24,9 +24,7 @@ Matrix4x4 MakeViewportMatrix(float left, float top, float width, float height, f
 Matrix4x4 MakeWorldViewProjectionMatrix(const Matrix4x4& worldMatrix, const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix);
 
 Vector3 TransformCoord(const Vector3& v, const Matrix4x4& m);
-
 Vector3 GetWorldPosition(const Matrix4x4& m);
-
 Vector3 Project(const Vector3& worldPos,float viewportX, float viewportY, float viewportWidth, float viewportHeight,const Matrix4x4& viewProjection);
 
 } // namespace NemoEngine
