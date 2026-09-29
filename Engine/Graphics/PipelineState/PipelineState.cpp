@@ -6,7 +6,6 @@
 #include <format>
 #include <json.hpp>
 #include <vector>
-#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
 #include "Engine/Logger/Logger.h"
 
 namespace NemoEngine {

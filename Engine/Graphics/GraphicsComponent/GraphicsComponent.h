@@ -110,6 +110,12 @@ struct EngineSettings {
 	bool isFullscreen = false;
 	// タイトルバーに表示する名前
 	std::wstring windowTitle = L"CG2";
+	// true: 垂直同期あり。false: 垂直同期なし。
+	bool vSync = true;
+	// 0.0ならエンジン側のFPS制限を無効化する。
+	double targetFPS = 60.0;
+	// SwapChainとフレームごとのGPU資源に使用するバッファ数。FLIP_DISCARDでは2以上。
+	uint32_t swapChainBufferCount = 2;
 };
 
 enum RenderLayer : uint32_t {
@@ -132,17 +138,5 @@ struct ShaderCompilerContext {
 	IDxcCompiler3* dxcCompiler = nullptr;
 	IDxcIncludeHandler* includeHandler = nullptr;
 };
-
-struct FrameContext {
-	uint32_t index;
-	Microsoft::WRL::ComPtr<ID3D12Resource> backBuffer;
-	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator;
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList;
-	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle;
-	uint64_t fenceValue = 0;
-};
-
-
-
 
 } // namespace NemoEngine

@@ -1,6 +1,10 @@
 #include "Window.h"
 #include "Engine/Logger/Logger.h"
 #include "Engine/EngineCore.h"
+#include <mmsystem.h>
+#include <cassert>
+
+#pragma comment(lib, "winmm.lib")
 
 #ifdef USE_IMGUI
 #include "externals/imgui/imgui_impl_win32.h"
@@ -18,6 +22,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
 void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle) {
 	Logger::Log("Window::SceneInitialize START\n");
+	// フレーム待機の精度を上げる。Finalizeで必ず元に戻す。
+	isTimerResolutionRaised_ = timeBeginPeriod(1) == TIMERR_NOERROR;
+	assert(isTimerResolutionRaised_);
+
 	//ウィンドウプロシージャ
 	wc_.lpfnWndProc = WindowProc;
 	//ウィンドウクラス名
@@ -63,6 +71,12 @@ void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const 
 
 
 void Window::Finalize() {
+	if (isTimerResolutionRaised_) {
+		const MMRESULT result = timeEndPeriod(1);
+		assert(result == TIMERR_NOERROR);
+		isTimerResolutionRaised_ = false;
+	}
+
 	CloseWindow(hwnd_);
 }
 

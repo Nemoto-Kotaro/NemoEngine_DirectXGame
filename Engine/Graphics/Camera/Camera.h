@@ -27,17 +27,14 @@ public:
 	struct OrthographicData {
 		float left = 0.0f;
 		float top = 0.0f;
-		float right = 1280.0f;
-		float bottom = 720.0f;
+		float right = 1.0f;
+		float bottom = 1.0f;
 		float nearClip = 0.1f;
 		float farClip = 100.0f;
 	};
 
 
 private:
-	//基準となる2d空間のサイズ
-	const Vector2 kTargetResolution = { 1280.0f, 720.0f };
-
 	Transform initialTransform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 
 	PerspectiveData camera3d_;
@@ -131,7 +128,7 @@ public:
 	virtual ~Camera() = default;
 
 	virtual void UpdateMatrix();
-	virtual void Initialize(float windowWidth, float windowHeight);
+	virtual void Initialize(float resolutionWidth, float resolutionHeight);
 	virtual void Update() {};
 	virtual void PostUpdate() {};
 
@@ -153,7 +150,7 @@ public:
 	float GetFovY() const { return camera3d_.fovY; }
 	void SetTransform(const Transform& transform) { transform_ = transform; };
 	const Transform& GetTransform() const { return transform_; };
-	const Vector2& Get2DTargetScreenSize()const { return kTargetResolution; };
+	const Vector2& Get2DTargetScreenSize() const { return renderResolution_; }
 protected:
 	void UpdateShake();
 
@@ -164,7 +161,7 @@ protected:
 	Matrix4x4 viewProjection2DMatrix_;
 	Matrix4x4 viewProjection3DMatrix_;
 	Matrix4x4 viewport2DMatrix_;
-	Vector2 windowSize_;
+	Vector2 renderResolution_{};
 };
 
 

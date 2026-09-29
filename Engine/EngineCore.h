@@ -1,7 +1,9 @@
 #pragma once
 #include "Engine/Core/Window/Window.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
-#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
+#include "Engine/Graphics/SwapChain/SwapChain.h"
+#include "Engine/Graphics/Upload/UploadContext.h"
+#include "Engine/Graphics/Shader/ShaderCompiler.h"
 #include "Engine/Graphics/Renderer/Renderer.h"
 #include "Engine/Input/Input.h"
 #include "Engine/Audio/SoundManager/SoundManager.h"
@@ -42,7 +44,9 @@ private:
 	Window window_;
 	Clock clock_;
 	GraphicsDevice graphicsDevice_;
-	DirectXCommon directXCommon_;
+	SwapChain swapChain_;
+	UploadContext uploadContext_;
+	ShaderCompiler shaderCompiler_;
 	Renderer renderer_;
 	AssetsManager assetsManager_;
 	Input input_;
@@ -68,7 +72,7 @@ private:
 	bool ProcessMessageImpl();
 public:
 
-	//ゲットインスタンス省略ゆるしてちょ
+	//ゲットインスタンス省略ゆるしてね
 	static EngineCore* Get() {
 		static EngineCore instance;
 		return &instance;

@@ -6,8 +6,8 @@
 
 namespace NemoEngine {
 
-void DebugCamera::Initialize(float windowWidth, float windowHeight) {
-	Camera::Initialize(windowWidth, windowHeight);
+void DebugCamera::Initialize(float resolutionWidth, float resolutionHeight) {
+	Camera::Initialize(resolutionWidth, resolutionHeight);
 
 	Matrix4x4 cameraMatrix = MakeAffineMatrix(transform_);
 

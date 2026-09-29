@@ -38,12 +38,15 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 #endif // _DEBUG
 
 	graphicsDevice_.Initialize();
-	directXCommon_.Initialize(window_.GetHWND(), windowSize_, &graphicsDevice_);
+	uploadContext_.Initialize(&graphicsDevice_);
+	swapChain_.Initialize(window_.GetHWND(), windowSize_, &graphicsDevice_, settings.vSync, settings.swapChainBufferCount);
+	shaderCompiler_.Initialize();
 
-	assetsManager_.Initialize(&graphicsDevice_, &directXCommon_);
-	renderer_.Initialize(&graphicsDevice_, &directXCommon_, &assetsManager_, &clock_,resolution_, windowSize_);
+	assetsManager_.Initialize(&graphicsDevice_, &uploadContext_);
+	renderer_.Initialize(&graphicsDevice_, &shaderCompiler_, &assetsManager_, &clock_,resolution_, windowSize_, swapChain_.GetBufferCount());
 
 	clock_.Initialize();
+	clock_.SetTargetFPS(settings.targetFPS);
 	std::random_device rd;
 	RandomGenerator::SetSeed(rd());
 	input_.Initialize(window_.GetHInstance(), window_.GetHWND());
@@ -51,7 +54,7 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 
 
 #ifdef USE_IMGUI
-	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_, directXCommon_.GetBufferCount());
+	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_, swapChain_.GetBufferCount());
 #endif // USE_IMGUI
 
 }
@@ -66,7 +69,7 @@ void EngineCore::BeginFrameImpl() {
 	// GPUのフレームコンテキストを取得する前に待機する。
 	clock_.BeginFrame();
 	input_.Update();
-	directXCommon_.BeginFrame();
+	swapChain_.BeginFrame();
 
 	soundManager_.Update();
 
@@ -76,7 +79,7 @@ void EngineCore::BeginFrameImpl() {
 #endif // USE_IMGUI
 
 
-	renderer_.BeginFrame(directXCommon_.GetFrameCommandList());
+	renderer_.BeginFrame(swapChain_.GetFrameCommandList());
 
 }
 
@@ -110,11 +113,11 @@ void EngineCore::EndFrameImpl() {
 	Logger::ImGuiLogPush();
 
 	input_.EndFrame();
-	renderer_.Render(directXCommon_.GetCurrentFrame(), directXCommon_.GetViewport(), directXCommon_.GetScissorRect(), directXCommon_.GetDSVHandle());
+	renderer_.Render(swapChain_.GetCurrentFrame(), swapChain_.GetViewport(), swapChain_.GetScissorRect(), swapChain_.GetDSVHandle());
 
 
 	//これは最後にやる
-	directXCommon_.EndFrame();
+	swapChain_.EndFrame();
 }
 
 
@@ -128,7 +131,11 @@ void EngineCore::FinalizeImpl() {
 	imGuiManager_.Finalize();
 #endif // USE_IMGUI
 	soundManager_.Finalize();
-	directXCommon_.Finalize();
+	renderer_.Finalize();
+	assetsManager_.Finalize();
+	swapChain_.Finalize();
+	uploadContext_.Finalize();
+	shaderCompiler_.Finalize();
 	graphicsDevice_.Finalize();
 	window_.Finalize();
 	//Comの終了処理

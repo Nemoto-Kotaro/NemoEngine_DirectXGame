@@ -5,8 +5,6 @@
 #include "imgui.h"
 #endif // USE_IMGUI
 
-
-
 float Easing::Evaluate(float t) const {
 	switch (type_) {
 		case SINE:

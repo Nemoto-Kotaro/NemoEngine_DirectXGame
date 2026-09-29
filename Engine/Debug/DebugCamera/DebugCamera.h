@@ -17,7 +17,7 @@ public:
 	float distance_ = 10.0f;
 	Vector3 pivot_ = {};
 
-	void Initialize(float windowWidth, float windowHeight) override;
+	void Initialize(float resolutionWidth, float resolutionHeight) override;
 	void Update() override;
 	void Reset();
 };

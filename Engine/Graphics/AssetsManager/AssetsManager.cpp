@@ -1,6 +1,6 @@
 #include "AssetsManager.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
-#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
+#include "Engine/Graphics/Upload/UploadContext.h"
 #include <filesystem>
 #include <fstream>
 #include "Engine/Logger/Logger.h"
@@ -9,10 +9,16 @@
 
 namespace NemoEngine {
 
-void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
-	textureManager_.Initialize(graphicsDevice, directXCommon);
+void AssetsManager::Initialize(GraphicsDevice* graphicsDevice, UploadContext* uploadContext) {
+	textureManager_.Initialize(graphicsDevice, uploadContext);
 	meshManager_.Initialize(graphicsDevice);
 	graphicsDevice_ = graphicsDevice;
+}
+
+void AssetsManager::Finalize() {
+	textureManager_.Finalize();
+	meshManager_.Finalize();
+	graphicsDevice_ = nullptr;
 }
 
 

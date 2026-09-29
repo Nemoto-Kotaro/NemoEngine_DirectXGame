@@ -21,7 +21,16 @@ void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice
 
 
 void RenderTexture::Release() {
-
+	depthStencilResource_.Reset();
+	resource_.Reset();
+	rtvCPUHandle_ = {};
+	srvCPUHandle_ = {};
+	srvGPUHandle_ = {};
+	dsvCPUHandle_ = {};
+	viewport_ = {};
+	scissorRect_ = {};
+	width_ = 0;
+	height_ = 0;
 }
 
 

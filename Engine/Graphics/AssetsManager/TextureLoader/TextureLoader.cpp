@@ -9,6 +9,7 @@
 #include "Engine/EngineCore.h"
 #include "Engine/Utility/StringUtility/StringUtility.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
+#include "Engine/Graphics/Upload/UploadContext.h"
 
 
 //==========プロトタイプ宣言==========
@@ -25,15 +26,25 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 //==========リソース作成==========
 
-void TextureManager::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon) {
+void TextureManager::Initialize(GraphicsDevice* graphicsDevice, UploadContext* uploadContext) {
 	Logger::Log("TextureManager::SceneInitialize START\n");
 	graphicsDevice_ = graphicsDevice;
 	srvDescriptorAllocator_ = graphicsDevice->GetSRVAllocator();
-	commandList_ = directXCommon->GetUploadCommandList();
-	commandAllocator_ = directXCommon->GetUploadCommandAllocator();
+	commandList_ = uploadContext->GetCommandList();
+	commandAllocator_ = uploadContext->GetCommandAllocator();
 	Logger::Log("TextureManager::SceneInitialize END\n");
 	whiteTexture_ = Load("resources/white1x1.png");
 	Logger::Log("Load:white1x1.png\n");
+}
+
+void TextureManager::Finalize() {
+	textures_.clear();
+	lookup_.clear();
+	whiteTexture_ = {};
+	srvDescriptorAllocator_ = nullptr;
+	graphicsDevice_ = nullptr;
+	commandList_ = nullptr;
+	commandAllocator_ = nullptr;
 }
 
 

@@ -5,14 +5,14 @@
 
 namespace NemoEngine {
 
-void Camera::Initialize(float windowWidth, float windowHeight) {
-	SetPerspective(0.80f, windowWidth / windowHeight, 0.1f, 200.0f);
-	SetOrthographic(0.0f, 0.0f, 1280.0f, 720.0f, -100.0f, 100.0f);
+void Camera::Initialize(float resolutionWidth, float resolutionHeight) {
+	assert(resolutionWidth > 0.0f && resolutionHeight > 0.0f);
+	renderResolution_ = { resolutionWidth, resolutionHeight };
+	SetPerspective(0.80f, resolutionWidth / resolutionHeight, 0.1f, 200.0f);
+	SetOrthographic(0.0f, 0.0f, resolutionWidth, resolutionHeight, -100.0f, 100.0f);
 	transform_ = Transform{ {1.0f,1.0f,1.0f},QuaternionMath::Identity(),{0.0f,0.0f,-10.0f} };
-	windowSize_ = { windowWidth,windowHeight };
 
-	//変化が基本ないのでここ。windowSize変更するときに変える処理かこう
-	viewport2DMatrix_ = MakeViewportMatrix(0.0f, 0.0f, kTargetResolution.x, kTargetResolution.y, 0.0f, 1.0f);
+	viewport2DMatrix_ = MakeViewportMatrix(0.0f, 0.0f, renderResolution_.x, renderResolution_.y, 0.0f, 1.0f);
 
 #ifdef _DEBUG
 	axisModel = NemoEngine::ModelLoad("resources/axis/axis.obj");
@@ -101,7 +101,7 @@ void Camera::UpdateAxis() {
 
 
 Vector2 Camera::WorldToScreen(const Vector3& worldPos) const {
-	Vector3 positionScreen = Project(worldPos, 0.0f, 0.0f, kTargetResolution.x, kTargetResolution.y, viewProjection3DMatrix_);
+	Vector3 positionScreen = Project(worldPos, 0.0f, 0.0f, renderResolution_.x, renderResolution_.y, viewProjection3DMatrix_);
 	return { positionScreen.x,positionScreen.y };
 }
 

@@ -26,6 +26,7 @@ private:
 	GraphicsDevice* graphicsDevice_;
 public:
 	void Initialize(GraphicsDevice* graphicsDevice);
+	void Finalize();
 	MeshHandle CreateModelMesh(std::vector<VertexData> vertices, const std::string& key);
 	MeshHandle CreateModelMesh(std::vector<VertexPositionNormal> vertices, const std::string& key);
 

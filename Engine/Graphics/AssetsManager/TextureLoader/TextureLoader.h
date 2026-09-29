@@ -16,7 +16,7 @@ namespace NemoEngine {
 
 class DescriptorAllocator;
 class GraphicsDevice;
-class DirectXCommon;
+class UploadContext;
 
 class TextureResource {
 public:
@@ -29,7 +29,8 @@ private:
 
 class TextureManager {
 public:
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
+	void Initialize(GraphicsDevice* graphicsDevice, UploadContext* uploadContext);
+	void Finalize();
 
 	Texture Load(const std::string& filePath);
 

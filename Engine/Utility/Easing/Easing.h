@@ -22,6 +22,12 @@ enum EasingMode {
 	EASE_INOUT,
 };
 
+// ImGuiなどで編集・保持するためのイージング設定。
+struct EaseSelect {
+	EasingType type = NONE;
+	EasingMode mode = EASE_INOUT;
+};
+
 /// <summary>
 /// イージングの種類をもつクラス
 /// 種類に応じたイージング処理をできる

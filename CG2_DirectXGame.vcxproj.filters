@@ -28,8 +28,17 @@
     <Filter Include="Engine\Debug">
       <UniqueIdentifier>{01966fdf-1cea-4e0c-a51b-2005119ea3b8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Graphics\DirectXCommon">
-      <UniqueIdentifier>{7bc6f677-501a-4c20-999e-734acf55ca89}</UniqueIdentifier>
+    <Filter Include="Engine\Graphics\Frame">
+      <UniqueIdentifier>{6b925911-bc60-45e9-bcec-a001b9f2c432}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Shader">
+      <UniqueIdentifier>{a10c5f42-511d-4db1-a9da-7a94c0c76c2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\SwapChain">
+      <UniqueIdentifier>{3da7b292-0d47-47f7-94f7-8fd8ca2ac5be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Graphics\Upload">
+      <UniqueIdentifier>{e8d55b79-b0dc-4e0b-9af8-b2f92662bb63}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Debug\DebugUtility">
       <UniqueIdentifier>{a7e69fd3-a0fa-46ab-a51d-b1658c577fab}</UniqueIdentifier>
@@ -286,8 +295,14 @@
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp">
       <Filter>Engine\Graphics\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp">
-      <Filter>Engine\Graphics\DirectXCommon</Filter>
+    <ClCompile Include="Engine\Graphics\Shader\ShaderCompiler.cpp">
+      <Filter>Engine\Graphics\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\SwapChain\SwapChain.cpp">
+      <Filter>Engine\Graphics\SwapChain</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Upload\UploadContext.cpp">
+      <Filter>Engine\Graphics\Upload</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Input\Input.cpp">
       <Filter>Engine\Input</Filter>
@@ -504,8 +519,17 @@
     <ClInclude Include="Engine\Graphics\Camera\Camera.h">
       <Filter>Engine\Graphics\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h">
-      <Filter>Engine\Graphics\DirectXCommon</Filter>
+    <ClInclude Include="Engine\Graphics\Frame\FrameContext.h">
+      <Filter>Engine\Graphics\Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Shader\ShaderCompiler.h">
+      <Filter>Engine\Graphics\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\SwapChain\SwapChain.h">
+      <Filter>Engine\Graphics\SwapChain</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Upload\UploadContext.h">
+      <Filter>Engine\Graphics\Upload</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Input\Input.h">
       <Filter>Engine\Input</Filter>

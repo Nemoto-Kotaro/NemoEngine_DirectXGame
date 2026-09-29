@@ -4,13 +4,14 @@
 
 #include "Engine/Graphics/RenderTexture/RenderTexture.h"
 #include "Engine/Graphics/PipelineState/PipelineState.h"
+#include "Engine/Graphics/Frame/FrameContext.h"
 #include "Engine/Assets/AssetsHandle/AssetsHandle.h"
 #include "Engine/Logger/Logger.h"
 #include <cassert>
 
 namespace NemoEngine {
 
-class DirectXCommon;
+class ShaderCompiler;
 class GraphicsDevice;
 class AssetsManager;
 class Clock;
@@ -58,6 +59,7 @@ public:
 		};
 
 		void Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount);
+		void Finalize();
 		template<class T>
 		Allocation<T> Allocate();
 
@@ -73,7 +75,8 @@ public:
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize clientSize);
+	void Initialize(GraphicsDevice* graphicsDevice, ShaderCompiler* shaderCompiler, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize clientSize, uint32_t frameCount);
+	void Finalize();
 
 	void BeginFrame(ID3D12GraphicsCommandList* commandList);
 	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
@@ -140,20 +143,18 @@ private:
 
 
 	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
-	static const uint32_t kFrameCount = 2; // swapchain数
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> frameBufferResource_[kFrameCount];
-	FrameBuffer* frameBufferData_[kFrameCount] = {};
+	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> frameBufferResource_;
+	std::vector<FrameBuffer*> frameBufferData_;
 
 	//大きめに確保
-	ConstantBufferPool wvpConstantBuffer_[kFrameCount];
+	std::vector<ConstantBufferPool> wvpConstantBuffer_;
 
-	ConstantBufferPool materialConstantBuffer_[kFrameCount];
+	std::vector<ConstantBufferPool> materialConstantBuffer_;
 
 
 	static const uint32_t kMaxLineDrawCount = 1024;//位置フレームに描画できるlineの数
-	Microsoft::WRL::ComPtr<ID3D12Resource> lineVertexResource_[kFrameCount];
-	LineVertex* lineVertexData_[kFrameCount];
+	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> lineVertexResource_;
+	std::vector<LineVertex*> lineVertexData_;
 };
 
 template<class T>

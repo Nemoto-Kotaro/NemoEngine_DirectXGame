@@ -11,7 +11,7 @@
 #include "Engine/Core/Clock/Clock.h"
 
 #include "Engine/Graphics/AssetsManager/AssetsManager.h"
-#include "Engine/Graphics/DirectXCommon/DirectXCommon.h"
+#include "Engine/Graphics/Shader/ShaderCompiler.h"
 #include "Engine/Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Engine/Graphics/Camera/Camera.h"
 #include "Engine/Logger/Logger.h"
@@ -27,30 +27,37 @@
 
 namespace NemoEngine {
 
-void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize windowSize) {
+void Renderer::Initialize(GraphicsDevice* graphicsDevice, ShaderCompiler* shaderCompiler, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize windowSize, uint32_t frameCount) {
 	Logger::Log("Renderer::SceneInitialize START\n");
+	assert(frameCount >= 2);
 #ifdef _DEBUG
 	isDebugWindow_ = true;
 #endif // _DEBUG
 
 
 	graphicsDevice_ = graphicsDevice;
-	psoManager_.Initialize(graphicsDevice_->GetDevice(), directXCommon->GetShaderCompilerContext());
+	psoManager_.Initialize(graphicsDevice_->GetDevice(), shaderCompiler->GetContext());
 	assetsManager_ = assetsManager;
 	clock_ = clock;
 
 	//シーンテクスチャの生成
 	mainSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice);
+	frameBufferResource_.resize(frameCount);
+	frameBufferData_.resize(frameCount);
+	wvpConstantBuffer_.resize(frameCount);
+	materialConstantBuffer_.resize(frameCount);
+	lineVertexResource_.resize(frameCount);
+	lineVertexData_.resize(frameCount);
 
 
 	//WVP用のリソースをつくる
-	for (uint32_t i = 0; i < kFrameCount; i++) {
+	for (uint32_t i = 0; i < frameCount; i++) {
 		//フレームバッファ初期化
 		frameBufferResource_[i] = graphicsDevice_->CreateBufferResource(sizeof(FrameBuffer));
 		frameBufferResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&frameBufferData_[i]));
 		frameBufferData_[i]->time = 0.0f;
 
-		// kFrameCount個分のWVP行列のサイズを まとめて1つのバッファとして生成する
+		// フレームごとにWVP行列用の定数バッファを生成する
 		wvpConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(TransformationMatrix), kMaxDrawCount);
 		materialConstantBuffer_[i].Initialize(graphicsDevice_, sizeof(MaterialData), kMaxDrawCount);
 		uint32_t bufferSize = sizeof(LineVertex) * (kMaxLineDrawCount * 2);
@@ -64,6 +71,37 @@ void Renderer::Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directX
 	ScreenResource(graphicsDevice_);
 
 	Logger::Log("Renderer::SceneInitialize END\n");
+}
+
+void Renderer::Finalize() {
+	mainSceneTexture_.Release();
+	psoManager_.Reset();
+	for (uint32_t i = 0; i < frameBufferResource_.size(); ++i) {
+		wvpConstantBuffer_[i].Finalize();
+		materialConstantBuffer_[i].Finalize();
+		frameBufferResource_[i].Reset();
+		frameBufferData_[i] = nullptr;
+		lineVertexResource_[i].Reset();
+		lineVertexData_[i] = nullptr;
+	}
+	frameBufferResource_.clear();
+	frameBufferData_.clear();
+	wvpConstantBuffer_.clear();
+	materialConstantBuffer_.clear();
+	lineVertexResource_.clear();
+	lineVertexData_.clear();
+	screenVertexResource_.Reset();
+	screenIndexResource_.Reset();
+	screenMaterialResource_.Reset();
+	screenWVPResource_.Reset();
+	screenVertexData_ = nullptr;
+	screenIndexData_ = nullptr;
+	screenMaterialData_ = nullptr;
+	screenWVPData_ = nullptr;
+	graphicsDevice_ = nullptr;
+	assetsManager_ = nullptr;
+	clock_ = nullptr;
+	directionalLight_ = nullptr;
 }
 
 
@@ -565,6 +603,15 @@ void  Renderer::ConstantBufferPool::Initialize(GraphicsDevice* graphicsDevice, u
 
 	buffer_ = graphicsDevice->CreateBufferResource(bufferSize);
 	buffer_->Map(0, nullptr, reinterpret_cast<void**>(&mapped_));
+}
+
+void Renderer::ConstantBufferPool::Finalize() {
+	buffer_.Reset();
+	mapped_ = nullptr;
+	elementSize_ = 0;
+	maxCount_ = 0;
+	stride_ = 0;
+	currentIndex_ = 0;
 }
 
 

@@ -12,6 +12,7 @@ private:
 	int32_t width_;
 	int32_t height_;
 	bool isResized_;
+	bool isTimerResolutionRaised_ = false;
 
 public:
 

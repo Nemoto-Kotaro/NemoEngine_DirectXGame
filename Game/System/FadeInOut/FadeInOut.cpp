@@ -80,7 +80,8 @@ float FadeInOut::GetAlpha() const {
 	const float duration = IsFadeOut() ? setting_.fadeOutTime : setting_.fadeInTime;
 	const float progress = duration <= 0.0f ? 1.0f : std::clamp(timer_ / duration, 0.0f, 1.0f);
 	const EaseSelect& easing = IsFadeOut() ? setting_.fadeOutEasing : setting_.fadeInEasing;
-	const float easedProgress = Easing(easing, progress);
+	const Easing easingEvaluator(easing.type, easing.mode);
+	const float easedProgress = easingEvaluator.Evaluate(progress);
 	return IsFadeOut() ? easedProgress : 1.0f - easedProgress;
 }
 

@@ -14,6 +14,12 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	CreateTunnelMesh(graphicsDevice);
 }
 
+void MeshManager::Finalize() {
+	modelMeshCache_.clear();
+	meshes_.clear();
+	graphicsDevice_ = nullptr;
+}
+
 MeshHandle MeshManager::GetMeshHandle(PrimitiveType primitiveType) {
 	MeshHandle mesh;
 	mesh.handle = &meshes_.at(primitiveType);

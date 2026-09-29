@@ -42,7 +42,9 @@
     <ClCompile Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.cpp" />
     <ClCompile Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Camera\Camera.cpp" />
-    <ClCompile Include="Engine\Graphics\DirectXCommon\DirectXCommon.cpp" />
+    <ClCompile Include="Engine\Graphics\Shader\ShaderCompiler.cpp" />
+    <ClCompile Include="Engine\Graphics\SwapChain\SwapChain.cpp" />
+    <ClCompile Include="Engine\Graphics\Upload\UploadContext.cpp" />
     <ClCompile Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
     <ClCompile Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\Graphics\PipelineState\PipelineState.cpp" />
@@ -150,7 +152,10 @@
     <ClInclude Include="Engine\Graphics\AssetsManager\MeshManager\MeshManager.h" />
     <ClInclude Include="Engine\Graphics\AssetsManager\TextureLoader\TextureLoader.h" />
     <ClInclude Include="Engine\Graphics\Camera\Camera.h" />
-    <ClInclude Include="Engine\Graphics\DirectXCommon\DirectXCommon.h" />
+    <ClInclude Include="Engine\Graphics\Frame\FrameContext.h" />
+    <ClInclude Include="Engine\Graphics\Shader\ShaderCompiler.h" />
+    <ClInclude Include="Engine\Graphics\SwapChain\SwapChain.h" />
+    <ClInclude Include="Engine\Graphics\Upload\UploadContext.h" />
     <ClInclude Include="Engine\Graphics\GraphicsComponent\GraphicsComponent.h" />
     <ClInclude Include="Engine\Graphics\GraphicsDevice\GraphicsDevice.h" />
     <ClInclude Include="Engine\Graphics\Lighting\DirectionalLight\DirectionalLight.h" />

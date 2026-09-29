@@ -7,7 +7,7 @@
 
 namespace NemoEngine {
 
-class DirectXCommon;
+class UploadContext;
 class GraphicsDevice;
 
 
@@ -33,7 +33,8 @@ public:
 	TextureManager* GetTextureLoader() { return &textureManager_; };
 	MeshManager* GetMeshManager() { return &meshManager_; };
 
-	void Initialize(GraphicsDevice* graphicsDevice, DirectXCommon* directXCommon);
+	void Initialize(GraphicsDevice* graphicsDevice, UploadContext* uploadContext);
+	void Finalize();
 	Model LoadModel(const std::string& filePath);
 	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 
