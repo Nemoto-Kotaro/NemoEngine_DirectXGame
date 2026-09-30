@@ -1,6 +1,6 @@
 #pragma once
 #include "../GameObject.h"
-#include "Engine/NemoEngine.h"
+#include <NemoEngine/NemoEngine.h>
 #include <vector>
 #include <map>
 

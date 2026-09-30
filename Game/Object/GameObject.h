@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Math/Math.h"
+#include <NemoEngine/Math/Math.h>
 
 //一応処理をまとめられるクラス。
 class GameObject {

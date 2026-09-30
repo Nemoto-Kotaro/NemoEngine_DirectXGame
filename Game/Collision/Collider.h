@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/NemoEngine.h"
+#include <NemoEngine/NemoEngine.h>
 #include "CollisionConfig.h"
 #include "CollisionShape.h"
 #include <memory>

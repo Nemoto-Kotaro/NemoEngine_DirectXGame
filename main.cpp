@@ -1,6 +1,6 @@
-#include "Engine/NemoEngine.h"
+#include <NemoEngine/NemoEngine.h>
 #include "Game/Scene/GameScene.h"
-#include "Game/Initialize/InitializeGame.h"
+#include "Game/Bootstrap/InitializeGame.h"
 
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {

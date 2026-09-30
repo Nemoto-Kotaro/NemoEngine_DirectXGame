@@ -1,8 +1,8 @@
 #pragma once
-#include "Engine/Core/Scene/BaseScene/BaseScene.h"
-#include "Engine/NemoEngine.h"
-#include "../World/SkyDome.h"
-#include "../World/Ground.h"
+#include <NemoEngine/Scene/BaseScene/BaseScene.h>
+#include <NemoEngine/NemoEngine.h>
+#include "Game/Object/World/SkyDome.h"
+#include "Game/Object/World/Ground.h"
 
 // Enemyを抜いた戦闘用GameScene。Player、Camera、World、Bossをここで管理する。
 class GameScene : public NemoEngine::BaseScene {

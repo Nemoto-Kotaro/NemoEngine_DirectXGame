@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/NemoEngine.h"
+#include <NemoEngine/NemoEngine.h>
 
 // Collider から形状の情報だけを分離する。
 // 形状を増やす場合は、この基底クラスを継承して ShapeType とデバッグ用プリミティブを定義する。

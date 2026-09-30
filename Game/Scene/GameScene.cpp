@@ -1,6 +1,6 @@
 #include "GameScene.h"
-#include "Game/Initialize/InitializeGame.h"
-#include "Engine/Utility/Easing/Easing.h"
+#include "Game/Bootstrap/InitializeGame.h"
+#include <NemoEngine/Core/Utility/Easing/Easing.h>
 #include <algorithm>
 #include <cmath>
 #include <numbers>
