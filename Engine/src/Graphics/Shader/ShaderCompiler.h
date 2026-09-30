@@ -1,9 +1,14 @@
 #pragma once
 #include <wrl.h>
 #include <dxcapi.h>
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
 
 namespace NemoEngine {
+
+	struct ShaderCompilerContext {
+		IDxcUtils* dxcUtils = nullptr;
+		IDxcCompiler3* dxcCompiler = nullptr;
+		IDxcIncludeHandler* includeHandler = nullptr;
+	};
 
 class ShaderCompiler {
 public:

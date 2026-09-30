@@ -5,7 +5,7 @@
 using namespace NemoEngine;
 
 void SkyDome::Initialize(const std::string& texturePath, bool useTransparency, bool enableLighting) {
-	model_ = LoadGameModel("resources/Models/SkySphere/ALSkySphere.obj");
+	model_ = ModelLoad("resources/Models/SkySphere/ALSkySphere.obj");
 	for (SubMesh& subMesh : model_.subMeshes_) {
 		subMesh.material.enableLighting = enableLighting;
 		const float brightness = enableLighting ? 1.0f : 1.15f;

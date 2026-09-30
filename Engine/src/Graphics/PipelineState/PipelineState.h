@@ -5,7 +5,8 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include "Graphics/Shader/ShaderCompiler.h"
+#include "Graphics/Resources/VertexTypes.h"
 
 namespace NemoEngine {
 

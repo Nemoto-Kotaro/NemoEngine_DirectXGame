@@ -10,6 +10,12 @@ namespace NemoEngine {
 class UploadContext;
 class GraphicsDevice;
 
+// OBJ/MTLの読み込み中だけ使用する中間データ
+struct MaterialLoadData {
+	std::string textureFilePath;
+	Vector4 color;
+};
+
 
 //モデルデータ
 struct ModelData {

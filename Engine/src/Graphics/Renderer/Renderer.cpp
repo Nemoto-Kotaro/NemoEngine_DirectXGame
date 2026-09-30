@@ -15,6 +15,7 @@
 #include "Graphics/GraphicsDevice/GraphicsDevice.h"
 #include <NemoEngine/Graphics/Camera/Camera.h>
 #include <NemoEngine/Core/Logger/Logger.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 
 #ifdef USE_IMGUI
 #include "Tools/Debug/ImGuiManager/ImGuiManager.h"
@@ -210,7 +211,11 @@ void Renderer::Flush(FrameContext* currentFrame, Camera* camera) {
 	//=======あとあとここにカリング導入========
 
 	//ライトの更新をしておく
-	frameBufferData_[currentFrame->index]->directionalLight = directionalLight_->GetDirectionalLightData();
+	frameBufferData_[currentFrame->index]->directionalLight = {
+		directionalLight_->color_,
+		directionalLight_->direction_,
+		directionalLight_->intensity_
+	};
 	frameBufferData_[currentFrame->index]->time = clock_->GetTotalTime();
 	//基本
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -330,7 +335,6 @@ void Renderer::Submit(Model& model, const Transform& transform) {
 		modelItem.meshResource = subMesh.meshHandle.GetHandle();
 		modelItem.material = subMesh.material;
 		modelItem.texture = subMesh.texture;
-		modelItem.layerMask = model.layerMask_;
 		modelItem.world = MakeAffineMatrix(transform);
 		if (psoManager_.GetPSOInfo(modelItem.material.psoName).isTransparent) {
 			renderTransparentQueue_.push_back(modelItem);
@@ -348,7 +352,6 @@ void Renderer::Submit2D(Model& model, Transform& transform) {
 		model2DItem.meshResource = subMesh.meshHandle.GetHandle();
 		model2DItem.material = subMesh.material;
 		model2DItem.texture = subMesh.texture;
-		model2DItem.layerMask = model.layerMask_;
 		model2DItem.world = MakeFlipYMatrix() * MakeAffineMatrix(transform);
 		if (psoManager_.GetPSOInfo(model2DItem.material.psoName).isTransparent) {
 			renderTransparent2DQueue_.push_back(model2DItem);
@@ -365,7 +368,6 @@ void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dime
 		modelItem.meshResource = subMesh.meshHandle.GetHandle();
 		modelItem.material = subMesh.material;
 		modelItem.texture = subMesh.texture;
-		modelItem.layerMask = model.layerMask_;
 		modelItem.world = dimension == RenderDimension::Render2D ? MakeFlipYMatrix() * world : world;
 		bool transparent = psoManager_.GetPSOInfo(modelItem.material.psoName).isTransparent;
 		if (dimension == RenderDimension::Render2D) {
@@ -385,7 +387,6 @@ void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
 	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
-	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = Make2DAffineMatrix(transform);
 
 
@@ -405,7 +406,6 @@ void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension d
 	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
 	spriteItem.texture = sprite.texture_;
-	spriteItem.layerMask = sprite.layerMask_;
 	spriteItem.world = world;
 
 	switch (dimension) {

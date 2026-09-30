@@ -1,6 +1,7 @@
 #include "RenderTexture.h"
 #include <cassert>
 #include "Graphics/GraphicsDevice/GraphicsDevice.h"
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 
 
 

@@ -11,103 +11,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\src\AI\AISystem.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\BTComponent\BTComponent.cpp" />
-    <ClCompile Include="Engine\src\Tools\BehaviorTreeEditor\BTEditor.cpp" />
-    <ClCompile Include="Engine\src\Tools\BehaviorTreeEditor\NodeEditor.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\BTNode\BTData.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\BTNode\BTNode.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\BTRegistry.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp" />
-    <ClCompile Include="Engine\src\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
-    <ClCompile Include="Engine\src\AI\Blackboard\Blackboard.cpp" />
-    <ClCompile Include="Engine\src\Assets\AssetsHandle\AssetsHandle.cpp" />
-    <ClCompile Include="Engine\src\Assets\Model\Model.cpp" />
-    <ClCompile Include="Engine\src\Assets\Sprite\Sprite.cpp" />
-    <ClCompile Include="Engine\src\Audio\Sound\SoundInstance.cpp" />
-    <ClCompile Include="Engine\src\Audio\SoundManager\SoundManager.cpp" />
-    <ClCompile Include="Engine\src\Core\Clock\Clock.cpp" />
-    <ClCompile Include="Engine\src\Core\Random\Random.cpp" />
-    <ClCompile Include="Engine\src\Scene\BaseScene\BaseScene.cpp" />
-    <ClCompile Include="Engine\src\Scene\SceneFactory\AbstractSceneFactory.cpp" />
-    <ClCompile Include="Engine\src\Scene\SceneManager\SceneManager.cpp" />
-    <ClCompile Include="Engine\src\Platform\Window\Window.cpp" />
-    <ClCompile Include="Engine\src\Tools\Debug\DebugCamera\DebugCamera.cpp" />
-    <ClCompile Include="Engine\src\Tools\Debug\DebugUtility\DebugUtility.cpp" />
-    <ClCompile Include="Engine\src\Tools\Debug\GlobalVariables\GlobalVariables.cpp" />
-    <ClCompile Include="Engine\src\Tools\Debug\ImGuiManager\ImGuiManager.cpp" />
-    <ClCompile Include="Engine\src\Tools\Debug\ImGuiUtility\ImGuiUtility.cpp" />
-    <ClCompile Include="Engine\src\Core\EngineCore\EngineCore.cpp" />
-    <ClCompile Include="Engine\src\Assets\AssetsManager\AssetsManager.cpp" />
-    <ClCompile Include="Engine\src\Assets\AssetsManager\MeshManager\MeshManager.cpp" />
-    <ClCompile Include="Engine\src\Assets\AssetsManager\TextureLoader\TextureLoader.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Camera\Camera.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Shader\ShaderCompiler.cpp" />
-    <ClCompile Include="Engine\src\Graphics\SwapChain\SwapChain.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Upload\UploadContext.cpp" />
-    <ClCompile Include="Engine\src\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
-    <ClCompile Include="Engine\src\Graphics\PipelineState\PipelineState.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Renderer\Renderer.cpp" />
-    <ClCompile Include="Engine\src\Graphics\RenderTexture\RenderTexture.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Viewport3d\Viewport3d.cpp" />
-    <ClCompile Include="Engine\src\Platform\Input\Input.cpp" />
-    <ClCompile Include="Engine\src\Core\Logger\Logger.cpp" />
-    <ClCompile Include="Engine\src\Math\Angle\Angle.cpp" />
-    <ClCompile Include="Engine\src\Physics\Collision\CollisionCheck.cpp" />
-    <ClCompile Include="Engine\src\Physics\Collision\CollisionInformation.cpp" />
-    <ClCompile Include="Engine\src\Math\Geometry\Geometry.cpp" />
-    <ClCompile Include="Engine\src\Math\Hierarchy\Hierarchy.cpp" />
-    <ClCompile Include="Engine\src\Math\Math3D\Math3D.cpp" />
-    <ClCompile Include="Engine\src\Math\Matrix\Matrix.cpp" />
-    <ClCompile Include="Engine\src\Physics\Simulation\Physics.cpp" />
-    <ClCompile Include="Engine\src\Math\Quaternion\Quaternion.cpp" />
-    <ClCompile Include="Engine\src\Math\Transform\Transform.cpp" />
-    <ClCompile Include="Engine\src\Math\Vector\Vector.cpp" />
-    <ClCompile Include="Engine\src\NemoEngine.cpp" />
-    <ClCompile Include="Engine\src\Core\Utility\Easing\Easing.cpp" />
-    <ClCompile Include="Engine\src\Core\Utility\stringUtility\StringUtility.cpp" />
-    <ClCompile Include="externals\imgui\imgui.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_demo.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_draw.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_impl_dx12.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_impl_win32.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_stdlib.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_tables.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imgui_widgets.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="externals\imgui\imnodes.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="Game\Collision\Collider.cpp" />
     <ClCompile Include="Game\Collision\CollisionManager.cpp" />
     <ClCompile Include="Game\Bootstrap\InitializeGame.cpp" />
@@ -121,82 +24,6 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\src\AI\AISystem.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BehaviorTree.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTComponent\BTComponent.h" />
-    <ClInclude Include="Engine\src\Tools\BehaviorTreeEditor\BTEditor.h" />
-    <ClInclude Include="Engine\src\Tools\BehaviorTreeEditor\NodeEditor.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTData.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTNode.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTNodeType.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTRegistry.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\LeafNode\LeafNode.h" />
-    <ClInclude Include="Engine\include\NemoEngine\AI\Blackboard\Blackboard.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Assets\AssetsHandle\AssetsHandle.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Assets\Model\Model.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Assets\Sprite\Sprite.h" />
-    <ClInclude Include="Engine\src\Audio\SoundManager\SoundManager.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Audio\Sound\Sound.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Audio\Sound\SoundInstance.h" />
-    <ClInclude Include="Engine\src\Core\Clock\Clock.h" />
-    <ClInclude Include="Engine\src\Core\Random\Random.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Scene\BaseScene\BaseScene.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Scene\SceneFactory\AbstractSceneFactory.h" />
-    <ClInclude Include="Engine\src\Scene\SceneManager\SceneManager.h" />
-    <ClInclude Include="Engine\src\Platform\Window\Window.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\DebugCamera\DebugCamera.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\DebugUtility\DebugUtility.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\GlobalVariables\GlobalVariables.h" />
-    <ClInclude Include="Engine\src\Tools\Debug\ImGuiManager\ImGuiManager.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\ImGuiUtility\ImGuiUtility.h" />
-    <ClInclude Include="Engine\src\Core\EngineCore\EngineCore.h" />
-    <ClInclude Include="Engine\src\Assets\AssetsManager\AssetsManager.h" />
-    <ClInclude Include="Engine\src\Assets\AssetsManager\MeshManager\MeshManager.h" />
-    <ClInclude Include="Engine\src\Assets\AssetsManager\TextureLoader\TextureLoader.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Graphics\Camera\Camera.h" />
-    <ClInclude Include="Engine\src\Graphics\Frame\FrameContext.h" />
-    <ClInclude Include="Engine\src\Graphics\Shader\ShaderCompiler.h" />
-    <ClInclude Include="Engine\src\Graphics\SwapChain\SwapChain.h" />
-    <ClInclude Include="Engine\src\Graphics\Upload\UploadContext.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Graphics\GraphicsComponent\GraphicsComponent.h" />
-    <ClInclude Include="Engine\src\Graphics\GraphicsDevice\GraphicsDevice.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Graphics\Lighting\DirectionalLight\DirectionalLight.h" />
-    <ClInclude Include="Engine\src\Graphics\PipelineState\PipelineState.h" />
-    <ClInclude Include="Engine\src\Graphics\PipelineState\PSOType.h" />
-    <ClInclude Include="Engine\src\Graphics\Renderer\Renderer.h" />
-    <ClInclude Include="Engine\src\Graphics\RenderTexture\RenderTexture.h" />
-    <ClInclude Include="Engine\src\Graphics\Viewport3d\Viewport3d.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Platform\Input\Input.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Core\Logger\Logger.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Angle\Angle.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Physics\Collision\CollisionCheck.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Physics\Collision\CollisionInformation.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Geometry\Geometry.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Hierarchy\Hierarchy.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Math.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Math3D\Math3D.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Matrix\Matrix.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Physics\Simulation\Physics.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Quaternion\Quaternion.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Transform\Transform.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Math\Vector\Vector.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Core\Utility\Easing\Easing.h" />
-    <ClInclude Include="Engine\include\NemoEngine\NemoEngine.h" />
-    <ClInclude Include="Engine\include\NemoEngine\Core\Utility\stringUtility\StringUtility.h" />
-    <ClInclude Include="externals\imgui\imconfig.h" />
-    <ClInclude Include="externals\imgui\imgui.h" />
-    <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
-    <ClInclude Include="externals\imgui\imgui_impl_win32.h" />
-    <ClInclude Include="externals\imgui\imgui_internal.h" />
-    <ClInclude Include="externals\imgui\imgui_stdlib.h" />
-    <ClInclude Include="externals\imgui\imnodes.h" />
-    <ClInclude Include="externals\imgui\imnodes_internal.h" />
-    <ClInclude Include="externals\imgui\imstb_rectpack.h" />
-    <ClInclude Include="externals\imgui\imstb_textedit.h" />
-    <ClInclude Include="externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="externals\json\nlohmann\json.hpp" />
     <ClInclude Include="Game\Collision\Collider.h" />
     <ClInclude Include="Game\Collision\CollisionShape.h" />
     <ClInclude Include="Game\Collision\CollisionConfig.h" />
@@ -211,75 +38,12 @@
     <ClInclude Include="Game\Object\World\SkyDome.h" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
-      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <None Include=".editorconfig" />
-    <None Include="Engine\API_BOUNDARY_TODO.md" />
-    <None Include="Shaders\ConstantBuffers.hlsli">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-    </None>
-    <None Include="Shaders\Line\Line.hlsli" />
-    <None Include="Shaders\Object3d.hlsli" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shaders\Line\Line.PS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Shaders\Line\Line.VS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Shaders\Opaque.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\RocketPunchTelegraph.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\OpaqueNoUV.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\Object3d.VS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\Object3dNoUV.VS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\SpiralTunnel.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\Transparent.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-    </FxCompile>
+    <ProjectReference Include="NemoEngine.vcxproj">
+      <Project>{4CB5C659-7922-453E-B996-552B0FF2B460}</Project>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -303,10 +67,8 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Label="ExtensionSettings">
-  </ImportGroup>
-  <ImportGroup Label="Shared">
-  </ImportGroup>
+  <ImportGroup Label="ExtensionSettings"></ImportGroup>
+  <ImportGroup Label="Shared"></ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
@@ -315,10 +77,10 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>$(ProjectDir)externals/json/nlohmann;$(ProjectDir)externals/imgui;$(IncludePath)</IncludePath>
+    <IncludePath>$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>$(ProjectDir)externals/json/nlohmann;$(ProjectDir)externals/imgui;$(IncludePath)</IncludePath>
+    <IncludePath>$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -330,7 +92,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)externals/imgui;$(ProjectDir)externals/json;$(ProjectDir)Engine\include;$(ProjectDir)Engine\src;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Engine\include;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -362,7 +124,7 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)externals/imgui;$(ProjectDir)externals/json;$(ProjectDir)Engine\include;$(ProjectDir)Engine\src;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Engine\include;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -381,6 +143,5 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ImportGroup Label="ExtensionTargets">
-  </ImportGroup>
+  <ImportGroup Label="ExtensionTargets"></ImportGroup>
 </Project>

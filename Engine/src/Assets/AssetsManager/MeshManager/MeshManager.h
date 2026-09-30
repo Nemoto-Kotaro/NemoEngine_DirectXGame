@@ -1,5 +1,5 @@
 #pragma once
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include "Graphics/Resources/Resources.h"
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
 #include <unordered_map>
 #include <string>

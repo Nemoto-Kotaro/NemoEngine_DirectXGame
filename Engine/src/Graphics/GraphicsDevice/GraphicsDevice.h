@@ -5,7 +5,6 @@
 #include <dxgi1_6.h>
 #include <wrl.h>
 
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
 #include "externals/DirectXTex/DirectXTex.h"
 
 //簡易クラス

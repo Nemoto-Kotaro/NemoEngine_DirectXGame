@@ -4,7 +4,7 @@
 #include <wrl.h>
 #include <dxgi1_6.h>
 #include "Graphics/Frame/FrameContext.h"
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 
 namespace NemoEngine {
 

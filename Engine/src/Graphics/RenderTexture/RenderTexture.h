@@ -1,7 +1,7 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 
 namespace NemoEngine {
 

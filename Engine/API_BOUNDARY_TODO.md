@@ -6,22 +6,24 @@
 
 ## 完了条件
 
-- Game Project のインクルードパスは `Engine/include` だけでビルドできる
-- 公開ヘッダーから `Engine/src` のヘッダーを include しない
-- 公開ヘッダーへ Windows、DirectX 12、XAudio2 の型を露出しない
-- Game は Manager、Renderer、GraphicsDevice、SceneManager などの内部クラスを直接使わない
-- 公開ヘッダーは、それ単体を include してコンパイルできる
+- [x] Game Project のEngine用インクルードパスは `Engine/include` だけでビルドできる
+- [ ] 公開ヘッダーから `Engine/src` のヘッダーを include しない
+- [ ] 公開ヘッダーへ Windows、DirectX 12、XAudio2 の型を露出しない
+- [x] Game は Manager、Renderer、GraphicsDevice、SceneManager などの内部クラスを直接使わない
+- [ ] 公開ヘッダーは、それ単体を include してコンパイルできる
 
 ## 優先順
 
-### 1. GraphicsComponent.h
+### 1. GraphicsComponent.h（完了）
 
 対象: `include/NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h`
 
-- `EngineSettings` と `WindowSize` を独立した公開ヘッダーへ移す
-- `RenderDimension` と `RenderLayer` を公開描画型へ移す
-- `MaterialData`、`MeshResource`、`MaterialResource`、`ShaderCompilerContext` を `src` 側へ移す
-- D3D12、DXGI、DXC、Windows への依存を公開ヘッダーから外す
+- [x] `EngineSettings` と `WindowSize` を独立した公開ヘッダーへ移す
+- [x] `RenderDimension` を独立した公開描画型へ移す
+- [x] 未使用だった `RenderLayer` を削除する
+- [x] `MaterialData`、`MeshResource`、`MaterialResource`、`ShaderCompilerContext` を `src` 側へ移す
+- [x] `MaterialLoadData` をAssetsのOBJ/MTL読み込み用内部型へ移す
+- [x] `GraphicsComponent.h`を廃止し、D3D12、DXGI、DXC、Windowsへの不要な依存を消す
 
 ### 2. AssetsHandle.h
 
@@ -39,7 +41,8 @@
 - `include/NemoEngine/Assets/Model/Model.h`
 - `include/NemoEngine/Assets/Sprite/Sprite.h`
 
-- `GraphicsComponent.h` と D3D12 への依存を外す
+- [x] `GraphicsComponent.h` への依存を外す
+- D3D12 への残りの依存を外す
 - `subMeshes_` などの内部データをどこまで Game に公開するか決める
 - Material の個別変更に必要な最小 API を設計する
 
@@ -72,7 +75,7 @@
 - `include/NemoEngine/Scene/BaseScene/BaseScene.h`
 
 - Camera のデバッグ軸用 Model を公開クラス本体から分離する
-- DirectionalLight から D3D12 と GraphicsComponent 依存を外す
+- [x] DirectionalLight から D3D12、内部ShaderData、GraphicsComponent依存を外す
 - BaseScene が DebugCamera、Camera、Light を値で所有する設計を再検討する
 - Camera と Light の所有方式が決まるまでは、大きな設計変更を保留する
 
@@ -80,8 +83,9 @@
 
 対象: `include/NemoEngine/NemoEngine.h`
 
-- 内部の `SceneManager.h` を include している
-- Debug、ImGui、GlobalVariables を常に公開入口へ含める必要があるか整理する
+- [x] 内部の `SceneManager.h` includeを公開`BaseScene.h`へ置き換える
+- [x] ImGui、ImGuiUtility、DebugUtilityをUmbrella Headerから外す
+- [ ] GlobalVariablesを常に公開入口へ含める必要があるか整理する
 - 利用者向け関数と型だけをまとめる Umbrella Header にする
 - 内部 Manager 取得ではなく、目的別の公開関数を提供する
 

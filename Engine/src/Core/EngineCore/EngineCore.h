@@ -13,6 +13,7 @@
 #include <NemoEngine/Math/Math.h>
 #include "Scene/SceneManager/SceneManager.h"
 #include <NemoEngine/Tools/Debug/DebugUtility/DebugUtility.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include "AI/AISystem.h"
 
 #ifdef USE_IMGUI

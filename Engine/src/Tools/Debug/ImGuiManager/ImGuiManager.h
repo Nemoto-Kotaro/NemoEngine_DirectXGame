@@ -3,7 +3,7 @@
 
 #include <Windows.h>
 #include <d3d12.h>
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include "externals/imgui/imgui.h"
 #include "externals/imgui/imgui_impl_win32.h"
 #include "externals/imgui/imgui_impl_dx12.h"

@@ -1,6 +1,10 @@
 #include <NemoEngine/Scene/BaseScene/BaseScene.h>
 #include <NemoEngine/NemoEngine.h>
 
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
+
 namespace NemoEngine {
 
 void BaseScene::SceneInitialize() {

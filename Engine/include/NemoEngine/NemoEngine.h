@@ -3,30 +3,21 @@
 #include <cstdint>
 #include <memory>
 
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include <NemoEngine/Assets/Model/Model.h>
 #include <NemoEngine/Assets/Sprite/Sprite.h>
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
 #include <NemoEngine/Audio/Sound/Sound.h>
 #include <NemoEngine/Audio/Sound/SoundInstance.h>
 #include <NemoEngine/Graphics/Camera/Camera.h>
+#include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
 #include <NemoEngine/Platform/Input/Input.h>
 #include <NemoEngine/Math/Math.h>
 #include <NemoEngine/Core/Logger/Logger.h>
 #include <NemoEngine/Core/Utility/StringUtility/StringUtility.h>
-#include "Scene/SceneManager/SceneManager.h"
+#include <NemoEngine/Scene/BaseScene/BaseScene.h>
 #include <NemoEngine/Tools/Debug/GlobalVariables/GlobalVariables.h>
-
-#ifdef USE_IMGUI
-#include <NemoEngine/Tools/Debug/ImGuiUtility/ImGuiUtility.h>
-#include "imgui.h"
-#endif // USE_IMGUI
-
-#ifdef _DEBUG
-#include <NemoEngine/Tools/Debug/DebugCamera/DebugCamera.h>
-#include <NemoEngine/Tools/Debug/DebugUtility/DebugUtility.h>
-#endif // _DEBUG
 
 
 namespace NemoEngine {

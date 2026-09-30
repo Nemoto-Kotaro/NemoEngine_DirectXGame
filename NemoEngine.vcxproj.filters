@@ -1,0 +1,874 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Engine">
+      <UniqueIdentifier>{7230fa7b-5e1c-6f72-f17e-3f972237a82c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\docs">
+      <UniqueIdentifier>{912fbdab-6c15-41db-9774-40b3eb3b29d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include">
+      <UniqueIdentifier>{f4ee887f-6464-0470-e954-5da0ed02e6e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine">
+      <UniqueIdentifier>{258a153c-aa66-9621-019d-56b66d4e0bfa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI">
+      <UniqueIdentifier>{ab4e953e-2c5f-2984-48c8-4a4551c963e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree">
+      <UniqueIdentifier>{d0f2b3c8-8e6f-aee1-b113-f0d3fc459eae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree\BTComponent">
+      <UniqueIdentifier>{bca7d295-f929-1107-3460-d246550211f2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode">
+      <UniqueIdentifier>{257622a8-b1f4-c75a-7b8e-8f2ed217a49b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree\CompositeNode">
+      <UniqueIdentifier>{c30e9ffa-921d-0e4b-114c-97d1bfa159c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree\DecoratorNode">
+      <UniqueIdentifier>{e2213195-db14-9c2f-1d66-ff47dc989317}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\BehaviorTree\LeafNode">
+      <UniqueIdentifier>{6264f151-43f8-2654-6aba-813500d6ad55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\AI\Blackboard">
+      <UniqueIdentifier>{47e9c06a-88c7-13d1-3989-38014e0bc3c3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Assets">
+      <UniqueIdentifier>{a6788e86-8880-65b7-8425-d1bc2ec62544}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Assets\AssetsHandle">
+      <UniqueIdentifier>{24557825-5e83-b0e6-c0ea-d3ecf57cd231}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Assets\Model">
+      <UniqueIdentifier>{ce79a917-8d62-c446-59d0-ab1299d84bdd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Assets\Sprite">
+      <UniqueIdentifier>{6ce78ba8-9825-95a0-04d9-75ab86b24c7c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Audio">
+      <UniqueIdentifier>{85eb8215-6a20-efc9-1912-6b2f40275d1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Audio\Sound">
+      <UniqueIdentifier>{7cd85f16-81b7-cc21-7201-5a1d4e2c796a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core">
+      <UniqueIdentifier>{5e327bee-bd1a-77e4-4c36-a15da9f5eb32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core\EngineSetting">
+      <UniqueIdentifier>{e152d6f9-6dfd-1ab2-9182-0eb06887b7a3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core\Logger">
+      <UniqueIdentifier>{f92cc200-6211-b58f-b7fb-308b76947425}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core\Utility">
+      <UniqueIdentifier>{910f21a1-4b22-a7e0-38c6-7fd397eb53cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core\Utility\Easing">
+      <UniqueIdentifier>{dec9ab2a-e284-3509-11ee-e1b1b53bddc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Core\Utility\stringUtility">
+      <UniqueIdentifier>{974db6ce-91c2-c917-4d99-abff3e28a4c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Graphics">
+      <UniqueIdentifier>{625e4df7-561c-13fb-bd65-3faae28666cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Graphics\Camera">
+      <UniqueIdentifier>{b2fa2192-dc57-a56d-fd66-e76d61d89141}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Graphics\Lighting">
+      <UniqueIdentifier>{07523d7e-b984-2bba-c8da-ecba25396487}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Graphics\Lighting\DirectionalLight">
+      <UniqueIdentifier>{6b29538f-86f3-d99c-681a-bd16f87850d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Graphics\Render">
+      <UniqueIdentifier>{0b82f29f-d627-fea0-01c2-4ecfc259c354}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math">
+      <UniqueIdentifier>{11e9d548-5b69-947e-7f3c-045b0fbd90b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Angle">
+      <UniqueIdentifier>{97dcca0a-2893-dff8-de95-c172a28f0632}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Geometry">
+      <UniqueIdentifier>{30f10994-9abd-306b-bec3-3e3c80a90991}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Hierarchy">
+      <UniqueIdentifier>{016ac2a3-ff28-5f33-481a-c420fd6208a2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Math3D">
+      <UniqueIdentifier>{5d98e37d-0498-5190-53d2-e03d20ffab5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Matrix">
+      <UniqueIdentifier>{c77561ef-1890-f997-ab13-c0d9d208d109}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Quaternion">
+      <UniqueIdentifier>{8f1533b5-ca09-a2b6-62f3-aceb6eb88ee7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Transform">
+      <UniqueIdentifier>{6f7adf36-a266-d5af-e8cf-88a89a5116bf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Math\Vector">
+      <UniqueIdentifier>{f4f3a2e6-1049-53a9-042c-81927ab0744e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Physics">
+      <UniqueIdentifier>{a68b7d2e-642b-7493-e985-2afa5b0c7752}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Physics\Collision">
+      <UniqueIdentifier>{a38b7016-6486-f7ce-2fd5-68a72fbfe928}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Physics\Simulation">
+      <UniqueIdentifier>{6cbd9ed9-7334-a364-0a9d-7146d0ade838}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Platform">
+      <UniqueIdentifier>{3b75e42e-b090-2be3-8767-07ab334e42c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Platform\Input">
+      <UniqueIdentifier>{68224bbc-8644-31f5-b13c-e8bbc2eeceb3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Scene">
+      <UniqueIdentifier>{55858916-a504-1017-a898-e088370bed9f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Scene\BaseScene">
+      <UniqueIdentifier>{35efcd22-f72e-486f-9e8d-218fc026b0b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Scene\SceneFactory">
+      <UniqueIdentifier>{cb8eba16-66b1-39f8-0954-2a14e82f18f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools">
+      <UniqueIdentifier>{ae3b353b-c25d-10f8-64e8-59ef51391f0d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools\Debug">
+      <UniqueIdentifier>{a125f2ed-02f0-b030-3715-ddf7ad9d683b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools\Debug\DebugCamera">
+      <UniqueIdentifier>{52456a0b-72fc-0bb4-4932-aee82e5c058a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools\Debug\DebugUtility">
+      <UniqueIdentifier>{f387b595-58f5-57cf-7edf-112af59b29d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools\Debug\GlobalVariables">
+      <UniqueIdentifier>{8f52a06b-6de4-7a23-cc24-4cd79fe82b90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\include\NemoEngine\Tools\Debug\ImGuiUtility">
+      <UniqueIdentifier>{e98c5adf-29f6-7ffc-49ba-6a320ea2e2d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src">
+      <UniqueIdentifier>{5e7ea532-6f29-9c32-10d9-3785e1f62768}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI">
+      <UniqueIdentifier>{bbebafdd-e772-3bab-3cbd-f3b38b398ba9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree">
+      <UniqueIdentifier>{6328a6e7-96e6-ee40-dbf2-c9e6e329df0c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree\BTComponent">
+      <UniqueIdentifier>{b6ce18a1-1e4e-4c83-a211-de6d3ae3b016}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree\BTNode">
+      <UniqueIdentifier>{1b5430c7-9aa1-345d-182e-14e602819f07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree\CompositeNode">
+      <UniqueIdentifier>{73e0994a-2ef0-d75f-bad8-75ddc1fd6119}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree\DecoratorNode">
+      <UniqueIdentifier>{bbd30ca1-0ada-dae4-24fc-10435256ee9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\BehaviorTree\LeafNode">
+      <UniqueIdentifier>{ec5ca769-683f-873c-4ec4-cc17833ef17d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\AI\Blackboard">
+      <UniqueIdentifier>{8b18c433-1979-6acf-6e21-00cf9b0d99b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets">
+      <UniqueIdentifier>{9508155c-ce8c-b9cd-9d51-b05b0c273a17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\AssetsHandle">
+      <UniqueIdentifier>{32eeabee-00ad-7b6c-3b58-89a3c7d95a19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\AssetsManager">
+      <UniqueIdentifier>{56919655-44f5-1dd9-bb8c-f936b404a515}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\AssetsManager\MeshManager">
+      <UniqueIdentifier>{c7a59747-cae7-4155-93c6-5693509c0bff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\AssetsManager\TextureLoader">
+      <UniqueIdentifier>{6ee6467a-bb4f-e658-f1fa-d9fb56ddbf3b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\Model">
+      <UniqueIdentifier>{ad69a9cf-14d8-3456-0d5d-c0d1a4821787}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Assets\Sprite">
+      <UniqueIdentifier>{59f7b73f-14c4-dcf1-769b-a8fa235107e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Audio">
+      <UniqueIdentifier>{4c60bac1-0375-5155-ac6d-4a910e08f953}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Audio\Sound">
+      <UniqueIdentifier>{6a02be0c-5604-5446-d76b-8a5f08f706c3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Audio\SoundManager">
+      <UniqueIdentifier>{8a25f892-3a37-1e39-19d0-d452ed856d8b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core">
+      <UniqueIdentifier>{be865ad6-11fc-ccbb-1a0d-02ce8d554c03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Clock">
+      <UniqueIdentifier>{2825147e-e32a-4df7-de55-187dcb6973db}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\EngineCore">
+      <UniqueIdentifier>{c9a7be7c-04ef-7e40-6dde-c6c42f12b17f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Logger">
+      <UniqueIdentifier>{f0bd425c-3939-3473-2ded-c7587d84b564}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Random">
+      <UniqueIdentifier>{dfa37286-79d9-7c4d-7570-8d59c8c5ec5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Utility">
+      <UniqueIdentifier>{65221a1a-6d05-3fb0-99bf-1b173d515721}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Utility\Easing">
+      <UniqueIdentifier>{336a257e-aa96-459e-c4c0-838ffcdc512a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Core\Utility\stringUtility">
+      <UniqueIdentifier>{90202571-e8ba-f198-1b35-01a06e7fe5a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics">
+      <UniqueIdentifier>{d899d079-d4b8-664c-6fe8-d3c9256f4238}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Camera">
+      <UniqueIdentifier>{18b81804-0702-5023-9ff1-24fb5d9c6103}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Frame">
+      <UniqueIdentifier>{991f3777-6b6c-73d0-c7d5-e3bcd0d2ce5c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\GraphicsDevice">
+      <UniqueIdentifier>{a527a8da-c4c3-3ae2-bbda-aa8ad982cbb1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Lighting">
+      <UniqueIdentifier>{a5b8174b-c210-2f42-0f18-66bfb51044e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Lighting\DirectionalLight">
+      <UniqueIdentifier>{9a2c2394-235d-ae9a-2b14-725912691eee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\PipelineState">
+      <UniqueIdentifier>{d5ab4c71-36b6-e3d9-cd5d-eaa5e271d471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Renderer">
+      <UniqueIdentifier>{804bc363-c0c2-0cd6-c740-f45ae1f37f13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\RenderTexture">
+      <UniqueIdentifier>{b67a9b07-1104-4ebd-2fcd-e45861db0912}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Resources">
+      <UniqueIdentifier>{360183ee-27e9-88d2-34b1-789531356f56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Shader">
+      <UniqueIdentifier>{98572208-dbb2-566d-7f91-79c01ec7bfbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\SwapChain">
+      <UniqueIdentifier>{f5e4d167-3ef8-221a-c8a1-5698a7e5301b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Upload">
+      <UniqueIdentifier>{0217ce87-6846-3bbe-4dc0-8d6570d5d673}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Graphics\Viewport3d">
+      <UniqueIdentifier>{9e7ed8d6-ccc2-a642-a85e-21dfc4bbf601}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math">
+      <UniqueIdentifier>{15356362-f5c1-f0b9-4e35-1b38e5e97c4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Angle">
+      <UniqueIdentifier>{93a96c59-f691-87da-6f3e-e96bea1786fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Geometry">
+      <UniqueIdentifier>{104b68a2-dc92-2cd6-d3b4-7e6824b33e0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Hierarchy">
+      <UniqueIdentifier>{c368f3aa-af20-b443-8ece-59526b279d33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Math3D">
+      <UniqueIdentifier>{e3dfa6f9-9176-8d55-0fe9-8ab38bc6cfd4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Matrix">
+      <UniqueIdentifier>{f4e8bfa5-afc5-1c1e-a414-b74d8f98b482}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Quaternion">
+      <UniqueIdentifier>{9d65d57c-938b-9174-61a1-be6b0c98e393}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Transform">
+      <UniqueIdentifier>{28106d21-2cc2-47e2-12a3-b5a7fa633b41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Math\Vector">
+      <UniqueIdentifier>{18f2969e-5240-a278-762b-bd0a0d617983}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Physics">
+      <UniqueIdentifier>{68bf554c-d525-de47-66e1-335ed226b898}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Physics\Collision">
+      <UniqueIdentifier>{d4959f89-061f-dc50-b4b1-b7231f876a5c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Physics\Simulation">
+      <UniqueIdentifier>{29ad13e0-f502-a52e-091b-5937e235c2be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Platform">
+      <UniqueIdentifier>{4ab0c0e0-469f-2a57-caab-204179e6baef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Platform\Input">
+      <UniqueIdentifier>{b67643c6-0335-270a-b587-40213f840a03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Platform\Window">
+      <UniqueIdentifier>{565cc6a5-6727-24b9-5836-9a51602e6c4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Scene">
+      <UniqueIdentifier>{5d21f4c5-5283-3248-5bcd-8b398919622c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Scene\BaseScene">
+      <UniqueIdentifier>{91428f87-c1eb-1c9f-48ea-1a5ff2fa3e6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Scene\SceneFactory">
+      <UniqueIdentifier>{7c0a3c5a-d332-8125-4030-b906ff721515}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Scene\SceneManager">
+      <UniqueIdentifier>{eeca034d-b4fa-c90f-75ec-46fad62d21df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools">
+      <UniqueIdentifier>{4b9466e9-1037-6060-304b-45660ded8e36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\BehaviorTreeEditor">
+      <UniqueIdentifier>{da58f4e7-37b0-845f-b836-abc811e7e756}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug">
+      <UniqueIdentifier>{76cc778a-5715-7f6a-21ad-8da8dbce39cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug\DebugCamera">
+      <UniqueIdentifier>{f80feb90-1ec6-62ec-4d41-b23a4c315724}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug\DebugUtility">
+      <UniqueIdentifier>{0fa0cc5b-52e9-0970-36c8-8e937abead6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug\GlobalVariables">
+      <UniqueIdentifier>{5424f0c6-eb52-256c-dbf6-5769b8719056}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug\ImGuiManager">
+      <UniqueIdentifier>{a3057e58-ca50-511d-00be-85d4530a4256}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\src\Tools\Debug\ImGuiUtility">
+      <UniqueIdentifier>{54fae58e-31fd-8469-117d-c69c7997d719}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals">
+      <UniqueIdentifier>{c949f80b-83eb-3c32-8ed9-8542aa0968a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\imgui">
+      <UniqueIdentifier>{247fd816-e10d-ad04-e487-dc143c315049}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\json">
+      <UniqueIdentifier>{13b5c53e-fc32-6486-5665-f9be0e2dce08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\json\nlohmann">
+      <UniqueIdentifier>{d1c5f0ae-73b0-c412-6998-1753246a9fe4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{840aeeec-1baf-31be-d8ae-c4ce303fad9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders\Line">
+      <UniqueIdentifier>{852a8ccb-d8ed-daac-c4a4-c2e893d3c76f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Engine\src\AI\AISystem.cpp">
+      <Filter>Engine\src\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\BTComponent\BTComponent.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\BTComponent</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\BehaviorTreeEditor\BTEditor.cpp">
+      <Filter>Engine\src\Tools\BehaviorTreeEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\BehaviorTreeEditor\NodeEditor.cpp">
+      <Filter>Engine\src\Tools\BehaviorTreeEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\BTNode\BTData.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\BTNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\BTNode\BTNode.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\BTNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\BTRegistry.cpp">
+      <Filter>Engine\src\AI\BehaviorTree</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\CompositeNode\CompositeNode.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\CompositeNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\DecoratorNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\BehaviorTree\LeafNode\LeafNode.cpp">
+      <Filter>Engine\src\AI\BehaviorTree\LeafNode</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\AI\Blackboard\Blackboard.cpp">
+      <Filter>Engine\src\AI\Blackboard</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\AssetsHandle\AssetsHandle.cpp">
+      <Filter>Engine\src\Assets\AssetsHandle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\Model\Model.cpp">
+      <Filter>Engine\src\Assets\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\Sprite\Sprite.cpp">
+      <Filter>Engine\src\Assets\Sprite</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Audio\Sound\SoundInstance.cpp">
+      <Filter>Engine\src\Audio\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Audio\SoundManager\SoundManager.cpp">
+      <Filter>Engine\src\Audio\SoundManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\Clock\Clock.cpp">
+      <Filter>Engine\src\Core\Clock</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\Random\Random.cpp">
+      <Filter>Engine\src\Core\Random</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Scene\BaseScene\BaseScene.cpp">
+      <Filter>Engine\src\Scene\BaseScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Scene\SceneFactory\AbstractSceneFactory.cpp">
+      <Filter>Engine\src\Scene\SceneFactory</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Scene\SceneManager\SceneManager.cpp">
+      <Filter>Engine\src\Scene\SceneManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Platform\Window\Window.cpp">
+      <Filter>Engine\src\Platform\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\Debug\DebugCamera\DebugCamera.cpp">
+      <Filter>Engine\src\Tools\Debug\DebugCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\Debug\DebugUtility\DebugUtility.cpp">
+      <Filter>Engine\src\Tools\Debug\DebugUtility</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\Debug\GlobalVariables\GlobalVariables.cpp">
+      <Filter>Engine\src\Tools\Debug\GlobalVariables</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\Debug\ImGuiManager\ImGuiManager.cpp">
+      <Filter>Engine\src\Tools\Debug\ImGuiManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Tools\Debug\ImGuiUtility\ImGuiUtility.cpp">
+      <Filter>Engine\src\Tools\Debug\ImGuiUtility</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\EngineCore\EngineCore.cpp">
+      <Filter>Engine\src\Core\EngineCore</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\AssetsManager\AssetsManager.cpp">
+      <Filter>Engine\src\Assets\AssetsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\AssetsManager\MeshManager\MeshManager.cpp">
+      <Filter>Engine\src\Assets\AssetsManager\MeshManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Assets\AssetsManager\TextureLoader\TextureLoader.cpp">
+      <Filter>Engine\src\Assets\AssetsManager\TextureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Camera\Camera.cpp">
+      <Filter>Engine\src\Graphics\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Shader\ShaderCompiler.cpp">
+      <Filter>Engine\src\Graphics\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\SwapChain\SwapChain.cpp">
+      <Filter>Engine\src\Graphics\SwapChain</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Upload\UploadContext.cpp">
+      <Filter>Engine\src\Graphics\Upload</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\GraphicsDevice\GraphicsDevice.cpp">
+      <Filter>Engine\src\Graphics\GraphicsDevice</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp">
+      <Filter>Engine\src\Graphics\Lighting\DirectionalLight</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\PipelineState\PipelineState.cpp">
+      <Filter>Engine\src\Graphics\PipelineState</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Renderer\Renderer.cpp">
+      <Filter>Engine\src\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\RenderTexture\RenderTexture.cpp">
+      <Filter>Engine\src\Graphics\RenderTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Graphics\Viewport3d\Viewport3d.cpp">
+      <Filter>Engine\src\Graphics\Viewport3d</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Platform\Input\Input.cpp">
+      <Filter>Engine\src\Platform\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\Logger\Logger.cpp">
+      <Filter>Engine\src\Core\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Angle\Angle.cpp">
+      <Filter>Engine\src\Math\Angle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Physics\Collision\CollisionCheck.cpp">
+      <Filter>Engine\src\Physics\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Physics\Collision\CollisionInformation.cpp">
+      <Filter>Engine\src\Physics\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Geometry\Geometry.cpp">
+      <Filter>Engine\src\Math\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Hierarchy\Hierarchy.cpp">
+      <Filter>Engine\src\Math\Hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Math3D\Math3D.cpp">
+      <Filter>Engine\src\Math\Math3D</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Matrix\Matrix.cpp">
+      <Filter>Engine\src\Math\Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Physics\Simulation\Physics.cpp">
+      <Filter>Engine\src\Physics\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Quaternion\Quaternion.cpp">
+      <Filter>Engine\src\Math\Quaternion</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Transform\Transform.cpp">
+      <Filter>Engine\src\Math\Transform</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Math\Vector\Vector.cpp">
+      <Filter>Engine\src\Math\Vector</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\NemoEngine.cpp">
+      <Filter>Engine\src</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\Utility\Easing\Easing.cpp">
+      <Filter>Engine\src\Core\Utility\Easing</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\src\Core\Utility\stringUtility\StringUtility.cpp">
+      <Filter>Engine\src\Core\Utility\stringUtility</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_demo.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_draw.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_impl_dx12.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_impl_win32.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_stdlib.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_tables.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imgui_widgets.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\imnodes.cpp">
+      <Filter>externals\imgui</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Engine\include\NemoEngine\Core\EngineSetting\EngineSetting.h">
+      <Filter>Engine\include\NemoEngine\Core\EngineSetting</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Render\RenderType.h">
+      <Filter>Engine\include\NemoEngine\Graphics\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\AI\AISystem.h">
+      <Filter>Engine\src\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BehaviorTree.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTComponent\BTComponent.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\BTComponent</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Renderer\ShaderData.h">
+      <Filter>Engine\src\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Resources\Resources.h">
+      <Filter>Engine\src\Graphics\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Resources\VertexTypes.h">
+      <Filter>Engine\src\Graphics\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Tools\BehaviorTreeEditor\BTEditor.h">
+      <Filter>Engine\src\Tools\BehaviorTreeEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Tools\BehaviorTreeEditor\NodeEditor.h">
+      <Filter>Engine\src\Tools\BehaviorTreeEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTData.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTNode.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTNode\BTNodeType.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\BTNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTRegistry.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\CompositeNode\CompositeNode.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\CompositeNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\DecoratorNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\LeafNode\LeafNode.h">
+      <Filter>Engine\include\NemoEngine\AI\BehaviorTree\LeafNode</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\AI\Blackboard\Blackboard.h">
+      <Filter>Engine\include\NemoEngine\AI\Blackboard</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Assets\AssetsHandle\AssetsHandle.h">
+      <Filter>Engine\include\NemoEngine\Assets\AssetsHandle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Assets\Model\Model.h">
+      <Filter>Engine\include\NemoEngine\Assets\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Assets\Sprite\Sprite.h">
+      <Filter>Engine\include\NemoEngine\Assets\Sprite</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Audio\SoundManager\SoundManager.h">
+      <Filter>Engine\src\Audio\SoundManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Audio\Sound\Sound.h">
+      <Filter>Engine\include\NemoEngine\Audio\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Audio\Sound\SoundInstance.h">
+      <Filter>Engine\include\NemoEngine\Audio\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Core\Clock\Clock.h">
+      <Filter>Engine\src\Core\Clock</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Core\Random\Random.h">
+      <Filter>Engine\src\Core\Random</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Scene\BaseScene\BaseScene.h">
+      <Filter>Engine\include\NemoEngine\Scene\BaseScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Scene\SceneFactory\AbstractSceneFactory.h">
+      <Filter>Engine\include\NemoEngine\Scene\SceneFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Scene\SceneManager\SceneManager.h">
+      <Filter>Engine\src\Scene\SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Platform\Window\Window.h">
+      <Filter>Engine\src\Platform\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\DebugCamera\DebugCamera.h">
+      <Filter>Engine\include\NemoEngine\Tools\Debug\DebugCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\DebugUtility\DebugUtility.h">
+      <Filter>Engine\include\NemoEngine\Tools\Debug\DebugUtility</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\GlobalVariables\GlobalVariables.h">
+      <Filter>Engine\include\NemoEngine\Tools\Debug\GlobalVariables</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Tools\Debug\ImGuiManager\ImGuiManager.h">
+      <Filter>Engine\src\Tools\Debug\ImGuiManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Tools\Debug\ImGuiUtility\ImGuiUtility.h">
+      <Filter>Engine\include\NemoEngine\Tools\Debug\ImGuiUtility</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Core\EngineCore\EngineCore.h">
+      <Filter>Engine\src\Core\EngineCore</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Assets\AssetsManager\AssetsManager.h">
+      <Filter>Engine\src\Assets\AssetsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Assets\AssetsManager\MeshManager\MeshManager.h">
+      <Filter>Engine\src\Assets\AssetsManager\MeshManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Assets\AssetsManager\TextureLoader\TextureLoader.h">
+      <Filter>Engine\src\Assets\AssetsManager\TextureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Camera\Camera.h">
+      <Filter>Engine\include\NemoEngine\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Frame\FrameContext.h">
+      <Filter>Engine\src\Graphics\Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Shader\ShaderCompiler.h">
+      <Filter>Engine\src\Graphics\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\SwapChain\SwapChain.h">
+      <Filter>Engine\src\Graphics\SwapChain</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Upload\UploadContext.h">
+      <Filter>Engine\src\Graphics\Upload</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\GraphicsDevice\GraphicsDevice.h">
+      <Filter>Engine\src\Graphics\GraphicsDevice</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Lighting\DirectionalLight\DirectionalLight.h">
+      <Filter>Engine\include\NemoEngine\Graphics\Lighting\DirectionalLight</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\PipelineState\PipelineState.h">
+      <Filter>Engine\src\Graphics\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\PipelineState\PSOType.h">
+      <Filter>Engine\src\Graphics\PipelineState</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Renderer\Renderer.h">
+      <Filter>Engine\src\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\RenderTexture\RenderTexture.h">
+      <Filter>Engine\src\Graphics\RenderTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\src\Graphics\Viewport3d\Viewport3d.h">
+      <Filter>Engine\src\Graphics\Viewport3d</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Platform\Input\Input.h">
+      <Filter>Engine\include\NemoEngine\Platform\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Core\Logger\Logger.h">
+      <Filter>Engine\include\NemoEngine\Core\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Angle\Angle.h">
+      <Filter>Engine\include\NemoEngine\Math\Angle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Physics\Collision\CollisionCheck.h">
+      <Filter>Engine\include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Physics\Collision\CollisionInformation.h">
+      <Filter>Engine\include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Geometry\Geometry.h">
+      <Filter>Engine\include\NemoEngine\Math\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Hierarchy\Hierarchy.h">
+      <Filter>Engine\include\NemoEngine\Math\Hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Math.h">
+      <Filter>Engine\include\NemoEngine\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Math3D\Math3D.h">
+      <Filter>Engine\include\NemoEngine\Math\Math3D</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Matrix\Matrix.h">
+      <Filter>Engine\include\NemoEngine\Math\Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Physics\Simulation\Physics.h">
+      <Filter>Engine\include\NemoEngine\Physics\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Quaternion\Quaternion.h">
+      <Filter>Engine\include\NemoEngine\Math\Quaternion</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Transform\Transform.h">
+      <Filter>Engine\include\NemoEngine\Math\Transform</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Math\Vector\Vector.h">
+      <Filter>Engine\include\NemoEngine\Math\Vector</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Core\Utility\Easing\Easing.h">
+      <Filter>Engine\include\NemoEngine\Core\Utility\Easing</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\NemoEngine.h">
+      <Filter>Engine\include\NemoEngine</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\include\NemoEngine\Core\Utility\stringUtility\StringUtility.h">
+      <Filter>Engine\include\NemoEngine\Core\Utility\stringUtility</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imconfig.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui_impl_dx12.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui_impl_win32.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui_internal.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imgui_stdlib.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imnodes.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imnodes_internal.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imstb_rectpack.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imstb_textedit.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\imstb_truetype.h">
+      <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\json\nlohmann\json.hpp">
+      <Filter>externals\json\nlohmann</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Engine\API_BOUNDARY_TODO.md">
+      <Filter>Engine</Filter>
+    </None>
+    <None Include="Engine\docs\GLOBAL_VARIABLES_GUIDE.md">
+      <Filter>Engine\docs</Filter>
+    </None>
+    <None Include="Engine\docs\PROJECT_SEPARATION.md">
+      <Filter>Engine\docs</Filter>
+    </None>
+    <None Include="Shaders\ConstantBuffers.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Line\Line.hlsli">
+      <Filter>Shaders\Line</Filter>
+    </None>
+    <None Include="Shaders\Object3d.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Shaders\Line\Line.PS.hlsl">
+      <Filter>Shaders\Line</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Line\Line.VS.hlsl">
+      <Filter>Shaders\Line</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Opaque.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\RocketPunchTelegraph.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\OpaqueNoUV.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Object3d.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Object3dNoUV.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SpiralTunnel.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Transparent.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+  </ItemGroup>
+</Project>

@@ -7,6 +7,9 @@
 #include "Graphics/Frame/FrameContext.h"
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
 #include <NemoEngine/Core/Logger/Logger.h>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
+#include <NemoEngine/Graphics/Render/RenderType.h>
+#include "Graphics/Renderer/ShaderData.h"
 #include <cassert>
 
 namespace NemoEngine {
@@ -32,7 +35,6 @@ private:
 		MeshResource* meshResource;
 		Material material;
 		Texture texture;
-		uint32_t layerMask;
 		Matrix4x4 world;
 	};
 

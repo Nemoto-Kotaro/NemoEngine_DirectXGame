@@ -1,6 +1,5 @@
 #ifdef USE_IMGUI
 #include "ImGuiManager.h"
-#include <NemoEngine/Graphics/GraphicsComponent/GraphicsComponent.h>
 #include "Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "externals/imgui/imgui_internal.h"
 #include "externals/imgui/imnodes.h"

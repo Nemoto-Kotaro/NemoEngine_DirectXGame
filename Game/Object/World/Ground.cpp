@@ -4,7 +4,7 @@
 using namespace NemoEngine;
 
 void Ground::Initialize() {
-	model_ = LoadGameModel("resources/Models/Stage/stage.obj");
+	model_ = ModelLoad("resources/Models/Stage/stage.obj");
 	
 }
 
