@@ -14,6 +14,9 @@ private:
 	bool isResized_;
 	bool isTimerResolutionRaised_ = false;
 
+	static constexpr wchar_t kWindowClassName[] = L"CG2WindowClass";
+
+	static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 public:
 
 	void Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle);

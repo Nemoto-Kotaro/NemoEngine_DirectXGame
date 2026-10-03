@@ -13,11 +13,6 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 namespace NemoEngine {
 
 
-
-//==========プロトタイプ宣言==========
-
-LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-
 //==========初期化と終了==========
 
 void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const std::wstring& windowTitle) {
@@ -27,9 +22,9 @@ void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const 
 	assert(isTimerResolutionRaised_);
 
 	//ウィンドウプロシージャ
-	wc_.lpfnWndProc = WindowProc;
+	wc_.lpfnWndProc = &Window::WindowProc;
 	//ウィンドウクラス名
-	wc_.lpszClassName = L"CG2WindowClass";
+	wc_.lpszClassName = kWindowClassName;
 	//インスタンスハンドル
 	wc_.hInstance = GetModuleHandle(nullptr);
 	//カーソル
@@ -102,7 +97,7 @@ bool Window::ProcessMessage() {
 
 //==========関数定義==========
 
-LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	if (msg == WM_INPUT) {
 		EngineCore::GetInput()->ProcessRawInput(lparam);
 
