@@ -8,13 +8,7 @@
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="CG2_DirectXGame.vcxproj" Id="42af328b-3616-4745-bee6-ce8ada6b6b12">
-    <BuildType Solution="Debug|*" Project="Development" />
-  </Project>
-  <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77">
-    <BuildType Solution="Debug|*" Project="Development" />
-  </Project>
-  <Project Path="NemoEngine.vcxproj" Id="4cb5c659-7922-453e-b996-552b0ff2b460">
-    <BuildType Solution="Debug|*" Project="Development" />
-  </Project>
+  <Project Path="CG2_DirectXGame.vcxproj" Id="42af328b-3616-4745-bee6-ce8ada6b6b12" />
+  <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
+  <Project Path="NemoEngine.vcxproj" Id="4cb5c659-7922-453e-b996-552b0ff2b460" />
 </Solution>
