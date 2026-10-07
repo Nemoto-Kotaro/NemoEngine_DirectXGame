@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <vector>
 
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
@@ -16,8 +17,17 @@ namespace NemoEngine {
 
 	class Model {
 		friend class Renderer;
+		friend class AssetsManager;
 	public:
 		Model();
+
+		std::size_t GetSubMeshCount() const;
+		Material& GetMaterial(std::size_t index);
+		const Material& GetMaterial(std::size_t index) const;
+		void SetTexture(std::size_t index, Texture texture);
+		VertexLayout GetVertexLayout(std::size_t index) const;
+
+	private:
 		std::vector<SubMesh> subMeshes_;
 	};
 

@@ -4,6 +4,10 @@
 
 namespace NemoEngine {
 
+VertexLayout MeshHandle::GetVertexLayout() const {
+	return handle->vertexLayout_;
+}
+
 void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	graphicsDevice_ = graphicsDevice;
 	CreateQuadMash(graphicsDevice);
@@ -11,7 +15,6 @@ void MeshManager::Initialize(GraphicsDevice* graphicsDevice) {
 	CreateSphere(graphicsDevice);
 	CreateCube(graphicsDevice);
 	CreateCylinder(graphicsDevice);
-	CreateTunnelMesh(graphicsDevice);
 }
 
 void MeshManager::Finalize() {
@@ -345,119 +348,5 @@ void MeshManager::CreateCylinder(GraphicsDevice* graphicsDevice) {
 
 
 
-
-void MeshManager::CreateTunnelMesh(GraphicsDevice* graphicsDevice) {
-	//三角形を複数並べて頂点を結んでつくる。
-	const float length = 100.0f;
-	const float radius = 5.0f;
-
-	const uint32_t stacks = 64;
-
-	//1枚当たりの回転量と縮小量
-	const float rotateStep = 0.08f;
-	const float scaleRate = 0.92f;
-
-	const uint32_t vertexCount = (stacks + 1) * 3;
-	const uint32_t indexCount = stacks * 18 + 3;
-
-	MeshResource tunnelMesh = CreateMesh(vertexCount, indexCount);
-
-	uint32_t vIndex = 0;
-
-
-	for (uint32_t stack = 0; stack <= stacks; stack++) {
-
-		float t = static_cast<float>(stack);
-
-		float z = (length / static_cast<float>(stacks)) * t;
-		float scale = std::pow(scaleRate, t);
-
-		float angle = rotateStep * t;
-
-		float cosAngle = std::cos(angle);
-		float sinAngle = std::sin(angle);
-
-		//三角形
-		Vector2 base[3] = {
-			{ 0.0f, 1.0f },
-			{ -0.8660254f, -0.5f },
-			{ 0.8660254f, -0.5f }
-		};
-
-		for (uint32_t i = 0; i < 3; i++) {
-
-			float x = base[i].x * radius * scale;
-			float y = base[i].y * radius * scale;
-
-			float rotatedX = x * cosAngle - y * sinAngle;
-			float rotatedY = x * sinAngle + y * cosAngle;
-
-			tunnelMesh.vertexData_[vIndex].position =
-			{
-				rotatedX,
-				rotatedY,
-				z,
-				1.0f
-			};
-
-
-			float u = static_cast<float>(i) / 3.0f;
-			float v = static_cast<float>(stack) / static_cast<float>(stacks);
-
-			tunnelMesh.vertexData_[vIndex].texcoord =
-			{
-				u,
-				v
-			};
-
-			Vector3 normal =
-			{
-				-rotatedX,
-				-rotatedY,
-				0.0f
-			};
-
-			normal = Vector3Math::Normalize(normal);
-
-			tunnelMesh.vertexData_[vIndex].normal = normal;
-
-			vIndex++;
-		}
-	}
-
-	uint32_t iIndex = 0;
-
-	for (uint32_t stack = 0; stack < stacks; stack++) {
-		//今の面と次の面を結ぶ
-		uint32_t current = stack * 3;
-		uint32_t next = (stack + 1) * 3;
-
-		//四角形3面
-		for (uint32_t edge = 0; edge < 3; edge++) {
-
-			uint32_t a = current + edge;
-			uint32_t b = current + ((edge + 1) % 3);
-
-			uint32_t c = next + edge;
-			uint32_t d = next + ((edge + 1) % 3);
-			tunnelMesh.indexData_[iIndex++] = a;
-			tunnelMesh.indexData_[iIndex++] = c;
-			tunnelMesh.indexData_[iIndex++] = b;
-
-			tunnelMesh.indexData_[iIndex++] = d;
-			tunnelMesh.indexData_[iIndex++] = b;
-			tunnelMesh.indexData_[iIndex++] = c;
-		}
-	}
-
-	uint32_t last = stacks * 3;
-
-	tunnelMesh.indexData_[iIndex++] = last + 2;
-	tunnelMesh.indexData_[iIndex++] = last + 1;
-	tunnelMesh.indexData_[iIndex++] = last + 0;
-
-	meshes_[PrimitiveType::Tunnel] = tunnelMesh;
-
-}
 
 } // namespace NemoEngine

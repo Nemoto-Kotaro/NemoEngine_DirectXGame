@@ -4,6 +4,7 @@
 namespace NemoEngine {
 
 Sprite::Sprite() {
+	material_.enableLighting = false;
 	texture_ = EngineCore::GetWhite1x1Texture();
 }
 

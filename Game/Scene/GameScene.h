@@ -4,10 +4,9 @@
 #include "Game/Object/World/SkyDome.h"
 #include "Game/Object/World/Ground.h"
 
-// Enemyを抜いた戦闘用GameScene。Player、Camera、World、Bossをここで管理する。
+
 class GameScene : public NemoEngine::BaseScene {
 public:
-
 private:
 	//=============シーン処理=============
 
@@ -16,4 +15,10 @@ private:
 	void PostUpdate() override;
 	void Draw() override;
 
+	NemoEngine::Model model;
+	NemoEngine::Model model1;
+	NemoEngine::Sprite sprite_;
+	NemoEngine::Transform modelTransform_;
+	NemoEngine::Transform model1Transform_;
+	NemoEngine::Transform2D spriteTransform_;
 };

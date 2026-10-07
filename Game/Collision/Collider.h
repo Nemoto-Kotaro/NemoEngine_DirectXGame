@@ -39,7 +39,7 @@ public:
 	void SetRingHalfHeight(float halfHeight);
 	NemoEngine::AABB GetWorldAABB() const;
 
-	// 呼び出されたときだけ Skeleton PSO でワイヤーフレームを描画する。
+	// 呼び出されたときだけデバッグ用のワイヤーフレームで描画する。
 	void DebugDraw();
 };
 

@@ -1,15 +1,10 @@
 #pragma once
 
 #include <NemoEngine/Math/Math.h>
+#include <NemoEngine/Graphics/Resources/VertexLayout.h>
 #include <cstdint>
 
 namespace NemoEngine {
-
-    enum class VertexLayout : uint32_t {
-        PositionUVNormal,
-        PositionNormal,
-        LinePositionColor,
-    };
 
     struct VertexData {
         Vector4 position = {};

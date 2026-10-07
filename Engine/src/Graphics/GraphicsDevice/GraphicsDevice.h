@@ -4,6 +4,7 @@
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <wrl.h>
+#include <stdexcept>
 
 #include "externals/DirectXTex/DirectXTex.h"
 
@@ -18,6 +19,9 @@ public:
 	uint32_t currentIndex = 0;
 
 	uint32_t Allocate() {
+		if (!heap || currentIndex >= heap->GetDesc().NumDescriptors) {
+			throw std::overflow_error("Descriptor heap is full or uninitialized");
+		}
 		return currentIndex++;
 	}
 

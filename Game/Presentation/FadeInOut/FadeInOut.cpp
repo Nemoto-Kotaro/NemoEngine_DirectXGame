@@ -41,7 +41,6 @@ void FadeInOut::Draw() {
 	if (!sprite_) {
 		sprite_ = std::make_unique<Sprite>();
 		sprite_->texture_ = GetWhiteTexture1x1();
-		sprite_->material_.psoName = "Transparent";
 	}
 
 	Vector4 color = setting_.color;

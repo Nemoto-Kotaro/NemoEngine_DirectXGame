@@ -1,0 +1,10 @@
+{
+  "name": "Composite",
+  "parameters": [
+    { "name": "Scene3D", "type": "srv_table", "register": 0, "count": 1, "visibility": "pixel" },
+    { "name": "Scene2D", "type": "srv_table", "register": 1, "count": 1, "visibility": "pixel" }
+  ],
+  "staticSamplers": [
+    { "name": "LinearClamp", "register": 0, "filter": "linear", "address": "clamp", "visibility": "pixel" }
+  ]
+}

@@ -7,15 +7,19 @@
 
 namespace NemoEngine {
 
-void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice) {
+void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice, bool withDepth, bool transparentBackground) {
 	width_ = size.width;
 	height_ = size.height;
 	format_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	transparentBackground_ = transparentBackground;
 
 	//TextureResource作成
 	CreateResource(device);
 	CreateViews(device, graphicsDevice->GetRTVAllocator(), graphicsDevice->GetSRVAllocator());
-	CreateDepthStencilView(device, graphicsDevice->GetDSVAllocator());
+	if (withDepth) {
+		CreateDepthStencilView(device, graphicsDevice->GetDSVAllocator());
+	}
+
 	CreateViewport();
 }
 
@@ -32,6 +36,7 @@ void RenderTexture::Release() {
 	scissorRect_ = {};
 	width_ = 0;
 	height_ = 0;
+	transparentBackground_ = false;
 }
 
 
@@ -62,10 +67,10 @@ void RenderTexture::CreateResource(ID3D12Device* device) {
 	D3D12_CLEAR_VALUE clearValue{};
 	clearValue.Format = format_;
 	//黒
-	clearValue.Color[0] = 0.1f;
-	clearValue.Color[1] = 0.25f;
-	clearValue.Color[2] = 0.5f;
-	clearValue.Color[3] = 1.0f;
+	clearValue.Color[0] = transparentBackground_ ? 0.0f : 0.1f;
+	clearValue.Color[1] = transparentBackground_ ? 0.0f : 0.25f;
+	clearValue.Color[2] = transparentBackground_ ? 0.0f : 0.5f;
+	clearValue.Color[3] = transparentBackground_ ? 0.0f : 1.0f;
 
 	HRESULT hr = device->CreateCommittedResource(
 		&heapProperties,

@@ -29,6 +29,7 @@ void SwapChain::Finalize() {
 		frame.backBuffer.Reset();
 		frame = {};
 	}
+
 	frames_.clear();
 	depthStencilResource_.Reset();
 	swapChain_.Reset();

@@ -1,0 +1,11 @@
+{
+  "name": "Scene2D",
+  "parameters": [
+    { "name": "Material", "type": "cbv", "register": 0, "visibility": "pixel" },
+    { "name": "Transform", "type": "cbv", "register": 1, "visibility": "vertex" },
+    { "name": "Texture", "type": "srv_table", "register": 0, "count": 1, "visibility": "pixel" }
+  ],
+  "staticSamplers": [
+    { "name": "LinearWrap", "register": 0, "filter": "linear", "address": "wrap", "visibility": "pixel" }
+  ]
+}

@@ -41,7 +41,6 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 		SubMesh subMesh;
 		if (modelData.vertexLayout == VertexLayout::PositionNormal) {
 			subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.positionNormalVertices, filePath + "#" + std::to_string(i));
-			subMesh.material.psoName = "OpaqueNoUV";
 		} else {
 			subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.vertices, filePath + "#" + std::to_string(i));
 		}
@@ -51,6 +50,7 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 		if (modelData.vertexLayout == VertexLayout::PositionUVNormal && !modelData.material.textureFilePath.empty()) {
 			subMesh.texture = textureManager_.Load(modelData.material.textureFilePath);
 		}
+
 		model.subMeshes_.push_back(subMesh);
 	}
 
@@ -67,11 +67,6 @@ Model AssetsManager::CreatePrimitiveModel(PrimitiveType primitiveType) {
 	subMesh.texture = textureManager_.GetWhite1x1Texture();
 	// 従来のプリミティブ描画と同様、標準状態ではライティングを適用しない。
 	subMesh.material.enableLighting = false;
-
-	// トンネルは専用シェーダーで描画する標準プリミティブ。
-	if (primitiveType == PrimitiveType::Tunnel) {
-		subMesh.material.psoName = "SpiralTunnel";
-	}
 
 	model.subMeshes_.push_back(subMesh);
 	return model;

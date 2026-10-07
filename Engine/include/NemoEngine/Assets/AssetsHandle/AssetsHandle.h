@@ -3,6 +3,8 @@
 #include <d3d12.h>
 #include <cstdint>
 #include <NemoEngine/Math/Math.h>
+#include <NemoEngine/Graphics/Material/Material.h>
+#include <NemoEngine/Graphics/Resources/VertexLayout.h>
 #include <string>
 namespace NemoEngine {
 
@@ -20,24 +22,14 @@ namespace NemoEngine {
 		Sphere,
 		Cube,
 		Cylinder,
-		Tunnel,
 	};
 
 	struct MeshHandle {
 		MeshResource* GetHandle() const { return handle; };
+		VertexLayout GetVertexLayout() const;
 	private:
 		MeshResource* handle;
 		friend class MeshManager;
-	};
-
-	//これだけHandleではない
-	//めんどいからここ
-	struct Material {
-		Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
-		int32_t enableLighting = true;
-		Transform2D uvTransform;
-		// resources/PipelineStates 内の PSO JSON の name を指定する。
-		std::string psoName = "Opaque";
 	};
 
 } // namespace NemoEngine

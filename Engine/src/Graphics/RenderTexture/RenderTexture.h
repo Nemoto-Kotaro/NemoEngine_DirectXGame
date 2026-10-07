@@ -1,3 +1,4 @@
+#pragma once
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
@@ -12,7 +13,7 @@ class RenderTexture {
 
 public:
 
-	void Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice);
+	void Create(ID3D12Device* device, WindowSize size, GraphicsDevice* graphicsDevice, bool withDepth = true, bool transparentBackground = false);
 	void Release();
 
 
@@ -23,6 +24,7 @@ public:
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetRTVCPU() { return &rtvCPUHandle_; };
 	D3D12_GPU_DESCRIPTOR_HANDLE* GetSRVGPU() { return &srvGPUHandle_; };
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVCPU() { return &dsvCPUHandle_; };
+	bool HasDepth() const { return depthStencilResource_ != nullptr; }
 
 	void TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList);
 
@@ -40,6 +42,7 @@ private:
 	uint32_t height_ = 0;
 
 	DXGI_FORMAT format_ = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	bool transparentBackground_ = false;
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilResource_;

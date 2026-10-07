@@ -17,8 +17,7 @@ void Collider::SetShape(std::unique_ptr<CollisionShape> shape) {
 	assert(shape);
 	shape_ = std::move(shape);
 	debugModel_ = CreatePrimitiveModel(shape_->GetDebugPrimitiveType());
-	debugModel_.subMeshes_[0].material.psoName = "Skeleton";
-	debugModel_.subMeshes_[0].material.color = { 0.1f, 1.0f, 0.2f, 0.55f };
+	debugModel_.GetMaterial(0).color = { 0.1f, 1.0f, 0.2f, 0.55f };
 }
 
 Sphere Collider::GetWorldSphere() const {
@@ -105,6 +104,6 @@ void Collider::DebugDraw() {
 
 	}
 
-	DrawModel(debugModel_, transform);
+	DrawDebugWire(debugModel_, transform);
 #endif
 }

@@ -8,7 +8,7 @@ namespace NemoEngine {
 class Sprite {
 public:
 	Sprite();
-	Material material_ = { {1.0f,1.0f,1.0f,1.0f},false, {{1.0f,1.0f},0.0f,{0.0f,0.0f}},"Opaque" };
+	Material material_;
 	Texture texture_;
 };
 

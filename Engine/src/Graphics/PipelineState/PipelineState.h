@@ -7,18 +7,14 @@
 #include <vector>
 #include "Graphics/Shader/ShaderCompiler.h"
 #include "Graphics/Resources/VertexTypes.h"
+#include <NemoEngine/Graphics/Surface/PSOHandle.h>
+#include <NemoEngine/Graphics/Material/MaterialModes.h>
 
 namespace NemoEngine {
 
-enum RootSlot : uint32_t {
-	kRootMaterial = 0,
-	kRootTransform = 1,
-	kRootTexture = 2,
-	kRootFrame = 3,
-};
-
 struct PSOInfo {
 	bool isTransparent = false;
+	bool isInternalPass = false;
 	bool isFill = true;
 	bool depthWrite = true;
 	bool blend = false;
@@ -30,8 +26,10 @@ struct PSODesc {
 	std::wstring psPath;
 	D3D12_CULL_MODE cullMode = D3D12_CULL_MODE_BACK;
 	bool isTransparent = false;
+	bool isInternalPass = false;
 	bool fillMode = true;
 	bool blendEnable = false;
+	BlendMode blendMode = BlendMode::kNormal;
 	bool depthEnable = true;
 	bool depthWrite = true;
 	D3D12_COMPARISON_FUNC depthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
@@ -44,9 +42,14 @@ public:
 	void Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx);
 
 	ID3D12PipelineState* GetPSO(const std::string& psoName) const { return psoTable_.at(psoName).Get(); }
+	PSOHandle GetHandle(const std::string& psoName) const { return handlesByName_.at(psoName); }
+	ID3D12PipelineState* GetPSO(PSOHandle handle) const { return psoByHandle_.at(handle.index); }
+	PSOInfo GetPSOInfo(PSOHandle handle) const { return infoByHandle_.at(handle.index); }
+	ID3D12RootSignature* GetRootSignature(PSOHandle handle) const { return rootSignatureByHandle_.at(handle.index); }
+	uint32_t GetRootParameterIndex(PSOHandle handle, const std::string& parameterName) const;
 	PSOInfo GetPSOInfo(const std::string& psoName) const { return psoInfo_.at(psoName); }
 	ID3D12RootSignature* GetRootSignature(const std::string& psoName) const;
-	std::vector<std::string> GetPSONames(bool transparent) const;
+	uint32_t GetRootParameterIndex(const std::string& psoName, const std::string& parameterName) const;
 
 	void Reset();
 private:
@@ -65,7 +68,15 @@ private:
 
 	std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D12RootSignature>> rootSignatureTable_;
 	std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D12PipelineState>> psoTable_;
+	std::unordered_map<std::string, PSOHandle> handlesByName_;
+	std::vector<ID3D12PipelineState*> psoByHandle_;
+	std::vector<ID3D12RootSignature*> rootSignatureByHandle_;
+	std::vector<std::string> rootNameByHandle_;
+	std::vector<PSOInfo> infoByHandle_;
+	std::unordered_map<std::wstring, Microsoft::WRL::ComPtr<IDxcBlob>> vertexShaderCache_;
+	std::unordered_map<std::wstring, Microsoft::WRL::ComPtr<IDxcBlob>> pixelShaderCache_;
 	std::unordered_map<std::string, std::string> psoRootSignatures_;
+	std::unordered_map<std::string, std::unordered_map<std::string, uint32_t>> rootParameterIndices_;
 	std::unordered_map<std::string, PSOInfo> psoInfo_;
 	ID3D12Device* device_ = nullptr;
 	ShaderCompilerContext ctx_;

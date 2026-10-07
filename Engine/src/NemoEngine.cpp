@@ -16,8 +16,12 @@ namespace NemoEngine {
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
-	Model CreatePrimitiveModel(PrimitiveType primitiveType) { return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType); };
+	Model CreatePrimitiveModel(PrimitiveType primitiveType) {
+		return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType);
+	};
 	Texture GetWhiteTexture1x1() { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->GetWhite1x1Texture(); };
+	const Surface& GetSurface(SurfaceUV surface) { return EngineCore::Get()->GetRenderer()->GetSurface(surface); }
+	const Surface& GetSurface(SurfaceNoUV surface) { return EngineCore::Get()->GetRenderer()->GetSurface(surface); }
 
 	void SetLight(DirectionalLight& light) { EngineCore::Get()->GetRenderer()->SetLight(light); };
 	void SetCamera(Camera* camera) { EngineCore::Get()->GetRenderer()->SetCamera(camera); };
@@ -26,6 +30,7 @@ namespace NemoEngine {
 	void DrawModel(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->Submit(model, transform); };
 	void DrawModel(Model& model, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(model, world, dimension); };
 	void DrawModel2D(Model& model, Transform& transform) { EngineCore::Get()->GetRenderer()->Submit2D(model, transform); };
+	void DrawDebugWire(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->SubmitDebugWire(model, transform); };
 	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(sprite, world, dimension); };
 

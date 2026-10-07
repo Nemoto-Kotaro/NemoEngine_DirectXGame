@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <format>
+#include <stdexcept>
 #include <json.hpp>
 #include <vector>
 #include <NemoEngine/Core/Logger/Logger.h>
@@ -46,23 +47,30 @@ void PipelineStateManager::Initialize(ID3D12Device* device, const ShaderCompiler
 }
 
 void PipelineStateManager::Reset() {
+	handlesByName_.clear();
+	psoByHandle_.clear();
+	rootSignatureByHandle_.clear();
+	rootNameByHandle_.clear();
+	infoByHandle_.clear();
 	psoInfo_.clear();
+	vertexShaderCache_.clear();
+	pixelShaderCache_.clear();
 	psoRootSignatures_.clear();
 	psoTable_.clear();
 	rootSignatureTable_.clear();
+	rootParameterIndices_.clear();
+}
+
+uint32_t PipelineStateManager::GetRootParameterIndex(const std::string& psoName, const std::string& parameterName) const {
+	return rootParameterIndices_.at(psoRootSignatures_.at(psoName)).at(parameterName);
+}
+
+uint32_t PipelineStateManager::GetRootParameterIndex(PSOHandle handle, const std::string& parameterName) const {
+	return rootParameterIndices_.at(rootNameByHandle_.at(handle.index)).at(parameterName);
 }
 
 ID3D12RootSignature* PipelineStateManager::GetRootSignature(const std::string& psoName) const {
 	return GetRootSignatureByName(psoRootSignatures_.at(psoName)).Get();
-}
-
-std::vector<std::string> PipelineStateManager::GetPSONames(bool transparent) const {
-	std::vector<std::string> names;
-	for (const auto& [name, info] : psoInfo_) {
-		if (info.isTransparent == transparent) names.push_back(name);
-	}
-	std::sort(names.begin(), names.end());
-	return names;
 }
 
 Microsoft::WRL::ComPtr<ID3D12RootSignature> PipelineStateManager::GetRootSignatureByName(const std::string& name) const {
@@ -74,6 +82,7 @@ void PipelineStateManager::LoadRootSignatures(const std::string& directoryPath) 
 	for (const auto& entry : std::filesystem::directory_iterator(directoryPath)) {
 		if (entry.is_regular_file() && entry.path().extension() == ".json") files.push_back(entry.path());
 	}
+
 	std::sort(files.begin(), files.end());
 	for (const auto& file : files) CreateRootSignature(file.string());
 	assert(!rootSignatureTable_.empty());
@@ -81,9 +90,13 @@ void PipelineStateManager::LoadRootSignatures(const std::string& directoryPath) 
 
 void PipelineStateManager::LoadPSOs(const std::string& directoryPath) {
 	std::vector<std::filesystem::path> files;
-	for (const auto& entry : std::filesystem::directory_iterator(directoryPath)) {
-		if (entry.is_regular_file() && entry.path().extension() == ".json") files.push_back(entry.path());
+	for (const auto& entry : std::filesystem::recursive_directory_iterator(directoryPath)) {
+		// 旧フラット配置のコピーが出力先に残っていても二重に読み込まない。
+		if (entry.is_regular_file() && entry.path().extension() == ".json" && entry.path().parent_path() != directoryPath) {
+			files.push_back(entry.path());
+		}
 	}
+
 	std::sort(files.begin(), files.end());
 	for (const auto& file : files) {
 		std::ifstream input(file);
@@ -95,7 +108,9 @@ void PipelineStateManager::LoadPSOs(const std::string& directoryPath) {
 		desc.vsPath = ToWide(root.at("shader").at("vertex").get<std::string>());
 		desc.psPath = ToWide(root.at("shader").at("pixel").get<std::string>());
 		desc.topologyType = ParsePrimitive(root.value("primitive", "triangle"));
-		desc.isTransparent = root.value("renderQueue", "opaque") == "transparent";
+		const std::string renderQueue = root.value("renderQueue", "opaque");
+		desc.isTransparent = renderQueue == "transparent";
+		desc.isInternalPass = renderQueue == "screen" || renderQueue == "2d";
 		if (root.contains("rasterizer")) {
 			const json& rasterizer = root.at("rasterizer");
 			desc.cullMode = ParseCullMode(rasterizer.value("cull", "back"));
@@ -103,7 +118,12 @@ void PipelineStateManager::LoadPSOs(const std::string& directoryPath) {
 		}
 		const std::string blend = root.value("blend", "opaque");
 		desc.blendEnable = blend != "opaque";
-		assert(blend == "opaque" || blend == "alpha");
+		if (blend == "opaque" || blend == "alpha") desc.blendMode = BlendMode::kNormal;
+		else if (blend == "add") desc.blendMode = BlendMode::kAdd;
+		else if (blend == "subtract") desc.blendMode = BlendMode::kSubtract;
+		else if (blend == "multiply") desc.blendMode = BlendMode::kMultiply;
+		else if (blend == "screen") desc.blendMode = BlendMode::kScreen;
+		else throw std::invalid_argument("Unknown PSO blend mode: " + blend);
 		const std::string depth = root.value("depth", "read_write");
 		desc.depthEnable = depth != "disabled";
 		desc.depthWrite = depth == "read_write";
@@ -118,13 +138,20 @@ void PipelineStateManager::LoadPSOs(const std::string& directoryPath) {
 		} else if (layout == "PositionNormal") {
 			inputLayout = PositionNormalInputLayout();
 			vertexLayout = VertexLayout::PositionNormal;
+		} else if (layout == "None") {
+			inputLayout = {};
+			vertexLayout = VertexLayout::PositionUVNormal;
 		} else {
 			assert(layout == "Line");
 			inputLayout = LineInputLayout();
 			vertexLayout = VertexLayout::LinePositionColor;
 		}
-		CreatePSO(root.at("name").get<std::string>(), root.at("rootSignature").get<std::string>(), desc, inputLayout, vertexLayout);
+
+		const std::string psoName = root.at("name").get<std::string>();
+		const std::string rootSignatureName = root.at("rootSignature").get<std::string>();
+		CreatePSO(psoName, rootSignatureName, desc, inputLayout, vertexLayout);
 	}
+
 	assert(!psoTable_.empty());
 }
 
@@ -140,7 +167,11 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 	std::vector<D3D12_ROOT_PARAMETER> parameters;
 	ranges.reserve(root.at("parameters").size());
 	parameters.reserve(root.at("parameters").size());
+	auto& parameterIndices = rootParameterIndices_[name];
 	for (const json& parameterJson : root.at("parameters")) {
+		const std::string parameterName = parameterJson.at("name").get<std::string>();
+		assert(!parameterIndices.contains(parameterName));
+		parameterIndices.emplace(parameterName, static_cast<uint32_t>(parameters.size()));
 		D3D12_ROOT_PARAMETER parameter{};
 		const std::string type = parameterJson.at("type").get<std::string>();
 		parameter.ShaderVisibility = ParseVisibility(parameterJson.value("visibility", "all"));
@@ -161,7 +192,8 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 	for (const json& samplerJson : root.value("staticSamplers", json::array())) {
 		D3D12_STATIC_SAMPLER_DESC sampler{};
 		sampler.Filter = samplerJson.value("filter", "linear") == "point" ? D3D12_FILTER_MIN_MAG_MIP_POINT : D3D12_FILTER_MIN_MAG_MIP_LINEAR;
-		sampler.AddressU = sampler.AddressV = sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+		sampler.AddressU = sampler.AddressV = sampler.AddressW =
+			samplerJson.value("address", "wrap") == "clamp" ? D3D12_TEXTURE_ADDRESS_MODE_CLAMP : D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 		sampler.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
 		sampler.MaxLOD = D3D12_FLOAT32_MAX;
 		sampler.ShaderRegister = samplerJson.at("register").get<UINT>();
@@ -182,6 +214,7 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 		Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
 		assert(false);
 	}
+
 	Microsoft::WRL::ComPtr<ID3D12RootSignature> signature;
 	hr = device_->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&signature));
 	assert(SUCCEEDED(hr));
@@ -190,19 +223,51 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 
 void PipelineStateManager::CreatePSO(const std::string& psoName, const std::string& rootSignatureName, const PSODesc& psoDesc, const D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc, VertexLayout vertexLayout) {
 	assert(!psoTable_.contains(psoName));
-	Microsoft::WRL::ComPtr<IDxcBlob> vsBlob = CompileShader(psoDesc.vsPath, L"vs_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
-	Microsoft::WRL::ComPtr<IDxcBlob> psBlob = CompileShader(psoDesc.psPath, L"ps_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
+	auto [vsIt, newVS] = vertexShaderCache_.try_emplace(psoDesc.vsPath);
+	if (newVS) vsIt->second = CompileShader(psoDesc.vsPath, L"vs_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
+	auto [psIt, newPS] = pixelShaderCache_.try_emplace(psoDesc.psPath);
+	if (newPS) psIt->second = CompileShader(psoDesc.psPath, L"ps_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
+	const auto& vsBlob = vsIt->second;
+	const auto& psBlob = psIt->second;
 	D3D12_BLEND_DESC blendDesc{};
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 	blendDesc.RenderTarget[0].BlendEnable = psoDesc.blendEnable;
 	if (psoDesc.blendEnable) {
-		blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-		blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
-		blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
+		auto& target = blendDesc.RenderTarget[0];
+		switch (psoDesc.blendMode) {
+		case BlendMode::kNormal:
+			target.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+			target.DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
+			target.BlendOp = D3D12_BLEND_OP_ADD;
+			break;
+		case BlendMode::kAdd:
+			target.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+			target.DestBlend = D3D12_BLEND_ONE;
+			target.BlendOp = D3D12_BLEND_OP_ADD;
+			break;
+		case BlendMode::kSubtract:
+			target.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+			target.DestBlend = D3D12_BLEND_ONE;
+			target.BlendOp = D3D12_BLEND_OP_REV_SUBTRACT;
+			break;
+		case BlendMode::kMultiply:
+			target.SrcBlend = D3D12_BLEND_ZERO;
+			target.DestBlend = D3D12_BLEND_SRC_COLOR;
+			target.BlendOp = D3D12_BLEND_OP_ADD;
+			break;
+		case BlendMode::kScreen:
+			target.SrcBlend = D3D12_BLEND_ONE;
+			target.DestBlend = D3D12_BLEND_INV_SRC_COLOR;
+			target.BlendOp = D3D12_BLEND_OP_ADD;
+			break;
+		default:
+			throw std::invalid_argument("Unsupported PSO blend mode");
+		}
 		blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ONE;
+		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
 		blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
 	}
+
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
 	rasterizerDesc.CullMode = psoDesc.cullMode;
 	rasterizerDesc.FillMode = psoDesc.fillMode ? D3D12_FILL_MODE_SOLID : D3D12_FILL_MODE_WIREFRAME;
@@ -224,13 +289,19 @@ void PipelineStateManager::CreatePSO(const std::string& psoName, const std::stri
 	desc.SampleDesc.Count = 1;
 	desc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
 	desc.DepthStencilState = depthDesc;
-	desc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	desc.DSVFormat = psoDesc.depthEnable ? DXGI_FORMAT_D24_UNORM_S8_UINT : DXGI_FORMAT_UNKNOWN;
 	Microsoft::WRL::ComPtr<ID3D12PipelineState> pso;
 	const HRESULT hr = device_->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
 	assert(SUCCEEDED(hr));
 	psoTable_.emplace(psoName, pso);
 	psoRootSignatures_.emplace(psoName, rootSignatureName);
-	psoInfo_.emplace(psoName, PSOInfo{ psoDesc.isTransparent, psoDesc.fillMode, psoDesc.depthWrite, psoDesc.blendEnable, vertexLayout });
+	psoInfo_.emplace(psoName, PSOInfo{ psoDesc.isTransparent, psoDesc.isInternalPass, psoDesc.fillMode, psoDesc.depthWrite, psoDesc.blendEnable, vertexLayout });
+	const PSOHandle handle{ static_cast<uint32_t>(psoByHandle_.size()) };
+	handlesByName_.emplace(psoName, handle);
+	psoByHandle_.push_back(pso.Get());
+	rootSignatureByHandle_.push_back(GetRootSignatureByName(rootSignatureName).Get());
+	rootNameByHandle_.push_back(rootSignatureName);
+	infoByHandle_.push_back(psoInfo_.at(psoName));
 	Logger::Log(std::format("Create PSO {}\n", psoName));
 }
 
@@ -238,18 +309,36 @@ Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::
 	Logger::Log(ConvertString(std::format(L"Begin CompileShader,path:{},profile:{}\n", filePath, profile)));
 	Microsoft::WRL::ComPtr<IDxcBlobEncoding> source;
 	HRESULT hr = dxcUtils->LoadFile(filePath.c_str(), nullptr, &source);
-	assert(SUCCEEDED(hr));
+	if (FAILED(hr) || !source) {
+		throw std::runtime_error("Failed to load shader: " + ConvertString(filePath));
+	}
 	DxcBuffer buffer{ source->GetBufferPointer(), source->GetBufferSize(), DXC_CP_UTF8 };
+#if defined(NDEBUG)
+	// Releaseではデバッグ情報を埋め込まず、シェーダーを最適化する。
+	LPCWSTR arguments[] = { filePath.c_str(), L"-E", L"main", L"-T", profile, L"-O3", L"-Zpr" };
+#else
+	// Debug/Developmentではソースを追えるようにし、最適化を無効にする。
 	LPCWSTR arguments[] = { filePath.c_str(), L"-E", L"main", L"-T", profile, L"-Zi", L"-Qembed_debug", L"-Od", L"-Zpr" };
+#endif
 	Microsoft::WRL::ComPtr<IDxcResult> result;
 	hr = dxcCompiler->Compile(&buffer, arguments, _countof(arguments), includeHandler.Get(), IID_PPV_ARGS(&result));
-	assert(SUCCEEDED(hr));
+	if (FAILED(hr) || !result) {
+		throw std::runtime_error("Failed to invoke shader compiler: " + ConvertString(filePath));
+	}
 	Microsoft::WRL::ComPtr<IDxcBlobUtf8> error;
 	result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&error), nullptr);
-	if (error != nullptr && error->GetStringLength() != 0) { Logger::Log(error->GetStringPointer()); assert(false); }
+	if (error != nullptr && error->GetStringLength() != 0) {
+		Logger::Log(error->GetStringPointer());
+	}
+	HRESULT compileStatus = E_FAIL;
+	if (FAILED(result->GetStatus(&compileStatus)) || FAILED(compileStatus)) {
+		throw std::runtime_error("Failed to compile shader: " + ConvertString(filePath));
+	}
 	Microsoft::WRL::ComPtr<IDxcBlob> blob;
 	hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&blob), nullptr);
-	assert(SUCCEEDED(hr));
+	if (FAILED(hr) || !blob) {
+		throw std::runtime_error("Shader compiler produced no object: " + ConvertString(filePath));
+	}
 	return blob;
 }
 
@@ -259,6 +348,7 @@ D3D12_INPUT_LAYOUT_DESC PipelineStateManager::Object3DInputLayout() {
 		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 	};
+
 	return { elements, _countof(elements) };
 }
 
@@ -267,6 +357,7 @@ D3D12_INPUT_LAYOUT_DESC PipelineStateManager::PositionNormalInputLayout() {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 	};
+
 	return { elements, _countof(elements) };
 }
 
@@ -275,6 +366,7 @@ D3D12_INPUT_LAYOUT_DESC PipelineStateManager::LineInputLayout() {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT},
 	};
+
 	return { elements, _countof(elements) };
 }
 

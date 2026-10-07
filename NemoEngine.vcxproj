@@ -54,8 +54,10 @@
     <ClCompile Include="Engine\src\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
     <ClCompile Include="Engine\src\Graphics\PipelineState\PipelineState.cpp" />
     <ClCompile Include="Engine\src\Graphics\Renderer\Renderer.cpp" />
+    <ClCompile Include="Engine\src\Graphics\Surface\Surface.cpp" />
+    <ClCompile Include="Engine\src\Graphics\Renderer\Scene3DPipeline.cpp" />
+    <ClCompile Include="Engine\src\Graphics\Renderer\Scene2DPipeline.cpp" />
     <ClCompile Include="Engine\src\Graphics\RenderTexture\RenderTexture.cpp" />
-    <ClCompile Include="Engine\src\Graphics\Viewport3d\Viewport3d.cpp" />
     <ClCompile Include="Engine\src\Platform\Input\Input.cpp" />
     <ClCompile Include="Engine\src\Core\Logger\Logger.cpp" />
     <ClCompile Include="Engine\src\Math\Angle\Angle.cpp" />
@@ -124,7 +126,14 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\include\NemoEngine\Core\EngineSetting\EngineSetting.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Material\Material.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Material\MaterialModes.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Resources\VertexLayout.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Surface\PSOHandle.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Surface\SurfaceTypes.h" />
+    <ClInclude Include="Engine\src\Graphics\Surface\BuiltinSurfaces.h" />
     <ClInclude Include="Engine\include\NemoEngine\Graphics\Render\RenderType.h" />
+    <ClInclude Include="Engine\include\NemoEngine\Graphics\Surface\Surface.h" />
     <ClInclude Include="Engine\src\AI\AISystem.h" />
     <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BehaviorTree.h" />
     <ClInclude Include="Engine\include\NemoEngine\AI\BehaviorTree\BTComponent\BTComponent.h" />
@@ -172,8 +181,11 @@
     <ClInclude Include="Engine\src\Graphics\PipelineState\PipelineState.h" />
     <ClInclude Include="Engine\src\Graphics\PipelineState\PSOType.h" />
     <ClInclude Include="Engine\src\Graphics\Renderer\Renderer.h" />
+    <ClInclude Include="Engine\src\Graphics\Renderer\RenderItem.h" />
+    <ClInclude Include="Engine\src\Graphics\Renderer\Scene3DPipeline.h" />
+    <ClInclude Include="Engine\src\Graphics\Renderer\Scene2DPipeline.h" />
+    <ClInclude Include="Engine\src\Graphics\Renderer\Scene2DShaderData.h" />
     <ClInclude Include="Engine\src\Graphics\RenderTexture\RenderTexture.h" />
-    <ClInclude Include="Engine\src\Graphics\Viewport3d\Viewport3d.h" />
     <ClInclude Include="Engine\include\NemoEngine\Platform\Input\Input.h" />
     <ClInclude Include="Engine\include\NemoEngine\Core\Logger\Logger.h" />
     <ClInclude Include="Engine\include\NemoEngine\Math\Angle\Angle.h" />
@@ -213,15 +225,86 @@
     <None Include="Engine\API_BOUNDARY_TODO.md" />
     <None Include="Engine\docs\GLOBAL_VARIABLES_GUIDE.md" />
     <None Include="Engine\docs\PROJECT_SEPARATION.md" />
-    <None Include="Shaders\ConstantBuffers.hlsli">
+    <None Include="Shaders\3D\Common\ConstantBuffers.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
       </ExcludedFromBuild>
     </None>
-    <None Include="Shaders\Line\Line.hlsli" />
-    <None Include="Shaders\Object3d.hlsli" />
+    <None Include="Shaders\3D\Line\Line.hlsli" />
+    <None Include="Shaders\3D\Common\Object3d.hlsli" />
+    <None Include="Shaders\3D\Shadow\.gitkeep" />
+    <None Include="Shaders\3D\Particles\.gitkeep" />
+    <None Include="Shaders\2D\Particles\.gitkeep" />
+    <None Include="Shaders\2D\Sprite\ConstantBuffers.hlsli" />
+    <None Include="resources\RootSignatures\Composite.root.json" />
+    <None Include="resources\RootSignatures\Present.root.json" />
+    <None Include="resources\RootSignatures\Scene2D.root.json" />
+    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.md" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Add.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Subtract.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Multiply.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Screen.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Opaque.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Normal.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Add.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Subtract.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Multiply.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Screen.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\Lambert\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\Unlit\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\RocketPunchTelegraph.pso.json" />
+    <None Include="resources\PipelineStates\3D\Line\Line.pso.json" />
+    <None Include="resources\PipelineStates\2D\Sprite\Sprite2D.pso.json" />
+    <None Include="resources\PipelineStates\2D\Sprite\ModelNoUV2D.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\Composite.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\Present.pso.json" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Shaders\Line\Line.PS.hlsl">
+    <FxCompile Include="Shaders\PostProcess\Fullscreen.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostProcess\Composite.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostProcess\Present.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\Sprite.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\Sprite.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\ModelNoUV.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\OpaqueLambert.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\HalfLambertOpaque.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\HalfLambertNoUVBlend.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\OpaqueNoLighting.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Line\Line.PS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
@@ -229,7 +312,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
     </FxCompile>
-    <FxCompile Include="Shaders\Line\Line.VS.hlsl">
+    <FxCompile Include="Shaders\3D\Line\Line.VS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
@@ -237,7 +320,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
     </FxCompile>
-    <FxCompile Include="Shaders\Opaque.PS.hlsl">
+    <FxCompile Include="Shaders\3D\Surface\Opaque.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -245,7 +328,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\RocketPunchTelegraph.PS.hlsl">
+    <FxCompile Include="Shaders\3D\Effects\RocketPunchTelegraph.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -253,7 +336,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\OpaqueNoUV.PS.hlsl">
+    <FxCompile Include="Shaders\3D\Surface\OpaqueNoUV.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -261,7 +344,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\Object3d.VS.hlsl">
+    <FxCompile Include="Shaders\3D\Common\Object3d.VS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -269,7 +352,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\Object3dNoUV.VS.hlsl">
+    <FxCompile Include="Shaders\3D\Common\Object3dNoUV.VS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
@@ -277,15 +360,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shaders\SpiralTunnel.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
-    </FxCompile>
-    <FxCompile Include="Shaders\Transparent.PS.hlsl">
+    <FxCompile Include="Shaders\3D\Surface\Transparent.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>

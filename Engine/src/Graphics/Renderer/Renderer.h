@@ -1,6 +1,10 @@
 #pragma once
 #include <d3d12.h>
 #include <vector>
+#include <memory>
+#include <array>
+#include <cstdint>
+#include <stdexcept>
 
 #include "Graphics/RenderTexture/RenderTexture.h"
 #include "Graphics/PipelineState/PipelineState.h"
@@ -9,7 +13,12 @@
 #include <NemoEngine/Core/Logger/Logger.h>
 #include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
+#include <NemoEngine/Graphics/Surface/Surface.h>
 #include "Graphics/Renderer/ShaderData.h"
+#include "Graphics/Renderer/Scene2DShaderData.h"
+#include "Graphics/Renderer/RenderItem.h"
+#include "Graphics/Renderer/Scene3DPipeline.h"
+#include "Graphics/Renderer/Scene2DPipeline.h"
 #include <cassert>
 
 namespace NemoEngine {
@@ -24,32 +33,14 @@ class Sprite;
 class SpriteResource;
 class DirectionalLight;
 class Camera;
+class Surface;
 
 
 
 class Renderer {
-public:
-
 private:
-	struct RenderItem {
-		MeshResource* meshResource;
-		Material material;
-		Texture texture;
-		Matrix4x4 world;
-	};
-
-	struct RenderLineItem {
-		Vector3 start;
-		Vector3 end;
-		Vector4 color;
-	};
-
-	//レンダーキュー
-	std::vector<RenderItem> renderOpaqueQueue_;
-	std::vector<RenderItem> renderTransparentQueue_;
-	std::vector<RenderItem> renderOpaque2DQueue_;
-	std::vector<RenderItem> renderTransparent2DQueue_;
-	std::vector<RenderLineItem> renderLineQueue_;
+	friend class Scene3DPipeline;
+	friend class Scene2DPipeline;
 
 public:
 	class ConstantBufferPool {
@@ -67,12 +58,17 @@ public:
 
 		void Reset() { currentIndex_ = 0;};
 	private:
-		Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
-		uint8_t* mapped_ = nullptr;
+		struct Page {
+			Microsoft::WRL::ComPtr<ID3D12Resource> buffer;
+			uint8_t* mapped = nullptr;
+		};
+		void AddPage();
+		GraphicsDevice* graphicsDevice_ = nullptr;
+		std::vector<Page> pages_;
 		uint32_t elementSize_ = 0;
-		uint32_t maxCount_ = 0;
+		uint32_t pageCapacity_ = 0;
 		uint32_t stride_ = 0;   // 256アライン済みサイズ
-		uint32_t currentIndex_ = 0;
+		size_t currentIndex_ = 0;
 	};
 
 public:
@@ -84,8 +80,6 @@ public:
 	void Render(FrameContext* cureentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
 
 
-	void Flush(FrameContext* cureentFrame, Camera* camera);
-
 	void SetCamera(Camera* camera);
 
 	void SetLight(DirectionalLight& light);
@@ -94,7 +88,10 @@ public:
 	void Submit(Sprite& sprite, const Transform2D& transform);
 	void Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void Submit2D(Model& model, Transform& transform);
+	void SubmitDebugWire(Model& model, const Transform& transform);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
+	const Surface& GetSurface(SurfaceUV surface) const;
+	const Surface& GetSurface(SurfaceNoUV surface) const;
 
 
 private:
@@ -103,7 +100,13 @@ private:
 	//========基盤関係========
 
 	PipelineStateManager psoManager_;
-	RenderTexture mainSceneTexture_;
+	std::array<std::unique_ptr<Surface>, kSurfaceUVChoices.size()> builtinSurfaces_;
+	PSOHandle debugWirePSO_;
+	PSOHandle sprite2DPSO_;
+	PSOHandle modelNoUV2DPSO_;
+	Scene3DPipeline scene3D_;
+	Scene2DPipeline scene2D_;
+	RenderTexture composedSceneTexture_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 	AssetsManager* assetsManager_ = nullptr;
@@ -114,37 +117,27 @@ private:
 
 	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
-	void RenderTransparent2D(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+	void Render2DItems(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
+	void Compose(FrameContext* currentFrame);
+	void Present(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
 
 	//========Draw関係========
-	void ExecuteDrawCall(const RenderItem& sprite, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void ExecuteLineDrawCall(Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void Execute2DDrawCall(const RenderItem& item, PSOHandle scene2DPSO, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void Resolve3DSurface(RenderItem& item) const;
+	void DrawMesh(const RenderItem& item, ID3D12GraphicsCommandList* commandList);
+	void ExecuteLineDrawCall(const std::vector<RenderLineItem>& lines, Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
 	std::vector<Camera*> activeCameras_;
 
-	DirectionalLight* directionalLight_;
+	DirectionalLight* directionalLight_ = nullptr;
 
 
 
 private:
 	WindowSize windowSize_;
 
-	//全画面時に書きこむ画像
-	D3D12_VERTEX_BUFFER_VIEW screenVertexBufferView_;
-	D3D12_INDEX_BUFFER_VIEW screenIndexBufferView_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> screenVertexResource_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> screenIndexResource_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> screenMaterialResource_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> screenWVPResource_;
-	VertexData* screenVertexData_ = nullptr;
-	MaterialData* screenMaterialData_ = nullptr;
-	uint32_t* screenIndexData_ = nullptr;
-	TransformationMatrix* screenWVPData_ = nullptr;
-
-	void ScreenResource(GraphicsDevice* graphicsDevice);
-
-
-	static const uint32_t kMaxDrawCount = 1024; // 1フレームに描画できる最大数
+	static const uint32_t kDrawsPerPage = 1024;
 	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> frameBufferResource_;
 	std::vector<FrameBuffer*> frameBufferData_;
 
@@ -152,21 +145,30 @@ private:
 	std::vector<ConstantBufferPool> wvpConstantBuffer_;
 
 	std::vector<ConstantBufferPool> materialConstantBuffer_;
+	std::vector<ConstantBufferPool> shaderParameterConstantBuffer_;
 
-
-	static const uint32_t kMaxLineDrawCount = 1024;//位置フレームに描画できるlineの数
+	static const uint32_t kInitialLineDrawCapacity = 1024;
 	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> lineVertexResource_;
 	std::vector<LineVertex*> lineVertexData_;
+	std::vector<size_t> lineVertexCapacity_;
+	std::vector<std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>>> retiredLineVertexResources_;
+	void EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount);
 };
 
 template<class T>
 Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Allocate() {
-	assert(currentIndex_ < maxCount_);
+	if (sizeof(T) > elementSize_ || pageCapacity_ == 0 || !graphicsDevice_) {
+		throw std::logic_error("Invalid constant buffer pool allocation");
+	}
+	const size_t pageIndex = currentIndex_ / pageCapacity_;
+	const size_t indexInPage = currentIndex_ % pageCapacity_;
+	if (pageIndex == pages_.size()) AddPage();
+	if (pageIndex >= pages_.size()) throw std::overflow_error("Constant buffer pool page index overflow");
 
 	Allocation<T> result;
 
-	result.cpu = reinterpret_cast<T*>(mapped_ + currentIndex_ * stride_);
-	result.gpu = buffer_->GetGPUVirtualAddress() + currentIndex_ * stride_;
+	result.cpu = reinterpret_cast<T*>(pages_[pageIndex].mapped + indexInPage * stride_);
+	result.gpu = pages_[pageIndex].buffer->GetGPUVirtualAddress() + indexInPage * stride_;
 
 	currentIndex_++;
 	return result;

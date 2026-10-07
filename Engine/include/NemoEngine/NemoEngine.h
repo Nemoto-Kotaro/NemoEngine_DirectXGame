@@ -11,6 +11,7 @@
 #include <NemoEngine/Audio/Sound/SoundInstance.h>
 #include <NemoEngine/Graphics/Camera/Camera.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
+#include <NemoEngine/Graphics/Surface/Surface.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
 #include <NemoEngine/Platform/Input/Input.h>
 #include <NemoEngine/Math/Math.h>
@@ -55,6 +56,9 @@ namespace NemoEngine {
 	// OBJ を使わず、エンジン標準の形状を Model として生成する。
 	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 	Texture GetWhiteTexture1x1();
+	// enumからSurfaceの名前・対応モードを参照する。Materialへの指定はSetSurface(enum)。
+	const Surface& GetSurface(SurfaceUV surface);
+	const Surface& GetSurface(SurfaceNoUV surface);
 
 	//=================
 	// レンダー系
@@ -69,6 +73,7 @@ namespace NemoEngine {
 	void DrawModel(Model& model, const Transform& transform);
 	void DrawModel(Model& model, const Matrix4x4& world, RenderDimension dimension);
 	void DrawModel2D(Model& model, Transform& transform);
+	void DrawDebugWire(Model& model, const Transform& transform);
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);

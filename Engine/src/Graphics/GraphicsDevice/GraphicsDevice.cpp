@@ -296,6 +296,9 @@ void  GraphicsDevice::CreateShaderResourceView(ID3D12Resource* pResource, const 
 
 //ディスクリプターハンドルの取得CPU
 D3D12_CPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetCPUDescriptorHandle(uint32_t index) {
+	if (!heap || index >= heap->GetDesc().NumDescriptors) {
+		throw std::out_of_range("CPU descriptor index is outside the heap");
+	}
 	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = heap->GetCPUDescriptorHandleForHeapStart();
 	handleCPU.ptr += (descriptorSize * index);
 	return handleCPU;
@@ -303,6 +306,9 @@ D3D12_CPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetCPUDescriptorHandle(uint32_t
 
 //ディスクリプターハンドルの取得GPU
 D3D12_GPU_DESCRIPTOR_HANDLE DescriptorAllocator::GetGPUDescriptorHandle(uint32_t index) {
+	if (!heap || index >= heap->GetDesc().NumDescriptors) {
+		throw std::out_of_range("GPU descriptor index is outside the heap");
+	}
 	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = heap->GetGPUDescriptorHandleForHeapStart();
 	handleGPU.ptr += (descriptorSize * index);
 	return handleGPU;

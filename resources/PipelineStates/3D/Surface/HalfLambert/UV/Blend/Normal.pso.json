@@ -1,0 +1,14 @@
+{
+  "name": "HalfLambert.UV.Blend.Normal",
+  "rootSignature": "Default3D",
+  "shader": {
+    "vertex": "Shaders/3D/Common/Object3d.VS.hlsl",
+    "pixel": "Shaders/3D/Surface/Transparent.PS.hlsl"
+  },
+  "inputLayout": "Object3D",
+  "primitive": "triangle",
+  "renderQueue": "transparent",
+  "rasterizer": { "cull": "back", "fill": "solid" },
+  "blend": "alpha",
+  "depth": "read_only"
+}

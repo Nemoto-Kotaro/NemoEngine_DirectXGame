@@ -21,7 +21,6 @@ private:
 	void CreateSphere(GraphicsDevice* graphicsDevice);
 	void CreateCube(GraphicsDevice* graphicsDevice);
 	void CreateCylinder(GraphicsDevice* graphicsDevice);
-	void CreateTunnelMesh(GraphicsDevice* graphicsDevice);
 	
 	GraphicsDevice* graphicsDevice_;
 public:

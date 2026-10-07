@@ -1,0 +1,14 @@
+{
+  "name": "HalfLambert.NoUV.Blend.Add",
+  "rootSignature": "Default3D",
+  "shader": {
+    "vertex": "Shaders/3D/Common/Object3dNoUV.VS.hlsl",
+    "pixel": "Shaders/3D/Surface/HalfLambertNoUVBlend.PS.hlsl"
+  },
+  "inputLayout": "PositionNormal",
+  "primitive": "triangle",
+  "renderQueue": "transparent",
+  "rasterizer": { "cull": "back", "fill": "solid" },
+  "blend": "add",
+  "depth": "read_only"
+}

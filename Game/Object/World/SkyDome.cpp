@@ -6,18 +6,19 @@ using namespace NemoEngine;
 
 void SkyDome::Initialize(const std::string& texturePath, bool useTransparency, bool enableLighting) {
 	model_ = ModelLoad("resources/Models/SkySphere/ALSkySphere.obj");
-	for (SubMesh& subMesh : model_.subMeshes_) {
-		subMesh.material.enableLighting = enableLighting;
+	for (std::size_t i = 0; i < model_.GetSubMeshCount(); ++i) {
+		Material& material = model_.GetMaterial(i);
+		material.enableLighting = enableLighting;
 		const float brightness = enableLighting ? 1.0f : 1.15f;
-		subMesh.material.color.x = brightness;
-		subMesh.material.color.y = brightness;
-		subMesh.material.color.z = brightness;
+		material.color.x = brightness;
+		material.color.y = brightness;
+		material.color.z = brightness;
 		if (!texturePath.empty()) {
-			subMesh.texture = TextureLoad(texturePath);
+			model_.SetTexture(i, TextureLoad(texturePath));
 		}
 
 		if (useTransparency) {
-			subMesh.material.psoName = "Transparent";
+			material.alphaMode = AlphaMode::kBlend;
 		}
 
 	}
@@ -35,8 +36,8 @@ void SkyDome::SetScale(float scale) {
 
 void SkyDome::SetOpacity(float opacity) {
 	const float alpha = std::clamp(opacity, 0.0f, 1.0f);
-	for (SubMesh& subMesh : model_.subMeshes_) {
-		subMesh.material.color.w = alpha;
+	for (std::size_t i = 0; i < model_.GetSubMeshCount(); ++i) {
+		model_.GetMaterial(i).color.w = alpha;
 	}
 
 }
