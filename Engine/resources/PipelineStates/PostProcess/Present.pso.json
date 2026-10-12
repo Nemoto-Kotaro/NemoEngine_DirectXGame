@@ -1,0 +1,11 @@
+{
+  "name": "Present",
+  "rootSignature": "Present",
+  "shader": { "vertex": "Shaders/PostProcess/Fullscreen.VS.hlsl", "pixel": "Shaders/PostProcess/Present.PS.hlsl" },
+  "inputLayout": "None",
+  "primitive": "triangle",
+  "renderQueue": "screen",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "opaque",
+  "depth": "disabled"
+}

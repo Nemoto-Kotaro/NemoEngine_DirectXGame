@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Development|x64">
+      <Configuration>Development</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\AI\AISystem.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\BTComponent\BTComponent.cpp" />
+    <ClCompile Include="src\Tools\BehaviorTreeEditor\BTEditor.cpp" />
+    <ClCompile Include="src\Tools\BehaviorTreeEditor\NodeEditor.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\BTNode\BTData.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\BTNode\BTNode.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\BTRegistry.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\CompositeNode\CompositeNode.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\DecoratorNode\DecoratorNode.cpp" />
+    <ClCompile Include="src\AI\BehaviorTree\LeafNode\LeafNode.cpp" />
+    <ClCompile Include="src\AI\Blackboard\Blackboard.cpp" />
+    <ClCompile Include="src\Assets\AssetsHandle\AssetsHandle.cpp" />
+    <ClCompile Include="src\Assets\Model\Model.cpp" />
+    <ClCompile Include="src\Assets\Sprite\Sprite.cpp" />
+    <ClCompile Include="src\Audio\Sound\SoundInstance.cpp" />
+    <ClCompile Include="src\Audio\SoundManager\SoundManager.cpp" />
+    <ClCompile Include="src\Core\Clock\Clock.cpp" />
+    <ClCompile Include="src\Core\Random\Random.cpp" />
+    <ClCompile Include="src\Scene\BaseScene\BaseScene.cpp" />
+    <ClCompile Include="src\Scene\SceneFactory\AbstractSceneFactory.cpp" />
+    <ClCompile Include="src\Scene\SceneManager\SceneManager.cpp" />
+    <ClCompile Include="src\Platform\Window\Window.cpp" />
+    <ClCompile Include="src\Tools\Debug\DebugCamera\DebugCamera.cpp" />
+    <ClCompile Include="src\Tools\Debug\DebugUtility\DebugUtility.cpp" />
+    <ClCompile Include="src\Tools\Debug\GlobalVariables\GlobalVariables.cpp" />
+    <ClCompile Include="src\Tools\Debug\ImGuiManager\ImGuiManager.cpp" />
+    <ClCompile Include="src\Tools\Debug\ImGuiUtility\ImGuiUtility.cpp" />
+    <ClCompile Include="src\Core\EngineCore\EngineCore.cpp" />
+    <ClCompile Include="src\Assets\AssetsManager\AssetsManager.cpp" />
+    <ClCompile Include="src\Assets\AssetsManager\MeshManager\MeshManager.cpp" />
+    <ClCompile Include="src\Assets\AssetsManager\TextureLoader\TextureLoader.cpp" />
+    <ClCompile Include="src\Graphics\Camera\Camera.cpp" />
+    <ClCompile Include="src\Graphics\Object3D\Object3D.cpp" />
+    <ClCompile Include="src\Graphics\Shader\ShaderCompiler.cpp" />
+    <ClCompile Include="src\Graphics\SwapChain\SwapChain.cpp" />
+    <ClCompile Include="src\Graphics\Upload\UploadContext.cpp" />
+    <ClCompile Include="src\Graphics\GraphicsDevice\GraphicsDevice.cpp" />
+    <ClCompile Include="src\Graphics\Lighting\DirectionalLight\DirectionalLight.cpp" />
+    <ClCompile Include="src\Graphics\PipelineState\PipelineState.cpp" />
+    <ClCompile Include="src\Graphics\Renderer\Renderer.cpp" />
+    <ClCompile Include="src\Graphics\Surface\Surface.cpp" />
+    <ClCompile Include="src\Graphics\Renderer\Scene3DPipeline.cpp" />
+    <ClCompile Include="src\Graphics\Renderer\Scene2DPipeline.cpp" />
+    <ClCompile Include="src\Graphics\RenderTexture\RenderTexture.cpp" />
+    <ClCompile Include="src\Platform\Input\Input.cpp" />
+    <ClCompile Include="src\Core\Logger\Logger.cpp" />
+    <ClCompile Include="src\Math\Angle\Angle.cpp" />
+    <ClCompile Include="src\Physics\Collision\CollisionCheck.cpp" />
+    <ClCompile Include="src\Physics\Collision\CollisionInformation.cpp" />
+    <ClCompile Include="src\Math\Geometry\Geometry.cpp" />
+    <ClCompile Include="src\Math\Hierarchy\Hierarchy.cpp" />
+    <ClCompile Include="src\Math\Math3D\Math3D.cpp" />
+    <ClCompile Include="src\Math\Matrix\Matrix.cpp" />
+    <ClCompile Include="src\Physics\Simulation\Physics.cpp" />
+    <ClCompile Include="src\Math\Quaternion\Quaternion.cpp" />
+    <ClCompile Include="src\Math\Transform\Transform.cpp" />
+    <ClCompile Include="src\Math\Vector\Vector.cpp" />
+    <ClCompile Include="src\NemoEngine.cpp" />
+    <ClCompile Include="src\Core\Utility\Easing\Easing.cpp" />
+    <ClCompile Include="src\Core\Utility\stringUtility\StringUtility.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\NemoEngine\Core\EngineSetting\EngineSetting.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Material\Material.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Material\MaterialModes.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Resources\VertexLayout.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Surface\PSOHandle.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Surface\SurfaceTypes.h" />
+    <ClInclude Include="src\Graphics\Surface\BuiltinSurfaces.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Render\RenderType.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Surface\Surface.h" />
+    <ClInclude Include="src\AI\AISystem.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BehaviorTree.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BTComponent\BTComponent.h" />
+    <ClInclude Include="src\Graphics\Renderer\ShaderData.h" />
+    <ClInclude Include="src\Graphics\Resources\Resources.h" />
+    <ClInclude Include="src\Graphics\Resources\VertexTypes.h" />
+    <ClInclude Include="src\Tools\BehaviorTreeEditor\BTEditor.h" />
+    <ClInclude Include="src\Tools\BehaviorTreeEditor\NodeEditor.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BTNode\BTData.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BTNode\BTNode.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BTNode\BTNodeType.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\BTRegistry.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\CompositeNode\CompositeNode.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\DecoratorNode\DecoratorNode.h" />
+    <ClInclude Include="include\NemoEngine\AI\BehaviorTree\LeafNode\LeafNode.h" />
+    <ClInclude Include="include\NemoEngine\AI\Blackboard\Blackboard.h" />
+    <ClInclude Include="include\NemoEngine\Assets\AssetsHandle\AssetsHandle.h" />
+    <ClInclude Include="include\NemoEngine\Assets\Model\Model.h" />
+    <ClInclude Include="include\NemoEngine\Assets\Sprite\Sprite.h" />
+    <ClInclude Include="src\Audio\SoundManager\SoundManager.h" />
+    <ClInclude Include="include\NemoEngine\Audio\Sound\Sound.h" />
+    <ClInclude Include="include\NemoEngine\Audio\Sound\SoundInstance.h" />
+    <ClInclude Include="src\Core\Clock\Clock.h" />
+    <ClInclude Include="src\Core\Random\Random.h" />
+    <ClInclude Include="include\NemoEngine\Scene\BaseScene\BaseScene.h" />
+    <ClInclude Include="include\NemoEngine\Scene\SceneFactory\AbstractSceneFactory.h" />
+    <ClInclude Include="src\Scene\SceneManager\SceneManager.h" />
+    <ClInclude Include="src\Platform\Window\Window.h" />
+    <ClInclude Include="include\NemoEngine\Tools\Debug\DebugCamera\DebugCamera.h" />
+    <ClInclude Include="include\NemoEngine\Tools\Debug\DebugUtility\DebugUtility.h" />
+    <ClInclude Include="include\NemoEngine\Tools\Debug\GlobalVariables\GlobalVariables.h" />
+    <ClInclude Include="src\Tools\Debug\ImGuiManager\ImGuiManager.h" />
+    <ClInclude Include="include\NemoEngine\Tools\Debug\ImGuiUtility\ImGuiUtility.h" />
+    <ClInclude Include="src\Core\EngineCore\EngineCore.h" />
+    <ClInclude Include="src\Assets\AssetsManager\AssetsManager.h" />
+    <ClInclude Include="src\Assets\AssetsManager\MeshManager\MeshManager.h" />
+    <ClInclude Include="src\Assets\AssetsManager\TextureLoader\TextureLoader.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Camera\Camera.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Object3D\Object3D.h" />
+    <ClInclude Include="src\Graphics\Frame\FrameContext.h" />
+    <ClInclude Include="src\Graphics\Shader\ShaderCompiler.h" />
+    <ClInclude Include="src\Graphics\SwapChain\SwapChain.h" />
+    <ClInclude Include="src\Graphics\Upload\UploadContext.h" />
+    <ClInclude Include="src\Graphics\GraphicsDevice\GraphicsDevice.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Lighting\DirectionalLight\DirectionalLight.h" />
+    <ClInclude Include="src\Graphics\PipelineState\PipelineState.h" />
+    <ClInclude Include="src\Graphics\PipelineState\PSOType.h" />
+    <ClInclude Include="src\Graphics\Renderer\Renderer.h" />
+    <ClInclude Include="src\Graphics\Renderer\RenderItem.h" />
+    <ClInclude Include="src\Graphics\Renderer\Scene3DPipeline.h" />
+    <ClInclude Include="src\Graphics\Renderer\Scene2DPipeline.h" />
+    <ClInclude Include="src\Graphics\Renderer\Scene2DShaderData.h" />
+    <ClInclude Include="src\Graphics\RenderTexture\RenderTexture.h" />
+    <ClInclude Include="include\NemoEngine\Platform\Input\Input.h" />
+    <ClInclude Include="include\NemoEngine\Core\Logger\Logger.h" />
+    <ClInclude Include="include\NemoEngine\Math\Angle\Angle.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionCheck.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionInformation.h" />
+    <ClInclude Include="include\NemoEngine\Math\Geometry\Geometry.h" />
+    <ClInclude Include="include\NemoEngine\Math\Hierarchy\Hierarchy.h" />
+    <ClInclude Include="include\NemoEngine\Math\Math.h" />
+    <ClInclude Include="include\NemoEngine\Math\Math3D\Math3D.h" />
+    <ClInclude Include="include\NemoEngine\Math\Matrix\Matrix.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Simulation\Physics.h" />
+    <ClInclude Include="include\NemoEngine\Math\Quaternion\Quaternion.h" />
+    <ClInclude Include="include\NemoEngine\Math\Transform\Transform.h" />
+    <ClInclude Include="include\NemoEngine\Math\Vector\Vector.h" />
+    <ClInclude Include="include\NemoEngine\Core\Utility\Easing\Easing.h" />
+    <ClInclude Include="include\NemoEngine\NemoEngine.h" />
+    <ClInclude Include="include\NemoEngine\Core\Utility\stringUtility\StringUtility.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
+      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\externals\imgui\ImGui.vcxproj">
+      <Project>{6A89DF2D-2232-4162-9C22-A9C6AF4022FA}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="docs\GLOBAL_VARIABLES_GUIDE.md" />
+    <None Include="docs\PROJECT_SEPARATION.md" />
+    <None Include="Shaders\3D\Common\ConstantBuffers.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </ExcludedFromBuild>
+    </None>
+    <None Include="Shaders\3D\Line\Line.hlsli" />
+    <None Include="Shaders\3D\Common\Object3d.hlsli" />
+    <None Include="Shaders\3D\Shadow\.gitkeep" />
+    <None Include="Shaders\3D\Particles\.gitkeep" />
+    <None Include="Shaders\2D\Particles\.gitkeep" />
+    <None Include="Shaders\2D\Sprite\ConstantBuffers.hlsli" />
+    <None Include="resources\RootSignatures\Composite.root.json" />
+    <None Include="resources\RootSignatures\Present.root.json" />
+    <None Include="resources\RootSignatures\Scene2D.root.json" />
+    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.md" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Add.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Subtract.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Multiply.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Screen.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Opaque.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Normal.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Add.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Subtract.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Multiply.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Screen.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\Lambert\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Surface\Unlit\Masked.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json" />
+    <None Include="resources\PipelineStates\3D\Line\Line.pso.json" />
+    <None Include="resources\PipelineStates\2D\Sprite\Sprite2D.pso.json" />
+    <None Include="resources\PipelineStates\2D\Sprite\ModelNoUV2D.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\Composite.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\Present.pso.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Shaders\PostProcess\Fullscreen.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostProcess\Composite.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostProcess\Present.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\Sprite.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\Sprite.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\2D\Sprite\ModelNoUV.VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\OpaqueLambert.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\HalfLambertOpaque.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\HalfLambertNoUVBlend.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\OpaqueNoLighting.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Line\Line.PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Line\Line.VS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\Opaque.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\OpaqueNoUV.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Common\Object3d.VS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Common\Object3dNoUV.VS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Surface\Transparent.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{4CB5C659-7922-453E-B996-552B0FF2B460}</ProjectGuid>
+    <RootNamespace>NemoEngine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>NemoEngine</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)\generated\outputs\$(ProjectName)\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(ProjectDir)..\externals\json\nlohmann;$(ProjectDir)..\externals\imgui;$(IncludePath)</IncludePath>
+    <IntDir>$(SolutionDir)\generated\obj\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(ProjectDir)..\externals\json\nlohmann;$(ProjectDir)..\externals\imgui;$(IncludePath)</IncludePath>
+    <IntDir>$(SolutionDir)\generated\obj\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
+    <IncludePath>$(ProjectDir)..\externals\json\nlohmann;$(ProjectDir)..\externals\imgui;$(IncludePath)</IncludePath>
+    <IntDir>$(SolutionDir)\generated\obj\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;USE_IMGUI;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\externals\imgui;$(ProjectDir)..\externals\json;$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\externals\imgui;$(ProjectDir)..\externals\json;$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\externals\imgui;$(ProjectDir)..\externals\json;$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

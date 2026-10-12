@@ -1,0 +1,11 @@
+{
+  "name": "ModelNoUV2D",
+  "rootSignature": "Scene2D",
+  "shader": { "vertex": "Shaders/2D/Sprite/ModelNoUV.VS.hlsl", "pixel": "Shaders/2D/Sprite/Sprite.PS.hlsl" },
+  "inputLayout": "PositionNormal",
+  "primitive": "triangle",
+  "renderQueue": "2d",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "alpha",
+  "depth": "disabled"
+}

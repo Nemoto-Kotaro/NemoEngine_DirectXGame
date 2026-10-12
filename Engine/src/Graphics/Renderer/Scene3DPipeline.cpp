@@ -1,0 +1,57 @@
+#include "Graphics/Renderer/Scene3DPipeline.h"
+
+#include <cassert>
+#include "Graphics/Frame/FrameContext.h"
+#include "Graphics/GraphicsDevice/GraphicsDevice.h"
+#include "Graphics/Renderer/Renderer.h"
+#include <NemoEngine/Graphics/Camera/Camera.h>
+
+namespace NemoEngine {
+
+void Scene3DPipeline::Initialize(GraphicsDevice* graphicsDevice, WindowSize resolution) {
+	target_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice);
+}
+
+void Scene3DPipeline::Finalize() {
+	target_.Release();
+	opaqueQueue_.clear();
+	transparentQueue_.clear();
+	lineQueue_.clear();
+}
+
+void Scene3DPipeline::BeginFrame() {
+	opaqueQueue_.clear();
+	transparentQueue_.clear();
+	lineQueue_.clear();
+}
+
+void Scene3DPipeline::Submit(const RenderItem& item, bool transparent) {
+	(transparent ? transparentQueue_ : opaqueQueue_).push_back(item);
+}
+
+void Scene3DPipeline::SubmitLine(const RenderLineItem& item) {
+	lineQueue_.push_back(item);
+}
+
+void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer) {
+	assert(frame != nullptr);
+	auto* commandList = frame->commandList.Get();
+	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
+	commandList->RSSetViewports(1, target_.GetViewport());
+	commandList->RSSetScissorRects(1, target_.GetScissorRect());
+	commandList->OMSetRenderTargets(1, target_.GetRTVCPU(), false, target_.GetDSVCPU());
+	const float clearColor[] = { 0.1f, 0.25f, 0.5f, 1.0f };
+	commandList->ClearRenderTargetView(*target_.GetRTVCPU(), clearColor, 0, nullptr);
+	commandList->ClearDepthStencilView(*target_.GetDSVCPU(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	for (Camera* camera : cameras) {
+		const Matrix4x4& viewProjection = camera->GetViewProjection3DMatrix();
+		renderer.RenderOpaque(opaqueQueue_, viewProjection, frame);
+		renderer.RenderTransparent(transparentQueue_, camera, viewProjection, frame);
+		renderer.ExecuteLineDrawCall(lineQueue_, camera, commandList, frame->index);
+	}
+	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+}
+
+} // namespace NemoEngine

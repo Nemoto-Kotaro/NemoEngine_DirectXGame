@@ -1,10 +1,17 @@
 <Solution>
   <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Development" />
+    <BuildType Name="Release" />
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="CG2_DirectXGame.vcxproj" Id="42af328b-3616-4745-bee6-ce8ada6b6b12" />
-  <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
+  <Folder Name="/externals/">
+    <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
+    <Project Path="externals/imgui/ImGui.vcxproj" Id="6a89df2d-2232-4162-9c22-a9c6af4022fa" />
+  </Folder>
+  <Project Path="GameProject/CG2/CG2_DirectXGame.vcxproj" Id="42af328b-3616-4745-bee6-ce8ada6b6b12" />
+  <Project Path="Engine/NemoEngine.vcxproj" Id="4cb5c659-7922-453e-b996-552b0ff2b460" />
 </Solution>

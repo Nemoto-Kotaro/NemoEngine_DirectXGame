@@ -1,0 +1,11 @@
+{
+  "name": "Sprite2D",
+  "rootSignature": "Scene2D",
+  "shader": { "vertex": "Shaders/2D/Sprite/Sprite.VS.hlsl", "pixel": "Shaders/2D/Sprite/Sprite.PS.hlsl" },
+  "inputLayout": "Object3D",
+  "primitive": "triangle",
+  "renderQueue": "2d",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "alpha",
+  "depth": "disabled"
+}

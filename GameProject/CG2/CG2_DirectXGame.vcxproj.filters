@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Game">
+      <UniqueIdentifier>{5120d763-01e9-69c0-f8aa-1b32aa0c43bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Bootstrap">
+      <UniqueIdentifier>{a8625a54-55ef-da67-ca74-d1dabf071149}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Collision">
+      <UniqueIdentifier>{502b038a-6de8-0e2f-7f42-d558ed63e7a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Object">
+      <UniqueIdentifier>{73f75d78-1356-4df3-57c8-9b67830f76e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Object\Character">
+      <UniqueIdentifier>{aec7feb0-959b-a7ec-1e89-c0cf685bca39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Object\World">
+      <UniqueIdentifier>{8b9c9c2a-4ec5-3906-ecc4-9cb14a4895dd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Presentation">
+      <UniqueIdentifier>{e5436e9f-4a33-dd72-410a-9a3a71a45101}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Presentation\FadeInOut">
+      <UniqueIdentifier>{77211938-fd69-fafa-bbcd-4dcf96b0ea68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Scene">
+      <UniqueIdentifier>{ef547625-4c12-e9c4-e8f4-ba8e3de21951}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Scene\SceneFactory">
+      <UniqueIdentifier>{8be00e5f-55b3-aa44-870c-6b175093c7e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders" />
+    <Filter Include="Shaders\3D" />
+    <Filter Include="Shaders\3D\Effects" />
+    <Filter Include="resources" />
+    <Filter Include="resources\PipelineStates" />
+    <Filter Include="resources\PipelineStates\3D" />
+    <Filter Include="resources\PipelineStates\3D\Effects" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Collision\Collider.cpp">
+      <Filter>Game\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Collision\CollisionManager.cpp">
+      <Filter>Game\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Bootstrap\InitializeGame.cpp">
+      <Filter>Game\Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Character\BaseCharacter.cpp">
+      <Filter>Game\Object\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\GameObject.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Presentation\FadeInOut\FadeInOut.cpp">
+      <Filter>Game\Presentation\FadeInOut</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene\GameScene.cpp">
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene\SceneFactory\SceneFactory.cpp">
+      <Filter>Game\Scene\SceneFactory</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\World\Ground.cpp">
+      <Filter>Game\Object\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\World\SkyDome.cpp">
+      <Filter>Game\Object\World</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Collision\Collider.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionShape.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionConfig.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Collision\CollisionManager.h">
+      <Filter>Game\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Bootstrap\InitializeGame.h">
+      <Filter>Game\Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Character\BaseCharacter.h">
+      <Filter>Game\Object\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\GameObject.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Presentation\FadeInOut\FadeInOut.h">
+      <Filter>Game\Presentation\FadeInOut</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\GameScene.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\SceneFactory\SceneFactory.h">
+      <Filter>Game\Scene\SceneFactory</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\World\Ground.h">
+      <Filter>Game\Object\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\World\SkyDome.h">
+      <Filter>Game\Object\World</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\.editorconfig" />
+    <None Include="resources\PipelineStates\3D\Effects\RocketPunchTelegraph.pso.json">
+      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    </None>
+    <FxCompile Include="Shaders\3D\Effects\RocketPunchTelegraph.PS.hlsl">
+      <Filter>Shaders\3D\Effects</Filter>
+    </FxCompile>
+  </ItemGroup>
+</Project>
