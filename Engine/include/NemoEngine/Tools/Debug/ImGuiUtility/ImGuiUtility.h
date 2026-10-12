@@ -1,6 +1,6 @@
 #pragma once
 #ifdef USE_IMGUI
-#include "externals/imgui/imgui.h"
+#include <imgui.h>
 #include <NemoEngine/Math/Math.h>
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
 #include <NemoEngine/Core/Utility/Easing/Easing.h>

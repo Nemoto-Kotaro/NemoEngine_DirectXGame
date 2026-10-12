@@ -3,6 +3,7 @@
 #include <NemoEngine/Assets/AssetsHandle/AssetsHandle.h>
 #include <NemoEngine/Math/Math.h>
 #include <NemoEngine/Graphics/Surface/PSOHandle.h>
+#include <optional>
 
 namespace NemoEngine {
 
@@ -14,6 +15,7 @@ struct RenderItem {
 	PSOHandle pso;
 	Texture texture{};
 	Matrix4x4 world{};
+	std::optional<Matrix4x4> uvTransformOverride;
 };
 
 struct RenderLineItem {

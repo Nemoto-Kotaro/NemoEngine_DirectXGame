@@ -16,6 +16,7 @@
 # Mono auto generated filesmono_crash.*
 
 # Build results
+/Generated/
 #[Dd]ebug/
 [Dd]ebugPublic/
 #[Rr]elease/
@@ -368,3 +369,5 @@ DirectXGame/imgui.ini
 Dumps/
 
 imgui.ini
+
+Generated/

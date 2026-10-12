@@ -11,8 +11,16 @@ namespace NemoEngine {
 	struct MeshResource;
 	struct MaterialResource;
 
+	struct TextureMetadata {
+		uint32_t width = 0;
+		uint32_t height = 0;
+		uint32_t mipLevels = 0;
+	};
+
 	struct Texture {
-		D3D12_GPU_DESCRIPTOR_HANDLE handle;
+		D3D12_GPU_DESCRIPTOR_HANDLE handle{};
+		TextureMetadata metadata{};
+		const TextureMetadata& GetMetadata() const { return metadata; }
 	};
 
 	//エンジン側で扱えるプリミティブ

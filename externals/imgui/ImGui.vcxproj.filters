@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Core" />
+    <Filter Include="Backends" />
+    <Filter Include="Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="imgui.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="imgui_demo.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="imgui_draw.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="imgui_impl_dx12.cpp"><Filter>Backends</Filter></ClCompile>
+    <ClCompile Include="imgui_impl_win32.cpp"><Filter>Backends</Filter></ClCompile>
+    <ClCompile Include="imgui_stdlib.cpp"><Filter>Extensions</Filter></ClCompile>
+    <ClCompile Include="imgui_tables.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="imgui_widgets.cpp"><Filter>Core</Filter></ClCompile>
+    <ClCompile Include="imnodes.cpp"><Filter>Extensions</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="imconfig.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="imgui.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="imgui_impl_dx12.h"><Filter>Backends</Filter></ClInclude>
+    <ClInclude Include="imgui_impl_win32.h"><Filter>Backends</Filter></ClInclude>
+    <ClInclude Include="imgui_internal.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="imgui_stdlib.h"><Filter>Extensions</Filter></ClInclude>
+    <ClInclude Include="imnodes.h"><Filter>Extensions</Filter></ClInclude>
+    <ClInclude Include="imnodes_internal.h"><Filter>Extensions</Filter></ClInclude>
+    <ClInclude Include="imstb_rectpack.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="imstb_textedit.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="imstb_truetype.h"><Filter>Core</Filter></ClInclude>
+  </ItemGroup>
+</Project>

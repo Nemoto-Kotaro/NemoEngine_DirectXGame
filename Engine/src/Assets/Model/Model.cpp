@@ -1,4 +1,5 @@
 #include <NemoEngine/Assets/Model/Model.h>
+#include <NemoEngine/NemoEngine.h>
 
 namespace NemoEngine {
 
@@ -22,6 +23,11 @@ void Model::SetTexture(std::size_t index, Texture texture) {
 
 VertexLayout Model::GetVertexLayout(std::size_t index) const {
 	return subMeshes_.at(index).meshHandle.GetVertexLayout();
+}
+
+void Model::Draw(const Transform& transform) {
+	if (!HasVisual()) return;
+	NemoEngine::DrawModel(*this, transform);
 }
 
 } // namespace NemoEngine

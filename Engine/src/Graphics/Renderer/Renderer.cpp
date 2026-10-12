@@ -422,32 +422,37 @@ void Renderer::Submit(Model& model, const Matrix4x4& world, RenderDimension dime
 //=================================
 
 void Renderer::Submit(Sprite& sprite, const Transform2D& transform) {
+	if (!sprite.HasVisual()) return;
 	RenderItem spriteItem;
 	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
-	spriteItem.texture = sprite.texture_;
-	spriteItem.world = Make2DAffineMatrix(transform);
-
-
-	spriteItem.world = MakeFlipYMatrix() * spriteItem.world ;
+	spriteItem.texture = *sprite.texture_;
+	spriteItem.uvTransformOverride = Make2DAffineMatrix(sprite.material_.uvTransform) * sprite.MakeTextureUVTransform();
+	const Vector2 anchor = sprite.GetAnchorPoint();
+	const Matrix4x4 anchorOffset = MakeTranslateMatrix({ 0.5f - anchor.x, 0.5f - anchor.y, 0.0f });
+	spriteItem.world = MakeFlipYMatrix() * anchorOffset * Make2DAffineMatrix(transform);
 	scene2D_.Submit(spriteItem);
 }
 
 
 
 void  Renderer::Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) {
+	if (!sprite.HasVisual()) return;
 	RenderItem spriteItem;
 	spriteItem.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
 	spriteItem.material = sprite.material_;
-	spriteItem.texture = sprite.texture_;
-	spriteItem.world = world;
+	spriteItem.texture = *sprite.texture_;
+	spriteItem.uvTransformOverride = Make2DAffineMatrix(sprite.material_.uvTransform) * sprite.MakeTextureUVTransform();
+	const Vector2 anchor = sprite.GetAnchorPoint();
 
 	switch (dimension) {
 		case RenderDimension::Render2D:
-		spriteItem.world = MakeFlipYMatrix() * spriteItem.world;
+		spriteItem.world = MakeFlipYMatrix() *
+			MakeTranslateMatrix({ 0.5f - anchor.x, 0.5f - anchor.y, 0.0f }) * world;
 		scene2D_.Submit(spriteItem);
 		break;
 		case RenderDimension::Render3D:
+		spriteItem.world = MakeTranslateMatrix({ 0.5f - anchor.x, anchor.y - 0.5f, 0.0f }) * world;
 		Resolve3DSurface(spriteItem);
 		scene3D_.Submit(spriteItem, psoManager_.GetPSOInfo(spriteItem.pso).isTransparent);
 		break;
@@ -483,7 +488,7 @@ void Renderer::ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMa
 
 	material.cpu->color = item.material.color;
 	material.cpu->enableLighting = item.material.enableLighting;
-	material.cpu->uvTransform = Make2DAffineMatrix(item.material.uvTransform);
+	material.cpu->uvTransform = item.uvTransformOverride.value_or(Make2DAffineMatrix(item.material.uvTransform));
 	commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(pso, "Material"), material.gpu);
 	auto shaderParameters = shaderParameterConstantBuffer_[frame].Allocate<std::array<std::byte, Material::kShaderParameterBytes>>();
 	*shaderParameters.cpu = item.material.GetShaderParameters();
@@ -521,7 +526,7 @@ void Renderer::Execute2DDrawCall(const RenderItem& item, PSOHandle scene2DPSO, c
 
 	auto material = materialConstantBuffer_[frame].Allocate<Scene2DMaterialData>();
 	material.cpu->color = item.material.color;
-	material.cpu->uvTransform = Make2DAffineMatrix(item.material.uvTransform);
+	material.cpu->uvTransform = item.uvTransformOverride.value_or(Make2DAffineMatrix(item.material.uvTransform));
 	commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(scene2DPSO, "Material"), material.gpu);
 
 	assert(item.texture.handle.ptr != 0);

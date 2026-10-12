@@ -10,6 +10,7 @@
 #include <NemoEngine/Audio/Sound/Sound.h>
 #include <NemoEngine/Audio/Sound/SoundInstance.h>
 #include <NemoEngine/Graphics/Camera/Camera.h>
+#include <NemoEngine/Graphics/Object3D/Object3D.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>

@@ -50,18 +50,12 @@ void TextureManager::Finalize() {
 Texture TextureManager::Load(const std::string& filePath) {
 	Logger::Log(std::format("Texture::Load begin {}\n", filePath));
 
-	Texture textureHandle;
-
-	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE>::iterator it
-		= lookup_.find(filePath);
+	const auto it = lookup_.find(filePath);
 
 	if (it != lookup_.end()) {
 		Logger::Log(std::format("Texture::Cache hit {}\n", filePath));
 
-		Texture textureHandle;
-		textureHandle.handle = it->second;
-
-		return textureHandle;
+		return it->second;
 	}
 
 	DirectX::ScratchImage mipImages = LoadTexture(filePath);
@@ -92,8 +86,14 @@ Texture TextureManager::Load(const std::string& filePath) {
 
 	textures_.push_back(std::move(texture));
 
-	lookup_[filePath] = textureSrvHandleGPU;
-	textureHandle.handle = lookup_[filePath];
+	Texture textureHandle;
+	textureHandle.handle = textureSrvHandleGPU;
+	textureHandle.metadata = {
+		static_cast<uint32_t>(metadata.width),
+		static_cast<uint32_t>(metadata.height),
+		static_cast<uint32_t>(metadata.mipLevels)
+	};
+	lookup_.emplace(filePath, textureHandle);
 
 	Logger::Log(std::format("Texture::Registered id={:#x} path={}\n", static_cast<uint64_t>(textureSrvHandleGPU.ptr), filePath));
 

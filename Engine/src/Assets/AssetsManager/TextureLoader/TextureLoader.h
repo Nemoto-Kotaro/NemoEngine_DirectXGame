@@ -45,7 +45,7 @@ private:
 	ID3D12GraphicsCommandList* commandList_ = nullptr;
 	ID3D12CommandAllocator* commandAllocator_ = nullptr;
 
-	std::unordered_map<std::string, D3D12_GPU_DESCRIPTOR_HANDLE> lookup_;
+	std::unordered_map<std::string, Texture> lookup_;
 	std::vector<std::unique_ptr<TextureResource>> textures_;
 	Texture whiteTexture_;
 };
