@@ -27,9 +27,9 @@ protected:
     DirectionalLight directionalLight_;
     Camera defaultCamera_;
 
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
     DebugCamera debugCamera_;
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 
 private:
     Camera* activeCamera_ = nullptr;;

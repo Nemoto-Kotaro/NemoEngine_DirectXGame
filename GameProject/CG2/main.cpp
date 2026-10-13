@@ -13,10 +13,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	};
 
 	NemoEngine::Initialize(settings);
+
+	InitializeGame();
 	//=============ゲームを処理する=============
 	//開始するシーンを指定
 	NemoEngine::ChangeScene(std::make_unique<GameScene>());
-	InitializeGame();
 	NemoEngine::Ran();
 	NemoEngine::Finalize();
 #pragma endregion

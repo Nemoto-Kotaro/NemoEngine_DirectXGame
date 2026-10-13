@@ -16,9 +16,9 @@ void BaseScene::SceneInitialize() {
 	NemoEngine::SetLight(directionalLight_);
 
 
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	debugCamera_.Initialize(resolution.x, resolution.y);
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 
 	//継承クラスの初期化
 	Initialize();
@@ -34,6 +34,7 @@ void BaseScene::SceneUpdate() {
 #ifdef USE_IMGUI
 
 	ImGui::Begin("BaseSceneEdit");
+#ifdef NEMO_DEV_TOOLS
 	ImGui::Text("F3 : Debug Camera (%s)", activeCamera_ == &debugCamera_ ? "ON" : "OFF");
 	if (ImGui::Button("DebugCameraReset")) {
 		debugCamera_.Reset();
@@ -42,6 +43,7 @@ void BaseScene::SceneUpdate() {
 	if (ImGui::Button("DebugCamera:SetGameCamera")) {
 		debugCamera_.SetTransform(followCamera_->GetTransform());
 	}
+#endif // NEMO_DEV_TOOLS
 
 	ImGui::Text("CameraTranslate:X %.2f,Y %.2f,Z %.2f", activeCamera_->GetTransform().translate.x, activeCamera_->GetTransform().translate.y, activeCamera_->GetTransform().translate.z);
 
@@ -59,7 +61,7 @@ void BaseScene::SceneUpdate() {
 	activeCamera_->Update();
 
 
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	//デバックカメラへの切り替え
 	if (NemoEngine::IsKeyTrigger(DIK_F3)) {
 		if (activeCamera_ == &debugCamera_) {
@@ -69,7 +71,7 @@ void BaseScene::SceneUpdate() {
 		}
 	}
 
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 
 
 
@@ -97,9 +99,9 @@ void BaseScene::SetActiveCamera(Camera* camera) {
 
 
 void BaseScene::AxisDraw() {
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	activeCamera_->DrawAxis();
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 }
 
 } // namespace NemoEngine

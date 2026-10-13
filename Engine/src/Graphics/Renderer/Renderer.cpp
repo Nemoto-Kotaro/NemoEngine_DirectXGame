@@ -34,7 +34,7 @@ namespace NemoEngine {
 void Renderer::Initialize(GraphicsDevice* graphicsDevice, ShaderCompiler* shaderCompiler, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize windowSize, uint32_t frameCount) {
 	Logger::Log("Renderer::SceneInitialize START\n");
 	assert(frameCount >= 2);
-#if defined(_DEBUG) && defined(USE_IMGUI)
+#if defined(NEMO_DEV_TOOLS) && defined(USE_IMGUI)
 	isDebugWindow_ = true;
 #endif
 
@@ -173,8 +173,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 	Compose(currentFrame);
 
 
-#ifdef _DEBUG
-#ifdef USE_IMGUI
+#if defined(NEMO_DEV_TOOLS) && defined(USE_IMGUI)
 
 	if (isDebugWindow_) {
 		//ゲーム画面のように貼る
@@ -184,8 +183,7 @@ void  Renderer::Render(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D
 		ImGui::End();
 	}
 
-#endif // USE_IMGUI
-#endif // DEBUG
+#endif // NEMO_DEV_TOOLS && USE_IMGUI
 
 
 

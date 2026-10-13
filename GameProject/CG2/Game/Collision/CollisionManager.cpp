@@ -153,7 +153,7 @@ void CollisionManager::CheckCollisionPair(Collider* colliderA, Collider* collide
 }
 
 void CollisionManager::DebugDraw() {
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	for (Collider* collider : colliders_) {
 		if (collider) {
 			collider->DebugDraw();

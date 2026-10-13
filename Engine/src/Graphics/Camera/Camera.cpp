@@ -14,18 +14,15 @@ void Camera::Initialize(float resolutionWidth, float resolutionHeight) {
 
 	viewport2DMatrix_ = MakeViewportMatrix(0.0f, 0.0f, renderResolution_.x, renderResolution_.y, 0.0f, 1.0f);
 
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	axisModel = NemoEngine::ModelLoad("resources/axis/axis.obj");
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 
 }
 
 void Camera::UpdateMatrix() {
 	UpdateShake();
-
-#ifdef _DEBUG
 	UpdateAxis();
-#endif // _DEBUG
 
 	Transform renderTransform = transform_;
 	renderTransform.translate += shakeOffset_;
@@ -80,7 +77,7 @@ void Camera::UpdateShake() {
 	shakeUpdateTimer_ = 1.0f / shakeFrequency_;
 }
 
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 
 void Camera::DrawAxis() {
 	axisTransform.rotation = transform_.rotation;
@@ -88,6 +85,7 @@ void Camera::DrawAxis() {
 	NemoEngine::DrawModel2D(axisModel, drawAxisTransform);
 }
 
+#endif // NEMO_DEV_TOOLS
 
 void Camera::UpdateAxis() {
 	Quaternion q = QuaternionMath::Normalize(transform_.rotation);
@@ -95,10 +93,6 @@ void Camera::UpdateAxis() {
 	axis_.right = QuaternionMath::RotateVector(q, { 1.0f, 0.0f, 0.0f });
 	axis_.up = QuaternionMath::RotateVector(q, { 0.0f, 1.0f, 0.0f });
 }
-
-#endif // _DEBUG
-
-
 
 Vector2 Camera::WorldToScreen(const Vector3& worldPos) const {
 	Vector3 positionScreen = Project(worldPos, 0.0f, 0.0f, renderResolution_.x, renderResolution_.y, viewProjection3DMatrix_);

@@ -106,19 +106,19 @@ protected:
 	Transform transform_ = { {1.0f,1.0f,1.0f}, QuaternionMath::Identity() ,{ 0.0f,0.0f,-10.0f } };
 	Vector3 rotationEdit_ = QuaternionMath::ToEuler(transform_.rotation);
 
-#ifdef _DEBUG
-
 private:
+	void UpdateAxis();
+
+#ifdef NEMO_DEV_TOOLS
 
 	Model axisModel;
 	Transform axisTransform = { {25.0f,25.0f,25.0f} ,{0.0f,0.0f,0.0f,1.0f}, {1200.0f,80.0f,0.0f} };
 
 public:
 
-	void UpdateAxis();
 	void DrawAxis();
 
-#endif // _DEBUG
+#endif // NEMO_DEV_TOOLS
 
 public:
 

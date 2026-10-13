@@ -63,7 +63,7 @@ AABB Collider::GetWorldAABB() const {
 }
 
 void Collider::DebugDraw() {
-#ifdef _DEBUG
+#ifdef NEMO_DEV_TOOLS
 	if (!isEnabled_ || !owner_ || !shape_) {
 		return;
 	}
