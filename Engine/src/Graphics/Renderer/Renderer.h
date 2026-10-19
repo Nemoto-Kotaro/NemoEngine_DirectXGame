@@ -34,7 +34,7 @@ class SpriteResource;
 class DirectionalLight;
 class Camera;
 class Surface;
-
+class ParticleEmitter;
 
 
 class Renderer {
@@ -89,6 +89,7 @@ public:
 	void Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void Submit2D(Model& model, Transform& transform);
 	void SubmitDebugWire(Model& model, const Transform& transform);
+	void SubmitEmitter(ParticleEmitter& emitter);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	const Surface& GetSurface(SurfaceUV surface) const;
 	const Surface& GetSurface(SurfaceNoUV surface) const;
@@ -104,6 +105,7 @@ private:
 	PSOHandle debugWirePSO_;
 	PSOHandle sprite2DPSO_;
 	PSOHandle modelNoUV2DPSO_;
+	PSOHandle particlePSO_;
 	Scene3DPipeline scene3D_;
 	Scene2DPipeline scene2D_;
 	RenderTexture composedSceneTexture_;
@@ -124,6 +126,7 @@ private:
 	//========Draw関係========
 	void ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void Execute2DDrawCall(const RenderItem& item, PSOHandle scene2DPSO, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	void ExecuteParticleDrawCall(const RenderParticleItem& item, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void Resolve3DSurface(RenderItem& item) const;
 	void DrawMesh(const RenderItem& item, ID3D12GraphicsCommandList* commandList);
 	void ExecuteLineDrawCall(const std::vector<RenderLineItem>& lines, Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
@@ -153,6 +156,13 @@ private:
 	std::vector<size_t> lineVertexCapacity_;
 	std::vector<std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>>> retiredLineVertexResources_;
 	void EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount);
+
+
+	static constexpr uint32_t kParticleCapacityPerFrame = 4096;
+	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> particleResource_;
+	std::vector<ParticleForGPU*> particleMapped_;
+	std::vector<D3D12_GPU_DESCRIPTOR_HANDLE> particleSrvGPU_;
+	std::vector<uint32_t> particleUsed_;
 };
 
 template<class T>

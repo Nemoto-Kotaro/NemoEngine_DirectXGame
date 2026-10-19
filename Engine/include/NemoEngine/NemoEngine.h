@@ -10,12 +10,15 @@
 #include <NemoEngine/Audio/Sound/Sound.h>
 #include <NemoEngine/Audio/Sound/SoundInstance.h>
 #include <NemoEngine/Graphics/Camera/Camera.h>
-#include <NemoEngine/Graphics/Object3D/Object3D.h>
+#include <NemoEngine/World/Object3D/Object3D.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
 #include <NemoEngine/Platform/Input/Input.h>
 #include <NemoEngine/Math/Math.h>
+#include <NemoEngine/Physics/Collision/Collider.h>
+#include <NemoEngine/Physics/Collision/CollisionManager.h>
+#include <NemoEngine/Physics/Collision/CollisionShape.h>
 #include <NemoEngine/Core/Logger/Logger.h>
 #include <NemoEngine/Core/Utility/StringUtility/StringUtility.h>
 #include <NemoEngine/Scene/BaseScene/BaseScene.h>
@@ -23,6 +26,7 @@
 
 
 namespace NemoEngine {
+class ParticleEmitter;
 #ifdef USE_IMGUI
 	class BTComponent;
 #endif // USE_IMGUI
@@ -41,7 +45,8 @@ namespace NemoEngine {
 	//=================
 
 	//音声をロードする
-	Sound SoundLoad(const std::string& filename);
+	// 同じパスは一度だけ読み込み、Engine::Finalize まで保持する。
+	const Sound& SoundLoad(const std::string& filename);
 
 	// 音声を再生。戻り値を保持すると、その再生だけを操作できる。
 	SoundInstance SoundPlay(const Sound& sound, float volume = 1.0f, bool loop = false);
@@ -77,6 +82,7 @@ namespace NemoEngine {
 	void DrawDebugWire(Model& model, const Transform& transform);
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
+	void DrawParticleEmitter(ParticleEmitter& emitter);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
 
 

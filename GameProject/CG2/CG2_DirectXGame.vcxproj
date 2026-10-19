@@ -15,11 +15,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Collision\Collider.cpp" />
-    <ClCompile Include="Game\Collision\CollisionManager.cpp" />
-    <ClCompile Include="Game\Bootstrap\InitializeGame.cpp" />
-    <ClCompile Include="Game\Object\Character\BaseCharacter.cpp" />
-    <ClCompile Include="Game\Object\GameObject.cpp" />
+    <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
     <ClCompile Include="Game\Presentation\FadeInOut\FadeInOut.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
     <ClCompile Include="Game\Scene\SceneFactory\SceneFactory.cpp" />
@@ -28,13 +24,9 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Collision\Collider.h" />
-    <ClInclude Include="Game\Collision\CollisionShape.h" />
-    <ClInclude Include="Game\Collision\CollisionConfig.h" />
-    <ClInclude Include="Game\Collision\CollisionManager.h" />
-    <ClInclude Include="Game\Bootstrap\InitializeGame.h" />
-    <ClInclude Include="Game\Object\Character\BaseCharacter.h" />
-    <ClInclude Include="Game\Object\GameObject.h" />
+    <ClInclude Include="Game\Config\CollisionConfig.h" />
+    <ClInclude Include="Game\Config\EngineConfig.h" />
+    <ClInclude Include="Game\Initialize\InitializeGame.h" />
     <ClInclude Include="Game\Presentation\FadeInOut\FadeInOut.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
     <ClInclude Include="Game\Scene\SceneFactory\SceneFactory.h" />
@@ -81,7 +73,7 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -122,7 +114,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
       <AdditionalIncludeDirectories>$(ProjectDir)..\..\Engine\include;$(ProjectDir)..\..\externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -140,10 +132,15 @@
     </Manifest>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
+
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
-xcopy "$(ProjectDir)..\..\Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
 xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
-xcopy "$(ProjectDir)..\..\Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
 xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -176,10 +173,15 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </Manifest>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
+
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
-xcopy "$(ProjectDir)..\..\Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
 xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
-xcopy "$(ProjectDir)..\..\Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
 xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -187,7 +189,7 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
-      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_WINDOWS;_CRT_SECURE_NO_WARNINGS;USE_IMGUI;NEMO_DEV_TOOLS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
@@ -214,10 +216,15 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </Manifest>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
+
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
-xcopy "$(ProjectDir)..\..\Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+
 xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
-xcopy "$(ProjectDir)..\..\Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
+xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
+
 xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>

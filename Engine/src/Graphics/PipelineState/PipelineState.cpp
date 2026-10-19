@@ -178,12 +178,17 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 		if (type == "cbv") {
 			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 			parameter.Descriptor.ShaderRegister = parameterJson.at("register").get<UINT>();
-		} else {
-			assert(type == "srv_table");
+		} else if (type == "constants") {
+			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+			parameter.Constants.ShaderRegister = parameterJson.at("register").get<UINT>();
+			parameter.Constants.Num32BitValues = parameterJson.at("count").get<UINT>();
+		} else if (type == "srv_table") {
 			ranges.push_back({ D3D12_DESCRIPTOR_RANGE_TYPE_SRV, parameterJson.value("count", 1u), parameterJson.at("register").get<UINT>(), 0, D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND });
 			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 			parameter.DescriptorTable.NumDescriptorRanges = 1;
 			parameter.DescriptorTable.pDescriptorRanges = &ranges.back();
+		} else {
+			throw std::invalid_argument("Unknown root parameter type: " + type);
 		}
 		parameters.push_back(parameter);
 	}

@@ -1,0 +1,12 @@
+{
+  "name": "Particle",
+  "parameters": [
+    { "name": "Material", "type": "cbv", "register": 0, "visibility": "pixel" },
+    { "name": "Texture", "type": "srv_table", "register": 0, "count": 1, "visibility": "pixel" },
+    { "name": "ParticleForGPU", "type": "srv_table", "register": 1, "visibility": "all" },
+    { "name": "ParticleStart","type": "constants", "register": 1, "count": 1, "visibility": "vertex"  }
+  ],
+  "staticSamplers": [
+    { "name": "LinearWrap", "register": 0, "filter": "linear", "address": "wrap", "visibility": "pixel" }
+  ]
+}

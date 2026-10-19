@@ -5,6 +5,7 @@
 #include <mfidl.h>
 #include <mfreadwrite.h>
 #include <cassert>
+#include <utility>
 
 namespace NemoEngine {
 
@@ -31,6 +32,7 @@ void SoundManager::Finalize() {
         }
     }
     voices_.clear();
+    soundCache_.clear();
 
     if (masterVoice_) {
         masterVoice_->DestroyVoice();
@@ -44,7 +46,11 @@ void SoundManager::Finalize() {
     }
 }
 
-Sound SoundManager::Load(const std::string& filename) {
+const Sound& SoundManager::Load(const std::string& filename) {
+    if (const auto found = soundCache_.find(filename); found != soundCache_.end()) {
+        return found->second;
+    }
+
     Microsoft::WRL::ComPtr<IMFSourceReader> reader;
     const std::wstring wideFilename = ConvertString(filename);
     HRESULT hr = MFCreateSourceReaderFromURL(wideFilename.c_str(), nullptr, &reader);
@@ -108,7 +114,7 @@ Sound SoundManager::Load(const std::string& filename) {
     }
 
     sound.bufferSize = static_cast<unsigned int>(sound.pBuffer.size());
-    return sound;
+    return soundCache_.emplace(filename, std::move(sound)).first->second;
 }
 
 SoundInstance SoundManager::Play(const Sound& sound, float volume, bool loop) {

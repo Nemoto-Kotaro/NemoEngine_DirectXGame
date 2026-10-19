@@ -21,6 +21,13 @@ void Model::SetTexture(std::size_t index, Texture texture) {
 	subMeshes_.at(index).texture = texture;
 }
 
+
+void Model::SetTextureForAllSubMeshes(Texture texture) {
+	for (SubMesh& subMesh : subMeshes_) {
+		subMesh.texture = texture;
+	}
+}
+
 VertexLayout Model::GetVertexLayout(std::size_t index) const {
 	return subMeshes_.at(index).meshHandle.GetVertexLayout();
 }
