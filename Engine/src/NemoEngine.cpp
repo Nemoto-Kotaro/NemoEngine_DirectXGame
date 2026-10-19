@@ -11,14 +11,12 @@ namespace NemoEngine {
 
 	void ChangeScene(std::unique_ptr<BaseScene> scene) { EngineCore::GetSceneManager()->ChangeScene(std::move(scene)); };
 
-	Sound SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
+	const Sound& SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
 	SoundInstance SoundPlay(const Sound& sound, float volume, bool loop) { return EngineCore::Get()->GetSoundManger()->Play(sound, volume, loop); };
 
 	Texture TextureLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->Load(filePath); };
 	Model ModelLoad(const std::string& filePath) { return EngineCore::Get()->GetAssetsManger()->LoadModel(filePath); };
-	Model CreatePrimitiveModel(PrimitiveType primitiveType) {
-		return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType);
-	};
+	Model CreatePrimitiveModel(PrimitiveType primitiveType) { return EngineCore::Get()->GetAssetsManger()->CreatePrimitiveModel(primitiveType); };
 	Texture GetWhiteTexture1x1() { return EngineCore::Get()->GetAssetsManger()->GetTextureLoader()->GetWhite1x1Texture(); };
 	const Surface& GetSurface(SurfaceUV surface) { return EngineCore::Get()->GetRenderer()->GetSurface(surface); }
 	const Surface& GetSurface(SurfaceNoUV surface) { return EngineCore::Get()->GetRenderer()->GetSurface(surface); }
@@ -33,6 +31,7 @@ namespace NemoEngine {
 	void DrawDebugWire(Model& model, const Transform& transform) { EngineCore::Get()->GetRenderer()->SubmitDebugWire(model, transform); };
 	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(sprite, world, dimension); };
+	void DrawParticleEmitter(ParticleEmitter& emitter) { EngineCore::Get()->GetRenderer()->SubmitEmitter(emitter); }
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 

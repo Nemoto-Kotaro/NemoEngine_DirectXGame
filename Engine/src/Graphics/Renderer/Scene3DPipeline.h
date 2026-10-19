@@ -20,6 +20,7 @@ public:
 	void BeginFrame();
 	void Submit(const RenderItem& item, bool transparent);
 	void SubmitLine(const RenderLineItem& item);
+	void SubmitEmitter(const RenderParticleItem& item);
 	void Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer);
 	RenderTexture& GetTarget() { return target_; }
 
@@ -28,6 +29,7 @@ private:
 	std::vector<RenderItem> opaqueQueue_;
 	std::vector<RenderItem> transparentQueue_;
 	std::vector<RenderLineItem> lineQueue_;
+	std::vector<RenderParticleItem> particleQueue_;
 };
 
 } // namespace NemoEngine

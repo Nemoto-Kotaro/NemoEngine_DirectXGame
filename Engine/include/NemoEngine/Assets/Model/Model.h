@@ -25,6 +25,7 @@ namespace NemoEngine {
 		Material& GetMaterial(std::size_t index);
 		const Material& GetMaterial(std::size_t index) const;
 		void SetTexture(std::size_t index, Texture texture);
+		void SetTextureForAllSubMeshes(Texture texture);
 		VertexLayout GetVertexLayout(std::size_t index) const;
 		bool HasVisual() const { return !subMeshes_.empty(); }
 		void Draw(const Transform& transform);

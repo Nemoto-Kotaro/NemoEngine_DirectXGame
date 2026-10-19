@@ -11,6 +11,8 @@ class SoundInstance {
 	friend class SoundManager;
 
 public:
+	// まだ再生していない状態。後から SoundPlay の結果を代入できる。
+	SoundInstance() = default;
 	void Stop();
 	void Pause();
 	void Resume();

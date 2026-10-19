@@ -4,17 +4,11 @@
     <Filter Include="Game">
       <UniqueIdentifier>{5120d763-01e9-69c0-f8aa-1b32aa0c43bb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Bootstrap">
-      <UniqueIdentifier>{a8625a54-55ef-da67-ca74-d1dabf071149}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\Collision">
+    <Filter Include="Game\Config">
       <UniqueIdentifier>{502b038a-6de8-0e2f-7f42-d558ed63e7a8}</UniqueIdentifier>
     </Filter>
     <Filter Include="Game\Object">
       <UniqueIdentifier>{73f75d78-1356-4df3-57c8-9b67830f76e9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Game\Object\Character">
-      <UniqueIdentifier>{aec7feb0-959b-a7ec-1e89-c0cf685bca39}</UniqueIdentifier>
     </Filter>
     <Filter Include="Game\Object\World">
       <UniqueIdentifier>{8b9c9c2a-4ec5-3906-ecc4-9cb14a4895dd}</UniqueIdentifier>
@@ -38,22 +32,13 @@
     <Filter Include="resources\PipelineStates" />
     <Filter Include="resources\PipelineStates\3D" />
     <Filter Include="resources\PipelineStates\3D\Effects" />
+    <Filter Include="Game\Initialize">
+      <UniqueIdentifier>{a8625a54-55ef-da67-ca74-d1dabf071149}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Collision\Collider.cpp">
-      <Filter>Game\Collision</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Collision\CollisionManager.cpp">
-      <Filter>Game\Collision</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Bootstrap\InitializeGame.cpp">
-      <Filter>Game\Bootstrap</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\Character\BaseCharacter.cpp">
-      <Filter>Game\Object\Character</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\GameObject.cpp">
-      <Filter>Game\Object</Filter>
+    <ClCompile Include="Game\Initialize\InitializeGame.cpp">
+      <Filter>Game\Initialize</Filter>
     </ClCompile>
     <ClCompile Include="Game\Presentation\FadeInOut\FadeInOut.cpp">
       <Filter>Game\Presentation\FadeInOut</Filter>
@@ -73,26 +58,14 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Collision\Collider.h">
-      <Filter>Game\Collision</Filter>
+    <ClInclude Include="Game\Config\CollisionConfig.h">
+      <Filter>Game\Config</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Collision\CollisionShape.h">
-      <Filter>Game\Collision</Filter>
+    <ClInclude Include="Game\Config\EngineConfig.h">
+      <Filter>Game\Config</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Collision\CollisionConfig.h">
-      <Filter>Game\Collision</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Collision\CollisionManager.h">
-      <Filter>Game\Collision</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Bootstrap\InitializeGame.h">
-      <Filter>Game\Bootstrap</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Object\Character\BaseCharacter.h">
-      <Filter>Game\Object\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Object\GameObject.h">
-      <Filter>Game\Object</Filter>
+    <ClInclude Include="Game\Initialize\InitializeGame.h">
+      <Filter>Game\Initialize</Filter>
     </ClInclude>
     <ClInclude Include="Game\Presentation\FadeInOut\FadeInOut.h">
       <Filter>Game\Presentation\FadeInOut</Filter>

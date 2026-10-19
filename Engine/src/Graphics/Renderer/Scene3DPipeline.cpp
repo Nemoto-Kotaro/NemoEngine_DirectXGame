@@ -23,6 +23,7 @@ void Scene3DPipeline::BeginFrame() {
 	opaqueQueue_.clear();
 	transparentQueue_.clear();
 	lineQueue_.clear();
+	particleQueue_.clear();
 }
 
 void Scene3DPipeline::Submit(const RenderItem& item, bool transparent) {
@@ -31,6 +32,10 @@ void Scene3DPipeline::Submit(const RenderItem& item, bool transparent) {
 
 void Scene3DPipeline::SubmitLine(const RenderLineItem& item) {
 	lineQueue_.push_back(item);
+}
+
+void Scene3DPipeline::SubmitEmitter(const RenderParticleItem& item) {
+	particleQueue_.push_back(item);
 }
 
 void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer) {
@@ -49,8 +54,13 @@ void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& ca
 		const Matrix4x4& viewProjection = camera->GetViewProjection3DMatrix();
 		renderer.RenderOpaque(opaqueQueue_, viewProjection, frame);
 		renderer.RenderTransparent(transparentQueue_, camera, viewProjection, frame);
+		for (const RenderParticleItem& item : particleQueue_) {
+			renderer.ExecuteParticleDrawCall(item, *camera, commandList, frame->index);
+		}
+
 		renderer.ExecuteLineDrawCall(lineQueue_, camera, commandList, frame->index);
 	}
+
 	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
 }
 

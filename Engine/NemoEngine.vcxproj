@@ -47,7 +47,7 @@
     <ClCompile Include="src\Assets\AssetsManager\MeshManager\MeshManager.cpp" />
     <ClCompile Include="src\Assets\AssetsManager\TextureLoader\TextureLoader.cpp" />
     <ClCompile Include="src\Graphics\Camera\Camera.cpp" />
-    <ClCompile Include="src\Graphics\Object3D\Object3D.cpp" />
+    <ClCompile Include="src\World\Object3D\Object3D.cpp" />
     <ClCompile Include="src\Graphics\Shader\ShaderCompiler.cpp" />
     <ClCompile Include="src\Graphics\SwapChain\SwapChain.cpp" />
     <ClCompile Include="src\Graphics\Upload\UploadContext.cpp" />
@@ -63,7 +63,13 @@
     <ClCompile Include="src\Core\Logger\Logger.cpp" />
     <ClCompile Include="src\Math\Angle\Angle.cpp" />
     <ClCompile Include="src\Physics\Collision\CollisionCheck.cpp" />
+    <ClCompile Include="src\Physics\Collision\Collider.cpp" />
     <ClCompile Include="src\Physics\Collision\CollisionInformation.cpp" />
+    <ClCompile Include="src\Physics\Collision\CollisionManager.cpp" />
+    <ClCompile Include="src\Particle\Particle.cpp" />
+    <ClCompile Include="src\Particle\ParticleEmitter.cpp" />
+    <ClCompile Include="src\Particle\ParticleField.cpp" />
+    <ClCompile Include="src\Particle\ParticleSpawnSettings.cpp" />
     <ClCompile Include="src\Math\Geometry\Geometry.cpp" />
     <ClCompile Include="src\Math\Hierarchy\Hierarchy.cpp" />
     <ClCompile Include="src\Math\Math3D\Math3D.cpp" />
@@ -72,6 +78,7 @@
     <ClCompile Include="src\Math\Quaternion\Quaternion.cpp" />
     <ClCompile Include="src\Math\Transform\Transform.cpp" />
     <ClCompile Include="src\Math\Vector\Vector.cpp" />
+    <ClCompile Include="src\Tools\Debug\CollisionDebugDrawer\CollisionDebugDrawer.cpp" />
     <ClCompile Include="src\NemoEngine.cpp" />
     <ClCompile Include="src\Core\Utility\Easing\Easing.cpp" />
     <ClCompile Include="src\Core\Utility\stringUtility\StringUtility.cpp" />
@@ -124,7 +131,7 @@
     <ClInclude Include="src\Assets\AssetsManager\MeshManager\MeshManager.h" />
     <ClInclude Include="src\Assets\AssetsManager\TextureLoader\TextureLoader.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Camera\Camera.h" />
-    <ClInclude Include="include\NemoEngine\Graphics\Object3D\Object3D.h" />
+    <ClInclude Include="include\NemoEngine\World\Object3D\Object3D.h" />
     <ClInclude Include="src\Graphics\Frame\FrameContext.h" />
     <ClInclude Include="src\Graphics\Shader\ShaderCompiler.h" />
     <ClInclude Include="src\Graphics\SwapChain\SwapChain.h" />
@@ -143,7 +150,15 @@
     <ClInclude Include="include\NemoEngine\Core\Logger\Logger.h" />
     <ClInclude Include="include\NemoEngine\Math\Angle\Angle.h" />
     <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionCheck.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Collision\Collider.h" />
     <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionInformation.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionManager.h" />
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionShape.h" />
+    <ClInclude Include="include\NemoEngine\Particle\Particle.h" />
+    <ClInclude Include="include\NemoEngine\Particle\ParticleEmitter.h" />
+    <ClInclude Include="include\NemoEngine\Particle\ParticleField.h" />
+    <ClInclude Include="include\NemoEngine\Particle\ParticleSpawnSettings.h" />
+    <ClInclude Include="include\NemoEngine\Tools\Debug\CollisionDebugDrawer\CollisionDebugDrawer.h" />
     <ClInclude Include="include\NemoEngine\Math\Geometry\Geometry.h" />
     <ClInclude Include="include\NemoEngine\Math\Hierarchy\Hierarchy.h" />
     <ClInclude Include="include\NemoEngine\Math\Math.h" />
@@ -174,14 +189,22 @@
     </None>
     <None Include="Shaders\3D\Line\Line.hlsli" />
     <None Include="Shaders\3D\Common\Object3d.hlsli" />
+    <None Include="Shaders\3D\Particles\Particle.hlsli">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </ExcludedFromBuild>
+    </None>
     <None Include="Shaders\3D\Shadow\.gitkeep" />
-    <None Include="Shaders\3D\Particles\.gitkeep" />
     <None Include="Shaders\2D\Particles\.gitkeep" />
     <None Include="Shaders\2D\Sprite\ConstantBuffers.hlsli" />
     <None Include="resources\RootSignatures\Composite.root.json" />
     <None Include="resources\RootSignatures\Present.root.json" />
     <None Include="resources\RootSignatures\Scene2D.root.json" />
-    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.md" />
+    <None Include="resources\RootSignatures\ROOT_SIGNATURE_GUIDE.html" />
+    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.html" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json" />
@@ -206,6 +229,16 @@
     <None Include="resources\PipelineStates\PostProcess\Present.pso.json" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shaders\PostProcess\Fullscreen.VS.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ExcludedFromBuild>true</ExcludedFromBuild>
@@ -370,7 +403,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
       <AdditionalIncludeDirectories>$(ProjectDir)..\externals\imgui;$(ProjectDir)..\externals\json;$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)..\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>

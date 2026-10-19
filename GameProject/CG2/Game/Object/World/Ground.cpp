@@ -1,5 +1,5 @@
 #include "Ground.h"
-#include "Game/Bootstrap/InitializeGame.h"
+#include "Game/Initialize/InitializeGame.h"
 
 using namespace NemoEngine;
 

@@ -34,6 +34,8 @@
     <Filter Include="include\NemoEngine\AI\Blackboard">
       <UniqueIdentifier>{47e9c06a-88c7-13d1-3989-38014e0bc3c3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="include\NemoEngine\Particle" />
+    <Filter Include="src\Particle" />
     <Filter Include="include\NemoEngine\Assets">
       <UniqueIdentifier>{a6788e86-8880-65b7-8425-d1bc2ec62544}</UniqueIdentifier>
     </Filter>
@@ -76,7 +78,8 @@
     <Filter Include="include\NemoEngine\Graphics\Material" />
     <Filter Include="include\NemoEngine\Graphics\Resources" />
     <Filter Include="include\NemoEngine\Graphics\Surface" />
-    <Filter Include="include\NemoEngine\Graphics\Object3D" />
+    <Filter Include="include\NemoEngine\World" />
+    <Filter Include="include\NemoEngine\World\Object3D" />
     <Filter Include="src\Graphics\Surface" />
     <Filter Include="include\NemoEngine\Graphics\Camera">
       <UniqueIdentifier>{b2fa2192-dc57-a56d-fd66-e76d61d89141}</UniqueIdentifier>
@@ -147,6 +150,7 @@
     <Filter Include="include\NemoEngine\Tools\Debug">
       <UniqueIdentifier>{a125f2ed-02f0-b030-3715-ddf7ad9d683b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="include\NemoEngine\Tools\Debug\CollisionDebugDrawer" />
     <Filter Include="include\NemoEngine\Tools\Debug\DebugCamera">
       <UniqueIdentifier>{52456a0b-72fc-0bb4-4932-aee82e5c058a}</UniqueIdentifier>
     </Filter>
@@ -246,7 +250,8 @@
     <Filter Include="src\Graphics\Camera">
       <UniqueIdentifier>{18b81804-0702-5023-9ff1-24fb5d9c6103}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\Graphics\Object3D" />
+    <Filter Include="src\World" />
+    <Filter Include="src\World\Object3D" />
     <Filter Include="src\Graphics\Frame">
       <UniqueIdentifier>{991f3777-6b6c-73d0-c7d5-e3bcd0d2ce5c}</UniqueIdentifier>
     </Filter>
@@ -346,6 +351,7 @@
     <Filter Include="src\Tools\Debug">
       <UniqueIdentifier>{76cc778a-5715-7f6a-21ad-8da8dbce39cc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\Tools\Debug\CollisionDebugDrawer" />
     <Filter Include="src\Tools\Debug\DebugCamera">
       <UniqueIdentifier>{f80feb90-1ec6-62ec-4d41-b23a4c315724}</UniqueIdentifier>
     </Filter>
@@ -546,8 +552,20 @@
     <ClCompile Include="src\Graphics\Camera\Camera.cpp">
       <Filter>src\Graphics\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="src\Graphics\Object3D\Object3D.cpp">
-      <Filter>src\Graphics\Object3D</Filter>
+    <ClCompile Include="src\World\Object3D\Object3D.cpp">
+      <Filter>src\World\Object3D</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Particle\Particle.cpp">
+      <Filter>src\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Particle\ParticleEmitter.cpp">
+      <Filter>src\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Particle\ParticleField.cpp">
+      <Filter>src\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Particle\ParticleSpawnSettings.cpp">
+      <Filter>src\Particle</Filter>
     </ClCompile>
     <ClCompile Include="src\Graphics\Shader\ShaderCompiler.cpp">
       <Filter>src\Graphics\Shader</Filter>
@@ -594,8 +612,17 @@
     <ClCompile Include="src\Physics\Collision\CollisionCheck.cpp">
       <Filter>src\Physics\Collision</Filter>
     </ClCompile>
+    <ClCompile Include="src\Physics\Collision\Collider.cpp">
+      <Filter>src\Physics\Collision</Filter>
+    </ClCompile>
     <ClCompile Include="src\Physics\Collision\CollisionInformation.cpp">
       <Filter>src\Physics\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Physics\Collision\CollisionManager.cpp">
+      <Filter>src\Physics\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Tools\Debug\CollisionDebugDrawer\CollisionDebugDrawer.cpp">
+      <Filter>src\Tools\Debug\CollisionDebugDrawer</Filter>
     </ClCompile>
     <ClCompile Include="src\Math\Geometry\Geometry.cpp">
       <Filter>src\Math\Geometry</Filter>
@@ -752,8 +779,20 @@
     <ClInclude Include="include\NemoEngine\Graphics\Camera\Camera.h">
       <Filter>include\NemoEngine\Graphics\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="include\NemoEngine\Graphics\Object3D\Object3D.h">
-      <Filter>include\NemoEngine\Graphics\Object3D</Filter>
+    <ClInclude Include="include\NemoEngine\World\Object3D\Object3D.h">
+      <Filter>include\NemoEngine\World\Object3D</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Particle\Particle.h">
+      <Filter>include\NemoEngine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Particle\ParticleEmitter.h">
+      <Filter>include\NemoEngine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Particle\ParticleField.h">
+      <Filter>include\NemoEngine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Particle\ParticleSpawnSettings.h">
+      <Filter>include\NemoEngine\Particle</Filter>
     </ClInclude>
     <ClInclude Include="src\Graphics\Frame\FrameContext.h">
       <Filter>src\Graphics\Frame</Filter>
@@ -809,8 +848,20 @@
     <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionCheck.h">
       <Filter>include\NemoEngine\Physics\Collision</Filter>
     </ClInclude>
+    <ClInclude Include="include\NemoEngine\Physics\Collision\Collider.h">
+      <Filter>include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
     <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionInformation.h">
       <Filter>include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionManager.h">
+      <Filter>include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Physics\Collision\CollisionShape.h">
+      <Filter>include\NemoEngine\Physics\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="include\NemoEngine\Tools\Debug\CollisionDebugDrawer\CollisionDebugDrawer.h">
+      <Filter>include\NemoEngine\Tools\Debug\CollisionDebugDrawer</Filter>
     </ClInclude>
     <ClInclude Include="include\NemoEngine\Math\Geometry\Geometry.h">
       <Filter>include\NemoEngine\Math\Geometry</Filter>
@@ -889,9 +940,6 @@
     <None Include="Shaders\3D\Shadow\.gitkeep">
       <Filter>Shaders\3D\Shadow</Filter>
     </None>
-    <None Include="Shaders\3D\Particles\.gitkeep">
-      <Filter>Shaders\3D\Particles</Filter>
-    </None>
     <None Include="Shaders\2D\Particles\.gitkeep">
       <Filter>Shaders\2D\Particles</Filter>
     </None>
@@ -907,7 +955,10 @@
     <None Include="resources\RootSignatures\Scene2D.root.json">
       <Filter>resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.md">
+    <None Include="resources\RootSignatures\ROOT_SIGNATURE_GUIDE.html">
+      <Filter>resources\RootSignatures</Filter>
+    </None>
+    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.html">
       <Filter>resources\PipelineStates</Filter>
     </None>
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json">
@@ -976,6 +1027,7 @@
     <None Include="resources\PipelineStates\PostProcess\Present.pso.json">
       <Filter>resources\PipelineStates\PostProcess</Filter>
     </None>
+    <None Include="Shaders\3D\Particles\Particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\PostProcess\Fullscreen.VS.hlsl">
@@ -1029,5 +1081,7 @@
     <FxCompile Include="Shaders\3D\Surface\Transparent.PS.hlsl">
       <Filter>Shaders\3D\Surface</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl" />
+    <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl" />
   </ItemGroup>
 </Project>

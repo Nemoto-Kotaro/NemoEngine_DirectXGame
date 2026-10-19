@@ -1,5 +1,5 @@
 #include "SkyDome.h"
-#include "Game/Bootstrap/InitializeGame.h"
+#include "Game/Initialize/InitializeGame.h"
 #include <algorithm>
 
 using namespace NemoEngine;

@@ -1,4 +1,5 @@
 #include <NemoEngine/Physics/Collision/CollisionInformation.h>
+#include <NemoEngine/Physics/Collision/Collider.h>
 #include <NemoEngine/Math/Math3D/Math3D.h>
 #include <cmath>
 #include <numbers>
@@ -6,6 +7,14 @@
 
 
 namespace NemoEngine {
+
+Object3D* CollisionInfo::GetSelfObject() const {
+	return self ? self->GetOwner() : nullptr;
+}
+
+Object3D* CollisionInfo::GetOtherObject() const {
+	return other ? other->GetOwner() : nullptr;
+}
 
 Vector3 CalculateIntersectionPoint(const Capsule& capsule, const Plane& plane) {
 	float denominator = Vector3Math::Dot(capsule.segment.diff, plane.normal);

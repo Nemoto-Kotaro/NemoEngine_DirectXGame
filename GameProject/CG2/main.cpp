@@ -1,18 +1,10 @@
 #include <NemoEngine/NemoEngine.h>
+#include "Game/Config/EngineConfig.h"
 #include "Game/Scene/GameScene.h"
-#include "Game/Bootstrap/InitializeGame.h"
+#include "Game/Initialize/InitializeGame.h"
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
-	//=========エンジンの初期化設定=========
-	NemoEngine::EngineSettings settings{
-		.resolution = { 1280, 720 }, // ゲーム内の描画解像度
-		.windowSize = { 1280, 720 }, // ウィンドウのクライアント領域のサイズ
-		.isFullscreen = false,        // true にするとフルスクリーン表示
-		.windowTitle = L"LE2A_21_ネモト_コタロウ",// タイトルバーに表示する名前
-		.swapChainBufferCount = 2,    // GPUフレーム数。2: ダブルバッファ、3: トリプルバッファ
-	};
-
-	NemoEngine::Initialize(settings);
+	NemoEngine::Initialize(CreateEngineSettings());
 
 	InitializeGame();
 	//=============ゲームを処理する=============
@@ -20,7 +12,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	NemoEngine::ChangeScene(std::make_unique<GameScene>());
 	NemoEngine::Ran();
 	NemoEngine::Finalize();
-#pragma endregion
 	return 0;
 }
 
