@@ -1,0 +1,305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Game" />
+    <Filter Include="Game\Config" />
+    <Filter Include="Game\Initialize" />
+    <Filter Include="Game\Scene" />
+    <Filter Include="resources" />
+    <Filter Include="Shaders" />
+    <Filter Include="Game\Gameplay" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Game\Initialize\InitializeGame.cpp">
+      <Filter>Game\Initialize</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene\GameScene.cpp">
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Config\CollisionConfig.h">
+      <Filter>Game\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Config\EngineConfig.h">
+      <Filter>Game\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Initialize\InitializeGame.h">
+      <Filter>Game\Initialize</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\GameScene.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\BaseEnemy.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\BaseEnemy.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\CameraController.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\CameraController.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\Character.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\Effect.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\Effect.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\Enemy.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\Enemy.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\Fade.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\Fade.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\MapChipField.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\MapChipField.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\Player.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\Player.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\ShieldEnemy.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\ShieldEnemy.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Gameplay\StageManager.cpp">
+      <Filter>Game\Gameplay</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Gameplay\StageManager.h">
+      <Filter>Game\Gameplay</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Scene\TitleScene.cpp">
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Scene\TitleScene.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\.gitkeep">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\stageDatas.csv">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\AttackEffect\Attack.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\AttackEffect\AttackEffect.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\AttackEffect\AttackEffect.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Block_Crate\Atlas.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Block_Crate\Block_Crate.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Block_Crate\Block_Crate.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\CelestialSphere\CelestialSphere.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\CelestialSphere\CelestialSphere.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\CelestialSphere\CelestialSphere.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Enemy\Atlas.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Enemy\Enemy.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Enemy\Enemy.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\fields\field01.csv">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\GlobalVariables\Player.json">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\GuardEffect\GuardEffect.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\GuardEffect\GuardEffect.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\GuardEffect\GuardEffect.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\hitEffect\circle.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\hitEffect\hitEffect.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\hitEffect\hitEffect.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Particle\circle.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Particle\Particle.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Particle\Particle.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Player\Atlas_Monsters.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Player\Player.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\Player\Player.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\ShieldEnemy\Atlas.png">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\ShieldEnemy\ShieldEnemy.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\ShieldEnemy\ShieldEnemy.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\TitleFont\titleFont.mtl">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="resources\TitleFont\titleFont.obj">
+      <Filter>resources</Filter>
+    </None>
+  </ItemGroup>
+</Project>

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     NemoEngine を使うゲームプロジェクトを Template から作成します。
 .EXAMPLE
