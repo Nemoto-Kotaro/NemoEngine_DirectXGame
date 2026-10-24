@@ -19,11 +19,13 @@
     <ClCompile Include="Game\Camera\CameraArea.cpp" />
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
     <ClCompile Include="Game\Object\Boss\Boss.cpp" />
+    <ClCompile Include="Game\Object\Boss\BossBoxLayout.cpp" />
     <ClCompile Include="Game\Object\Bullet.cpp" />
     <ClCompile Include="Game\Object\Boss\Box.cpp" />
     <ClCompile Include="Game\Object\Player.cpp" />
     <ClCompile Include="Game\Object\PlayerBullet.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Game\Scene\GameResult.cpp" />
     <ClCompile Include="Game\System\BulletManager.cpp" />
     <ClCompile Include="Game\Object\Boss\BossMotion.cpp" />
     <ClCompile Include="main.cpp" />
@@ -35,21 +37,19 @@
     <ClInclude Include="Game\Config\CollisionConfig.h" />
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
     <ClInclude Include="Game\Object\Boss\Boss.h" />
+    <ClInclude Include="Game\Object\Boss\BossBoxLayout.h" />
     <ClInclude Include="Game\Object\Bullet.h" />
     <ClInclude Include="Game\Object\Boss\Box.h" />
     <ClInclude Include="Game\Object\Player.h" />
     <ClInclude Include="Game\Object\PlayerBullet.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
+    <ClInclude Include="Game\Scene\GameResult.h" />
     <ClInclude Include="Game\System\BulletManager.h" />
     <ClInclude Include="Game\Object\Boss\BossMotion.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="README.md" />
-    <None Include="Reference\BossMotion_20261024\README.md" />
     <None Include="resources\.gitkeep" />
     <None Include="Shaders\.gitkeep" />
-    <None Include="Tests\BossMotionTests.cpp" />
-    <None Include="Tests\RunBossMotionTests.cmd" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

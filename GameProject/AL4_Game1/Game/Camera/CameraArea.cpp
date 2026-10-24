@@ -1,10 +1,8 @@
 #include "CameraArea.h"
 #include <NemoEngine/Graphics/Camera/Camera.h>
 #include <NemoEngine/Core/Logger/Logger.h>
-#include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numbers>
 
 using namespace NemoEngine;
 
@@ -14,11 +12,8 @@ bool CameraArea::Update(const Camera& camera, float planeZ) {
     if (resolution.x <= 0.0f || resolution.y <= 0.0f || transform.translate.z >= planeZ) return false;
     const float tanY = std::tan(camera.GetFovY() * 0.5f);
     const float tanX = tanY * resolution.x / resolution.y;
-    const float diagonalHalfFov = std::atan(std::hypot(tanX, tanY));
-    const float safetyAngle = 5.0f * std::numbers::pi_v<float> / 180.0f;
-    const float maxTilt = (std::min)(std::numbers::pi_v<float> * 0.25f, std::numbers::pi_v<float> * 0.5f - diagonalHalfFov - safetyAngle);
     const Vector3 forward = QuaternionMath::RotateVector(transform.rotation, {0.0f, 0.0f, 1.0f});
-    if (maxTilt <= 0.0f || forward.z < std::cos(maxTilt)) return false;
+    if (forward.z <= 0.0f) return false;
 
     origin = transform.translate;
     center = origin + forward * ((planeZ - origin.z) / forward.z);
@@ -30,7 +25,7 @@ bool CameraArea::Update(const Camera& camera, float planeZ) {
 float CameraArea::GetDistance(Side side, const Vector3& position, const Vector3& halfSize) const {
     const Vector3& normal = normals[side];
     const float radius = std::abs(normal.x) * halfSize.x + std::abs(normal.y) * halfSize.y + std::abs(normal.z) * halfSize.z;
-    return Vector3Math::Dot(position - origin, normal) - radius;
+    return DistanceToPlane(position, {normal, Vector3Math::Dot(origin, normal)}) - radius;
 }
 
 Vector3 CameraArea::ClampInside(const Vector3& position, const Vector3& halfSize) const {

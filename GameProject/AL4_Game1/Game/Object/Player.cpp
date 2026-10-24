@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "Player.h"
+#include "../Camera/CameraArea.h"
 
 #include "../System/BulletManager.h"
 
@@ -27,20 +28,45 @@ void Player::RegisterGlobalVariables() {
 	variables->CreateGroup("Player");
 	variables->AddItem("Player", "width", width_);
 	variables->AddItem("Player", "height", height_);
-	variables->AddItem("Player", "acceleration", acceleration_);
 	variables->AddItem("Player", "runSpeedLimit", runSpeedLimit_);
+	variables->AddItem("Player", "gravityAcceleration", gravityAcceleration_);
+	variables->AddItem("Player", "fallSpeedLimit", fallSpeedLimit_);
+	variables->AddItem("Player", "jumpAcceleration", jumpAcceleration_);
 	variables->AddItem("Player", "bulletSpeed", bulletSpeed_);
 	variables->AddItem("Player", "rotationSpeed", rotationSpeed_);
+	variables->AddItem("Player", "chargeTime", chargeTime_);
+	variables->AddItem("Player", "shotCooldownTime", shotCooldownTime_);
+	variables->AddItem("Player", "bulletDamage", bulletDamage_);
+	variables->AddItem("Player", "chargedBulletDamage", chargedBulletDamage_);
+	variables->AddItem("Player", "bulletScale", bulletScale_);
+	variables->AddItem("Player", "chargedBulletScale", chargedBulletScale_);
+	PlayerBullet::RegisterGlobalVariables();
 }
 
 void Player::ApplyGlobalVariables() {
 	auto* variables = GetGlobalVariables();
 	variables->ApplyValue("Player", "width", width_);
 	variables->ApplyValue("Player", "height", height_);
-	variables->ApplyValue("Player", "acceleration", acceleration_);
 	variables->ApplyValue("Player", "runSpeedLimit", runSpeedLimit_);
+	variables->ApplyValue("Player", "gravityAcceleration", gravityAcceleration_);
+	variables->ApplyValue("Player", "fallSpeedLimit", fallSpeedLimit_);
+	variables->ApplyValue("Player", "jumpAcceleration", jumpAcceleration_);
 	variables->ApplyValue("Player", "bulletSpeed", bulletSpeed_);
 	variables->ApplyValue("Player", "rotationSpeed", rotationSpeed_);
+	variables->ApplyValue("Player", "chargeTime", chargeTime_);
+	variables->ApplyValue("Player", "shotCooldownTime", shotCooldownTime_);
+	variables->ApplyValue("Player", "bulletDamage", bulletDamage_);
+	variables->ApplyValue("Player", "chargedBulletDamage", chargedBulletDamage_);
+	variables->ApplyValue("Player", "bulletScale", bulletScale_);
+	variables->ApplyValue("Player", "chargedBulletScale", chargedBulletScale_);
+	runSpeedLimit_ = (std::max)(runSpeedLimit_, 0.0f);
+	chargeTime_ = (std::max)(chargeTime_, 0.0f);
+	shotCooldownTime_ = (std::max)(shotCooldownTime_, 0.0f);
+	bulletDamage_ = (std::max)(bulletDamage_, int32_t{0});
+	chargedBulletDamage_ = (std::max)(chargedBulletDamage_, int32_t{0});
+	bulletScale_ = (std::max)(bulletScale_, 0.01f);
+	chargedBulletScale_ = (std::max)(chargedBulletScale_, 0.01f);
+	PlayerBullet::ApplyGlobalVariables();
 }
 
 
@@ -58,6 +84,10 @@ void Player::Initialize(BulletManager* bulletManager, const Vector3& position, f
 	SetModel(CreatePrimitiveModel(PrimitiveType::Cube));
 	GetModel().GetMaterial(0).color = { 0.3f, 0.7f, 1.0f, 1.0f };
 	bulletManager_ = bulletManager;
+	chargeTimer_ = 0.0f;
+	shotCooldownTimer_ = 0.0f;
+	isCharging_ = false;
+	isShotPressed_ = false;
 }
 
 void Player::OnUpdate() {
@@ -77,24 +107,14 @@ void Player::OnDraw() {
 	DrawModel(GetModel(), GetTransform());
 }
 
-void Player::ScrollPush(const Vector3& cameraPosition, float halfWidth, float halfHeight) {
-	ScrollPushLeft(cameraPosition.x - halfWidth);
+void Player::ScrollPush(const CameraArea& area) {
 	Vector3& position = GetTransform().translate;
-	const Vector3 halfSize = GetHalfSize();
-	const Vector2 minimum{ cameraPosition.x - halfWidth, cameraPosition.y - halfHeight };
-	const Vector2 maximum{ cameraPosition.x + halfWidth, cameraPosition.y + halfHeight };
-	if (position.x > maximum.x - halfSize.x) {
-		position.x = maximum.x - halfSize.x;
-		velocity_.x = 0.0f;
-	}
-	if (position.y < minimum.y + halfSize.y) {
-		position.y = minimum.y + halfSize.y;
+	const Vector3 previous = position;
+	position = area.ClampInside(position, GetHalfSize());
+	if (std::abs(position.x - previous.x) > 0.0001f) { velocity_.x = 0.0f; }
+	if (std::abs(position.y - previous.y) > 0.0001f) {
 		velocity_.y = 0.0f;
-		isOnGround_ = true;
-	} else if (position.y > maximum.y - halfSize.y) {
-		position.y = maximum.y - halfSize.y;
-		velocity_.y = 0.0f;
-		isOnGround_ = false;
+		isOnGround_ = position.y > previous.y;
 	}
 }
 
@@ -114,28 +134,21 @@ void Player::ScrollPushLeft(float left) {
 
 void Player::MoveInput() {
 	const float deltaTime = GetDeltaTime();
-	const float attenuation = std::exp(-attenuation_ * deltaTime);
-
+	velocity_.x = 0.0f;
+	if (IsKeyPress(DIK_RIGHT)) velocity_.x += runSpeedLimit_;
+	if (IsKeyPress(DIK_LEFT)) velocity_.x -= runSpeedLimit_;
 
 	if (isOnGround_) {
-		if (IsKeyPress(DIK_RIGHT) || IsKeyPress(DIK_LEFT)) {
-			const float direction = IsKeyPress(DIK_RIGHT) ? 1.0f : -1.0f;
-			if (velocity_.x * direction < 0) { velocity_.x *= attenuation; }
-			velocity_.x = std::clamp(velocity_.x + direction * acceleration_ * deltaTime, -runSpeedLimit_, runSpeedLimit_);
-		} else {
-			velocity_.x *= attenuation;
-		}
-
-		if (IsKeyPress(DIK_UP)) { velocity_.y += jumpAcceleration_; }
+		if (IsKeyTrigger(DIK_UP)) velocity_.y = jumpAcceleration_;
 	} else {
 		velocity_.y = std::max(velocity_.y - gravityAcceleration_ * deltaTime, -fallSpeedLimit_);
 	}
 
 	frameMove_ += velocity_ * deltaTime;
 
-	if (IsKeyPress(DIK_RIGHT)) {
+	if (velocity_.x > 0.0f) {
 		dir_ = Dir::kRight;
-	} else if (IsKeyPress(DIK_LEFT)) {
+	} else if (velocity_.x < 0.0f) {
 		dir_ = Dir::kLeft;
 	}
 }
@@ -148,17 +161,38 @@ void Player::Rotation() {
 }
 
 void Player::Shot() {
-	if (IsKeyPress(DIK_SPACE) || IsPadPress(PadButton::A)) {
-		std::unique_ptr<PlayerBullet> bullet = std::make_unique<PlayerBullet>();
-		Vector3 velocity;
+	UpdateShot(IsKeyPress(DIK_SPACE) || IsPadPress(PadButton::A), GetDeltaTime());
+}
 
+void Player::UpdateShot(bool isPressed, float deltaTime) {
+	deltaTime = (std::max)(deltaTime, 0.0f);
+	shotCooldownTimer_ = (std::max)(shotCooldownTimer_ - deltaTime, 0.0f);
+	const bool wasPressed = isShotPressed_;
+	isShotPressed_ = isPressed;
 
-		velocity = GetFacingDirection() * bulletSpeed_;
-
-		bullet->Initialize(GetTransform().translate, velocity);
-		bulletManager_->AddPlayerBullet(std::move(bullet));
-
+	if (isPressed) {
+		if (!wasPressed && shotCooldownTimer_ <= 0.0f) {
+			isCharging_ = true;
+			chargeTimer_ = 0.0f;
+		}
+		if (isCharging_) chargeTimer_ = (std::min)(chargeTimer_ + deltaTime, chargeTime_);
+		return;
 	}
+
+	if (!isCharging_) return;
+	FireBullet(chargeTimer_ >= chargeTime_);
+	isCharging_ = false;
+	chargeTimer_ = 0.0f;
+}
+
+void Player::FireBullet(bool isCharged) {
+	auto bullet = std::make_unique<PlayerBullet>();
+	const Vector3 velocity = GetFacingDirection() * bulletSpeed_;
+	const int32_t damage = isCharged ? chargedBulletDamage_ : bulletDamage_;
+	const float scale = isCharged ? chargedBulletScale_ : bulletScale_;
+	bullet->Initialize(GetTransform().translate, velocity, damage, scale);
+	bulletManager_->AddPlayerBullet(std::move(bullet));
+	shotCooldownTimer_ = shotCooldownTime_;
 }
 
 
@@ -167,7 +201,6 @@ void Player::CorrectMovement() {
     const float standingY = groundY_ + height_ * 0.5f;
     if (GetTransform().translate.y <= standingY && velocity_.y <= 0.0f) {
         GetTransform().translate.y = standingY;
-        if (!isOnGround_) velocity_.x *= 1.0f - landingAttenuation_;
         velocity_.y = 0.0f;
         isOnGround_ = true;
     } else {
@@ -181,6 +214,8 @@ void Player::DebugImGui() {
 	ImGui::Begin("PlyaerDebug");
 
 	ImGui::Text("Player.pos %.2f,%.2f,%.2f", GetTransform().translate.x, GetTransform().translate.y, GetTransform().translate.z);
+	ImGui::Text("Charge: %.2f / %.2f", chargeTimer_, chargeTime_);
+	ImGui::Text("Shot Cooldown: %.2f", shotCooldownTimer_);
 
 	ImGui::End();
 #endif // USE_IMGUI

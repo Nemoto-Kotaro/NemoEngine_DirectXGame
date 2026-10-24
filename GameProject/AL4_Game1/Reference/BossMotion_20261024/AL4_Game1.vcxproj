@@ -44,19 +44,13 @@
     <ClInclude Include="Game\System\BossMotion.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="README.md" />
     <None Include="resources\.gitkeep" />
     <None Include="resources\Maps\base.csv" />
-    <None Include="resources\Boss\README.md" />
     <None Include="resources\Boss\settings.json" />
     <None Include="resources\Boss\motions\form.json" />
     <None Include="resources\Boss\motions\move.json" />
     <None Include="resources\Boss\motions\return.json" />
-    <None Include="Tests\BossMotionTests.cpp" />
-    <None Include="Tests\RunBossMotionTests.cmd" />
     <None Include="Shaders\.gitkeep" />
-    <None Include="Tests\MapChipFieldTests.cpp" />
-    <None Include="Tests\MapChipFieldTests.vcxproj" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

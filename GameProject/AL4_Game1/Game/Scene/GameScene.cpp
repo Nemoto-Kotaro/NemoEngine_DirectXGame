@@ -1,8 +1,12 @@
 #include "GameScene.h"
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 
 using namespace NemoEngine;
 
 void GameScene::Initialize() {
+    result_.Initialize();
     gamePhase_ = GamePhase::kStart;
 #ifdef NEMO_DEV_TOOLS
     gamePhase_ = initialGamePhase_;
@@ -22,6 +26,7 @@ void GameScene::Initialize() {
     cameraController_.Initialize(&camera_, &player_);
     boss_.Initialize({12.0f, 4.0f, 0.0f});
     boss_.SetCamera(&camera_);
+    boss_.SetPlayerTransform(&player_.GetTransform());
     if (gamePhase_ == GamePhase::kBossBattle) {
         cameraController_.SnapToBossBattle();
         StartBossBattle();
@@ -29,6 +34,22 @@ void GameScene::Initialize() {
 }
 
 void GameScene::Update() {
+    GetGlobalVariables()->Update();
+#ifdef USE_IMGUI
+    ImGui::Begin("Game Result");
+    ImGui::BeginDisabled(result_.IsActive());
+    if (ImGui::Button("Game Over")) StartGameOver();
+    ImGui::SameLine();
+    if (ImGui::Button("Clear")) StartClear();
+    ImGui::EndDisabled();
+    ImGui::End();
+#endif
+    if (result_.Update()) {
+        ChangeScene(std::make_unique<GameScene>());
+        return;
+    }
+    if (result_.IsActive()) return;
+
     if (!boss_.IsIntroPlaying()) player_.Update();
     bulletManager_.Update();
     if (gamePhase_ == GamePhase::kStart && player_.GetTransform().translate.x >= bossAreaEntryX_) StartBossBattle();
@@ -54,9 +75,11 @@ void GameScene::Draw() {
     bulletManager_.Draw();
     player_.Draw();
     if (gamePhase_ == GamePhase::kBossBattle) boss_.Draw();
+    result_.Draw();
 }
 
 void GameScene::StartBossBattle() {
     gamePhase_ = GamePhase::kBossBattle;
+    boss_.SetBattleArea(cameraController_.GetBossArea(), groundY_);
     boss_.ChangeState(Boss::State::kIntro);
 }

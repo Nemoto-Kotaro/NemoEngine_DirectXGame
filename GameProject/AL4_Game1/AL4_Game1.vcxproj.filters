@@ -10,33 +10,51 @@
     <Filter Include="Game\System" />
     <Filter Include="resources" />
     <Filter Include="Shaders" />
-    <Filter Include="Tests" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Camera\CameraArea.cpp">
+      <Filter>Game\Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Camera\CameraController.cpp">
       <Filter>Game\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Camera\CameraArea.cpp"><Filter>Game\Camera</Filter></ClCompile>
     <ClCompile Include="Game\Initialize\InitializeGame.cpp">
       <Filter>Game\Initialize</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Boss\Boss.cpp">
+      <Filter>Game\Object\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Boss\BossBoxLayout.cpp"><Filter>Game\Object\Boss</Filter></ClCompile>
+    <ClCompile Include="Game\Object\Boss\BossMotion.cpp">
+      <Filter>Game\Object\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Boss\Box.cpp">
+      <Filter>Game\Object\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Bullet.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Player.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\PlayerBullet.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene\GameResult.cpp">
+      <Filter>Game\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Game\System\BulletManager.cpp">
+      <Filter>Game\System</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Game\Object\Boss\Boss.cpp">
-      <Filter>Game\Object\Boss</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\Bullet.cpp" />
-    <ClCompile Include="Game\Object\Boss\Box.cpp">
-      <Filter>Game\Object\Boss</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Object\PlayerBullet.cpp" />
-    <ClCompile Include="Game\System\BulletManager.cpp" />
-    <ClCompile Include="Game\Object\Boss\BossMotion.cpp"><Filter>Game\Object\Boss</Filter></ClCompile>
-    <ClCompile Include="Game\Object\Player.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\Camera\CameraArea.h">
+      <Filter>Game\Camera</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Camera\CameraController.h">
       <Filter>Game\Camera</Filter>
     </ClInclude>
@@ -49,25 +67,36 @@
     <ClInclude Include="Game\Initialize\InitializeGame.h">
       <Filter>Game\Initialize</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Scene\GameScene.h">
-      <Filter>Game\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Object\Boss\Boss.h">
       <Filter>Game\Object\Boss</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\Bullet.h" />
+    <ClInclude Include="Game\Object\Boss\BossBoxLayout.h"><Filter>Game\Object\Boss</Filter></ClInclude>
+    <ClInclude Include="Game\Object\Boss\BossMotion.h">
+      <Filter>Game\Object\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Object\Boss\Box.h">
       <Filter>Game\Object\Boss</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\PlayerBullet.h" />
-    <ClInclude Include="Game\System\BulletManager.h" />
-    <ClInclude Include="Game\Object\Boss\BossMotion.h"><Filter>Game\Object\Boss</Filter></ClInclude>
-    <ClInclude Include="Game\Object\Player.h" />
+    <ClInclude Include="Game\Object\Bullet.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Player.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\PlayerBullet.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\GameResult.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\GameScene.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\System\BulletManager.h">
+      <Filter>Game\System</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="README.md" />
-    <None Include="Tests\BossMotionTests.cpp"><Filter>Tests</Filter></None>
-    <None Include="Tests\RunBossMotionTests.cmd"><Filter>Tests</Filter></None>
     <None Include="resources\.gitkeep">
       <Filter>resources</Filter>
     </None>

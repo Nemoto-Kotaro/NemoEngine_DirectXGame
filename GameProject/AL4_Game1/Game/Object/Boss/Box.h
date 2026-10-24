@@ -5,6 +5,8 @@
 
 class Box : public NemoEngine::Object3D {
 public:
+    static constexpr float kRadius = 0.5f;
+    static float GetScaledRadius(const NemoEngine::Vector3& scale);
     void Initialize(const NemoEngine::Vector3& position);
     NemoEngine::Transform& GetBaseTransform() { return baseTransform_; }
     const NemoEngine::Transform& GetBaseTransform() const { return baseTransform_; }
@@ -16,6 +18,7 @@ public:
     void ApplyVisualTransform(const NemoEngine::Transform& parent, const NemoEngine::Vector3& offset);
 
 protected:
+    void OnUpdate() override;
     void OnDraw() override;
 private:
     NemoEngine::Transform baseTransform_;

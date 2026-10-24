@@ -17,6 +17,7 @@ public:
     void Update();
     void UpdateBossBattle();
     void SnapToBossBattle();
+    NemoEngine::AABB GetBossArea() const;
     void SetMovableArea(const Rect& area) { movableArea_ = area; }
 private:
     void SnapTo(NemoEngine::Vector3 position);
@@ -26,6 +27,7 @@ private:
     void DebugImGui();
     NemoEngine::Camera* camera_ = nullptr;
     Player* target_ = nullptr;
+    NemoEngine::Quaternion referenceRotation_ = NemoEngine::QuaternionMath::Identity();
     float height_ = 4.0f;
     float followDistance_ = 15.0f;
     float bossDistance_ = 18.0f;

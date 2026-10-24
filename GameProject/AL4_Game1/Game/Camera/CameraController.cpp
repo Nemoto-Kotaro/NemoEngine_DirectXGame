@@ -1,4 +1,5 @@
 #include "CameraController.h"
+#include "CameraArea.h"
 #include "../Object/Player.h"
 
 
@@ -14,6 +15,7 @@ void CameraController::Initialize(Camera* camera, Player* target) {
     assert(camera && target);
     camera_ = camera;
     target_ = target;
+    referenceRotation_ = camera_->GetTransform().rotation;
     RegisterGlobalVariables();
     ApplyGlobalVariables();
     movableArea_.left = target_->GetTransform().translate.x;
@@ -39,14 +41,22 @@ void CameraController::UpdateBossBattle() {
     const float followRate = 1.0f - std::exp(-bossSharpness_ * GetDeltaTime());
     const Vector3 position = Vector3Math::Lerp(camera_->GetTransform().translate, targetPosition, followRate);
     SnapTo(position);
-    const Vector2 halfSize = GetViewHalfSize();
-    target_->ScrollPush(camera_->GetTransform().translate, halfSize.x, halfSize.y);
+    const float angle = QuaternionMath::Angle(referenceRotation_, camera_->GetTransform().rotation);
+    CameraArea area;
+    if (angle <= AngleMath::DegreeToRadian(45.0f) + 0.000001f && area.Update(*camera_, target_->GetTransform().translate.z)) target_->ScrollPush(area);
     DebugImGui();
 }
 
 void CameraController::SnapToBossBattle() {
     ApplyGlobalVariables();
     SnapTo({bossTargetX_, height_, -bossDistance_});
+}
+
+AABB CameraController::GetBossArea() const {
+    const Vector2 resolution = camera_->Get2DTargetScreenSize();
+    const float halfHeight = std::tan(camera_->GetFovY() * 0.5f) * (bossDistance_ + target_->GetTransform().translate.z);
+    const float halfWidth = halfHeight * resolution.x / resolution.y;
+    return {{bossTargetX_ - halfWidth, height_ - halfHeight, 0.0f}, {bossTargetX_ + halfWidth, height_ + halfHeight, 0.0f}};
 }
 
 void CameraController::SnapTo(Vector3 position) {

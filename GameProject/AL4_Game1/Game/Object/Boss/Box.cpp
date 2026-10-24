@@ -1,6 +1,7 @@
 #include "Box.h"
 #include "Game/Config/CollisionConfig.h"
 #include <cmath>
+#include <algorithm>
 
 using namespace NemoEngine;
 
@@ -13,7 +14,7 @@ void Box::Initialize(const Vector3& position) {
 
     LoadModel("resources/Boss/Cube/Cube.obj");
 
-    auto& collider = AddCollider( std::make_unique<AABBShape>(Vector3{ 0.5f, 0.5f, 0.5f }));
+    auto& collider = AddCollider(std::make_unique<SphereShape>(GetScaledRadius(GetTransform().scale)));
 
     collider.SetLayer(CollisionLayer_Enemy);
     collider.SetMask(CollisionLayer_PlayerBullet);
@@ -21,6 +22,14 @@ void Box::Initialize(const Vector3& position) {
 
 
 
+
+float Box::GetScaledRadius(const Vector3& scale) {
+    return kRadius * (std::max)({std::abs(scale.x), std::abs(scale.y), std::abs(scale.z)});
+}
+
+void Box::OnUpdate() {
+    GetColliders().front()->SetSphereRadius(GetScaledRadius(GetTransform().scale));
+}
 
 void Box::OnDraw() {
     DrawModel(GetModel(), GetTransform());

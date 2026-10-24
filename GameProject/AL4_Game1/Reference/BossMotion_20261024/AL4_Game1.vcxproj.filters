@@ -13,7 +13,6 @@
     <Filter Include="resources\Boss" />
     <Filter Include="resources\Boss\motions" />
     <Filter Include="Shaders" />
-    <Filter Include="Tests" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Camera\CameraController.cpp">
@@ -73,14 +72,10 @@
     <ClInclude Include="Game\Object\Player.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="README.md" />
-    <None Include="resources\Boss\README.md"><Filter>resources\Boss</Filter></None>
     <None Include="resources\Boss\settings.json"><Filter>resources\Boss</Filter></None>
     <None Include="resources\Boss\motions\form.json"><Filter>resources\Boss\motions</Filter></None>
     <None Include="resources\Boss\motions\move.json"><Filter>resources\Boss\motions</Filter></None>
     <None Include="resources\Boss\motions\return.json"><Filter>resources\Boss\motions</Filter></None>
-    <None Include="Tests\BossMotionTests.cpp"><Filter>Tests</Filter></None>
-    <None Include="Tests\RunBossMotionTests.cmd"><Filter>Tests</Filter></None>
     <None Include="resources\.gitkeep">
       <Filter>resources</Filter>
     </None>
@@ -89,12 +84,6 @@
     </None>
     <None Include="Shaders\.gitkeep">
       <Filter>Shaders</Filter>
-    </None>
-    <None Include="Tests\MapChipFieldTests.cpp">
-      <Filter>Tests</Filter>
-    </None>
-    <None Include="Tests\MapChipFieldTests.vcxproj">
-      <Filter>Tests</Filter>
     </None>
   </ItemGroup>
 </Project>
