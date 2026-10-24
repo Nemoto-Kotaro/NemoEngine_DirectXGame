@@ -28,7 +28,9 @@ void SkyDome::Initialize(const std::string& texturePath, bool useTransparency, b
 
 
 void SkyDome::Draw() {
-	object_.Draw();
+	if (object_.HasVisual()) {
+		DrawModel(object_.GetModel(), object_.GetWorldMatrix(), RenderDimension::Render3D);
+	}
 }
 
 void SkyDome::SetScale(float scale) {

@@ -90,6 +90,10 @@ void EngineCore::BeginFrameImpl() {
 
 void EngineCore::RanImpl() {
 	while (!isExitRequested_ && window_.ProcessMessage()) {
+		if (!swapChain_.IsReady()) {
+			WaitMessage();
+			continue;
+		}
 		BeginFrameImpl();
 
 		sceneManager_.Update();

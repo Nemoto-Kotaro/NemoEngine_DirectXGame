@@ -86,6 +86,7 @@
   <ItemGroup>
     <ClInclude Include="include\NemoEngine\Core\EngineSetting\EngineSetting.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Material\Material.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\Effects\Beam.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Material\MaterialModes.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Resources\VertexLayout.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Surface\PSOHandle.h" />
@@ -221,6 +222,7 @@
     <None Include="resources\PipelineStates\3D\Surface\Lambert\Masked.pso.json" />
     <None Include="resources\PipelineStates\3D\Surface\Unlit\Masked.pso.json" />
     <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\Beam.pso.json" />
     <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json" />
     <None Include="resources\PipelineStates\3D\Line\Line.pso.json" />
     <None Include="resources\PipelineStates\2D\Sprite\Sprite2D.pso.json" />
@@ -233,6 +235,10 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Effects\Beam.PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>

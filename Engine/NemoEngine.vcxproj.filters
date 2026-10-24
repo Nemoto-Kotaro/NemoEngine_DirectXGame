@@ -76,6 +76,7 @@
       <UniqueIdentifier>{625e4df7-561c-13fb-bd65-3faae28666cb}</UniqueIdentifier>
     </Filter>
     <Filter Include="include\NemoEngine\Graphics\Material" />
+    <Filter Include="include\NemoEngine\Graphics\Effects" />
     <Filter Include="include\NemoEngine\Graphics\Resources" />
     <Filter Include="include\NemoEngine\Graphics\Surface" />
     <Filter Include="include\NemoEngine\World" />
@@ -902,6 +903,9 @@
     <ClInclude Include="include\NemoEngine\Graphics\Material\Material.h">
       <Filter>include\NemoEngine\Graphics\Material</Filter>
     </ClInclude>
+    <ClInclude Include="include\NemoEngine\Graphics\Effects\Beam.h">
+      <Filter>include\NemoEngine\Graphics\Effects</Filter>
+    </ClInclude>
     <ClInclude Include="include\NemoEngine\Graphics\Material\MaterialModes.h">
       <Filter>include\NemoEngine\Graphics\Material</Filter>
     </ClInclude>
@@ -1009,6 +1013,9 @@
     <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json">
       <Filter>resources\PipelineStates\3D\Effects</Filter>
     </None>
+    <None Include="resources\PipelineStates\3D\Effects\Beam.pso.json">
+      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    </None>
     <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json">
       <Filter>resources\PipelineStates\3D\Effects</Filter>
     </None>
@@ -1080,6 +1087,9 @@
     </FxCompile>
     <FxCompile Include="Shaders\3D\Surface\Transparent.PS.hlsl">
       <Filter>Shaders\3D\Surface</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\3D\Effects\Beam.PS.hlsl">
+      <Filter>Shaders\3D\Effects</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl" />
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl" />

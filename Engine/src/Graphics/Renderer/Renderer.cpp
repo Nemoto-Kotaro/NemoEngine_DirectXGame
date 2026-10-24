@@ -2,7 +2,7 @@
 #include <d3d12.h>
 #include <algorithm>
 #include <limits>
-#include <stdexcept>
+#include <cmath>
 #include "externals/DirectXTex/d3dx12.h"
 
 #include <NemoEngine/Tools/Debug/DebugUtility/DebugUtility.h>
@@ -64,6 +64,7 @@ namespace NemoEngine {
 		sprite2DPSO_ = psoManager_.GetHandle("Sprite2D");
 		modelNoUV2DPSO_ = psoManager_.GetHandle("ModelNoUV2D");
 		particlePSO_ = psoManager_.GetHandle("Particle");
+		beamPSO_ = psoManager_.GetHandle("Beam");
 		assetsManager_ = assetsManager;
 		clock_ = clock;
 
@@ -101,8 +102,9 @@ namespace NemoEngine {
 			shaderParameterConstantBuffer_[i].Initialize(graphicsDevice_, Material::kShaderParameterBytes, kDrawsPerPage);
 			uint32_t bufferSize = sizeof(LineVertex) * (kInitialLineDrawCapacity * 2);
 			lineVertexResource_[i] = graphicsDevice_->CreateBufferResource(bufferSize);
-			if (FAILED(lineVertexResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&lineVertexData_[i])))) {
-				throw std::runtime_error("Failed to map line vertex buffer");
+			if (!lineVertexResource_[i] || FAILED(lineVertexResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&lineVertexData_[i])))) {
+				Logger::Log("Failed to map line vertex buffer\n");
+				lineVertexData_[i] = nullptr;
 			}
 
 			lineVertexCapacity_[i] = kInitialLineDrawCapacity * 2;
@@ -111,12 +113,18 @@ namespace NemoEngine {
 			//パーティクル用のバッファとSRVを確保
 			particleResource_[i] = graphicsDevice_->CreateBufferResource(sizeof(ParticleForGPU) * kParticleCapacityPerFrame);
 
-			if (FAILED(particleResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&particleMapped_[i])))) {
-				throw std::runtime_error("Failed to map particle buffer");
+			if (!particleResource_[i] || FAILED(particleResource_[i]->Map(0, nullptr, reinterpret_cast<void**>(&particleMapped_[i])))) {
+				Logger::Log("Failed to map particle buffer\n");
+				particleMapped_[i] = nullptr;
+				continue;
 			}
 
 			DescriptorAllocator* srvAllocator = graphicsDevice_->GetSRVAllocator();
 			const uint32_t srvIndex = srvAllocator->Allocate();
+			if (srvIndex == DescriptorAllocator::kInvalidIndex) {
+				particleMapped_[i] = nullptr;
+				continue;
+			}
 			const D3D12_CPU_DESCRIPTOR_HANDLE srvCPU = srvAllocator->GetCPUDescriptorHandle(srvIndex);
 			particleSrvGPU_[i] = srvAllocator->GetGPUDescriptorHandle(srvIndex);
 
@@ -213,7 +221,7 @@ namespace NemoEngine {
 
 #if defined(NEMO_DEV_TOOLS) && defined(USE_IMGUI)
 
-		if (isDebugWindow_) {
+		if (isDebugWindow_ && composedSceneTexture_.GetSRVGPU()->ptr != 0) {
 			//ゲーム画面のように貼る
 			ImGui::Begin("GameView", nullptr, ImGuiWindowFlags_NoBringToFrontOnFocus);
 			ImVec2 size = ImGuiUtility::ImGuiCurrentWindowSizeFromAspect(16.0f / 9.0f);
@@ -232,7 +240,7 @@ namespace NemoEngine {
 
 #ifdef USE_IMGUI
 		ImGui::Render();
-		ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+		if (ImGui::GetIO().BackendRendererUserData) ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
 #endif // USE_IMGUI
 
 	}
@@ -242,6 +250,9 @@ namespace NemoEngine {
 
 
 	void Renderer::Compose(FrameContext* frame) {
+		if (!psoManager_.GetHandle("Composite").IsValid() ||
+			composedSceneTexture_.GetRTVCPU()->ptr == 0 || composedSceneTexture_.GetSRVGPU()->ptr == 0 ||
+			scene3D_.GetTarget().GetSRVGPU()->ptr == 0 || scene2D_.GetTarget().GetSRVGPU()->ptr == 0) return;
 		auto* commandList = frame->commandList.Get();
 		composedSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
 		commandList->RSSetViewports(1, composedSceneTexture_.GetViewport());
@@ -264,7 +275,8 @@ namespace NemoEngine {
 		commandList->ClearDepthStencilView(*dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 		commandList->RSSetViewports(1, viewport);
 		commandList->RSSetScissorRects(1, scissorRect);
-		if (!isDebugWindow_) {
+		if (!isDebugWindow_ && psoManager_.GetHandle("Present").IsValid() &&
+			psoManager_.GetHandle("Composite").IsValid() && composedSceneTexture_.GetSRVGPU()->ptr != 0) {
 			commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 			commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature("Present"));
 			commandList->SetPipelineState(psoManager_.GetPSO("Present"));
@@ -338,6 +350,7 @@ namespace NemoEngine {
 		for (const RenderItem& renderItem : queue) {
 			const PSOHandle next2DPSO = renderItem.meshResource->vertexLayout_ == VertexLayout::PositionNormal
 				? modelNoUV2DPSO_ : sprite2DPSO_;
+			if (!next2DPSO.IsValid()) continue;
 			if (next2DPSO != current2DPSO) {
 				current2DPSO = next2DPSO;
 				commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(current2DPSO));
@@ -383,20 +396,23 @@ namespace NemoEngine {
 			case SurfaceNoUV::HalfLambert:
 			return GetSurface(SurfaceUV::HalfLambert);
 		}
-		throw std::invalid_argument("Unknown no-UV Surface");
+		Logger::Log("Unknown no-UV Surface; using HalfLambert\n");
+		return GetSurface(SurfaceUV::HalfLambert);
 	}
 
-	void Renderer::Resolve3DSurface(RenderItem& item) const {
+	bool Renderer::Resolve3DSurface(RenderItem& item) const {
 		const VertexLayout layout = item.meshResource->vertexLayout_;
 		const Surface* surface = nullptr;
 		if (const auto* uv = std::get_if<SurfaceUV>(&item.material.GetDrawSelection())) {
 			if (layout != VertexLayout::PositionUVNormal) {
-				throw std::invalid_argument("A UV Surface cannot be used with a no-UV mesh");
+				Logger::Log("A UV Surface cannot be used with a no-UV mesh\n");
+				return false;
 			}
 			surface = &GetSurface(*uv);
 		} else if (const auto* noUV = std::get_if<SurfaceNoUV>(&item.material.GetDrawSelection())) {
 			if (layout != VertexLayout::PositionNormal) {
-				throw std::invalid_argument("A no-UV Surface cannot be used with a UV mesh");
+				Logger::Log("A no-UV Surface cannot be used with a UV mesh\n");
+				return false;
 			}
 			surface = &GetSurface(*noUV);
 		} else {
@@ -405,6 +421,7 @@ namespace NemoEngine {
 				: &GetSurface(SurfaceUV::HalfLambert);
 		}
 		item.pso = surface->ResolvePSO(layout, item.material.alphaMode, item.material.blendMode);
+		return item.pso.IsValid();
 	}
 
 	//=================================
@@ -418,7 +435,7 @@ namespace NemoEngine {
 			modelItem.material = subMesh.material;
 			modelItem.texture = subMesh.texture;
 			modelItem.world = MakeAffineMatrix(transform);
-			Resolve3DSurface(modelItem);
+			if (!Resolve3DSurface(modelItem)) continue;
 			scene3D_.Submit(modelItem, psoManager_.GetPSOInfo(modelItem.pso).isTransparent);
 		}
 	}
@@ -447,7 +464,7 @@ namespace NemoEngine {
 			if (dimension == RenderDimension::Render2D) {
 				scene2D_.Submit(modelItem);
 			} else if (dimension == RenderDimension::Render3D) {
-				Resolve3DSurface(modelItem);
+				if (!Resolve3DSurface(modelItem)) continue;
 				scene3D_.Submit(modelItem, psoManager_.GetPSOInfo(modelItem.pso).isTransparent);
 			}
 		}
@@ -509,7 +526,7 @@ namespace NemoEngine {
 			break;
 			case RenderDimension::Render3D:
 			spriteItem.world = MakeTranslateMatrix({ 0.5f - anchor.x, anchor.y - 0.5f, 0.0f }) * world;
-			Resolve3DSurface(spriteItem);
+			if (!Resolve3DSurface(spriteItem)) return;
 			scene3D_.Submit(spriteItem, psoManager_.GetPSOInfo(spriteItem.pso).isTransparent);
 			break;
 			default:
@@ -530,22 +547,102 @@ namespace NemoEngine {
 		scene3D_.SubmitLine(line);
 	}
 
+	void Renderer::SubmitBeam(const Beam& beam) {
+		const auto finite = [](const Vector3& value) {
+			return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
+		};
+		if (!finite(beam.start) || !finite(beam.end) || !std::isfinite(beam.width) || beam.width <= 0.0f ||
+			!std::isfinite(beam.intensity) || beam.intensity < 0.0f || !std::isfinite(beam.scrollSpeed) ||
+			!finite({ beam.color.x, beam.color.y, beam.color.z }) || !std::isfinite(beam.color.w)) {
+			Logger::Log("Invalid beam parameters\n");
+			return;
+		}
+		const float lengthSq = Vector3Math::LengthSq(beam.end - beam.start);
+		if (!std::isfinite(lengthSq) || lengthSq < 0.000001f) {
+			return;
+		}
+		scene3D_.SubmitBeam(beam);
+	}
+
+	void Renderer::ExecuteBeamDrawCall(const Beam& beam, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+		if (!beamPSO_.IsValid()) {
+			return;
+		}
+		const Vector3 delta = beam.end - beam.start;
+		const float length = Vector3Math::Length(delta);
+		const Vector3 direction = delta / length;
+		const Vector3 center = beam.start + delta * 0.5f;
+		Vector3 side = Vector3Math::Cross(direction, camera.GetTransform().translate - center);
+		if (Vector3Math::LengthSq(side) < 0.0001f) {
+			side = Vector3Math::Cross(direction, camera.GetAxis().up);
+		}
+		if (Vector3Math::LengthSq(side) < 0.0001f) {
+			side = Vector3Math::Cross(direction, camera.GetAxis().right);
+		}
+		side = Vector3Math::Normalize(side);
+		assert(std::abs(Vector3Math::Dot(direction, side)) < 0.001f);
+		assert(std::abs(Vector3Math::LengthSq(side) - 1.0f) < 0.001f);
+
+		RenderItem item;
+		item.meshResource = assetsManager_->GetMeshManager()->GetMeshHandle(PrimitiveType::Quad).GetHandle();
+		item.texture = assetsManager_->GetTextureLoader()->GetWhite1x1Texture();
+		item.pso = beamPSO_;
+		item.material.color = beam.color;
+		item.material.enableLighting = false;
+		item.world = MatrixMath::MakeIdentity4x4();
+		const auto setRow = [&](int row, const Vector3& value) {
+			item.world.m[row][0] = value.x;
+			item.world.m[row][1] = value.y;
+			item.world.m[row][2] = value.z;
+		};
+		setRow(0, direction * length);
+		setRow(1, side * beam.width);
+		setRow(2, Vector3Math::Cross(direction, side));
+		setRow(3, center);
+
+		struct BeamParameters {
+			float intensity;
+			float scrollSpeed;
+			float length;
+			float endpoint;
+		};
+		static_assert(sizeof(BeamParameters) == 16);
+		BeamParameters parameters{ beam.intensity, beam.scrollSpeed, length, 0.0f };
+		item.material.SetShaderParameters(parameters);
+		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(beamPSO_));
+		commandList->SetPipelineState(psoManager_.GetPSO(beamPSO_));
+		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(beamPSO_, "Frame"), frameBufferResource_[frame]->GetGPUVirtualAddress());
+		ExecuteDrawCall(item, camera.GetViewProjection3DMatrix(), commandList, frame);
+
+		parameters.endpoint = 1.0f;
+		item.material.SetShaderParameters(parameters);
+		const float capSize = beam.width * 1.4f;
+		const Matrix4x4 cap = MakeScaleMatrix({ capSize, capSize, 1.0f }) * MakeRotateMatrix(camera.GetTransform().rotation);
+		for (const Vector3& position : { beam.start, beam.end }) {
+			item.world = cap * MakeTranslateMatrix(position);
+			ExecuteDrawCall(item, camera.GetViewProjection3DMatrix(), commandList, frame);
+		}
+	}
+
 
 	void Renderer::ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
 		const PSOHandle pso = item.pso;
 		assert(psoManager_.GetPSOInfo(pso).vertexLayout == item.meshResource->vertexLayout_);
 		auto wvp = wvpConstantBuffer_[frame].Allocate<TransformationMatrix>();
+		if (!wvp.cpu) return;
 		wvp.cpu->world = item.world;
 		wvp.cpu->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
 
 		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(pso, "Transform"), wvp.gpu);
 		auto material = materialConstantBuffer_[frame].Allocate<MaterialData>();
+		if (!material.cpu) return;
 
 		material.cpu->color = item.material.color;
 		material.cpu->enableLighting = item.material.enableLighting;
 		material.cpu->uvTransform = item.uvTransformOverride.value_or(Make2DAffineMatrix(item.material.uvTransform));
 		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(pso, "Material"), material.gpu);
 		auto shaderParameters = shaderParameterConstantBuffer_[frame].Allocate<std::array<std::byte, Material::kShaderParameterBytes>>();
+		if (!shaderParameters.cpu) return;
 		*shaderParameters.cpu = item.material.GetShaderParameters();
 		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(pso, "ShaderParameters"), shaderParameters.gpu);
 
@@ -557,6 +654,7 @@ namespace NemoEngine {
 	}
 
 	void Renderer::ExecuteParticleDrawCall(const RenderParticleItem& item, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
+		if (!particleMapped_[frame] || !particlePSO_.IsValid()) return;
 		const PSOHandle pso = particlePSO_;
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(pso));
 		commandList->SetPipelineState(psoManager_.GetPSO(pso));
@@ -583,7 +681,8 @@ namespace NemoEngine {
 
 		const uint32_t firstParticle = particleUsed_[frame];
 		if (instanceCount > kParticleCapacityPerFrame - firstParticle) {
-			throw std::overflow_error("Particle buffer capacity exceeded");
+			Logger::Log("Particle buffer capacity exceeded; skipping draw\n");
+			return;
 		}
 
 		std::memcpy(particleMapped_[frame] + firstParticle, gpuInstances.data(), sizeof(ParticleForGPU) * instanceCount);
@@ -596,6 +695,7 @@ namespace NemoEngine {
 
 		for (const SubMesh& subMesh : item.model.subMeshes_) {
 			auto material = materialConstantBuffer_[frame].Allocate<MaterialData>();
+			if (!material.cpu) continue;
 
 			material.cpu->color = subMesh.material.color;
 			material.cpu->enableLighting = subMesh.material.enableLighting;
@@ -619,9 +719,11 @@ namespace NemoEngine {
 	}
 
 	void Renderer::SubmitDebugWire(Model& model, const Transform& transform) {
+		if (!debugWirePSO_.IsValid()) return;
 		for (const SubMesh& subMesh : model.subMeshes_) {
 			if (subMesh.meshHandle.GetVertexLayout() != VertexLayout::PositionUVNormal) {
-				throw std::invalid_argument("Debug wire drawing requires a UV mesh");
+				Logger::Log("Debug wire drawing requires a UV mesh\n");
+				continue;
 			}
 			RenderItem item;
 			item.meshResource = subMesh.meshHandle.GetHandle();
@@ -638,10 +740,12 @@ namespace NemoEngine {
 		static_assert(sizeof(Scene2DMaterialData) <= sizeof(MaterialData));
 		assert(psoManager_.GetPSOInfo(scene2DPSO).vertexLayout == item.meshResource->vertexLayout_);
 		auto transform = wvpConstantBuffer_[frame].Allocate<Scene2DTransformData>();
+		if (!transform.cpu) return;
 		transform.cpu->wvp = MatrixMath::Multiply(item.world, cameraMatrix);
 		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(scene2DPSO, "Transform"), transform.gpu);
 
 		auto material = materialConstantBuffer_[frame].Allocate<Scene2DMaterialData>();
+		if (!material.cpu) return;
 		material.cpu->color = item.material.color;
 		material.cpu->uvTransform = item.uvTransformOverride.value_or(Make2DAffineMatrix(item.material.uvTransform));
 		commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(scene2DPSO, "Material"), material.gpu);
@@ -665,7 +769,7 @@ namespace NemoEngine {
 
 
 	void Renderer::ExecuteLineDrawCall(const std::vector<RenderLineItem>& lines, Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame) {
-		if (lines.empty()) {
+		if (lines.empty() || !psoManager_.GetHandle("Line").IsValid()) {
 			return;
 		}
 
@@ -675,10 +779,11 @@ namespace NemoEngine {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 
 		if (lines.size() > (std::numeric_limits<UINT>::max)() / 2) {
-			throw std::overflow_error("Too many lines for DrawInstanced");
+			Logger::Log("Too many lines for DrawInstanced\n");
+			return;
 		}
 		const UINT vertexCount = static_cast<UINT>(lines.size() * 2);
-		EnsureLineVertexCapacity(frame, vertexCount);
+		if (!EnsureLineVertexCapacity(frame, vertexCount)) return;
 
 		//使用するバッファの位置
 		LineVertex* vertices = lineVertexData_[frame];
@@ -701,6 +806,7 @@ namespace NemoEngine {
 		vbView.StrideInBytes = sizeof(LineVertex);
 
 		auto wvp = wvpConstantBuffer_[frame].Allocate<TransformationMatrix>();
+		if (!wvp.cpu) return;
 
 		wvp.cpu->world = MatrixMath::MakeIdentity4x4();
 		wvp.cpu->wvp = camera->GetViewProjection3DMatrix();
@@ -720,7 +826,8 @@ namespace NemoEngine {
 
 	void  Renderer::ConstantBufferPool::Initialize(GraphicsDevice* graphicsDevice, uint32_t elementSize, uint32_t maxCount) {
 		if (!graphicsDevice || elementSize == 0 || maxCount == 0 || elementSize > (std::numeric_limits<uint32_t>::max)() - 255) {
-			throw std::invalid_argument("Invalid constant buffer pool configuration");
+			Logger::Log("Invalid constant buffer pool configuration\n");
+			return;
 		}
 		graphicsDevice_ = graphicsDevice;
 		elementSize_ = elementSize;
@@ -731,13 +838,15 @@ namespace NemoEngine {
 		AddPage();
 	}
 
-	void Renderer::ConstantBufferPool::AddPage() {
+	bool Renderer::ConstantBufferPool::AddPage() {
 		Page page;
 		page.buffer = graphicsDevice_->CreateBufferResource(static_cast<size_t>(stride_) * pageCapacity_);
-		if (FAILED(page.buffer->Map(0, nullptr, reinterpret_cast<void**>(&page.mapped)))) {
-			throw std::runtime_error("Failed to map constant buffer page");
+		if (!page.buffer || FAILED(page.buffer->Map(0, nullptr, reinterpret_cast<void**>(&page.mapped)))) {
+			Logger::Log("Failed to map constant buffer page\n");
+			return false;
 		}
 		pages_.push_back(std::move(page));
+		return true;
 	}
 
 	void Renderer::ConstantBufferPool::Finalize() {
@@ -749,23 +858,26 @@ namespace NemoEngine {
 		currentIndex_ = 0;
 	}
 
-	void Renderer::EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount) {
-		if (vertexCount <= lineVertexCapacity_[frame]) return;
+	bool Renderer::EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount) {
+		if (vertexCount <= lineVertexCapacity_[frame] && lineVertexData_[frame]) return true;
 		if (vertexCount > (std::numeric_limits<UINT>::max)() / sizeof(LineVertex)) {
-			throw std::overflow_error("Line vertex buffer exceeds D3D12 vertex view size");
+			Logger::Log("Line vertex buffer exceeds D3D12 vertex view size\n");
+			return false;
 		}
 		const size_t maxVertices = (std::numeric_limits<UINT>::max)() / sizeof(LineVertex);
 		const size_t capacity = (std::min)(maxVertices, (std::max)(vertexCount, lineVertexCapacity_[frame] * 2));
 		auto newBuffer = graphicsDevice_->CreateBufferResource(capacity * sizeof(LineVertex));
 		LineVertex* newData = nullptr;
-		if (FAILED(newBuffer->Map(0, nullptr, reinterpret_cast<void**>(&newData)))) {
-			throw std::runtime_error("Failed to map expanded line vertex buffer");
+		if (!newBuffer || FAILED(newBuffer->Map(0, nullptr, reinterpret_cast<void**>(&newData)))) {
+			Logger::Log("Failed to map expanded line vertex buffer\n");
+			return false;
 		}
 		// 同じフレーム中に記録済みの描画命令が旧バッファを参照するため保持する。
 		retiredLineVertexResources_[frame].push_back(std::move(lineVertexResource_[frame]));
 		lineVertexResource_[frame] = std::move(newBuffer);
 		lineVertexData_[frame] = newData;
 		lineVertexCapacity_[frame] = capacity;
+		return true;
 	}
 
 

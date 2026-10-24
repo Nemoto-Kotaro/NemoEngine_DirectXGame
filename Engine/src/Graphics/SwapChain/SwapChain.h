@@ -16,6 +16,14 @@ public:
 	void Finalize();
 	void BeginFrame();
 	void EndFrame();
+	bool IsReady() const {
+		if (!swapChain_ || dsvHandle_.ptr == 0) return false;
+		for (const auto& frame : frames_) {
+			if (!frame.commandList || frame.rtvHandle.ptr == 0) return false;
+		}
+
+		return !frames_.empty();
+	}
 
 	ID3D12GraphicsCommandList* GetFrameCommandList() const { return frames_[frameIndex_].commandList.Get(); }
 	FrameContext* GetCurrentFrame() { return &frames_[frameIndex_]; }

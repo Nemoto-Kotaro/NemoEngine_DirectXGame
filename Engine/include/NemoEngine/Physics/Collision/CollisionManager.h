@@ -15,7 +15,7 @@ public:
 
 	// 同じ衝突を両側から扱えるよう、A→BとB→Aの結果を返す
 	std::vector<CollisionInfo> CheckAllCollisions() const;
-	// 所有元の Object3D へ衝突結果を通知する。単独 Collider には通知しない。
+	// 所有元のObject3Dへの衝突結果通知。単独Colliderには通知しない
 	std::vector<CollisionInfo> CheckAndNotify() const;
 private:
 	std::vector<Collider*> colliders_;

@@ -89,6 +89,7 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 
 	//============RTVの作成==============
 	uint32_t rtvIndex = rtvAllocator->Allocate();
+	if (rtvIndex == DescriptorAllocator::kInvalidIndex) return;
 
 	rtvCPUHandle_ = rtvAllocator->GetCPUDescriptorHandle(rtvIndex);
 
@@ -101,6 +102,7 @@ void RenderTexture::CreateViews(ID3D12Device* device, DescriptorAllocator* rtvAl
 	//============SRVの作成==============
 
 	uint32_t srvIndex = srvAllocator->Allocate();
+	if (srvIndex == DescriptorAllocator::kInvalidIndex) return;
 
 	srvGPUHandle_ = srvAllocator->GetGPUDescriptorHandle(srvIndex);
 	srvCPUHandle_ = srvAllocator->GetCPUDescriptorHandle(srvIndex);
@@ -124,6 +126,7 @@ void RenderTexture::CreateDepthStencilView(ID3D12Device* device, DescriptorAlloc
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	//DSVHeapの先頭にDSVをつくる
 	dsvCPUHandle_ = dsvAllocator->GetCPUDescriptorHandle(dsvAllocator->Allocate());
+	if (dsvCPUHandle_.ptr == 0) return;
 	device->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvCPUHandle_);
 }
 

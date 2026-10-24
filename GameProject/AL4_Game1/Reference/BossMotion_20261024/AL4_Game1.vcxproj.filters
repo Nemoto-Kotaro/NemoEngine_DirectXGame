@@ -1,0 +1,100 @@
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Game" />
+    <Filter Include="Game\Camera" />
+    <Filter Include="Game\Config" />
+    <Filter Include="Game\Initialize" />
+    <Filter Include="Game\Map" />
+    <Filter Include="Game\Object" />
+    <Filter Include="Game\Scene" />
+    <Filter Include="Game\System" />
+    <Filter Include="resources" />
+    <Filter Include="resources\Maps" />
+    <Filter Include="resources\Boss" />
+    <Filter Include="resources\Boss\motions" />
+    <Filter Include="Shaders" />
+    <Filter Include="Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\Camera\CameraController.cpp">
+      <Filter>Game\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Initialize\InitializeGame.cpp">
+      <Filter>Game\Initialize</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Map\MapChipField.cpp">
+      <Filter>Game\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Scene\GameScene.cpp">
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Game\Object\Boss.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\Bullet.cpp" />
+    <ClCompile Include="Game\Object\Box.cpp">
+      <Filter>Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Object\PlayerBullet.cpp" />
+    <ClCompile Include="Game\System\BulletManager.cpp" />
+    <ClCompile Include="Game\System\BossMotion.cpp"><Filter>Game\System</Filter></ClCompile>
+    <ClCompile Include="Game\Object\Player.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Game\Camera\CameraController.h">
+      <Filter>Game\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Config\CollisionConfig.h">
+      <Filter>Game\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Config\EngineConfig.h">
+      <Filter>Game\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Initialize\InitializeGame.h">
+      <Filter>Game\Initialize</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Map\MapChipField.h">
+      <Filter>Game\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scene\GameScene.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Boss.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\Bullet.h" />
+    <ClInclude Include="Game\Object\Box.h">
+      <Filter>Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Object\PlayerBullet.h" />
+    <ClInclude Include="Game\System\BulletManager.h" />
+    <ClInclude Include="Game\System\BossMotion.h"><Filter>Game\System</Filter></ClInclude>
+    <ClInclude Include="Game\Object\Player.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" />
+    <None Include="resources\Boss\README.md"><Filter>resources\Boss</Filter></None>
+    <None Include="resources\Boss\settings.json"><Filter>resources\Boss</Filter></None>
+    <None Include="resources\Boss\motions\form.json"><Filter>resources\Boss\motions</Filter></None>
+    <None Include="resources\Boss\motions\move.json"><Filter>resources\Boss\motions</Filter></None>
+    <None Include="resources\Boss\motions\return.json"><Filter>resources\Boss\motions</Filter></None>
+    <None Include="Tests\BossMotionTests.cpp"><Filter>Tests</Filter></None>
+    <None Include="Tests\RunBossMotionTests.cmd"><Filter>Tests</Filter></None>
+    <None Include="resources\.gitkeep">
+      <Filter>resources</Filter>
+    </None>
+    <None Include="resources\Maps\base.csv">
+      <Filter>resources\Maps</Filter>
+    </None>
+    <None Include="Shaders\.gitkeep">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Tests\MapChipFieldTests.cpp">
+      <Filter>Tests</Filter>
+    </None>
+    <None Include="Tests\MapChipFieldTests.vcxproj">
+      <Filter>Tests</Filter>
+    </None>
+  </ItemGroup>
+</Project>

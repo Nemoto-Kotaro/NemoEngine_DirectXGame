@@ -32,6 +32,7 @@ namespace NemoEngine {
 	void DrawSprite(Sprite& sprite, const Transform2D& transform) { EngineCore::Get()->GetRenderer()->Submit(sprite, transform); };
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension) { EngineCore::Get()->GetRenderer()->Submit(sprite, world, dimension); };
 	void DrawParticleEmitter(ParticleEmitter& emitter) { EngineCore::Get()->GetRenderer()->SubmitEmitter(emitter); }
+	void DrawBeam(const Beam& beam) { EngineCore::Get()->GetRenderer()->SubmitBeam(beam); }
 
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color) { EngineCore::Get()->GetRenderer()->SubmitLine(start, end, color); };
 

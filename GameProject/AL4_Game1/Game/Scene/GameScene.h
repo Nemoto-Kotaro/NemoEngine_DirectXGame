@@ -1,38 +1,41 @@
 #pragma once
-#include <NemoEngine/NemoEngine.h>
-#include "Game/Gameplay/Player.h"
-#include "Game/Gameplay/Enemy.h"
-#include "Game/Gameplay/ShieldEnemy.h"
-#include "Game/Gameplay/MapChipField.h"
-#include "Game/Gameplay/CameraController.h"
-#include "Game/Gameplay/StageManager.h"
-#include "Game/Gameplay/Fade.h"
-#include "Game/Gameplay/Effect.h"
-#include <list>
-#include <vector>
+#include <NemoEngine/Physics/Collision/CollisionManager.h>
+#include "Game/Object/Player.h"
+#include "Game/Object/Boss/Boss.h"
+
+#include "Game/Camera/CameraController.h"
+#include "Game/System/BulletManager.h"
+
 
 class GameScene : public NemoEngine::BaseScene {
-public:
-    void CreateHitEffect(NemoEngine::Vector3& position);
-    void CreateGuardEffect(NemoEngine::Vector3& position);
 private:
+    enum class GamePhase { kStart, kBossBattle };
+
     void Initialize() override;
     void Update() override;
-    void PostUpdate() override;
     void Draw() override;
-    enum class Phase { FadeIn, Play, Death, FadeOut };
-    Phase phase_ = Phase::FadeIn;
+
+    void CollisionCheck();
+    void StartBossBattle();
+
+    GamePhase gamePhase_ = GamePhase::kStart;
+#ifdef NEMO_DEV_TOOLS
+    GamePhase initialGamePhase_ = GamePhase::kStart;
+#endif
+    NemoEngine::Vector3 startPlayerPosition_ = {-8.0f, 1.0f, 0.0f};
+    NemoEngine::Vector3 bossPlayerPosition_ = {1.0f, 1.0f, 0.0f};
+    float bossAreaEntryX_ = 0.0f;
+
     NemoEngine::Camera camera_;
     CameraController cameraController_;
-    StageManager stageManager_;
-    MapChipField map_;
-    Fade fade_;
-    NemoEngine::Model playerModel_, attackModel_, blockModel_, enemyModel_, shieldModel_;
-    NemoEngine::Model hitModel_, guardModel_, particleModel_, skyModel_;
-    NemoEngine::Transform skyTransform_;
-    std::unique_ptr<Player> player_;
-    std::vector<NemoEngine::Transform> blocks_;
-    std::list<std::unique_ptr<BaseEnemy>> enemies_;
-    std::list<Effect> effects_;
-    std::unique_ptr<Effect> deathEffect_;
+    BulletManager bulletManager_;
+
+    NemoEngine::CollisionManager collisionManager_;
+
+
+    Player player_;
+    Boss boss_;
+    NemoEngine::Model groundModel_;
+    NemoEngine::Transform groundTransform_;
+    static constexpr float groundY_ = 0.5f;
 };

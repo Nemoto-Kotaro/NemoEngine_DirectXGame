@@ -9,6 +9,7 @@ namespace NemoEngine {
 class CollisionDebugDrawer {
 public:
 	void Draw(const CollisionManager& collisions);
+	void Draw(const Collider& collider);
 
 private:
 	void InitializeModels();

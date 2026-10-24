@@ -42,7 +42,10 @@ public:
 	void Initialize(ID3D12Device* device, const ShaderCompilerContext& ctx);
 
 	ID3D12PipelineState* GetPSO(const std::string& psoName) const { return psoTable_.at(psoName).Get(); }
-	PSOHandle GetHandle(const std::string& psoName) const { return handlesByName_.at(psoName); }
+	PSOHandle GetHandle(const std::string& psoName) const {
+		const auto it = handlesByName_.find(psoName);
+		return it != handlesByName_.end() ? it->second : PSOHandle{};
+	}
 	ID3D12PipelineState* GetPSO(PSOHandle handle) const { return psoByHandle_.at(handle.index); }
 	PSOInfo GetPSOInfo(PSOHandle handle) const { return infoByHandle_.at(handle.index); }
 	ID3D12RootSignature* GetRootSignature(PSOHandle handle) const { return rootSignatureByHandle_.at(handle.index); }

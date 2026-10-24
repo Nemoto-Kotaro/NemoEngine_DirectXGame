@@ -10,5 +10,7 @@ void Ground::Initialize() {
 
 
 void Ground::Draw() {
-	object_.Draw();
+	if (object_.HasVisual()) {
+		DrawModel(object_.GetModel(), object_.GetWorldMatrix(), RenderDimension::Render3D);
+	}
 }

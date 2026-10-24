@@ -73,6 +73,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
 	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
+	if (srvIndex == DescriptorAllocator::kInvalidIndex) return whiteTexture_;
 
 	//SRVを作成するディスクリプタヒープの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle(srvIndex);

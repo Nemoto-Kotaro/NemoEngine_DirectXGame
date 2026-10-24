@@ -4,7 +4,7 @@
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <wrl.h>
-#include <stdexcept>
+#include <NemoEngine/Core/Logger/Logger.h>
 
 #include "externals/DirectXTex/DirectXTex.h"
 
@@ -14,13 +14,15 @@ namespace NemoEngine {
 
 class DescriptorAllocator {
 public:
+	static constexpr uint32_t kInvalidIndex = UINT32_MAX;
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> heap;
 	uint32_t descriptorSize = 0;
 	uint32_t currentIndex = 0;
 
 	uint32_t Allocate() {
 		if (!heap || currentIndex >= heap->GetDesc().NumDescriptors) {
-			throw std::overflow_error("Descriptor heap is full or uninitialized");
+			Logger::Log("Descriptor heap is full or uninitialized\n");
+			return kInvalidIndex;
 		}
 		return currentIndex++;
 	}

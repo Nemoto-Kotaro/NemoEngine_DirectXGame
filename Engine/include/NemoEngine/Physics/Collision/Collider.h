@@ -11,8 +11,7 @@ namespace NemoEngine {
 
 class Object3D;
 
-// 判定用の形状と位置を保持する
-// Transformの更新忘れを注意
+
 class Collider {
 	friend class Object3D;
 public:
@@ -20,7 +19,6 @@ public:
 	const CollisionShape* GetShape() const { return shape_.get(); }
 	CollisionShapeType GetShapeType() const { assert(shape_); return shape_->GetType(); }
 
-	// Object3D に所有されていない単独の Collider 用。
 	void SetWorldTransform(const Transform& transform) { assert(!owner_); worldTransform_ = transform; }
 	const Transform& GetWorldTransform() const { return transformSource_ ? *transformSource_ : worldTransform_; }
 	Object3D* GetOwner() const { return owner_; }

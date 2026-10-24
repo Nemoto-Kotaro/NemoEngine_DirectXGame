@@ -4,6 +4,7 @@
 
 #include "Graphics/RenderTexture/RenderTexture.h"
 #include "Graphics/Renderer/RenderItem.h"
+#include <NemoEngine/Graphics/Effects/Beam.h>
 
 namespace NemoEngine {
 
@@ -21,6 +22,7 @@ public:
 	void Submit(const RenderItem& item, bool transparent);
 	void SubmitLine(const RenderLineItem& item);
 	void SubmitEmitter(const RenderParticleItem& item);
+	void SubmitBeam(const Beam& beam);
 	void Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer);
 	RenderTexture& GetTarget() { return target_; }
 
@@ -30,6 +32,7 @@ private:
 	std::vector<RenderItem> transparentQueue_;
 	std::vector<RenderLineItem> lineQueue_;
 	std::vector<RenderParticleItem> particleQueue_;
+	std::vector<Beam> beamQueue_;
 };
 
 } // namespace NemoEngine

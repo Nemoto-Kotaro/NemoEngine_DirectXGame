@@ -75,7 +75,7 @@ void Clock::ResetFrameTime() {
 void Clock::ImGuiDebugDraw() {
 #ifdef USE_IMGUI
 	ImGui::Begin("TimeCheck");
-	ImGui::Text("deltaTime: %.4f", deltaTime_);
+	ImGui::Text("deltaTime: %.4f", GetDeltaTime());
 	ImGui::Text("totalTime: %.4f", totalTime_);
 	ImGui::Text("FPS: %.4f", fps_);
 	ImGui::Text("Limiter late before wait: %d / sec", pacingLastSecond_.lateBeforeWait);

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Development|x64">
@@ -15,83 +15,41 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)Engine\include;
-$(SolutionDir)externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Development|x64'">$(SolutionDir)Engine\include;
-$(SolutionDir)externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
+    <ClCompile Include="Game\Camera\CameraController.cpp" />
+    <ClCompile Include="Game\Camera\CameraArea.cpp" />
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
+    <ClCompile Include="Game\Object\Boss\Boss.cpp" />
+    <ClCompile Include="Game\Object\Bullet.cpp" />
+    <ClCompile Include="Game\Object\Boss\Box.cpp" />
+    <ClCompile Include="Game\Object\Player.cpp" />
+    <ClCompile Include="Game\Object\PlayerBullet.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Game\System\BulletManager.cpp" />
+    <ClCompile Include="Game\Object\Boss\BossMotion.cpp" />
+    <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game\Config\CollisionConfig.h" />
+    <ClInclude Include="Game\Camera\CameraController.h" />
+    <ClInclude Include="Game\Camera\CameraArea.h" />
     <ClInclude Include="Game\Config\EngineConfig.h" />
+    <ClInclude Include="Game\Config\CollisionConfig.h" />
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
+    <ClInclude Include="Game\Object\Boss\Boss.h" />
+    <ClInclude Include="Game\Object\Bullet.h" />
+    <ClInclude Include="Game\Object\Boss\Box.h" />
+    <ClInclude Include="Game\Object\Player.h" />
+    <ClInclude Include="Game\Object\PlayerBullet.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
+    <ClInclude Include="Game\System\BulletManager.h" />
+    <ClInclude Include="Game\Object\Boss\BossMotion.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game\Gameplay\BaseEnemy.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\BaseEnemy.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\CameraController.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\CameraController.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\Character.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\Effect.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\Effect.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\Enemy.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\Enemy.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\Fade.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\Fade.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\MapChipField.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\MapChipField.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\Player.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\Player.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\ShieldEnemy.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\ShieldEnemy.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Gameplay\StageManager.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Gameplay\StageManager.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="Game\Scene\TitleScene.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Game\Scene\TitleScene.h" />
+    <None Include="README.md" />
+    <None Include="Reference\BossMotion_20261024\README.md" />
+    <None Include="resources\.gitkeep" />
+    <None Include="Shaders\.gitkeep" />
+    <None Include="Tests\BossMotionTests.cpp" />
+    <None Include="Tests\RunBossMotionTests.cmd" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -270,103 +228,4 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
   <PropertyGroup>
     <LocalDebuggerWorkingDirectory>$(TargetDir)</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
-  <ItemGroup>
-    <None Include="resources\.gitkeep" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\stageDatas.csv" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\AttackEffect\Attack.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\AttackEffect\AttackEffect.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\AttackEffect\AttackEffect.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Block_Crate\Atlas.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Block_Crate\Block_Crate.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Block_Crate\Block_Crate.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\CelestialSphere\CelestialSphere.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\CelestialSphere\CelestialSphere.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\CelestialSphere\CelestialSphere.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Enemy\Atlas.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Enemy\Enemy.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Enemy\Enemy.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\fields\field01.csv" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\GlobalVariables\Player.json" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\GuardEffect\GuardEffect.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\GuardEffect\GuardEffect.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\GuardEffect\GuardEffect.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\hitEffect\circle.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\hitEffect\hitEffect.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\hitEffect\hitEffect.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Particle\circle.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Particle\Particle.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Particle\Particle.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Player\Atlas_Monsters.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Player\Player.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\Player\Player.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\ShieldEnemy\Atlas.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\ShieldEnemy\ShieldEnemy.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\ShieldEnemy\ShieldEnemy.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\TitleFont\titleFont.mtl" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="resources\TitleFont\titleFont.obj" />
-  </ItemGroup>
 </Project>

@@ -7,4 +7,5 @@ enum CollisionLayer : uint32_t {
 	CollisionLayer_Enemy = 0b1 << 2,
 	CollisionLayer_EnemyAttack = 0b1 << 3,
 	CollisionLayer_Stage = 0b1 << 4,
+	CollisionLayer_PlayerBullet = 0b1 << 5,
 };
