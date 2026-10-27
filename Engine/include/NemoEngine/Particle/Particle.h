@@ -18,6 +18,7 @@ public:
 	void Kill() { alive_ = false; }
 
 	bool IsAlive() const { return alive_; }
+	Transform& GetTransform() { return transform_; }
 	const Transform& GetTransform() const { return transform_; }
 	const Vector3& GetVelocity() const { return velocity_; }
 	const Vector4& GetColor() const { return color_; }

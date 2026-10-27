@@ -24,6 +24,7 @@ public:
 	void SaveFile(const std::string& groupName);
 	void LoadFiles();
 	void LoadFile(const std::string& groupName);
+	void SetDirectoryPath(const std::string& directoryPath) { directoryPath_ = directoryPath; }
 
 private:
 
@@ -38,7 +39,7 @@ private:
 
 	std::map<std::string, Group> datas_;
 
-	const std::string kDirectoryPath = "resources/GlobalVariables/";
+	std::string directoryPath_ = "resources/GlobalVariables/";
 
 	template<class T>
 	static constexpr bool IsSupportedItemType =

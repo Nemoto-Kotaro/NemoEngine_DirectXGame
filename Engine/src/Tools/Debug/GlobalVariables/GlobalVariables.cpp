@@ -106,13 +106,13 @@ void GlobalVariables::SaveFile(const std::string& groupName) {
 	}
 
 	std::error_code error;
-	std::filesystem::create_directories(kDirectoryPath, error);
+	std::filesystem::create_directories(directoryPath_, error);
 	if (error) {
-		Logger::Log(std::format("GlobalVariables: failed to create '{}': {}\n", kDirectoryPath, error.message()));
+		Logger::Log(std::format("GlobalVariables: failed to create '{}': {}\n", directoryPath_, error.message()));
 		return;
 	}
 
-	const std::string filePath = kDirectoryPath + groupName + ".json";
+	const std::string filePath = directoryPath_ + groupName + ".json";
 	std::ofstream ofs(filePath);
 	if (!ofs) {
 		Logger::Log(std::format("GlobalVariables: failed to open '{}' for writing.\n", filePath));
@@ -123,7 +123,7 @@ void GlobalVariables::SaveFile(const std::string& groupName) {
 }
 
 void GlobalVariables::LoadFiles() {
-	const std::filesystem::path dir(kDirectoryPath);
+	const std::filesystem::path dir(directoryPath_);
 	std::error_code error;
 	if (!std::filesystem::exists(dir, error) || error) {
 		return;
@@ -132,7 +132,7 @@ void GlobalVariables::LoadFiles() {
 	std::filesystem::directory_iterator dirIt(dir, error);
 	for (const std::filesystem::directory_entry& entry : dirIt) {
 		if (error) {
-			Logger::Log(std::format("GlobalVariables: failed while reading '{}': {}\n", kDirectoryPath, error.message()));
+			Logger::Log(std::format("GlobalVariables: failed while reading '{}': {}\n", directoryPath_, error.message()));
 			return;
 		}
 		const std::filesystem::path& filePath = entry.path();
@@ -147,7 +147,7 @@ void GlobalVariables::LoadFiles() {
 }
 
 void GlobalVariables::LoadFile(const std::string& groupName) {
-	std::string filePath = kDirectoryPath + groupName + ".json";
+	std::string filePath = directoryPath_ + groupName + ".json";
 	std::ifstream ifs(filePath);
 	if (!ifs) {
 		Logger::Log(std::format("GlobalVariables: failed to open '{}' for reading.\n", filePath));

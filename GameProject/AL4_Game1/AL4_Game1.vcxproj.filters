@@ -1,5 +1,9 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="Game\System\GameSound.cpp"><Filter>Game\System</Filter></ClCompile>
+    <ClCompile Include="Game\System\HitParticles.cpp"><Filter>Game\System</Filter></ClCompile>
+    <ClInclude Include="Game\System\HitParticles.h"><Filter>Game\System</Filter></ClInclude>
+    <ClInclude Include="Game\System\GameSound.h"><Filter>Game\System</Filter></ClInclude>
     <Filter Include="Game" />
     <Filter Include="Game\Camera" />
     <Filter Include="Game\Config" />
@@ -10,6 +14,9 @@
     <Filter Include="Game\System" />
     <Filter Include="resources" />
     <Filter Include="Shaders" />
+    <Filter Include="Game\World">
+      <UniqueIdentifier>{3d39ae91-ddde-43be-8d1f-4e69400d70e6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game\Camera\CameraArea.cpp">
@@ -24,7 +31,9 @@
     <ClCompile Include="Game\Object\Boss\Boss.cpp">
       <Filter>Game\Object\Boss</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object\Boss\BossBoxLayout.cpp"><Filter>Game\Object\Boss</Filter></ClCompile>
+    <ClCompile Include="Game\Object\Boss\BossBoxLayout.cpp">
+      <Filter>Game\Object\Boss</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Object\Boss\BossMotion.cpp">
       <Filter>Game\Object\Boss</Filter>
     </ClCompile>
@@ -43,6 +52,9 @@
     <ClCompile Include="Game\Scene\GameResult.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Scene\GameUI.cpp">
+      <Filter>Game\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
@@ -50,6 +62,12 @@
       <Filter>Game\System</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Game\World\SkyDome.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\GameEnvironment.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Camera\CameraArea.h">
@@ -70,7 +88,9 @@
     <ClInclude Include="Game\Object\Boss\Boss.h">
       <Filter>Game\Object\Boss</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object\Boss\BossBoxLayout.h"><Filter>Game\Object\Boss</Filter></ClInclude>
+    <ClInclude Include="Game\Object\Boss\BossBoxLayout.h">
+      <Filter>Game\Object\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Object\Boss\BossMotion.h">
       <Filter>Game\Object\Boss</Filter>
     </ClInclude>
@@ -89,11 +109,20 @@
     <ClInclude Include="Game\Scene\GameResult.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Scene\GameUI.h">
+      <Filter>Game\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Game\System\BulletManager.h">
       <Filter>Game\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\SkyDome.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\GameEnvironment.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="docs">
@@ -1093,5 +1093,25 @@
     </FxCompile>
     <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl" />
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="include\NemoEngine\Graphics\PostEffect"><UniqueIdentifier>{A9424D6B-8A25-4C60-A970-E15F3956C142}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\NemoEngine\Graphics\PostEffect\PostEffect.h"><Filter>include\NemoEngine\Graphics\PostEffect</Filter></ClInclude>
+    <None Include="resources\PipelineStates\PostProcess\Fog.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="resources\PipelineStates\PostProcess\DepthOfField.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="resources\RootSignatures\PostEffect.root.json"><Filter>resources\RootSignatures</Filter></None>
+    <None Include="Shaders\PostProcess\PostEffect.hlsli"><Filter>Shaders\PostProcess</Filter></None>
+    <None Include="Shaders\PostProcess\Fog.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
+    <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
+    <None Include="docs\POST_EFFECTS.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\3D\Effects\EnergyOrb.hlsli"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="Shaders\3D\Effects\EnergyOrb.VS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="Shaders\3D\Effects\EnergyOrb.PS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbCore.pso.json"><Filter>resources</Filter></None>
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbGlow.pso.json"><Filter>resources</Filter></None>
   </ItemGroup>
 </Project>

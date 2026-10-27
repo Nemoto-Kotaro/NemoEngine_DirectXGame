@@ -1,0 +1,11 @@
+{
+    "Boss Intro": {
+        "waitTime": 0.4,
+        "riseTime": 0.9,
+        "riseIntervalTime": 0.04,
+        "spinTime": 1.4,
+        "settleTime": 0.4,
+        "spreadScale": 1.8,
+        "rotationAngle": 2.0
+    }
+}

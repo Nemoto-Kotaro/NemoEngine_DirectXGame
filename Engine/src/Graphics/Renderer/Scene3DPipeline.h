@@ -23,7 +23,7 @@ public:
 	void SubmitLine(const RenderLineItem& item);
 	void SubmitEmitter(const RenderParticleItem& item);
 	void SubmitBeam(const Beam& beam);
-	void Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer);
+	RenderTexture& Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer);
 	RenderTexture& GetTarget() { return target_; }
 
 private:

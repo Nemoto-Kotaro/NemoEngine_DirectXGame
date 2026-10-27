@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -86,6 +86,7 @@
   <ItemGroup>
     <ClInclude Include="include\NemoEngine\Core\EngineSetting\EngineSetting.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Material\Material.h" />
+    <ClInclude Include="include\NemoEngine\Graphics\PostEffect\PostEffect.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Effects\Beam.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Material\MaterialModes.h" />
     <ClInclude Include="include\NemoEngine\Graphics\Resources\VertexLayout.h" />
@@ -229,6 +230,13 @@
     <None Include="resources\PipelineStates\2D\Sprite\ModelNoUV2D.pso.json" />
     <None Include="resources\PipelineStates\PostProcess\Composite.pso.json" />
     <None Include="resources\PipelineStates\PostProcess\Present.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\Fog.pso.json" />
+    <None Include="resources\PipelineStates\PostProcess\DepthOfField.pso.json" />
+    <None Include="resources\RootSignatures\PostEffect.root.json" />
+    <None Include="Shaders\PostProcess\PostEffect.hlsli" />
+    <None Include="Shaders\PostProcess\Fog.PS.hlsl" />
+    <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl" />
+    <None Include="docs\POST_EFFECTS.md" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl">
@@ -450,4 +458,11 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <None Include="Shaders\3D\Effects\EnergyOrb.hlsli" />
+    <None Include="Shaders\3D\Effects\EnergyOrb.VS.hlsl" />
+    <None Include="Shaders\3D\Effects\EnergyOrb.PS.hlsl" />
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbCore.pso.json" />
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbGlow.pso.json" />
+  </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@ namespace NemoEngine { class Camera; }
 
 struct CameraArea {
     enum Side { kLeft, kRight, kBottom, kTop, kSideCount };
+
     NemoEngine::Vector3 origin;
     NemoEngine::Vector3 center;
     std::array<NemoEngine::Vector3, kSideCount> normals;

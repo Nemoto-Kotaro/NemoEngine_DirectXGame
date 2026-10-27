@@ -18,6 +18,17 @@ void RenderTexture::Create(ID3D12Device* device, WindowSize size, GraphicsDevice
 	CreateViews(device, graphicsDevice->GetRTVAllocator(), graphicsDevice->GetSRVAllocator());
 	if (withDepth) {
 		CreateDepthStencilView(device, graphicsDevice->GetDSVAllocator());
+		const uint32_t depthSrvIndex = graphicsDevice->GetSRVAllocator()->Allocate();
+		if (depthSrvIndex != DescriptorAllocator::kInvalidIndex) {
+			depthSrvGPUHandle_ = graphicsDevice->GetSRVAllocator()->GetGPUDescriptorHandle(depthSrvIndex);
+			D3D12_SHADER_RESOURCE_VIEW_DESC depthSrvDesc{};
+			depthSrvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+			depthSrvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+			depthSrvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+			depthSrvDesc.Texture2D.MipLevels = 1;
+			device->CreateShaderResourceView(depthStencilResource_.Get(), &depthSrvDesc, graphicsDevice->GetSRVAllocator()->GetCPUDescriptorHandle(depthSrvIndex));
+		}
+
 	}
 
 	CreateViewport();
@@ -32,6 +43,7 @@ void RenderTexture::Release() {
 	srvCPUHandle_ = {};
 	srvGPUHandle_ = {};
 	dsvCPUHandle_ = {};
+	depthSrvGPUHandle_ = {};
 	viewport_ = {};
 	scissorRect_ = {};
 	width_ = 0;
@@ -131,6 +143,16 @@ void RenderTexture::CreateDepthStencilView(ID3D12Device* device, DescriptorAlloc
 }
 
 
+void RenderTexture::TransitionDepthToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList) {
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Transition.pResource = depthStencilResource_.Get();
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	barrier.Transition.StateBefore = stateBefore;
+	barrier.Transition.StateAfter = stateAfter;
+	commandList->ResourceBarrier(1, &barrier);
+}
+
 void RenderTexture::CreateViewport() {
 	//ビューポートとシザー
 	viewport_.Width = static_cast<float>(width_);
@@ -177,7 +199,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> RenderTexture::CreateDepthStencilTextureR
 	resourceDesc.Height = height;
 	resourceDesc.MipLevels = 1;
 	resourceDesc.DepthOrArraySize = 1;//奥行or配列textureの配列数
-	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	resourceDesc.Format = DXGI_FORMAT_R24G8_TYPELESS;
 	resourceDesc.SampleDesc.Count = 1;//サンプリングカウント1固定
 	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;//2次元
 	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;//DepthStencilとして利用

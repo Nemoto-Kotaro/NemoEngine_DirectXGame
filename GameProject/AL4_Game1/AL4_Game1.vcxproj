@@ -26,9 +26,14 @@
     <ClCompile Include="Game\Object\PlayerBullet.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
     <ClCompile Include="Game\Scene\GameResult.cpp" />
+    <ClCompile Include="Game\Scene\GameUI.cpp" />
     <ClCompile Include="Game\System\BulletManager.cpp" />
+    <ClCompile Include="Game\System\GameSound.cpp" />
+    <ClCompile Include="Game\System\HitParticles.cpp" />
     <ClCompile Include="Game\Object\Boss\BossMotion.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Game\World\SkyDome.cpp" />
+    <ClCompile Include="Game\World\GameEnvironment.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game\Camera\CameraController.h" />
@@ -44,8 +49,13 @@
     <ClInclude Include="Game\Object\PlayerBullet.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
     <ClInclude Include="Game\Scene\GameResult.h" />
+    <ClInclude Include="Game\Scene\GameUI.h" />
     <ClInclude Include="Game\System\BulletManager.h" />
+    <ClInclude Include="Game\System\GameSound.h" />
+    <ClInclude Include="Game\System\HitParticles.h" />
     <ClInclude Include="Game\Object\Boss\BossMotion.h" />
+    <ClInclude Include="Game\World\SkyDome.h" />
+    <ClInclude Include="Game\World\GameEnvironment.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="resources\.gitkeep" />
@@ -222,6 +232,11 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
       <Project>{4cb5c659-7922-453e-b996-552b0ff2b460}</Project>
     </ProjectReference>
   </ItemGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='Development'">
+    <ClCompile>
+      <PreprocessorDefinitions>AL4_GLOBAL_VARIABLES_DIRECTORY="$([System.String]::Copy('$(ProjectDir)').Replace('\', '/'))resources/GlobalVariables/";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

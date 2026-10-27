@@ -1,0 +1,14 @@
+{
+    "Camera": {
+        "bossDistance": 14.0,
+        "bossResponse": 10.0,
+        "bossTargetX": 6.0,
+        "bossTransitionTime": 1.0,
+        "followDistance": 15.0,
+        "followMinX": -39.70000076293945,
+        "followResponse": 18.0,
+        "height": 3.0,
+        "marginLeft": -4.0,
+        "marginRight": 4.0
+    }
+}

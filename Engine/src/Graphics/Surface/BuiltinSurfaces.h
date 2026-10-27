@@ -36,6 +36,33 @@ private:
     std::array<PSOHandle, kBlendModeCount> blendNoUV_;
 };
 
+class EnergyOrbSurface final : public Surface {
+public:
+    EnergyOrbSurface(PSOHandle core, PSOHandle glow)
+        : Surface("Energy Orb", AlphaMode::kOpaque), core_(core), glow_(glow) {}
+
+protected:
+    std::optional<PSOHandle> FindPSO(VertexLayout layout, AlphaMode alpha, BlendMode blend) const override {
+        if (layout != VertexLayout::PositionUVNormal || blend != BlendMode::kNormal) {
+            return std::nullopt;
+        }
+
+        if (alpha == AlphaMode::kOpaque) {
+            return core_;
+        }
+
+        if (alpha == AlphaMode::kBlend) {
+            return glow_;
+        }
+
+        return std::nullopt;
+    }
+
+private:
+    PSOHandle core_;
+    PSOHandle glow_;
+};
+
 // Existing one-off appearances remain selectable without a new registry or PSO generator.
 class SinglePSOSurface final : public Surface {
 public:

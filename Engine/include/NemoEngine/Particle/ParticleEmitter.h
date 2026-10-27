@@ -21,6 +21,7 @@ namespace NemoEngine {
 		const Transform& GetTransform() const { return transform_; }
 		ParticleSpawnSettings& GetSpawnSettings() { return spawnSettings_; }
 		const ParticleSpawnSettings& GetSpawnSettings() const { return spawnSettings_; }
+		std::vector<Particle>& GetParticles() { return particles_; }
 		const std::vector<Particle>& GetParticles() const { return particles_; }
 
 		void SetIsBillboard(bool isBillboard) { billboard_ = isBillboard; }

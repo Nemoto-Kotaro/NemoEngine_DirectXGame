@@ -13,6 +13,7 @@
 #include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
+#include <NemoEngine/Graphics/PostEffect/PostEffect.h>
 #include "Graphics/Renderer/ShaderData.h"
 #include "Graphics/Renderer/Scene2DShaderData.h"
 #include "Graphics/Renderer/RenderItem.h"
@@ -91,6 +92,7 @@ public:
 	void SubmitEmitter(ParticleEmitter& emitter);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitBeam(const Beam& beam);
+	void SubmitPostEffect(const PostEffect& effect);
 	const Surface& GetSurface(SurfaceUV surface) const;
 	const Surface& GetSurface(SurfaceNoUV surface) const;
 
@@ -110,6 +112,13 @@ private:
 	Scene3DPipeline scene3D_;
 	Scene2DPipeline scene2D_;
 	RenderTexture composedSceneTexture_;
+	std::array<RenderTexture, 2> postEffectTextures_;
+	struct PostEffectItem {
+		PSOHandle pso;
+		std::array<std::byte, Material::kShaderParameterBytes> parameters;
+		bool isOpaqueOnly;
+	};
+	std::vector<PostEffectItem> postEffectQueue_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 	AssetsManager* assetsManager_ = nullptr;
@@ -121,7 +130,8 @@ private:
 	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void Render2DItems(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
-	void Compose(FrameContext* currentFrame);
+	RenderTexture& RenderPostEffects(FrameContext* currentFrame, RenderTexture& source, bool isOpaqueOnly);
+	void Compose(FrameContext* currentFrame, RenderTexture& sceneTexture);
 	void Present(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
 
 	//========Draw関係========

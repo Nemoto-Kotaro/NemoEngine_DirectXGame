@@ -21,7 +21,6 @@ void Camera::Initialize(float resolutionWidth, float resolutionHeight) {
 }
 
 void Camera::UpdateMatrix() {
-	UpdateShake();
 	UpdateAxis();
 
 	Transform renderTransform = transform_;
@@ -61,6 +60,10 @@ void Camera::UpdateShake() {
 
 	const float deltaTime = GetDeltaTime();
 	shakeRemainingTime_ = (std::max)(0.0f, shakeRemainingTime_ - deltaTime);
+	if (shakeRemainingTime_ <= 0.0f) {
+		StopShake();
+		return;
+	}
 	shakeUpdateTimer_ -= deltaTime;
 
 	if (shakeUpdateTimer_ > 0.0f) {

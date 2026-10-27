@@ -1,0 +1,30 @@
+{
+    "State4": {
+        "appearIntervalTime": 0.4000000059604645,
+        "bounceGravityAcceleration": 20.0,
+        "bounceUpSpeed": 4.0,
+        "bounceZVelocity": -4.0,
+        "cameraHeightOffset": -1.7000000476837158,
+        "cameraLookAngle": 0.03999999910593033,
+        "cameraResponse": 5.0,
+        "cameraReturnResponse": 10.0,
+        "cameraZoom": 1.3200000524520874,
+        "chargeTime": 0.800000011920929,
+        "descendTime": 0.8999999761581421,
+        "dropTime": 0.33000001311302185,
+        "outsideMargin": 1.0,
+        "returnTime": 0.5,
+        "riseHeight": 8.0,
+        "riseIntervalTime": 0.10000000149011612,
+        "riseTime": 0.3499999940395355,
+        "shakeAmplitude": [
+            0.07999999821186066,
+            0.18000000715255737,
+            0.0
+        ],
+        "shakeFrequency": 30.0,
+        "shakeTime": 0.15000000596046448,
+        "spinSpeed": 12.0,
+        "upperInset": 0.5
+    }
+}

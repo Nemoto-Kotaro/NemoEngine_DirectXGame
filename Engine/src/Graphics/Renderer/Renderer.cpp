@@ -60,6 +60,7 @@ namespace NemoEngine {
 			});
 		builtinSurfaces_[static_cast<size_t>(SurfaceUV::Lambert)] = std::make_unique<SinglePSOSurface>("Lambert", VertexLayout::PositionUVNormal, GetDefaultAlphaMode(SurfaceUV::Lambert), psoManager_.GetHandle("OpaqueLambert"));
 		builtinSurfaces_[static_cast<size_t>(SurfaceUV::Unlit)] = std::make_unique<SinglePSOSurface>("Unlit", VertexLayout::PositionUVNormal, GetDefaultAlphaMode(SurfaceUV::Unlit), psoManager_.GetHandle("OpaqueNoLighting"));
+		builtinSurfaces_[static_cast<size_t>(SurfaceUV::EnergyOrb)] = std::make_unique<EnergyOrbSurface>(psoManager_.GetHandle("EnergyOrb.Core"), psoManager_.GetHandle("EnergyOrb.Glow"));
 		debugWirePSO_ = psoManager_.GetHandle("Skeleton");
 		sprite2DPSO_ = psoManager_.GetHandle("Sprite2D");
 		modelNoUV2DPSO_ = psoManager_.GetHandle("ModelNoUV2D");
@@ -72,6 +73,10 @@ namespace NemoEngine {
 		scene3D_.Initialize(graphicsDevice, resolution);
 		scene2D_.Initialize(graphicsDevice, resolution);
 		composedSceneTexture_.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice, false);
+		for (auto& texture : postEffectTextures_) {
+			texture.Create(graphicsDevice->GetDevice(), resolution, graphicsDevice, false);
+		}
+
 		frameBufferResource_.resize(frameCount);
 		frameBufferData_.resize(frameCount);
 		wvpConstantBuffer_.resize(frameCount);
@@ -149,6 +154,11 @@ namespace NemoEngine {
 		scene3D_.Finalize();
 		scene2D_.Finalize();
 		composedSceneTexture_.Release();
+		for (auto& texture : postEffectTextures_) {
+			texture.Release();
+		}
+
+		postEffectQueue_.clear();
 		for (auto& surface : builtinSurfaces_) surface.reset();
 		psoManager_.Reset();
 		for (uint32_t i = 0; i < frameBufferResource_.size(); ++i) {
@@ -189,6 +199,7 @@ namespace NemoEngine {
 	void  Renderer::BeginFrame(ID3D12GraphicsCommandList* commandList) {
 		(void)commandList;
 		activeCameras_.clear();
+		postEffectQueue_.clear();
 		scene3D_.BeginFrame();
 		scene2D_.BeginFrame();
 
@@ -211,12 +222,12 @@ namespace NemoEngine {
 		}
 		frameBufferData_[currentFrame->index]->time = clock_->GetTotalTime();
 		//登録されたカメラに3dを描画する
-		scene3D_.Render(currentFrame, activeCameras_, *this);
+		RenderTexture& sceneTexture = scene3D_.Render(currentFrame, activeCameras_, *this);
 		//画面に重ねる2Dは、1フレームに1回だけ描画する。
 		//2D専用のカメラ選択ルールを設けるまでは、最初に登録されたカメラの2D投影を使う
 		scene2D_.Render(currentFrame, activeCameras_.empty() ? nullptr : activeCameras_.front(), *this);
 		//3dと2dを合成
-		Compose(currentFrame);
+		Compose(currentFrame, RenderPostEffects(currentFrame, sceneTexture, false));
 
 
 #if defined(NEMO_DEV_TOOLS) && defined(USE_IMGUI)
@@ -249,10 +260,94 @@ namespace NemoEngine {
 
 
 
-	void Renderer::Compose(FrameContext* frame) {
+	void Renderer::SubmitPostEffect(const PostEffect& effect) {
+		const PSOHandle pso = psoManager_.GetHandle(effect.pipelineName);
+		if (!pso.IsValid() || !psoManager_.UsesRootSignature(pso, "PostEffect")) {
+			Logger::Log("PostEffect requires a valid PSO with the PostEffect root signature: " + effect.pipelineName + "\n");
+			return;
+		}
+
+		const PSOInfo info = psoManager_.GetPSOInfo(pso);
+		if (!info.isInternalPass || info.depthWrite || info.blend) {
+			Logger::Log("PostEffect requires screen rendering, disabled depth and opaque blending: " + effect.pipelineName + "\n");
+			return;
+		}
+
+		const bool isOpaqueOnly = effect.pipelineName == "Fog" || effect.pipelineName == "DepthOfField";
+		postEffectQueue_.push_back({pso, effect.parameters.GetShaderParameters(), isOpaqueOnly});
+	}
+
+	RenderTexture& Renderer::RenderPostEffects(FrameContext* frame, RenderTexture& sourceTexture, bool isOpaqueOnly) {
+		RenderTexture& scene = scene3D_.GetTarget();
+		if (std::none_of(postEffectQueue_.begin(), postEffectQueue_.end(), [isOpaqueOnly](const PostEffectItem& effect) { return effect.isOpaqueOnly == isOpaqueOnly; })) {
+			return sourceTexture;
+		}
+
+		// 複数カメラの深度は投影行列が混在するため、対応するまでは加工しない。
+		if (activeCameras_.size() != 1 || scene.GetDepthSRVGPU()->ptr == 0) {
+			Logger::Log("PostEffect requires one camera and a readable scene depth texture\n");
+			return sourceTexture;
+		}
+
+		for (auto& texture : postEffectTextures_) {
+			if (texture.GetRTVCPU()->ptr == 0 || texture.GetSRVGPU()->ptr == 0) {
+				Logger::Log("PostEffect render texture is unavailable\n");
+				return sourceTexture;
+			}
+		}
+
+		auto cameraParameters = wvpConstantBuffer_[frame->index].Allocate<Matrix4x4>();
+		if (!cameraParameters.cpu) {
+			return sourceTexture;
+		}
+
+		*cameraParameters.cpu = MatrixMath::Inverse(activeCameras_.front()->GetProjection3DMatrix());
+		auto* commandList = frame->commandList.Get();
+		scene.TransitionDepthToBarrier(D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+		RenderTexture* source = &sourceTexture;
+		size_t targetIndex = 0;
+		if (source == &postEffectTextures_[0]) {
+			targetIndex = 1;
+		}
+
+		for (const PostEffectItem& effect : postEffectQueue_) {
+			if (effect.isOpaqueOnly != isOpaqueOnly) {
+				continue;
+			}
+
+			auto parameters = shaderParameterConstantBuffer_[frame->index].Allocate<std::array<std::byte, Material::kShaderParameterBytes>>();
+			if (!parameters.cpu) {
+				break;
+			}
+
+			*parameters.cpu = effect.parameters;
+			RenderTexture& target = postEffectTextures_[targetIndex];
+			assert(source->GetResource() != target.GetResource());
+			target.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
+			commandList->RSSetViewports(1, target.GetViewport());
+			commandList->RSSetScissorRects(1, target.GetScissorRect());
+			commandList->OMSetRenderTargets(1, target.GetRTVCPU(), false, nullptr);
+			commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+			commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature(effect.pso));
+			commandList->SetPipelineState(psoManager_.GetPSO(effect.pso));
+			commandList->SetGraphicsRootDescriptorTable(psoManager_.GetRootParameterIndex(effect.pso, "Source"), *source->GetSRVGPU());
+			commandList->SetGraphicsRootDescriptorTable(psoManager_.GetRootParameterIndex(effect.pso, "Depth"), *scene.GetDepthSRVGPU());
+			commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(effect.pso, "ShaderParameters"), parameters.gpu);
+			commandList->SetGraphicsRootConstantBufferView(psoManager_.GetRootParameterIndex(effect.pso, "Camera"), cameraParameters.gpu);
+			commandList->DrawInstanced(3, 1, 0, 0);
+			target.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+			source = &target;
+			targetIndex = 1 - targetIndex;
+		}
+
+		scene.TransitionDepthToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE, commandList);
+		return *source;
+	}
+
+	void Renderer::Compose(FrameContext* frame, RenderTexture& sceneTexture) {
 		if (!psoManager_.GetHandle("Composite").IsValid() ||
 			composedSceneTexture_.GetRTVCPU()->ptr == 0 || composedSceneTexture_.GetSRVGPU()->ptr == 0 ||
-			scene3D_.GetTarget().GetSRVGPU()->ptr == 0 || scene2D_.GetTarget().GetSRVGPU()->ptr == 0) return;
+			sceneTexture.GetSRVGPU()->ptr == 0 || scene2D_.GetTarget().GetSRVGPU()->ptr == 0) return;
 		auto* commandList = frame->commandList.Get();
 		composedSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
 		commandList->RSSetViewports(1, composedSceneTexture_.GetViewport());
@@ -261,7 +356,7 @@ namespace NemoEngine {
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		commandList->SetGraphicsRootSignature(psoManager_.GetRootSignature("Composite"));
 		commandList->SetPipelineState(psoManager_.GetPSO("Composite"));
-		commandList->SetGraphicsRootDescriptorTable(psoManager_.GetRootParameterIndex("Composite", "Scene3D"), *scene3D_.GetTarget().GetSRVGPU());
+		commandList->SetGraphicsRootDescriptorTable(psoManager_.GetRootParameterIndex("Composite", "Scene3D"), *sceneTexture.GetSRVGPU());
 		commandList->SetGraphicsRootDescriptorTable(psoManager_.GetRootParameterIndex("Composite", "Scene2D"), *scene2D_.GetTarget().GetSRVGPU());
 		commandList->DrawInstanced(3, 1, 0, 0);
 		composedSceneTexture_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);

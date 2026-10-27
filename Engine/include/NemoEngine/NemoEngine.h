@@ -14,6 +14,7 @@
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
 #include <NemoEngine/Graphics/Effects/Beam.h>
+#include <NemoEngine/Graphics/PostEffect/PostEffect.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
 #include <NemoEngine/Platform/Input/Input.h>
 #include <NemoEngine/Math/Math.h>

@@ -10,6 +10,7 @@ public:
 	virtual void OnDraw() override;
 
 	bool IsDead() const { return isDead_; };
+
 protected:
 	//消えるまでの時間
 	float deathTimer_;

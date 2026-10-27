@@ -1,0 +1,54 @@
+{
+    "Game Clear UI": {
+        "cameraOffset": [
+            2.5999999046325684,
+            0.5,
+            -6.0
+        ],
+        "clearPosition": [
+            856.2000122070313,
+            255.39999389648438,
+            0.0
+        ],
+        "clearScale": 1.25,
+        "clearSize": [
+            587.0,
+            94.0,
+            0.0
+        ],
+        "congratulationsPosition": [
+            872.2000122070313,
+            385.0,
+            0.0
+        ],
+        "congratulationsScale": 1.149999976158142,
+        "congratulationsSize": [
+            509.0,
+            57.0,
+            0.0
+        ],
+        "pushToRestartPosition": [
+            861.2000122070313,
+            513.5999755859375,
+            0.0
+        ],
+        "pushToRestartScale": 1.0,
+        "pushToRestartSize": [
+            378.0,
+            41.0,
+            0.0
+        ],
+        "shadowOpacity": 0.5450000166893005,
+        "shadowPosition": [
+            849.2000122070313,
+            360.0,
+            0.0
+        ],
+        "shadowScale": 1.0,
+        "shadowSize": [
+            823.4000244140625,
+            540.0,
+            0.0
+        ]
+    }
+}

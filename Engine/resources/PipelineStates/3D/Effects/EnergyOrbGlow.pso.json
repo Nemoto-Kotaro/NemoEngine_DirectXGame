@@ -1,0 +1,11 @@
+{
+  "name": "EnergyOrb.Glow",
+  "rootSignature": "Default3D",
+  "shader": { "vertex": "Shaders/3D/Effects/EnergyOrb.VS.hlsl", "pixel": "Shaders/3D/Effects/EnergyOrb.PS.hlsl" },
+  "inputLayout": "Object3D",
+  "primitive": "triangle",
+  "renderQueue": "transparent",
+  "rasterizer": { "cull": "back", "fill": "solid" },
+  "blend": "alpha",
+  "depth": "read_only"
+}

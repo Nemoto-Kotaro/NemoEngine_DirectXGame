@@ -10,10 +10,12 @@ class BossBoxLayout {
 public:
     void Initialize(const std::string& groupName, const NemoEngine::Model& model);
     std::array<NemoEngine::Transform, kBossBoxCount>& GetTransforms() { return transforms_; }
+
     const std::array<NemoEngine::Transform, kBossBoxCount>& GetTransforms() const { return transforms_; }
+
     // 接続中のBoxをBoss基準の座標で動かす。
     void Start(const std::array<Box, kBossBoxCount>& boxes);
-    void Update(std::array<Box, kBossBoxCount>& boxes, float motionTime, float motionTimer, EaseSelect easing = {});
+    void Update(std::array<Box, kBossBoxCount>& boxes, float motionTime, float motionTimer, EaseSelect easing = {}, float intervalTime = 0.0f);
     void ApplyGlobalVariables();
     void StoreGlobalVariables();
     void DebugImGui();
@@ -25,7 +27,7 @@ private:
     std::array<NemoEngine::Transform, kBossBoxCount> startTransforms_;
 #ifdef NEMO_DEV_TOOLS
     NemoEngine::Model previewModel_;
-    bool showPreview_ = false;
-    int selectedBox_ = 0;
+    bool isPreviewVisible_ = false;
+    int selectedBoxIndex_ = 0;
 #endif
 };

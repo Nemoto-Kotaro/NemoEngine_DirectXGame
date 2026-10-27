@@ -1,0 +1,119 @@
+newmtl NearStone
+Kd 0.024000 0.042000 0.054000
+d 1.0
+
+newmtl NearEdge
+Kd 0.038000 0.061000 0.073000
+d 1.0
+
+newmtl MiddleStone
+Kd 0.031000 0.054000 0.069000
+d 1.0
+
+newmtl MiddleEdge
+Kd 0.042000 0.070000 0.084000
+d 1.0
+
+newmtl FarStone
+Kd 0.042000 0.069000 0.084000
+d 1.0
+
+newmtl FarEdge
+Kd 0.050000 0.080000 0.095000
+d 1.0
+
+newmtl Backdrop
+Kd 0.054000 0.086000 0.102000
+d 1.0
+
+newmtl CyanInlay
+Kd 0.045000 0.300000 0.350000
+d 1.0
+
+newmtl DistantInlay
+Kd 0.045000 0.130000 0.160000
+d 1.0
+
+newmtl AmberInlay
+Kd 0.350000 0.160000 0.036000
+d 1.0
+
+newmtl FloorTop
+Kd 0.130000 0.160000 0.160000
+d 1.0
+
+newmtl FloorSide
+Kd 0.042000 0.060000 0.069000
+d 1.0
+
+newmtl NearEdge_72
+Kd 0.027360 0.043920 0.052560
+d 1.0
+
+newmtl NearEdge_115
+Kd 0.043700 0.070150 0.083950
+d 1.0
+
+newmtl NearEdge_100
+Kd 0.038000 0.061000 0.073000
+d 1.0
+
+newmtl NearStone_115
+Kd 0.027600 0.048300 0.062100
+d 1.0
+
+newmtl NearStone_72
+Kd 0.017280 0.030240 0.038880
+d 1.0
+
+newmtl NearStone_100
+Kd 0.024000 0.042000 0.054000
+d 1.0
+
+newmtl MiddleEdge_72
+Kd 0.030240 0.050400 0.060480
+d 1.0
+
+newmtl MiddleEdge_115
+Kd 0.048300 0.080500 0.096600
+d 1.0
+
+newmtl MiddleEdge_100
+Kd 0.042000 0.070000 0.084000
+d 1.0
+
+newmtl MiddleStone_115
+Kd 0.035650 0.062100 0.079350
+d 1.0
+
+newmtl MiddleStone_72
+Kd 0.022320 0.038880 0.049680
+d 1.0
+
+newmtl MiddleStone_100
+Kd 0.031000 0.054000 0.069000
+d 1.0
+
+newmtl FarEdge_72
+Kd 0.036000 0.057600 0.068400
+d 1.0
+
+newmtl FarEdge_115
+Kd 0.057500 0.092000 0.109250
+d 1.0
+
+newmtl FarEdge_100
+Kd 0.050000 0.080000 0.095000
+d 1.0
+
+newmtl FarStone_115
+Kd 0.048300 0.079350 0.096600
+d 1.0
+
+newmtl FarStone_72
+Kd 0.030240 0.049680 0.060480
+d 1.0
+
+newmtl FarStone_100
+Kd 0.042000 0.069000 0.084000
+d 1.0

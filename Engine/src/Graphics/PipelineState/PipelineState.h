@@ -48,6 +48,7 @@ public:
 	}
 	ID3D12PipelineState* GetPSO(PSOHandle handle) const { return psoByHandle_.at(handle.index); }
 	PSOInfo GetPSOInfo(PSOHandle handle) const { return infoByHandle_.at(handle.index); }
+	bool UsesRootSignature(PSOHandle handle, const std::string& name) const { return rootNameByHandle_.at(handle.index) == name; }
 	ID3D12RootSignature* GetRootSignature(PSOHandle handle) const { return rootSignatureByHandle_.at(handle.index); }
 	uint32_t GetRootParameterIndex(PSOHandle handle, const std::string& parameterName) const;
 	PSOInfo GetPSOInfo(const std::string& psoName) const { return psoInfo_.at(psoName); }
