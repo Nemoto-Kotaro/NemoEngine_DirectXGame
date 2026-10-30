@@ -43,7 +43,7 @@ struct ParticleSpawnSettings {
 	Vector3Parameter rotationEuler = Vector3Parameter::Fixed({}); // ラジアン
 	Vector3Parameter angularVelocity = Vector3Parameter::Fixed({}); // 粒子のローカル軸まわり、ラジアン/秒
 	Vector4Parameter startColor = Vector4Parameter::Fixed({ 1.0f, 1.0f, 1.0f, 1.0f });
-	Vector4Parameter endColor = Vector4Parameter::Fixed({ 1.0f, 1.0f, 1.0f, 1.0f });
+	Vector4Parameter endColor = Vector4Parameter::Fixed({ 1.0f, 1.0f, 1.0f, 0.0f });
 	FloatParameter lifetime = FloatParameter::Fixed(1.0f);
 
 	bool IsValid() const;

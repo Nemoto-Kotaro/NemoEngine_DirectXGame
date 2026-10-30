@@ -10,6 +10,7 @@ enum class SurfaceUV {
     HalfLambert,
     Lambert,
     Unlit,
+    EnergyOrb,
 };
 
 // UVを持たない3Dメッシュで選べるSurface。
@@ -21,6 +22,7 @@ inline constexpr std::array kSurfaceUVChoices = {
     SurfaceUV::HalfLambert,
     SurfaceUV::Lambert,
     SurfaceUV::Unlit,
+    SurfaceUV::EnergyOrb,
 };
 
 inline constexpr std::array kSurfaceNoUVChoices = {

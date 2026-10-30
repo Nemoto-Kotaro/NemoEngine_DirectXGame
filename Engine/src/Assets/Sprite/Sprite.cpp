@@ -1,7 +1,6 @@
 #include <NemoEngine/Assets/Sprite/Sprite.h>
 #include <NemoEngine/NemoEngine.h>
 #include <cmath>
-#include <stdexcept>
 
 namespace NemoEngine {
 
@@ -11,7 +10,8 @@ Sprite::Sprite() {
 
 void Sprite::SetTexture(Texture texture) {
 	if (texture.handle.ptr == 0 || texture.metadata.width == 0 || texture.metadata.height == 0) {
-		throw std::invalid_argument("Sprite texture needs a valid handle and image size");
+		Logger::Log("Sprite texture needs a valid handle and image size\n");
+		return;
 	}
 	texture_ = texture;
 	textureRect_.reset();
@@ -41,14 +41,18 @@ bool Sprite::SetSizeToTexture() {
 }
 
 void Sprite::SetTextureRect(Vector2 topLeft, Vector2 size) {
-	if (!texture_) throw std::logic_error("SetTextureRect requires a texture");
+	if (!texture_) {
+		Logger::Log("SetTextureRect requires a texture\n");
+		return;
+	}
 	const TextureMetadata& metadata = texture_->GetMetadata();
 	if (!std::isfinite(topLeft.x) || !std::isfinite(topLeft.y) ||
 		!std::isfinite(size.x) || !std::isfinite(size.y) ||
 		topLeft.x < 0.0f || topLeft.y < 0.0f || size.x <= 0.0f || size.y <= 0.0f ||
 		topLeft.x + size.x > static_cast<float>(metadata.width) ||
 		topLeft.y + size.y > static_cast<float>(metadata.height)) {
-		throw std::invalid_argument("Sprite texture rectangle is outside the texture");
+		Logger::Log("Sprite texture rectangle is outside the texture\n");
+		return;
 	}
 	textureRect_ = SpriteTextureRect{ topLeft, size };
 }

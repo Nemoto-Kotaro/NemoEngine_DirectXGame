@@ -1,0 +1,12 @@
+{
+  "name": "PostEffect",
+  "parameters": [
+    { "name": "Source", "type": "srv_table", "register": 0, "count": 1, "visibility": "pixel" },
+    { "name": "Depth", "type": "srv_table", "register": 1, "count": 1, "visibility": "pixel" },
+    { "name": "ShaderParameters", "type": "cbv", "register": 0, "visibility": "pixel" },
+    { "name": "Camera", "type": "cbv", "register": 1, "visibility": "pixel" }
+  ],
+  "staticSamplers": [
+    { "name": "LinearClamp", "register": 0, "filter": "linear", "address": "clamp", "visibility": "pixel" }
+  ]
+}

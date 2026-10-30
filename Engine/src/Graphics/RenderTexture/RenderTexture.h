@@ -24,9 +24,11 @@ public:
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetRTVCPU() { return &rtvCPUHandle_; };
 	D3D12_GPU_DESCRIPTOR_HANDLE* GetSRVGPU() { return &srvGPUHandle_; };
 	D3D12_CPU_DESCRIPTOR_HANDLE* GetDSVCPU() { return &dsvCPUHandle_; };
+	D3D12_GPU_DESCRIPTOR_HANDLE* GetDepthSRVGPU() { return &depthSrvGPUHandle_; }
 	bool HasDepth() const { return depthStencilResource_ != nullptr; }
 
 	void TransitionToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList);
+	void TransitionDepthToBarrier(D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter, ID3D12GraphicsCommandList* commandList);
 
 private:
 
@@ -51,6 +53,7 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE srvGPUHandle_{};
 	D3D12_CPU_DESCRIPTOR_HANDLE srvCPUHandle_{};
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvCPUHandle_{};
+	D3D12_GPU_DESCRIPTOR_HANDLE depthSrvGPUHandle_{};
 
 	D3D12_VIEWPORT viewport_;
 	D3D12_RECT scissorRect_;

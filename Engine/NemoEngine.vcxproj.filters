@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="docs">
@@ -76,6 +76,7 @@
       <UniqueIdentifier>{625e4df7-561c-13fb-bd65-3faae28666cb}</UniqueIdentifier>
     </Filter>
     <Filter Include="include\NemoEngine\Graphics\Material" />
+    <Filter Include="include\NemoEngine\Graphics\Effects" />
     <Filter Include="include\NemoEngine\Graphics\Resources" />
     <Filter Include="include\NemoEngine\Graphics\Surface" />
     <Filter Include="include\NemoEngine\World" />
@@ -902,6 +903,9 @@
     <ClInclude Include="include\NemoEngine\Graphics\Material\Material.h">
       <Filter>include\NemoEngine\Graphics\Material</Filter>
     </ClInclude>
+    <ClInclude Include="include\NemoEngine\Graphics\Effects\Beam.h">
+      <Filter>include\NemoEngine\Graphics\Effects</Filter>
+    </ClInclude>
     <ClInclude Include="include\NemoEngine\Graphics\Material\MaterialModes.h">
       <Filter>include\NemoEngine\Graphics\Material</Filter>
     </ClInclude>
@@ -955,12 +959,6 @@
     <None Include="resources\RootSignatures\Scene2D.root.json">
       <Filter>resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\RootSignatures\ROOT_SIGNATURE_GUIDE.html">
-      <Filter>resources\RootSignatures</Filter>
-    </None>
-    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.html">
-      <Filter>resources\PipelineStates</Filter>
-    </None>
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json">
       <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
     </None>
@@ -1007,6 +1005,9 @@
       <Filter>resources\PipelineStates\3D\Surface\Unlit</Filter>
     </None>
     <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json">
+      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    </None>
+    <None Include="resources\PipelineStates\3D\Effects\Beam.pso.json">
       <Filter>resources\PipelineStates\3D\Effects</Filter>
     </None>
     <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json">
@@ -1081,7 +1082,29 @@
     <FxCompile Include="Shaders\3D\Surface\Transparent.PS.hlsl">
       <Filter>Shaders\3D\Surface</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\3D\Effects\Beam.PS.hlsl">
+      <Filter>Shaders\3D\Effects</Filter>
+    </FxCompile>
     <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl" />
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="include\NemoEngine\Graphics\PostEffect"><UniqueIdentifier>{A9424D6B-8A25-4C60-A970-E15F3956C142}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\NemoEngine\Graphics\PostEffect\PostEffect.h"><Filter>include\NemoEngine\Graphics\PostEffect</Filter></ClInclude>
+    <None Include="resources\PipelineStates\PostProcess\Fog.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="resources\PipelineStates\PostProcess\DepthOfField.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="resources\RootSignatures\PostEffect.root.json"><Filter>resources\RootSignatures</Filter></None>
+    <None Include="Shaders\PostProcess\PostEffect.hlsli"><Filter>Shaders\PostProcess</Filter></None>
+    <None Include="Shaders\PostProcess\Fog.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
+    <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\3D\Effects\EnergyOrb.hlsli"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="Shaders\3D\Effects\EnergyOrb.VS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="Shaders\3D\Effects\EnergyOrb.PS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbCore.pso.json"><Filter>resources</Filter></None>
+    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbGlow.pso.json"><Filter>resources</Filter></None>
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <algorithm>
 
 namespace NemoEngine {
 
@@ -11,7 +12,8 @@ public:
 	void ResetFrameTime();
 	void SetTargetFPS(double targetFPS) { targetFPS_ = targetFPS; }
 
-    float GetDeltaTime() const { return deltaTime_; };
+    // 更新の進みだけを制限し、FPS・累積時間は実測値を使う。
+    float GetDeltaTime() const { return (std::min)(deltaTime_, 1.0f / 60.0f); };
     float GetTotalTime() const { return totalTime_; };
     float GetFPS() const { return fps_; };
 

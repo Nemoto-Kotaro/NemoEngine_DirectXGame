@@ -4,7 +4,6 @@
 #include <memory>
 #include <array>
 #include <cstdint>
-#include <stdexcept>
 
 #include "Graphics/RenderTexture/RenderTexture.h"
 #include "Graphics/PipelineState/PipelineState.h"
@@ -14,6 +13,7 @@
 #include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
+#include <NemoEngine/Graphics/PostEffect/PostEffect.h>
 #include "Graphics/Renderer/ShaderData.h"
 #include "Graphics/Renderer/Scene2DShaderData.h"
 #include "Graphics/Renderer/RenderItem.h"
@@ -62,7 +62,7 @@ public:
 			Microsoft::WRL::ComPtr<ID3D12Resource> buffer;
 			uint8_t* mapped = nullptr;
 		};
-		void AddPage();
+		bool AddPage();
 		GraphicsDevice* graphicsDevice_ = nullptr;
 		std::vector<Page> pages_;
 		uint32_t elementSize_ = 0;
@@ -91,6 +91,8 @@ public:
 	void SubmitDebugWire(Model& model, const Transform& transform);
 	void SubmitEmitter(ParticleEmitter& emitter);
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
+	void SubmitBeam(const Beam& beam);
+	void SubmitPostEffect(const PostEffect& effect);
 	const Surface& GetSurface(SurfaceUV surface) const;
 	const Surface& GetSurface(SurfaceNoUV surface) const;
 
@@ -106,9 +108,17 @@ private:
 	PSOHandle sprite2DPSO_;
 	PSOHandle modelNoUV2DPSO_;
 	PSOHandle particlePSO_;
+	PSOHandle beamPSO_;
 	Scene3DPipeline scene3D_;
 	Scene2DPipeline scene2D_;
 	RenderTexture composedSceneTexture_;
+	std::array<RenderTexture, 2> postEffectTextures_;
+	struct PostEffectItem {
+		PSOHandle pso;
+		std::array<std::byte, Material::kShaderParameterBytes> parameters;
+		bool isOpaqueOnly;
+	};
+	std::vector<PostEffectItem> postEffectQueue_;
 
 	GraphicsDevice* graphicsDevice_ = nullptr;
 	AssetsManager* assetsManager_ = nullptr;
@@ -120,14 +130,16 @@ private:
 	void RenderOpaque(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void RenderTransparent(const std::vector<RenderItem>& queue, Camera* camera, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
 	void Render2DItems(const std::vector<RenderItem>& queue, const Matrix4x4& cameraMatrix, FrameContext* currentFrame);
-	void Compose(FrameContext* currentFrame);
+	RenderTexture& RenderPostEffects(FrameContext* currentFrame, RenderTexture& source, bool isOpaqueOnly);
+	void Compose(FrameContext* currentFrame, RenderTexture& sceneTexture);
 	void Present(FrameContext* currentFrame, D3D12_VIEWPORT* viewport, D3D12_RECT* scissorRect, D3D12_CPU_DESCRIPTOR_HANDLE* dsvHandle);
 
 	//========Draw関係========
 	void ExecuteDrawCall(const RenderItem& item, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void Execute2DDrawCall(const RenderItem& item, PSOHandle scene2DPSO, const Matrix4x4& cameraMatrix, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 	void ExecuteParticleDrawCall(const RenderParticleItem& item, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
-	void Resolve3DSurface(RenderItem& item) const;
+	void ExecuteBeamDrawCall(const Beam& beam, const Camera& camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
+	bool Resolve3DSurface(RenderItem& item) const;
 	void DrawMesh(const RenderItem& item, ID3D12GraphicsCommandList* commandList);
 	void ExecuteLineDrawCall(const std::vector<RenderLineItem>& lines, Camera* camera, ID3D12GraphicsCommandList* commandList, uint32_t frame);
 
@@ -155,7 +167,7 @@ private:
 	std::vector<LineVertex*> lineVertexData_;
 	std::vector<size_t> lineVertexCapacity_;
 	std::vector<std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>>> retiredLineVertexResources_;
-	void EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount);
+	bool EnsureLineVertexCapacity(uint32_t frame, size_t vertexCount);
 
 
 	static constexpr uint32_t kParticleCapacityPerFrame = 4096;
@@ -168,12 +180,16 @@ private:
 template<class T>
 Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Allocate() {
 	if (sizeof(T) > elementSize_ || pageCapacity_ == 0 || !graphicsDevice_) {
-		throw std::logic_error("Invalid constant buffer pool allocation");
+		Logger::Log("Invalid constant buffer pool allocation\n");
+		return {};
 	}
 	const size_t pageIndex = currentIndex_ / pageCapacity_;
 	const size_t indexInPage = currentIndex_ % pageCapacity_;
-	if (pageIndex == pages_.size()) AddPage();
-	if (pageIndex >= pages_.size()) throw std::overflow_error("Constant buffer pool page index overflow");
+	if (pageIndex == pages_.size() && !AddPage()) return {};
+	if (pageIndex >= pages_.size()) {
+		Logger::Log("Constant buffer pool page index overflow\n");
+		return {};
+	}
 
 	Allocation<T> result;
 

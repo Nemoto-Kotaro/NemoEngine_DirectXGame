@@ -1,5 +1,6 @@
 #include <NemoEngine/World/Object3D/Object3D.h>
 #include <NemoEngine/NemoEngine.h>
+#include <NemoEngine/Tools/Debug/CollisionDebugDrawer/CollisionDebugDrawer.h>
 #include <utility>
 
 namespace NemoEngine {
@@ -39,9 +40,18 @@ Matrix4x4 Object3D::GetWorldMatrix() const {
 	return worldMatrix_;
 }
 
+void Object3D::Update() {
+	OnUpdate();
+}
+
 void Object3D::Draw() {
-	if (!HasVisual()) return;
-	NemoEngine::DrawModel(model_, GetWorldMatrix(), RenderDimension::Render3D);
+	OnDraw();
+#ifdef NEMO_DEV_TOOLS
+	static CollisionDebugDrawer debugDrawer;
+	for (const auto& collider : colliders_) {
+		debugDrawer.Draw(*collider);
+	}
+#endif
 }
 
 } // namespace NemoEngine

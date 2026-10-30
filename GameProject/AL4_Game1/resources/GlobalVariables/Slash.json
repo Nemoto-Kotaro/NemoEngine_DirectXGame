@@ -1,0 +1,162 @@
+{
+    "Slash": {
+        "Box0.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box0.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box0.translate": [
+            1.0,
+            1.0,
+            0.0
+        ],
+        "Box1.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box1.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box1.translate": [
+            1.7000000476837156,
+            1.7000000476837156,
+            0.0
+        ],
+        "Box2.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box2.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box2.translate": [
+            1.309999942779541,
+            3.049999952316284,
+            0.0
+        ],
+        "Box3.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box3.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box3.translate": [
+            3.0360000133514404,
+            1.2640000581741333,
+            0.0
+        ],
+        "Box4.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box4.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box4.translate": [
+            2.549999952316284,
+            2.549999952316284,
+            0.0
+        ],
+        "Box5.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box5.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box5.translate": [
+            3.2500000000000004,
+            3.2500000000000004,
+            0.0
+        ],
+        "Box6.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box6.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box6.translate": [
+            3.950000047683716,
+            3.950000047683716,
+            0.0
+        ],
+        "Box7.rotation": [
+            0.0,
+            0.0,
+            0.2500000298023224
+        ],
+        "Box7.scale": [
+            0.5,
+            0.5,
+            0.5
+        ],
+        "Box7.translate": [
+            4.650000095367432,
+            4.650000095367432,
+            0.0
+        ],
+        "aimPauseTime": 0.20000000298023224,
+        "arrivalRange": 0.10000000149011612,
+        "chaseAcceleration": 5.0,
+        "chaseSpeed": 12.0,
+        "chaseTime": 1.5,
+        "formTime": 0.6000000238418579,
+        "horizontalAimPauseTime": 0.10000000149011612,
+        "horizontalAngle": -1.0,
+        "horizontalChaseAcceleration": 5.0,
+        "horizontalChaseSpeed": 12.0,
+        "horizontalChaseTime": 2.3499999046325684,
+        "horizontalDistance": 5.300000190734863,
+        "horizontalShakeAmplitude": [
+            0.11999999731779099,
+            0.18000000715255737,
+            0.0
+        ],
+        "horizontalShakeFrequency": 30.0,
+        "horizontalShakeTime": 0.20000000298023224,
+        "horizontalSwingTime": 0.36000001430511475,
+        "horizontalWindupAngle": 0.10000000149011612,
+        "horizontalWindupTime": 0.5,
+        "readyTime": 0.20000000298023224,
+        "recoveryTime": 0.5,
+        "returnTime": 0.6000000238418579,
+        "shakeAmplitude": [
+            0.11999999731779099,
+            0.18000000715255737,
+            0.0
+        ],
+        "shakeFrequency": 30.0,
+        "shakeTime": 0.20000000298023224,
+        "swingTime": 0.25,
+        "verticalAngle": -0.3199999928474426,
+        "verticalMinHeight": 1.0,
+        "verticalRecoveryTime": 0.4000000059604645,
+        "windupAngle": 0.550000011920929,
+        "windupTime": 0.5
+    }
+}

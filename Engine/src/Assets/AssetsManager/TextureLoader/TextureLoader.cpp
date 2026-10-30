@@ -73,6 +73,7 @@ Texture TextureManager::Load(const std::string& filePath) {
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
 	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
+	if (srvIndex == DescriptorAllocator::kInvalidIndex) return whiteTexture_;
 
 	//SRVを作成するディスクリプタヒープの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle(srvIndex);
@@ -110,7 +111,7 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	//テクスチャファイルを読み込んでプログラムで扱えるようにする
 	DirectX::ScratchImage image{};
 	std::wstring filePathW = ConvertString(filePath);
-	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
+	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_DEFAULT_SRGB, nullptr, image);
 	assert(SUCCEEDED(hr) && "テクスチャのパスが間違っています");
 
 	if (image.GetMetadata().width <= 1 || image.GetMetadata().height <= 1) {

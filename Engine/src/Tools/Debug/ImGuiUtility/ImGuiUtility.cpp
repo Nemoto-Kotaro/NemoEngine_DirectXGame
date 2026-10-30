@@ -1,6 +1,7 @@
 #include <NemoEngine/Tools/Debug/ImGuiUtility/ImGuiUtility.h>
 #ifdef USE_IMGUI
 #include <string>
+#include <numbers>
 
 namespace NemoEngine {
 
@@ -30,33 +31,37 @@ namespace NemoEngine {
 
 		void EditTransform2D(Transform2D& transform, const char* text) {
 			std::string translateLabel = std::string(text) + "Translate";
-			std::string rotationLabel = std::string(text) + "Rotate";
+			std::string rotationLabel = std::string(text) + "Rotate (x PI)";
 			std::string scaleLabel = std::string(text) + "Scale";
 
 			ImGui::DragFloat2(translateLabel.c_str(), &transform.position.x, 0.5f);
-			ImGui::SliderAngle(rotationLabel.c_str(), &transform.rotation);
+			float rotation = transform.rotation / std::numbers::pi_v<float>;
+			if (ImGui::SliderFloat(rotationLabel.c_str(), &rotation, -2.0f, 2.0f)) transform.rotation = rotation * std::numbers::pi_v<float>;
 			ImGui::DragFloat2(scaleLabel.c_str(), &transform.scale.x, 0.5f);
 		}
 
 		void EditUVTransform2D(Transform2D& transform, const char* text) {
 			std::string translateLabel = std::string(text) + "UVTranslate";
-			std::string rotationLabel = std::string(text) + "UVRotate";
+			std::string rotationLabel = std::string(text) + "UVRotate (x PI)";
 			std::string scaleLabel = std::string(text) + "UVScale";
 
 			ImGui::DragFloat2(translateLabel.c_str(), &transform.position.x, 0.01f);
-			ImGui::SliderAngle(rotationLabel.c_str(), &transform.rotation);
+			float rotation = transform.rotation / std::numbers::pi_v<float>;
+			if (ImGui::SliderFloat(rotationLabel.c_str(), &rotation, -2.0f, 2.0f)) transform.rotation = rotation * std::numbers::pi_v<float>;
 			ImGui::DragFloat2(scaleLabel.c_str(), &transform.scale.x, 0.01f);
 		}
 
 		void EditTransform(Transform& transform, Vector3& editEuler, const char* text, float editSpeed) {
 
 			std::string translateLabel = std::string(text) + "Translate";
-			std::string rotationLabel = std::string(text) + "Rotate";
+			std::string rotationLabel = std::string(text) + "Rotate (x PI)";
 			std::string scaleLabel = std::string(text) + "Scale";
 
 			ImGui::DragFloat3(translateLabel.c_str(), &transform.translate.x, editSpeed);
 
-			if (ImGui::DragFloat3(rotationLabel.c_str(), &editEuler.x, editSpeed)) {
+			Vector3 rotation = editEuler / std::numbers::pi_v<float>;
+			if (ImGui::DragFloat3(rotationLabel.c_str(), &rotation.x, editSpeed)) {
+				editEuler = rotation * std::numbers::pi_v<float>;
 				transform.rotation = QuaternionMath::FromEuler(editEuler);
 			};
 

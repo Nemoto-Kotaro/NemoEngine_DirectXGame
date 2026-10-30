@@ -100,6 +100,7 @@ void SwapChain::InitializeFrameContext() {
 		hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&frame.commandAllocator));
 		assert(SUCCEEDED(hr));
 		const uint32_t index = graphicsDevice_->GetRTVAllocator()->Allocate();
+		if (index == DescriptorAllocator::kInvalidIndex) return;
 		frame.rtvHandle = graphicsDevice_->GetRTVAllocator()->GetCPUDescriptorHandle(index);
 		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 		rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
@@ -118,6 +119,7 @@ void SwapChain::InitializeDepthStencilResource() {
 	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 	dsvHandle_ = graphicsDevice_->GetDSVAllocator()->GetCPUDescriptorHandle(graphicsDevice_->GetDSVAllocator()->Allocate());
+	if (dsvHandle_.ptr == 0) return;
 	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
 }
 

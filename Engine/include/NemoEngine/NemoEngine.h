@@ -13,6 +13,8 @@
 #include <NemoEngine/World/Object3D/Object3D.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
 #include <NemoEngine/Graphics/Surface/Surface.h>
+#include <NemoEngine/Graphics/Effects/Beam.h>
+#include <NemoEngine/Graphics/PostEffect/PostEffect.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
 #include <NemoEngine/Platform/Input/Input.h>
 #include <NemoEngine/Math/Math.h>
@@ -84,6 +86,7 @@ class ParticleEmitter;
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawParticleEmitter(ParticleEmitter& emitter);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
+	void DrawBeam(const Beam& beam);
 
 
 	//=================

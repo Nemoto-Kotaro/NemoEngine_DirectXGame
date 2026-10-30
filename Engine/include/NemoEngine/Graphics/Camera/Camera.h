@@ -127,7 +127,7 @@ public:
 
 	virtual void UpdateMatrix();
 	virtual void Initialize(float resolutionWidth, float resolutionHeight);
-	virtual void Update() {};
+	virtual void Update() { UpdateShake(); };
 	virtual void PostUpdate() {};
 
 	// ============================================================

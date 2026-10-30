@@ -1,6 +1,7 @@
 #include "Graphics/Renderer/Scene3DPipeline.h"
 
 #include <cassert>
+#include <algorithm>
 #include "Graphics/Frame/FrameContext.h"
 #include "Graphics/GraphicsDevice/GraphicsDevice.h"
 #include "Graphics/Renderer/Renderer.h"
@@ -13,6 +14,7 @@ void Scene3DPipeline::Initialize(GraphicsDevice* graphicsDevice, WindowSize reso
 }
 
 void Scene3DPipeline::Finalize() {
+	beamQueue_.clear();
 	target_.Release();
 	opaqueQueue_.clear();
 	transparentQueue_.clear();
@@ -20,6 +22,7 @@ void Scene3DPipeline::Finalize() {
 }
 
 void Scene3DPipeline::BeginFrame() {
+	beamQueue_.clear();
 	opaqueQueue_.clear();
 	transparentQueue_.clear();
 	lineQueue_.clear();
@@ -38,7 +41,15 @@ void Scene3DPipeline::SubmitEmitter(const RenderParticleItem& item) {
 	particleQueue_.push_back(item);
 }
 
-void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer) {
+void Scene3DPipeline::SubmitBeam(const Beam& beam) {
+	beamQueue_.push_back(beam);
+}
+
+RenderTexture& Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& cameras, Renderer& renderer) {
+	if (target_.GetRTVCPU()->ptr == 0 || target_.GetDSVCPU()->ptr == 0 || target_.GetSRVGPU()->ptr == 0) {
+		return target_;
+	}
+
 	assert(frame != nullptr);
 	auto* commandList = frame->commandList.Get();
 	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
@@ -50,10 +61,24 @@ void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& ca
 	commandList->ClearDepthStencilView(*target_.GetDSVCPU(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+	RenderTexture* output = &target_;
 	for (Camera* camera : cameras) {
 		const Matrix4x4& viewProjection = camera->GetViewProjection3DMatrix();
 		renderer.RenderOpaque(opaqueQueue_, viewProjection, frame);
+		if (cameras.size() == 1 && std::any_of(renderer.postEffectQueue_.begin(), renderer.postEffectQueue_.end(), [](const auto& effect) { return effect.isOpaqueOnly; })) {
+			target_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+			output = &renderer.RenderPostEffects(frame, target_, true);
+			output->TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
+			commandList->RSSetViewports(1, output->GetViewport());
+			commandList->RSSetScissorRects(1, output->GetScissorRect());
+			// 色の出力先だけを切り替え、透明物の遮蔽には元の3D深度を使う。
+			commandList->OMSetRenderTargets(1, output->GetRTVCPU(), false, target_.GetDSVCPU());
+		}
+
 		renderer.RenderTransparent(transparentQueue_, camera, viewProjection, frame);
+		for (const Beam& beam : beamQueue_) {
+			renderer.ExecuteBeamDrawCall(beam, *camera, commandList, frame->index);
+		}
 		for (const RenderParticleItem& item : particleQueue_) {
 			renderer.ExecuteParticleDrawCall(item, *camera, commandList, frame->index);
 		}
@@ -61,7 +86,8 @@ void Scene3DPipeline::Render(FrameContext* frame, const std::vector<Camera*>& ca
 		renderer.ExecuteLineDrawCall(lineQueue_, camera, commandList, frame->index);
 	}
 
-	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+	output->TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
+	return *output;
 }
 
 } // namespace NemoEngine

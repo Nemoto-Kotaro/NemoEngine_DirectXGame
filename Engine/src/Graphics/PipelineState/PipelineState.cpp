@@ -4,7 +4,6 @@
 #include <filesystem>
 #include <fstream>
 #include <format>
-#include <stdexcept>
 #include <json.hpp>
 #include <vector>
 #include <NemoEngine/Core/Logger/Logger.h>
@@ -123,7 +122,10 @@ void PipelineStateManager::LoadPSOs(const std::string& directoryPath) {
 		else if (blend == "subtract") desc.blendMode = BlendMode::kSubtract;
 		else if (blend == "multiply") desc.blendMode = BlendMode::kMultiply;
 		else if (blend == "screen") desc.blendMode = BlendMode::kScreen;
-		else throw std::invalid_argument("Unknown PSO blend mode: " + blend);
+		else {
+			Logger::Log("Unknown PSO blend mode: " + blend + "\n");
+			continue;
+		}
 		const std::string depth = root.value("depth", "read_write");
 		desc.depthEnable = depth != "disabled";
 		desc.depthWrite = depth == "read_write";
@@ -188,7 +190,8 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 			parameter.DescriptorTable.NumDescriptorRanges = 1;
 			parameter.DescriptorTable.pDescriptorRanges = &ranges.back();
 		} else {
-			throw std::invalid_argument("Unknown root parameter type: " + type);
+			Logger::Log("Unknown root parameter type: " + type + "\n");
+			return;
 		}
 		parameters.push_back(parameter);
 	}
@@ -227,6 +230,10 @@ void PipelineStateManager::CreateRootSignature(const std::string& filePath) {
 }
 
 void PipelineStateManager::CreatePSO(const std::string& psoName, const std::string& rootSignatureName, const PSODesc& psoDesc, const D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc, VertexLayout vertexLayout) {
+	if (!rootSignatureTable_.contains(rootSignatureName)) {
+		Logger::Log("Missing root signature: " + rootSignatureName + "\n");
+		return;
+	}
 	assert(!psoTable_.contains(psoName));
 	auto [vsIt, newVS] = vertexShaderCache_.try_emplace(psoDesc.vsPath);
 	if (newVS) vsIt->second = CompileShader(psoDesc.vsPath, L"vs_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
@@ -234,6 +241,7 @@ void PipelineStateManager::CreatePSO(const std::string& psoName, const std::stri
 	if (newPS) psIt->second = CompileShader(psoDesc.psPath, L"ps_6_0", ctx_.dxcUtils, ctx_.dxcCompiler, ctx_.includeHandler);
 	const auto& vsBlob = vsIt->second;
 	const auto& psBlob = psIt->second;
+	if (!vsBlob || !psBlob) return;
 	D3D12_BLEND_DESC blendDesc{};
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 	blendDesc.RenderTarget[0].BlendEnable = psoDesc.blendEnable;
@@ -266,7 +274,8 @@ void PipelineStateManager::CreatePSO(const std::string& psoName, const std::stri
 			target.BlendOp = D3D12_BLEND_OP_ADD;
 			break;
 		default:
-			throw std::invalid_argument("Unsupported PSO blend mode");
+			Logger::Log("Unsupported PSO blend mode\n");
+			return;
 		}
 		blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
 		blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
@@ -315,7 +324,8 @@ Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::
 	Microsoft::WRL::ComPtr<IDxcBlobEncoding> source;
 	HRESULT hr = dxcUtils->LoadFile(filePath.c_str(), nullptr, &source);
 	if (FAILED(hr) || !source) {
-		throw std::runtime_error("Failed to load shader: " + ConvertString(filePath));
+		Logger::Log("Failed to load shader: " + ConvertString(filePath) + "\n");
+		return {};
 	}
 	DxcBuffer buffer{ source->GetBufferPointer(), source->GetBufferSize(), DXC_CP_UTF8 };
 #if defined(NDEBUG)
@@ -328,7 +338,8 @@ Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::
 	Microsoft::WRL::ComPtr<IDxcResult> result;
 	hr = dxcCompiler->Compile(&buffer, arguments, _countof(arguments), includeHandler.Get(), IID_PPV_ARGS(&result));
 	if (FAILED(hr) || !result) {
-		throw std::runtime_error("Failed to invoke shader compiler: " + ConvertString(filePath));
+		Logger::Log("Failed to invoke shader compiler: " + ConvertString(filePath) + "\n");
+		return {};
 	}
 	Microsoft::WRL::ComPtr<IDxcBlobUtf8> error;
 	result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&error), nullptr);
@@ -337,12 +348,14 @@ Microsoft::WRL::ComPtr<IDxcBlob> PipelineStateManager::CompileShader(const std::
 	}
 	HRESULT compileStatus = E_FAIL;
 	if (FAILED(result->GetStatus(&compileStatus)) || FAILED(compileStatus)) {
-		throw std::runtime_error("Failed to compile shader: " + ConvertString(filePath));
+		Logger::Log("Failed to compile shader: " + ConvertString(filePath) + "\n");
+		return {};
 	}
 	Microsoft::WRL::ComPtr<IDxcBlob> blob;
 	hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&blob), nullptr);
 	if (FAILED(hr) || !blob) {
-		throw std::runtime_error("Shader compiler produced no object: " + ConvertString(filePath));
+		Logger::Log("Shader compiler produced no object: " + ConvertString(filePath) + "\n");
+		return {};
 	}
 	return blob;
 }
