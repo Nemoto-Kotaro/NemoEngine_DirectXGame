@@ -205,8 +205,6 @@
     <None Include="resources\RootSignatures\Composite.root.json" />
     <None Include="resources\RootSignatures\Present.root.json" />
     <None Include="resources\RootSignatures\Scene2D.root.json" />
-    <None Include="resources\RootSignatures\ROOT_SIGNATURE_GUIDE.html" />
-    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.html" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json" />
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json" />
@@ -236,7 +234,6 @@
     <None Include="Shaders\PostProcess\PostEffect.hlsli" />
     <None Include="Shaders\PostProcess\Fog.PS.hlsl" />
     <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl" />
-    <None Include="docs\POST_EFFECTS.md" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl">

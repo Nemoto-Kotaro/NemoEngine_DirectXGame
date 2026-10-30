@@ -45,6 +45,9 @@
         ],
         "damageShakeFrequency": 30.0,
         "damageShakeTime": 0.3499999940395355,
+        "defeatBlinkTime": 0.3499999940395355,
+        "defeatBurstTime": 0.6000000238418579,
+        "defeatStopTime": 0.11999999731779099,
         "doubleJumpSpeed": 13.699999809265137,
         "fallSpeedLimit": 16.0,
         "gravityAcceleration": 40.0,
@@ -136,7 +139,7 @@
         ],
         "rotationSpeed": 4.0,
         "runSpeedLimit": 6.0,
-        "shotCooldownTime": 0.15000000596046448,
+        "shotCooldownTime": 0.25,
         "width": 0.800000011920929
     }
 }

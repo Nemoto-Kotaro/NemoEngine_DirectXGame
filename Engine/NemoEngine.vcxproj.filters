@@ -959,12 +959,6 @@
     <None Include="resources\RootSignatures\Scene2D.root.json">
       <Filter>resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\RootSignatures\ROOT_SIGNATURE_GUIDE.html">
-      <Filter>resources\RootSignatures</Filter>
-    </None>
-    <None Include="resources\PipelineStates\PIPELINE_STATE_GUIDE.html">
-      <Filter>resources\PipelineStates</Filter>
-    </None>
     <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json">
       <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
     </None>
@@ -1105,7 +1099,6 @@
     <None Include="Shaders\PostProcess\PostEffect.hlsli"><Filter>Shaders\PostProcess</Filter></None>
     <None Include="Shaders\PostProcess\Fog.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
     <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
-    <None Include="docs\POST_EFFECTS.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\3D\Effects\EnergyOrb.hlsli"><Filter>Shaders\3D\Effects</Filter></None>

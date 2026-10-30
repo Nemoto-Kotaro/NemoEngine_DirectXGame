@@ -252,6 +252,7 @@ void Player::Initialize(BulletManager* bulletManager, const Vector3& position, f
 		}
 
 
+
 		return flashModel;
 	};
 
