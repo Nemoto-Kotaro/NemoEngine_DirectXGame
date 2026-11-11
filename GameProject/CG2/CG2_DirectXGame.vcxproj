@@ -18,7 +18,6 @@
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
     <ClCompile Include="Game\Presentation\FadeInOut\FadeInOut.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
-    <ClCompile Include="Game\Scene\SceneFactory\SceneFactory.cpp" />
     <ClCompile Include="Game\Object\World\Ground.cpp" />
     <ClCompile Include="Game\Object\World\SkyDome.cpp" />
     <ClCompile Include="main.cpp" />
@@ -29,7 +28,6 @@
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
     <ClInclude Include="Game\Presentation\FadeInOut\FadeInOut.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
-    <ClInclude Include="Game\Scene\SceneFactory\SceneFactory.h" />
     <ClInclude Include="Game\Object\World\Ground.h" />
     <ClInclude Include="Game\Object\World\SkyDome.h" />
   </ItemGroup>

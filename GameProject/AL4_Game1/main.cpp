@@ -1,12 +1,14 @@
 #include <NemoEngine/NemoEngine.h>
 #include "Game/Config/EngineConfig.h"
-#include "Game/Scene/GameScene.h"
 #include "Game/Initialize/InitializeGame.h"
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
     NemoEngine::Initialize(CreateEngineSettings());
     InitializeGame();
-    NemoEngine::ChangeScene(std::make_unique<GameScene>());
+    if (!NemoEngine::ChangeScene("Game")) {
+        NemoEngine::Finalize();
+        return 1;
+    }
     NemoEngine::Ran();
     NemoEngine::Finalize();
     return 0;

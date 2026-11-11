@@ -34,7 +34,6 @@
     <ClCompile Include="src\Core\Clock\Clock.cpp" />
     <ClCompile Include="src\Core\Random\Random.cpp" />
     <ClCompile Include="src\Scene\BaseScene\BaseScene.cpp" />
-    <ClCompile Include="src\Scene\SceneFactory\AbstractSceneFactory.cpp" />
     <ClCompile Include="src\Scene\SceneManager\SceneManager.cpp" />
     <ClCompile Include="src\Platform\Window\Window.cpp" />
     <ClCompile Include="src\Tools\Debug\DebugCamera\DebugCamera.cpp" />
@@ -120,7 +119,6 @@
     <ClInclude Include="src\Core\Clock\Clock.h" />
     <ClInclude Include="src\Core\Random\Random.h" />
     <ClInclude Include="include\NemoEngine\Scene\BaseScene\BaseScene.h" />
-    <ClInclude Include="include\NemoEngine\Scene\SceneFactory\AbstractSceneFactory.h" />
     <ClInclude Include="src\Scene\SceneManager\SceneManager.h" />
     <ClInclude Include="src\Platform\Window\Window.h" />
     <ClInclude Include="include\NemoEngine\Tools\Debug\DebugCamera\DebugCamera.h" />
