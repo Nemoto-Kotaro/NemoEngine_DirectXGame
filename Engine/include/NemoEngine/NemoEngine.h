@@ -38,8 +38,17 @@ class ParticleEmitter;
 	void Finalize();
 	void RequestExit();
 
-	//シーン切り替え(初期化にも使える)
-	void ChangeScene(std::unique_ptr<BaseScene> scene);
+	bool RegisterScene(const std::string& name, std::unique_ptr<BaseScene> (*create)());
+
+	template<class T>
+	bool RegisterScene(const std::string& name) {
+		return RegisterScene(name, []() -> std::unique_ptr<BaseScene> {
+			return std::make_unique<T>();
+		});
+	}
+
+	// 次の更新開始時に切り替える。未登録なら予約を変更しない。
+	bool ChangeScene(const std::string& name);
 
 
 	//=================

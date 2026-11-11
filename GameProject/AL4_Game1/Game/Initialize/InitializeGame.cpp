@@ -1,4 +1,5 @@
 #include "InitializeGame.h"
+#include "../Scene/GameScene.h"
 #include <NemoEngine/NemoEngine.h>
 
 using namespace NemoEngine;
@@ -9,4 +10,5 @@ void InitializeGame() {
 #endif
 
 	GetGlobalVariables()->LoadFiles();
+	RegisterScene<GameScene>("Game");
 }

@@ -1,6 +1,6 @@
 #include "SceneManager.h"
 #include "Core/EngineCore/EngineCore.h"
-#include <NemoEngine/NemoEngine.h>
+#include <NemoEngine/Core/Logger/Logger.h>
 
 namespace NemoEngine {
 
@@ -21,8 +21,31 @@ void SceneManager::Draw() {
     }
 }
 
-void SceneManager::ChangeScene(std::unique_ptr<BaseScene> scene) {
+bool SceneManager::RegisterScene(const std::string& name, std::unique_ptr<BaseScene> (*create)()) {
+    if (name.empty() || !create) {
+        Logger::Log("Scene registration needs a name and a creator\n");
+        return false;
+    }
+    if (!sceneCreators_.try_emplace(name, create).second) {
+        Logger::Log("Scene already registered: " + name + "\n");
+        return false;
+    }
+    return true;
+}
+
+bool SceneManager::ChangeScene(const std::string& name) {
+    const auto entry = sceneCreators_.find(name);
+    if (entry == sceneCreators_.end()) {
+        Logger::Log("Scene not registered: " + name + "\n");
+        return false;
+    }
+    auto scene = entry->second();
+    if (!scene) {
+        Logger::Log("Scene creator returned no scene: " + name + "\n");
+        return false;
+    }
     nextScene_ = std::move(scene);
+    return true;
 }
 
 void SceneManager::ApplySceneChange() {

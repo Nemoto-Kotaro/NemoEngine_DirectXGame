@@ -22,9 +22,6 @@
     <Filter Include="Game\Scene">
       <UniqueIdentifier>{ef547625-4c12-e9c4-e8f4-ba8e3de21951}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Scene\SceneFactory">
-      <UniqueIdentifier>{8be00e5f-55b3-aa44-870c-6b175093c7e3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shaders" />
     <Filter Include="Shaders\3D" />
     <Filter Include="Shaders\3D\Effects" />
@@ -45,9 +42,6 @@
     </ClCompile>
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="Game\Scene\SceneFactory\SceneFactory.cpp">
-      <Filter>Game\Scene\SceneFactory</Filter>
     </ClCompile>
     <ClCompile Include="Game\Object\World\Ground.cpp">
       <Filter>Game\Object\World</Filter>
@@ -72,9 +66,6 @@
     </ClInclude>
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Scene\SceneFactory\SceneFactory.h">
-      <Filter>Game\Scene\SceneFactory</Filter>
     </ClInclude>
     <ClInclude Include="Game\Object\World\Ground.h">
       <Filter>Game\Object\World</Filter>

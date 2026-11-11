@@ -54,7 +54,7 @@ void GameScene::Update() {
     environment_.Update();
     ui_.Update(static_cast<float>(player_.GetHp()) / Player::kMaxHp, static_cast<float>(boss_.GetHp()) / Boss::kMaxHp, player_.GetChargeRatio(), gamePhase_ == GamePhase::kBossBattle);
     if (result_.Update()) {
-        ChangeScene(std::make_unique<GameScene>());
+        ChangeScene("Game");
         return;
     }
 
@@ -249,7 +249,7 @@ void GameScene::DebugImGui() {
         ImGui::TextUnformatted("Positions apply when the scene restarts.");
         if (ImGui::Button("Return to Start")) {
             GlobalVariables(VariableMode::kWrite);
-            ChangeScene(std::make_unique<GameScene>());
+            ChangeScene("Game");
         }
 
     }

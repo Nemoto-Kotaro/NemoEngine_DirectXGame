@@ -142,9 +142,6 @@
     <Filter Include="include\NemoEngine\Scene\BaseScene">
       <UniqueIdentifier>{35efcd22-f72e-486f-9e8d-218fc026b0b4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="include\NemoEngine\Scene\SceneFactory">
-      <UniqueIdentifier>{cb8eba16-66b1-39f8-0954-2a14e82f18f0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="include\NemoEngine\Tools">
       <UniqueIdentifier>{ae3b353b-c25d-10f8-64e8-59ef51391f0d}</UniqueIdentifier>
     </Filter>
@@ -337,9 +334,6 @@
     <Filter Include="src\Scene\BaseScene">
       <UniqueIdentifier>{91428f87-c1eb-1c9f-48ea-1a5ff2fa3e6c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\Scene\SceneFactory">
-      <UniqueIdentifier>{7c0a3c5a-d332-8125-4030-b906ff721515}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\Scene\SceneManager">
       <UniqueIdentifier>{eeca034d-b4fa-c90f-75ec-46fad62d21df}</UniqueIdentifier>
     </Filter>
@@ -513,9 +507,6 @@
     </ClCompile>
     <ClCompile Include="src\Scene\BaseScene\BaseScene.cpp">
       <Filter>src\Scene\BaseScene</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Scene\SceneFactory\AbstractSceneFactory.cpp">
-      <Filter>src\Scene\SceneFactory</Filter>
     </ClCompile>
     <ClCompile Include="src\Scene\SceneManager\SceneManager.cpp">
       <Filter>src\Scene\SceneManager</Filter>
@@ -740,9 +731,6 @@
     </ClInclude>
     <ClInclude Include="include\NemoEngine\Scene\BaseScene\BaseScene.h">
       <Filter>include\NemoEngine\Scene\BaseScene</Filter>
-    </ClInclude>
-    <ClInclude Include="include\NemoEngine\Scene\SceneFactory\AbstractSceneFactory.h">
-      <Filter>include\NemoEngine\Scene\SceneFactory</Filter>
     </ClInclude>
     <ClInclude Include="src\Scene\SceneManager\SceneManager.h">
       <Filter>src\Scene\SceneManager</Filter>

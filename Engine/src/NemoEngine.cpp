@@ -9,7 +9,13 @@ namespace NemoEngine {
 	void RequestExit() { EngineCore::RequestExit(); }
 
 
-	void ChangeScene(std::unique_ptr<BaseScene> scene) { EngineCore::GetSceneManager()->ChangeScene(std::move(scene)); };
+	bool RegisterScene(const std::string& name, std::unique_ptr<BaseScene> (*create)()) {
+		return EngineCore::GetSceneManager()->RegisterScene(name, create);
+	}
+
+	bool ChangeScene(const std::string& name) {
+		return EngineCore::GetSceneManager()->ChangeScene(name);
+	}
 
 	const Sound& SoundLoad(const std::string& filename) { return EngineCore::Get()->GetSoundManger()->Load(filename); };
 	SoundInstance SoundPlay(const Sound& sound, float volume, bool loop) { return EngineCore::Get()->GetSoundManger()->Play(sound, volume, loop); };
