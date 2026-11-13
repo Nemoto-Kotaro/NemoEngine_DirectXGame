@@ -54,7 +54,11 @@ void ParticlePreviewScene::Update() {
 
 #ifdef USE_IMGUI
 	if (ImGui::Begin("Particle Gallery")) {
-		ImGui::TextUnformatted("Space: Click Particle");
+		ImGui::Text("Space To Change Scene");
+		ImGui::Separator();
+		ImGui::Text("いくつかのパーティクルを配置したシーンです");
+		ImGui::Separator();
+
 		ImGui::Checkbox("Bloom", &isBloomEnabled_);
 		if (ImGui::Button("Replay")) {
 			Replay(true);

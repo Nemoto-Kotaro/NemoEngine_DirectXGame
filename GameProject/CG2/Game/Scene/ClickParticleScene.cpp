@@ -33,12 +33,15 @@ void ClickParticleScene::Update() {
 
 #ifdef USE_IMGUI
 	if (ImGui::Begin("Click Particle")) {
-		ImGui::TextUnformatted("Space: GameScene");
+		ImGui::Text("Space To Change Scene");
+		ImGui::Separator();
+		ImGui::Text("クリックで作成したパーティクルを発生させるデモです");
+		ImGui::Separator();
 		ImGui::TextUnformatted("ゲーム画面を左クリックして再生");
 		ImGui::InputText("Preset Path", &presetPath_);
 		ImGui::DragFloat("カメラからの奥行き", &particleDepth_, 0.1f, 0.1f, 50.0f,
 			"%.1f", ImGuiSliderFlags_AlwaysClamp);
-		ImGui::TextDisabled("無期限の発生はクリックごとに1秒間");
+		ImGui::TextDisabled("Loopパーティクルはクリックごとに1秒間");
 	}
 
 	ImGui::End();
