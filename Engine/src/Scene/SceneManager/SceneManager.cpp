@@ -26,24 +26,28 @@ bool SceneManager::RegisterScene(const std::string& name, std::unique_ptr<BaseSc
         Logger::Log("Scene registration needs a name and a creator\n");
         return false;
     }
-    if (!sceneCreators_.try_emplace(name, create).second) {
+
+    if (!sceneCreators_.emplace(name, create).second) {
         Logger::Log("Scene already registered: " + name + "\n");
         return false;
     }
+
     return true;
 }
 
 bool SceneManager::ChangeScene(const std::string& name) {
-    const auto entry = sceneCreators_.find(name);
+    const std::unordered_map<std::string, std::unique_ptr<BaseScene> (*)()>::const_iterator entry = sceneCreators_.find(name);
     if (entry == sceneCreators_.end()) {
         Logger::Log("Scene not registered: " + name + "\n");
         return false;
     }
-    auto scene = entry->second();
+
+    std::unique_ptr<BaseScene> scene = entry->second();
     if (!scene) {
         Logger::Log("Scene creator returned no scene: " + name + "\n");
         return false;
     }
+
     nextScene_ = std::move(scene);
     return true;
 }

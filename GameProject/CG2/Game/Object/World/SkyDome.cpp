@@ -5,7 +5,7 @@
 using namespace NemoEngine;
 
 void SkyDome::Initialize(const std::string& texturePath, bool useTransparency, bool enableLighting) {
-	object_.LoadModel("resources/Models/SkySphere/ALSkySphere.obj");
+	object_.LoadModel("Resources/Models/SkySphere/ALSkySphere.obj");
 	Model& model = object_.GetModel();
 	for (std::size_t i = 0; i < model.GetSubMeshCount(); ++i) {
 		Material& material = model.GetMaterial(i);

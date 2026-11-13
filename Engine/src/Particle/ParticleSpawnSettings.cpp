@@ -9,7 +9,7 @@ namespace NemoEngine {
 	FloatParameter FloatParameter::Range(float minimum, float maximum) { return { true, 0.0f, minimum, maximum }; }
 
 	bool FloatParameter::IsValid() const {
-		if (random) {
+		if (isRandom) {
 			return std::isfinite(min) && std::isfinite(max) && min <= max;
 		}
 
@@ -17,7 +17,7 @@ namespace NemoEngine {
 	}
 
 	float FloatParameter::Sample() const {
-		if (random) {
+		if (isRandom) {
 			return NemoEngine::Random(min, max);
 		}
 
@@ -50,10 +50,14 @@ namespace NemoEngine {
 	Vector4 Vector4Parameter::Sample() const { return { x.Sample(), y.Sample(), z.Sample(), w.Sample() }; }
 
 	bool ParticleSpawnSettings::IsValid() const {
-		if (!lifetime.IsValid()) { return false; }
+		if (!lifetime.IsValid()) {
+			return false;
+		}
 
-		if (lifetime.random) {
-			if (lifetime.min <= 0.0f) { return  false; }
+		if (lifetime.isRandom) {
+			if (lifetime.min <= 0.0f) {
+				return  false;
+			}
 		} else if (lifetime.fixed <= 0.0f) {
 			return  false;
 		}

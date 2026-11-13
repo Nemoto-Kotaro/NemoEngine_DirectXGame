@@ -10,8 +10,8 @@ class Particle;
 struct ParticleField {
 	Vector3 center{};
 	float radius = 1.0f;
-	bool killEnabled = false;
-	bool windEnabled = false;
+	bool isKillEnabled = false;
+	bool isWindEnabled = false;
 	Vector3 windAcceleration{};
 
 	bool Contains(const Vector3& position) const;

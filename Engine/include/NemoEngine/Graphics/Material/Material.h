@@ -4,42 +4,35 @@
 #include <cstddef>
 #include <cstring>
 #include <type_traits>
-#include <variant>
+#include <optional>
+#include <string>
 #include <NemoEngine/Graphics/Material/MaterialModes.h>
-#include <NemoEngine/Graphics/Surface/SurfaceTypes.h>
 #include <NemoEngine/Math/Math.h>
 
 namespace NemoEngine {
 	struct Material {
-		using DrawSelection = std::variant<std::monostate, SurfaceUV, SurfaceNoUV>;
 		static constexpr size_t kShaderParameterBytes = 256;
 
-		//デフォルト(未設定)はUV有無にあうハーフランバートを利用する
-		//2D描画には別の描画パイプラインを使う
-		AlphaMode alphaMode = AlphaMode::kOpaque;
+		// 未指定時はSurface定義の既定値を使う。
+		std::optional<AlphaMode> alphaMode;
 		BlendMode blendMode = BlendMode::kNormal;
 
 		Vector4 color = { 1.0f,1.0f,1.0f,1.0f };
 		int32_t enableLighting = true;
 		Transform2D uvTransform;
 
-		void SetSurface(SurfaceUV selected) {
-			drawSelection = selected;
-			alphaMode = GetDefaultAlphaMode(selected);
+		void SetSurface(const std::string& id) {
+			surfaceId_ = id;
+			alphaMode.reset();
 			blendMode = BlendMode::kNormal;
 		}
 
-		void SetSurface(SurfaceNoUV selected) {
-			drawSelection = selected;
-			alphaMode = GetDefaultAlphaMode(selected);
-			blendMode = BlendMode::kNormal;
-		}
-
-		const DrawSelection& GetDrawSelection() const { return drawSelection; }
+		const std::string& GetSurfaceId() const { return surfaceId_; }
 
 		//シェーダーごとの固有のパラメータを入れる
 		template<class T>
 		void SetShaderParameters(const T& parameters) {
+			// memcpyで安全に扱える型か、コンパイル時に確認する。
 			static_assert(std::is_trivially_copyable_v<T>, "Shader parameters must be trivially copyable");
 			static_assert(sizeof(T) <= kShaderParameterBytes, "Shader parameters exceed the 256-byte slot");
 			shaderParameters_.fill(std::byte{});
@@ -53,7 +46,7 @@ namespace NemoEngine {
 		const std::array<std::byte, kShaderParameterBytes>& GetShaderParameters() const { return shaderParameters_; }
 
 	private:
-		DrawSelection drawSelection;
+		std::string surfaceId_ = "half_lambert";
 		std::array<std::byte, kShaderParameterBytes> shaderParameters_{};
 	};
 }

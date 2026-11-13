@@ -109,6 +109,10 @@ std::vector<CollisionInfo> CollisionManager::CheckAllCollisions() const {
 			}
 		}
 	}
+
+
+
+
 	return results;
 }
 
@@ -119,15 +123,33 @@ std::vector<CollisionInfo> CollisionManager::CheckAndNotify() const {
 			owner->OnCollision(info);
 		}
 	}
+
+
+
+
 	return results;
 }
 
 void CollisionManager::CheckCollisionPair(const Collider& colliderA, const Collider& colliderB, std::vector<CollisionInfo>& results) const {
-	if (!colliderA.IsEnabled() || !colliderB.IsEnabled()) return;
-	if (colliderA.GetOwner() && colliderA.GetOwner() == colliderB.GetOwner()) return;
-	if (!(colliderA.GetMask() & colliderB.GetLayer())) return;
-	if (!(colliderB.GetMask() & colliderA.GetLayer())) return;
-	if (!colliderA.GetShape() || !colliderB.GetShape()) return;
+	if (!colliderA.IsEnabled() || !colliderB.IsEnabled()) {
+		return;
+	}
+
+	if (colliderA.GetOwner() && colliderA.GetOwner() == colliderB.GetOwner()) {
+		return;
+	}
+
+	if (!(colliderA.GetMask() & colliderB.GetLayer())) {
+		return;
+	}
+
+	if (!(colliderB.GetMask() & colliderA.GetLayer())) {
+		return;
+	}
+
+	if (!colliderA.GetShape() || !colliderB.GetShape()) {
+		return;
+	}
 
 	bool isHit = false;
 	const CollisionShapeType shapeA = colliderA.GetShapeType();

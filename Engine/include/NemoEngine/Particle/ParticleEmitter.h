@@ -11,10 +11,29 @@
 
 namespace NemoEngine {
 
+	enum class ParticleShape { Point, Box, Sphere, Disk, Cone };
+	enum class ParticleDirection { InitialVelocity, Fixed, Outward, Spread };
+
+	struct ParticleEmission {
+		ParticleShape shape = ParticleShape::Point;
+		bool isSurfaceOnly = false;
+		Vector3 halfSize{ 0.5f, 0.5f, 0.5f };
+		float radius = 0.5f;
+		float height = 1.0f;
+		ParticleDirection direction = ParticleDirection::InitialVelocity;
+		Vector3 axis{ 0, 1, 0 };
+		float spread = 0.4f;
+		FloatParameter speed = FloatParameter::Fixed(1.0f);
+	};
+
 	//パーティクル生成器
 	class ParticleEmitter {
 	public:
 		explicit ParticleEmitter(size_t maxParticles = 256);
+
+		ParticleEmission emission;
+		ParticleMotion motion;
+		BlendMode blendMode = BlendMode::kAdd;
 
 		const Model& GetModel() const { return model_; }
 		Transform& GetTransform() { return transform_; }
@@ -24,8 +43,8 @@ namespace NemoEngine {
 		std::vector<Particle>& GetParticles() { return particles_; }
 		const std::vector<Particle>& GetParticles() const { return particles_; }
 
-		void SetIsBillboard(bool isBillboard) { billboard_ = isBillboard; }
-		bool  IsBillboard() const { return billboard_; }
+		void SetIsBillboard(bool isBillboard) { isBillboard_ = isBillboard; }
+		bool  IsBillboard() const { return isBillboard_; }
 
 		size_t GetMaxParticles() const { return maxParticles_; }
 		void SetMaxParticles(size_t count); //生成量の最大
@@ -45,7 +64,7 @@ namespace NemoEngine {
 		std::vector<Particle> particles_;
 		size_t maxParticles_;
 		Model model_;
-		bool billboard_ = true;
+		bool isBillboard_ = true;
 
 	};
 

@@ -13,6 +13,7 @@ void Sprite::SetTexture(Texture texture) {
 		Logger::Log("Sprite texture needs a valid handle and image size\n");
 		return;
 	}
+
 	texture_ = texture;
 	textureRect_.reset();
 }
@@ -27,12 +28,18 @@ void Sprite::ClearVisual() {
 }
 
 std::optional<TextureMetadata> Sprite::GetTextureMetadata() const {
-	if (!texture_) return std::nullopt;
+	if (!texture_) {
+		return std::nullopt;
+	}
+
 	return texture_->GetMetadata();
 }
 
 bool Sprite::SetSizeToTexture() {
-	if (!texture_) return false;
+	if (!texture_) {
+		return false;
+	}
+
 	const TextureMetadata& metadata = texture_->GetMetadata();
 	transform_.scale = textureRect_
 		? textureRect_->size
@@ -45,6 +52,7 @@ void Sprite::SetTextureRect(Vector2 topLeft, Vector2 size) {
 		Logger::Log("SetTextureRect requires a texture\n");
 		return;
 	}
+
 	const TextureMetadata& metadata = texture_->GetMetadata();
 	if (!std::isfinite(topLeft.x) || !std::isfinite(topLeft.y) ||
 		!std::isfinite(size.x) || !std::isfinite(size.y) ||
@@ -54,6 +62,7 @@ void Sprite::SetTextureRect(Vector2 topLeft, Vector2 size) {
 		Logger::Log("Sprite texture rectangle is outside the texture\n");
 		return;
 	}
+
 	textureRect_ = SpriteTextureRect{ topLeft, size };
 }
 
@@ -75,7 +84,10 @@ Matrix4x4 Sprite::MakeTextureUVTransform() const {
 }
 
 void Sprite::Draw() {
-	if (!HasVisual()) return;
+	if (!HasVisual()) {
+		return;
+	}
+
 	NemoEngine::DrawSprite(*this, transform_);
 }
 

@@ -15,7 +15,7 @@ void Camera::Initialize(float resolutionWidth, float resolutionHeight) {
 	viewport2DMatrix_ = MakeViewportMatrix(0.0f, 0.0f, renderResolution_.x, renderResolution_.y, 0.0f, 1.0f);
 
 #ifdef NEMO_DEV_TOOLS
-	axisModel = NemoEngine::ModelLoad("resources/axis/axis.obj");
+	axisModel = NemoEngine::ModelLoad("Resources/axis/axis.obj");
 #endif // NEMO_DEV_TOOLS
 
 }

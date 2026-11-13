@@ -79,8 +79,40 @@ RenderTexture& Scene3DPipeline::Render(FrameContext* frame, const std::vector<Ca
 		for (const Beam& beam : beamQueue_) {
 			renderer.ExecuteBeamDrawCall(beam, *camera, commandList, frame->index);
 		}
+
 		for (const RenderParticleItem& item : particleQueue_) {
-			renderer.ExecuteParticleDrawCall(item, *camera, commandList, frame->index);
+			if (item.blendMode != BlendMode::kNormal) {
+				renderer.ExecuteParticleDrawCall(item, *camera, commandList, frame->index);
+			}
+		}
+
+		std::vector<std::pair<float, const RenderParticleItem*>> alphaParticles;
+		for (const auto& item : particleQueue_) {
+			if (item.blendMode != BlendMode::kNormal || item.instances.empty()) {
+				continue;
+			}
+
+			Vector3 center{};
+			for (const auto& instance : item.instances) {
+				center += instance.transform.translate;
+			}
+
+			center = center / static_cast<float>(item.instances.size());
+			const auto& view = camera->GetViewMatrix();
+			if (item.billboardOrigin) {
+				const Vector3& origin = *item.billboardOrigin;
+				center = origin + QuaternionMath::RotateVector(camera->GetTransform().rotation, center - origin);
+			}
+
+			const float depth = center.x * view.m[0][2] + center.y * view.m[1][2] + center.z * view.m[2][2];
+			alphaParticles.emplace_back(depth, &item);
+		}
+
+		std::stable_sort(alphaParticles.begin(), alphaParticles.end(),
+			[](const auto& a, const auto& b) { return a.first > b.first; });
+		// shortcut: パーティクル同士の順序を整える。透明モデルとの交差が必要になったら同じキューに統合する。
+		for (const auto& entry : alphaParticles) {
+			renderer.ExecuteParticleDrawCall(*entry.second, *camera, commandList, frame->index);
 		}
 
 		renderer.ExecuteLineDrawCall(lineQueue_, camera, commandList, frame->index);

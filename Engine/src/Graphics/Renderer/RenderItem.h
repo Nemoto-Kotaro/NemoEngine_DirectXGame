@@ -33,7 +33,11 @@ struct ParticleRenderInstance {
 
 struct RenderParticleItem {
 	Model model;
+	BlendMode blendMode = BlendMode::kAdd;
 	bool billboard = false;
+	bool isFacingCenter = false;
+	Vector3 emitterPosition{};
+	std::optional<Vector3> billboardOrigin;
 	std::vector<ParticleRenderInstance> instances;
 };
 

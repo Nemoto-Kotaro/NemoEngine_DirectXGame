@@ -32,6 +32,7 @@ void SwapChain::Finalize() {
 
 	frames_.clear();
 	depthStencilResource_.Reset();
+	dsvHandle_ = {};
 	swapChain_.Reset();
 	graphicsDevice_ = nullptr;
 	device_ = nullptr;
@@ -91,21 +92,72 @@ void SwapChain::InitializeSwapChain() {
 	assert(SUCCEEDED(hr));
 }
 
+bool SwapChain::Resize(WindowSize size) {
+	if (size.width <= 0 || size.height <= 0) {
+		return false;
+	}
+
+	const auto width = static_cast<uint32_t>(size.width);
+	const auto height = static_cast<uint32_t>(size.height);
+	if (width == clientWidth_ && height == clientHeight_) {
+		return true;
+	}
+
+	graphicsDevice_->Flush();
+	for (auto& frame : frames_) {
+		frame.backBuffer.Reset();
+	}
+
+	const HRESULT hr = swapChain_->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr)) {
+		Logger::Log(std::format("ResizeBuffers failed: {:#x}\n", static_cast<uint32_t>(hr)));
+		return false;
+	}
+
+	clientWidth_ = width;
+	clientHeight_ = height;
+	for (auto& frame : frames_) {
+		if (!UpdateBackBuffer(frame)) {
+			return false;
+		}
+	}
+
+	InitializeDepthStencilResource();
+	InitializeViewport();
+	frameIndex_ = swapChain_->GetCurrentBackBufferIndex();
+	return IsReady();
+}
+
+bool SwapChain::UpdateBackBuffer(FrameContext& frame) {
+	const HRESULT hr = swapChain_->GetBuffer(frame.index, IID_PPV_ARGS(&frame.backBuffer));
+	if (FAILED(hr)) {
+		Logger::Log(std::format("GetBuffer failed: {:#x}\n", static_cast<uint32_t>(hr)));
+		return false;
+	}
+
+	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
+	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+	device_->CreateRenderTargetView(frame.backBuffer.Get(), &rtvDesc, frame.rtvHandle);
+	return true;
+}
+
 void SwapChain::InitializeFrameContext() {
 	for (uint32_t i = 0; i < frames_.size(); ++i) {
 		FrameContext& frame = frames_[i];
 		frame.index = i;
-		HRESULT hr = swapChain_->GetBuffer(i, IID_PPV_ARGS(&frame.backBuffer));
-		assert(SUCCEEDED(hr));
-		hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&frame.commandAllocator));
+		HRESULT hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&frame.commandAllocator));
 		assert(SUCCEEDED(hr));
 		const uint32_t index = graphicsDevice_->GetRTVAllocator()->Allocate();
-		if (index == DescriptorAllocator::kInvalidIndex) return;
+		if (index == DescriptorAllocator::kInvalidIndex) {
+			return;
+		}
+
 		frame.rtvHandle = graphicsDevice_->GetRTVAllocator()->GetCPUDescriptorHandle(index);
-		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
-		rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-		rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-		device_->CreateRenderTargetView(frame.backBuffer.Get(), &rtvDesc, frame.rtvHandle);
+		if (!UpdateBackBuffer(frame)) {
+			return;
+		}
+
 		hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, frame.commandAllocator.Get(), nullptr, IID_PPV_ARGS(&frame.commandList));
 		assert(SUCCEEDED(hr));
 		frame.commandList->Close();
@@ -115,11 +167,23 @@ void SwapChain::InitializeFrameContext() {
 
 void SwapChain::InitializeDepthStencilResource() {
 	depthStencilResource_ = CreateDepthStencilTextureResource(device_, clientWidth_, clientHeight_);
+	if (!depthStencilResource_) {
+		return;
+	}
+
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
 	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
-	dsvHandle_ = graphicsDevice_->GetDSVAllocator()->GetCPUDescriptorHandle(graphicsDevice_->GetDSVAllocator()->Allocate());
-	if (dsvHandle_.ptr == 0) return;
+	if (dsvHandle_.ptr == 0) {
+		auto* allocator = graphicsDevice_->GetDSVAllocator();
+		const uint32_t index = allocator->Allocate();
+		if (index == DescriptorAllocator::kInvalidIndex) {
+			return;
+		}
+
+		dsvHandle_ = allocator->GetCPUDescriptorHandle(index);
+	}
+
 	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
 }
 

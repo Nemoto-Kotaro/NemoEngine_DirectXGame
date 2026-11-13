@@ -1,0 +1,14 @@
+{
+  "name": "Particle.NoUV",
+  "rootSignature": "Particle",
+  "shader": {
+    "vertex": "Shaders/3D/Particles/ParticleNoUV.VS.hlsl",
+    "pixel": "Shaders/3D/Particles/Particle.PS.hlsl"
+  },
+  "inputLayout": "PositionNormal",
+  "primitive": "triangle",
+  "renderQueue": "transparent",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "add",
+  "depth": "read_only"
+}

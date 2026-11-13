@@ -1,0 +1,7 @@
+{
+  "id": "lambert",
+  "defaultAlpha": "masked",
+  "variants": [
+    { "layout": "Object3D", "alpha": "masked", "blend": "normal", "pso": "OpaqueLambert" }
+  ]
+}

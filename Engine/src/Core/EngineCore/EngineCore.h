@@ -18,6 +18,7 @@
 
 #ifdef USE_IMGUI
 #include "Tools/Debug/ImGuiManager/ImGuiManager.h"
+#include <NemoEngine/Particle/ParticleEffect.h>
 #endif // USE_IMGUI
 
 namespace NemoEngine {
@@ -60,6 +61,8 @@ private:
 
 #ifdef USE_IMGUI
 	ImGuiManager imGuiManager_;
+	ParticleEffectEditor particleEffectEditor_;
+	bool isGridVisible_ = false;
 #endif // USE_IMGUI
 
 

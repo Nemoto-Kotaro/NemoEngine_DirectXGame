@@ -8,7 +8,7 @@ namespace NemoEngine {
 //基本的に全て範囲を指定できる
 
 struct FloatParameter {
-	bool random = false;
+	bool isRandom = false;
 	float fixed = 0.0f;
 	float min = 0.0f;
 	float max = 0.0f;

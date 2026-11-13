@@ -1,0 +1,8 @@
+{
+  "id": "energy_orb",
+  "defaultAlpha": "opaque",
+  "variants": [
+    { "layout": "Object3D", "alpha": "opaque", "blend": "normal", "pso": "EnergyOrb.Core" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "normal", "pso": "EnergyOrb.Glow" }
+  ]
+}

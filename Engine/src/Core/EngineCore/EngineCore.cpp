@@ -3,11 +3,24 @@
 #include <cassert>
 #include "Core/Random/Random.h"
 
+#ifdef USE_IMGUI
+#include <NemoEngine/NemoEngine.h>
+#include <fstream>
+#include <json.hpp>
+#endif
+
 ///=======================================
 /// エンジン初期化
 ///=======================================
 
 namespace NemoEngine {
+
+#ifdef USE_IMGUI
+namespace {
+	constexpr wchar_t kEngineUserStatePath[] = L"EngineUserState.json";
+	constexpr wchar_t kEngineUserStateTempPath[] = L"EngineUserState.json.tmp";
+}
+#endif
 
 void EngineCore::InitializeImpl(const EngineSettings& settings) {
 	SetUnhandledExceptionFilter(ExportDump);
@@ -24,6 +37,10 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 
 	Logger::Initialize();
 	window_.Initialize(windowSize_.width, windowSize_.height, settings.isFullscreen, settings.windowTitle);
+	const WindowSize clientSize = window_.GetClientSize();
+	if (clientSize.width > 0 && clientSize.height > 0) {
+		windowSize_ = clientSize;
+	}
 
 	//===========デバックレイヤ有効化===========
 #ifdef _DEBUG
@@ -43,7 +60,7 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 	shaderCompiler_.Initialize();
 
 	assetsManager_.Initialize(&graphicsDevice_, &uploadContext_);
-	renderer_.Initialize(&graphicsDevice_, &shaderCompiler_, &assetsManager_, &clock_,resolution_, windowSize_, swapChain_.GetBufferCount());
+	renderer_.Initialize(&graphicsDevice_, &shaderCompiler_, &assetsManager_, &clock_, resolution_, swapChain_.GetBufferCount());
 
 	clock_.Initialize();
 	clock_.SetTargetFPS(settings.targetFPS);
@@ -55,6 +72,18 @@ void EngineCore::InitializeImpl(const EngineSettings& settings) {
 
 #ifdef USE_IMGUI
 	imGuiManager_.Initialize(window_.GetHWND(), &graphicsDevice_, swapChain_.GetBufferCount());
+	isGridVisible_ = false;
+	std::ifstream input(kEngineUserStatePath);
+	const auto saved = nlohmann::json::parse(input, nullptr, false);
+	const auto grid = saved.find("showGrid");
+	if (grid != saved.end() && grid->is_boolean()) {
+		isGridVisible_ = grid->get<bool>();
+	}
+
+	const auto editor = saved.find("particleEditorOpen");
+	if (editor != saved.end() && editor->is_boolean() && editor->get<bool>()) {
+		particleEffectEditor_.Open(false);
+	}
 #endif // USE_IMGUI
 
 }
@@ -90,16 +119,47 @@ void EngineCore::BeginFrameImpl() {
 
 void EngineCore::RanImpl() {
 	while (!isExitRequested_ && window_.ProcessMessage()) {
-		if (!swapChain_.IsReady()) {
+		const WindowSize clientSize = window_.GetClientSize();
+		if (clientSize.width <= 0 || clientSize.height <= 0 || !swapChain_.IsReady()) {
 			WaitMessage();
 			continue;
 		}
+
+		if (!swapChain_.Resize(clientSize)) {
+			break;
+		}
+
 		BeginFrameImpl();
 
 		sceneManager_.Update();
 
 
 		sceneManager_.Draw();
+
+#ifdef USE_IMGUI
+		if (ImGui::BeginMainMenuBar()) {
+			if (ImGui::BeginMenu("Tool")) {
+				if (ImGui::MenuItem("Particle Editor")) {
+					particleEffectEditor_.Open();
+				}
+
+				ImGui::EndMenu();
+			}
+
+			if (ImGui::BeginMenu("View")) {
+				ImGui::MenuItem("Grid", nullptr, &isGridVisible_);
+				ImGui::EndMenu();
+			}
+
+			ImGui::EndMainMenuBar();
+		}
+
+		particleEffectEditor_.Update(clock_.GetDeltaTime());
+		particleEffectEditor_.Draw();
+		if (isGridVisible_) {
+			DrawGrid();
+		}
+#endif
 
 		EndFrameImpl();
 
@@ -132,6 +192,17 @@ void EngineCore::EndFrameImpl() {
 void EngineCore::FinalizeImpl() {
 	graphicsDevice_.Flush();
 #ifdef USE_IMGUI
+	const nlohmann::json saved = {
+		{ "showGrid", isGridVisible_ },
+		{ "particleEditorOpen", particleEffectEditor_.IsOpen() }
+	};
+	std::ofstream output(kEngineUserStateTempPath, std::ios::binary | std::ios::trunc);
+	output << saved.dump(2) << '\n';
+	output.close();
+	if (!output || !MoveFileExW(kEngineUserStateTempPath, kEngineUserStatePath, MOVEFILE_REPLACE_EXISTING)) {
+		Logger::Log("Failed to save EngineUserState.json\n");
+	}
+
 	imGuiManager_.Finalize();
 #endif // USE_IMGUI
 	soundManager_.Finalize();

@@ -78,6 +78,12 @@ namespace NemoEngine {
 		float w;
 	};
 
+	namespace ColorMath {
+		Vector3 RGBToHSV(const Vector3& rgb);
+		Vector3 HSVToRGB(const Vector3& hsv);
+		Vector3 LerpHSV(const Vector3& start, const Vector3& end, float ratio);
+	}
+
 
 
 

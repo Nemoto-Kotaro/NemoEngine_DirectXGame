@@ -15,9 +15,13 @@
     <ClCompile Include="imgui_tables.cpp"><Filter>Core</Filter></ClCompile>
     <ClCompile Include="imgui_widgets.cpp"><Filter>Core</Filter></ClCompile>
     <ClCompile Include="imnodes.cpp"><Filter>Extensions</Filter></ClCompile>
+    <ClCompile Include="..\ImGuizmo\ImGuizmo.cpp"><Filter>Extensions</Filter></ClCompile>
+    <ClCompile Include="..\ImGuizmo\ImCurveEdit.cpp"><Filter>Extensions</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="imconfig.h"><Filter>Core</Filter></ClInclude>
+    <ClInclude Include="..\ImGuizmo\ImGuizmo.h"><Filter>Extensions</Filter></ClInclude>
+    <ClInclude Include="..\ImGuizmo\ImCurveEdit.h"><Filter>Extensions</Filter></ClInclude>
     <ClInclude Include="imgui.h"><Filter>Core</Filter></ClInclude>
     <ClInclude Include="imgui_impl_dx12.h"><Filter>Backends</Filter></ClInclude>
     <ClInclude Include="imgui_impl_win32.h"><Filter>Backends</Filter></ClInclude>

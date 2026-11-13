@@ -398,55 +398,58 @@
     <Filter Include="Shaders\PostProcess">
       <UniqueIdentifier>{a3ac5572-5478-44e3-81c0-8dd1432f48dd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources">
+    <Filter Include="Resources">
       <UniqueIdentifier>{04b4daa4-fcad-4ce1-bbda-e599ec3bd2b4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\RootSignatures">
+    <Filter Include="Resources\RootSignatures">
       <UniqueIdentifier>{b84044a4-c6d4-4d6f-90db-92cb2626fe94}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates">
+    <Filter Include="Resources\PipelineStates">
       <UniqueIdentifier>{a4e347c4-1792-467d-a22b-07e8f46e08df}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D">
+    <Filter Include="Resources\Surfaces">
+      <UniqueIdentifier>{3f094165-aa65-4d41-a85a-8913a7ce5866}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\PipelineStates\3D">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd001}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface">
+    <Filter Include="Resources\PipelineStates\3D\Surface">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd002}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\HalfLambert">
+    <Filter Include="Resources\PipelineStates\3D\Surface\HalfLambert">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd003}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\HalfLambert\UV">
+    <Filter Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd004}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend">
+    <Filter Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd005}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV">
+    <Filter Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd006}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend">
+    <Filter Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd014}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\Lambert">
+    <Filter Include="Resources\PipelineStates\3D\Surface\Lambert">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd007}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Surface\Unlit">
+    <Filter Include="Resources\PipelineStates\3D\Surface\Unlit">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd008}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Effects">
+    <Filter Include="Resources\PipelineStates\3D\Effects">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd009}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\3D\Line">
+    <Filter Include="Resources\PipelineStates\3D\Line">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd010}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\2D">
+    <Filter Include="Resources\PipelineStates\2D">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd011}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\2D\Sprite">
+    <Filter Include="Resources\PipelineStates\2D\Sprite">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd012}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resources\PipelineStates\PostProcess">
+    <Filter Include="Resources\PipelineStates\PostProcess">
       <UniqueIdentifier>{6b5c12a4-33df-45fb-9c00-86d7c43fd013}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -553,6 +556,8 @@
     <ClCompile Include="src\Particle\ParticleEmitter.cpp">
       <Filter>src\Particle</Filter>
     </ClCompile>
+    <ClCompile Include="src\Particle\ParticleEffect.cpp"><Filter>src\Particle</Filter></ClCompile>
+    <ClCompile Include="src\Particle\ParticleEffectEditor.cpp"><Filter>src\Particle</Filter></ClCompile>
     <ClCompile Include="src\Particle\ParticleField.cpp">
       <Filter>src\Particle</Filter>
     </ClCompile>
@@ -777,6 +782,7 @@
     <ClInclude Include="include\NemoEngine\Particle\ParticleEmitter.h">
       <Filter>include\NemoEngine\Particle</Filter>
     </ClInclude>
+    <ClInclude Include="include\NemoEngine\Particle\ParticleEffect.h"><Filter>include\NemoEngine\Particle</Filter></ClInclude>
     <ClInclude Include="include\NemoEngine\Particle\ParticleField.h">
       <Filter>include\NemoEngine\Particle</Filter>
     </ClInclude>
@@ -903,12 +909,6 @@
     <ClInclude Include="include\NemoEngine\Graphics\Surface\PSOHandle.h">
       <Filter>include\NemoEngine\Graphics\Surface</Filter>
     </ClInclude>
-    <ClInclude Include="include\NemoEngine\Graphics\Surface\SurfaceTypes.h">
-      <Filter>include\NemoEngine\Graphics\Surface</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Graphics\Surface\BuiltinSurfaces.h">
-      <Filter>src\Graphics\Surface</Filter>
-    </ClInclude>
     <ClInclude Include="include\NemoEngine\Graphics\Surface\Surface.h">
       <Filter>include\NemoEngine\Graphics\Surface</Filter>
     </ClInclude>
@@ -938,83 +938,95 @@
     <None Include="Shaders\2D\Sprite\ConstantBuffers.hlsli">
       <Filter>Shaders\2D\Sprite</Filter>
     </None>
-    <None Include="resources\RootSignatures\Composite.root.json">
-      <Filter>resources\RootSignatures</Filter>
+    <None Include="Resources\RootSignatures\Composite.root.json">
+      <Filter>Resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\RootSignatures\Present.root.json">
-      <Filter>resources\RootSignatures</Filter>
+    <None Include="Resources\Surfaces\HalfLambert.surface.json">
+      <Filter>Resources\Surfaces</Filter>
     </None>
-    <None Include="resources\RootSignatures\Scene2D.root.json">
-      <Filter>resources\RootSignatures</Filter>
+    <None Include="Resources\Surfaces\Lambert.surface.json">
+      <Filter>Resources\Surfaces</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
+    <None Include="Resources\Surfaces\Unlit.surface.json">
+      <Filter>Resources\Surfaces</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
+    <None Include="Resources\Surfaces\EnergyOrb.surface.json">
+      <Filter>Resources\Surfaces</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
+    <None Include="Resources\RootSignatures\Present.root.json">
+      <Filter>Resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Add.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
+    <None Include="Resources\RootSignatures\Scene2D.root.json">
+      <Filter>Resources\RootSignatures</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Subtract.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Opaque.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Multiply.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Masked.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Screen.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Normal.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Opaque.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Add.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Normal.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Subtract.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Add.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Multiply.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Subtract.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend\Screen.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\UV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Multiply.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Opaque.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Screen.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Normal.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\Lambert\Masked.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\Lambert</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Add.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Surface\Unlit\Masked.pso.json">
-      <Filter>resources\PipelineStates\3D\Surface\Unlit</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Subtract.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json">
-      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Multiply.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Effects\Beam.pso.json">
-      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend\Screen.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\HalfLambert\NoUV\Blend</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Effects\Skeleton.pso.json">
-      <Filter>resources\PipelineStates\3D\Effects</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\Lambert\Masked.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\Lambert</Filter>
     </None>
-    <None Include="resources\PipelineStates\3D\Line\Line.pso.json">
-      <Filter>resources\PipelineStates\3D\Line</Filter>
+    <None Include="Resources\PipelineStates\3D\Surface\Unlit\Masked.pso.json">
+      <Filter>Resources\PipelineStates\3D\Surface\Unlit</Filter>
     </None>
-    <None Include="resources\PipelineStates\2D\Sprite\Sprite2D.pso.json">
-      <Filter>resources\PipelineStates\2D\Sprite</Filter>
+    <None Include="Resources\PipelineStates\3D\Effects\TransparentNoCull.pso.json">
+      <Filter>Resources\PipelineStates\3D\Effects</Filter>
     </None>
-    <None Include="resources\PipelineStates\2D\Sprite\ModelNoUV2D.pso.json">
-      <Filter>resources\PipelineStates\2D\Sprite</Filter>
+    <None Include="Resources\PipelineStates\3D\Effects\Beam.pso.json">
+      <Filter>Resources\PipelineStates\3D\Effects</Filter>
     </None>
-    <None Include="resources\PipelineStates\PostProcess\Composite.pso.json">
-      <Filter>resources\PipelineStates\PostProcess</Filter>
+    <None Include="Resources\PipelineStates\3D\Effects\Skeleton.pso.json">
+      <Filter>Resources\PipelineStates\3D\Effects</Filter>
     </None>
-    <None Include="resources\PipelineStates\PostProcess\Present.pso.json">
-      <Filter>resources\PipelineStates\PostProcess</Filter>
+    <None Include="Resources\PipelineStates\3D\Line\Line.pso.json">
+      <Filter>Resources\PipelineStates\3D\Line</Filter>
+    </None>
+    <None Include="Resources\PipelineStates\2D\Sprite\Sprite2D.pso.json">
+      <Filter>Resources\PipelineStates\2D\Sprite</Filter>
+    </None>
+    <None Include="Resources\PipelineStates\2D\Sprite\ModelNoUV2D.pso.json">
+      <Filter>Resources\PipelineStates\2D\Sprite</Filter>
+    </None>
+    <None Include="Resources\PipelineStates\PostProcess\Composite.pso.json">
+      <Filter>Resources\PipelineStates\PostProcess</Filter>
+    </None>
+    <None Include="Resources\PipelineStates\PostProcess\Present.pso.json">
+      <Filter>Resources\PipelineStates\PostProcess</Filter>
     </None>
     <None Include="Shaders\3D\Particles\Particle.hlsli" />
   </ItemGroup>
@@ -1075,15 +1087,16 @@
     </FxCompile>
     <FxCompile Include="Shaders\3D\Particles\Particle.PS.hlsl" />
     <FxCompile Include="Shaders\3D\Particles\Particle.VS.hlsl" />
+    <FxCompile Include="Shaders\3D\Particles\ParticleNoUV.VS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="include\NemoEngine\Graphics\PostEffect"><UniqueIdentifier>{A9424D6B-8A25-4C60-A970-E15F3956C142}</UniqueIdentifier></Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\NemoEngine\Graphics\PostEffect\PostEffect.h"><Filter>include\NemoEngine\Graphics\PostEffect</Filter></ClInclude>
-    <None Include="resources\PipelineStates\PostProcess\Fog.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
-    <None Include="resources\PipelineStates\PostProcess\DepthOfField.pso.json"><Filter>resources\PipelineStates\PostProcess</Filter></None>
-    <None Include="resources\RootSignatures\PostEffect.root.json"><Filter>resources\RootSignatures</Filter></None>
+    <None Include="Resources\PipelineStates\PostProcess\Fog.pso.json"><Filter>Resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="Resources\PipelineStates\PostProcess\DepthOfField.pso.json"><Filter>Resources\PipelineStates\PostProcess</Filter></None>
+    <None Include="Resources\RootSignatures\PostEffect.root.json"><Filter>Resources\RootSignatures</Filter></None>
     <None Include="Shaders\PostProcess\PostEffect.hlsli"><Filter>Shaders\PostProcess</Filter></None>
     <None Include="Shaders\PostProcess\Fog.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
     <None Include="Shaders\PostProcess\DepthOfField.PS.hlsl"><Filter>Shaders\PostProcess</Filter></None>
@@ -1092,7 +1105,7 @@
     <None Include="Shaders\3D\Effects\EnergyOrb.hlsli"><Filter>Shaders\3D\Effects</Filter></None>
     <None Include="Shaders\3D\Effects\EnergyOrb.VS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
     <None Include="Shaders\3D\Effects\EnergyOrb.PS.hlsl"><Filter>Shaders\3D\Effects</Filter></None>
-    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbCore.pso.json"><Filter>resources</Filter></None>
-    <None Include="resources\PipelineStates\3D\Effects\EnergyOrbGlow.pso.json"><Filter>resources</Filter></None>
+    <None Include="Resources\PipelineStates\3D\Effects\EnergyOrbCore.pso.json"><Filter>Resources</Filter></None>
+    <None Include="Resources\PipelineStates\3D\Effects\EnergyOrbGlow.pso.json"><Filter>Resources</Filter></None>
   </ItemGroup>
 </Project>

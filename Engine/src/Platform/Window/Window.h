@@ -2,6 +2,7 @@
 #include <Windows.h>
 #include <cstdint>
 #include <string>
+#include <NemoEngine/Core/EngineSetting/EngineSetting.h>
 
 namespace NemoEngine {
 
@@ -9,9 +10,6 @@ class Window{
 private:
 	HWND hwnd_ = nullptr;
 	WNDCLASS wc_{};
-	int32_t width_;
-	int32_t height_;
-	bool isResized_;
 	bool isTimerResolutionRaised_ = false;
 
 	static constexpr wchar_t kWindowClassName[] = L"CG2WindowClass";
@@ -23,6 +21,7 @@ public:
 	void Finalize();
 
 	bool ProcessMessage();
+	WindowSize GetClientSize() const;
 
 	HINSTANCE GetHInstance() const { return wc_.hInstance; };
 	HWND GetHWND() const { return hwnd_; };

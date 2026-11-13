@@ -39,7 +39,7 @@ private:
 
 	std::map<std::string, Group> datas_;
 
-	std::string directoryPath_ = "resources/GlobalVariables/";
+	std::string directoryPath_ = "Resources/GlobalVariables/";
 
 	template<class T>
 	static constexpr bool IsSupportedItemType =
