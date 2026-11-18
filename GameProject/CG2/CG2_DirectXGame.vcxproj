@@ -18,6 +18,8 @@
     <ClCompile Include="Game\Initialize\InitializeGame.cpp" />
     <ClCompile Include="Game\Presentation\FadeInOut\FadeInOut.cpp" />
     <ClCompile Include="Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Game\Scene\ParticlePreviewScene.cpp" />
+    <ClCompile Include="Game\Scene\ClickParticleScene.cpp" />
     <ClCompile Include="Game\Object\World\Ground.cpp" />
     <ClCompile Include="Game\Object\World\SkyDome.cpp" />
     <ClCompile Include="main.cpp" />
@@ -28,12 +30,13 @@
     <ClInclude Include="Game\Initialize\InitializeGame.h" />
     <ClInclude Include="Game\Presentation\FadeInOut\FadeInOut.h" />
     <ClInclude Include="Game\Scene\GameScene.h" />
+    <ClInclude Include="Game\Scene\ParticlePreviewScene.h" />
+    <ClInclude Include="Game\Scene\ClickParticleScene.h" />
     <ClInclude Include="Game\Object\World\Ground.h" />
     <ClInclude Include="Game\Object\World\SkyDome.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\.editorconfig" />
-    <None Include="resources\PipelineStates\3D\Effects\RocketPunchTelegraph.pso.json" />
     <FxCompile Include="Shaders\3D\Effects\RocketPunchTelegraph.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -133,9 +136,9 @@
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 
@@ -174,9 +177,9 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 
@@ -217,9 +220,9 @@ xcopy "$(ProjectDir)Shaders" "$(TargetDir)Shaders\" /E /I /Y</Command>
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 

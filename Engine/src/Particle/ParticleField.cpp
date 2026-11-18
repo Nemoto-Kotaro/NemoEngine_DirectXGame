@@ -16,7 +16,7 @@ bool ParticleField::Contains(const Vector3& position) const {
 }
 
 bool ParticleField::ApplyKill(Particle& particle) const {
-	if (!killEnabled || !particle.IsAlive() || !Contains(particle.GetTransform().translate)) { 
+	if (!isKillEnabled || !particle.IsAlive() || !Contains(particle.GetTransform().translate)) {
 		return false;
 	}
 
@@ -25,20 +25,23 @@ bool ParticleField::ApplyKill(Particle& particle) const {
 }
 
 void ParticleField::ApplyWind(Particle& particle, float deltaTime) const {
-	if (windEnabled && particle.IsAlive() && Contains(particle.GetTransform().translate)) {
+	if (isWindEnabled && particle.IsAlive() && Contains(particle.GetTransform().translate)) {
 		particle.AddAcceleration(windAcceleration, deltaTime);
 	}
 }
 
 void ParticleField::DrawDebug() const {
 #ifdef NEMO_DEV_TOOLS
-	if (!std::isfinite(radius) || radius <= 0.0f) { return; }
+	if (!std::isfinite(radius) || radius <= 0.0f) {
+		return;
+	}
+
 	constexpr int kSegments = 32;
 	Vector4 color;
 
-	if (killEnabled) {
+	if (isKillEnabled) {
 		color = { 1.0f, 0.2f, 0.2f, 1.0f };
-	} else if (windEnabled) {
+	} else if (isWindEnabled) {
 		color = { 0.2f, 0.8f, 1.0f, 1.0f };
 	} else {
 		color = { 0.6f, 0.6f, 0.6f, 1.0f };

@@ -4,7 +4,7 @@
 using namespace NemoEngine;
 
 void Ground::Initialize() {
-	object_.LoadModel("resources/Models/Stage/stage.obj");
+	object_.LoadModel("Resources/Models/Stage/stage.obj");
 	
 }
 

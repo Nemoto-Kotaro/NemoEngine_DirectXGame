@@ -44,11 +44,17 @@ Model AssetsManager::LoadModel(const std::string& filePath) {
 		} else {
 			subMesh.meshHandle = meshManager_.CreateModelMesh(modelData.vertices, filePath + "#" + std::to_string(i));
 		}
+
+
+
 		subMesh.texture = textureManager_.GetWhite1x1Texture();
 		subMesh.material.color = modelData.material.color;
 		subMesh.material.enableLighting = true;
 		if (modelData.vertexLayout == VertexLayout::PositionUVNormal && !modelData.material.textureFilePath.empty()) {
-			subMesh.texture = textureManager_.Load(modelData.material.textureFilePath);
+			const Texture texture = textureManager_.Load(modelData.material.textureFilePath);
+			if (texture.handle.ptr != 0) {
+				subMesh.texture = texture;
+			}
 		}
 
 		model.subMeshes_.push_back(subMesh);
@@ -88,26 +94,55 @@ std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
 
 	std::ifstream file(filePath);//ファイルを開く
 	Logger::Log(std::format("{}\n", filePath));
-	assert(file.is_open());//開かなかったら止める
+	if (!file) {
+		return {};
+	}
+
+	const auto readIndex = [](const std::string& token, size_t count, size_t& index) {
+		index = 0;
+		for (const char character : token) {
+			if (character < '0' || character > '9') {
+				return false;
+			}
+
+			const size_t digit = character - '0';
+			if (digit > count || index > (count - digit) / 10) {
+				return false;
+			}
+
+			index = index * 10 + digit;
+		}
+
+		return index > 0;
+	};
 
 	while (std::getline(file, line)) {
 		std::string identifier; std::istringstream s(line);
 		s >> identifier;//先頭の識別子を読む
 
 		if (identifier == "v") {
-			Vector4 position;
-			s >> position.x >> position.y >> position.z;
+			Vector4 position{};
+			if (!(s >> position.x >> position.y >> position.z)) {
+				return {};
+			}
+
 			position.w = 1.0f;
 			position.x *= -1.0f;
 			positions.push_back(position);
 		} else if (identifier == "vt") {
 			Vector2 texcoord;
-			s >> texcoord.x >> texcoord.y;
+			if (!(s >> texcoord.x >> texcoord.y)) {
+				return {};
+			}
+
 			texcoord.y = 1.0f - texcoord.y;
 			texCoords.push_back(texcoord);
 		} else if (identifier == "vn") {
 			Vector3 normal;
-			s >> normal.x >> normal.y >> normal.z;
+			if (!(s >> normal.x >> normal.y >> normal.z)) {
+				return {};
+			}
+
 			normal.x *= -1.0f;
 			normals.push_back(normal);
 		} else if (identifier == "f") {
@@ -124,19 +159,29 @@ std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
 				std::getline(v, positionIndex, '/');
 				std::getline(v, texcoordIndex, '/');
 				std::getline(v, normalIndex, '/');
-				assert(!positionIndex.empty() && !normalIndex.empty());
 				const bool vertexHasUV = !texcoordIndex.empty();
 				if (firstVertex) {
 					faceHasUV = vertexHasUV;
 					firstVertex = false;
 				} else {
-					assert(faceHasUV == vertexHasUV && "A face cannot mix UV and non-UV vertices.");
+					if (faceHasUV != vertexHasUV) {
+						return {};
+					}
 				}
 
-				const Vector4 position = positions[std::stoi(positionIndex) - 1];
-				const Vector3 normal = normals[std::stoi(normalIndex) - 1];
+				size_t pi{}, ni{}, ti{};
+				if (!readIndex(positionIndex, positions.size(), pi) || !readIndex(normalIndex, normals.size(), ni)) {
+					return {};
+				}
+
+				const Vector4 position = positions[pi - 1];
+				const Vector3 normal = normals[ni - 1];
 				if (faceHasUV) {
-					faceVertices.push_back({ position, texCoords[std::stoi(texcoordIndex) - 1], normal });
+					if (!readIndex(texcoordIndex, texCoords.size(), ti)) {
+						return {};
+					}
+
+					faceVertices.push_back({ position, texCoords[ti - 1], normal });
 				} else {
 					positionNormalFaceVertices.push_back({ position, normal });
 				}
@@ -145,7 +190,9 @@ std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
 			const VertexLayout faceLayout = faceHasUV ? VertexLayout::PositionUVNormal : VertexLayout::PositionNormal;
 			const bool hasVertices = !currentModelData->vertices.empty() || !currentModelData->positionNormalVertices.empty();
 			if (hasVertices) {
-				assert(currentModelData->vertexLayout == faceLayout && "A submesh must use a single vertex layout.");
+				if (currentModelData->vertexLayout != faceLayout) {
+					return {};
+				}
 			} else {
 				currentModelData->vertexLayout = faceLayout;
 			}
@@ -180,6 +227,9 @@ std::vector<ModelData> AssetsManager::LoadObjFile(const std::string& filePath) {
 				currentModelData = &modelDataList.back();
 				currentModelData->material = activeMaterial;
 			}
+
+
+
 			if (identifier == "usemtl") {
 				auto materialIt = materials.find(name);
 				if (materialIt != materials.end()) {
@@ -201,7 +251,10 @@ std::unordered_map<std::string, MaterialLoadData> AssetsManager::LoadMaterialTem
 	std::filesystem::path path(filePath);
 	Logger::Log(std::format("{}\n", filePath));
 	std::ifstream file(filePath);
-	assert(file.is_open());
+	if (!file) {
+		return {};
+	}
+
 	bool hasTexture = false;
 	while (std::getline(file, line)) {
 		std::string identifier;

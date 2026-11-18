@@ -10,6 +10,8 @@
 #include <NemoEngine/Graphics/Surface/PSOHandle.h>
 #include <NemoEngine/Graphics/Material/MaterialModes.h>
 
+
+
 namespace NemoEngine {
 
 struct PSOInfo {
@@ -19,6 +21,8 @@ struct PSOInfo {
 	bool depthWrite = true;
 	bool blend = false;
 	VertexLayout vertexLayout = VertexLayout::PositionUVNormal;
+	bool hasTriangleMeshInput = false;
+	BlendMode blendMode = BlendMode::kNormal;
 };
 
 struct PSODesc {

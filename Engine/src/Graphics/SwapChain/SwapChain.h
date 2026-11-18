@@ -16,10 +16,16 @@ public:
 	void Finalize();
 	void BeginFrame();
 	void EndFrame();
+	bool Resize(WindowSize size);
 	bool IsReady() const {
-		if (!swapChain_ || dsvHandle_.ptr == 0) return false;
+		if (!swapChain_ || !depthStencilResource_ || dsvHandle_.ptr == 0) {
+			return false;
+		}
+
 		for (const auto& frame : frames_) {
-			if (!frame.commandList || frame.rtvHandle.ptr == 0) return false;
+			if (!frame.backBuffer || !frame.commandList || frame.rtvHandle.ptr == 0) {
+				return false;
+			}
 		}
 
 		return !frames_.empty();
@@ -35,6 +41,7 @@ public:
 private:
 	void InitializeSwapChain();
 	void InitializeFrameContext();
+	bool UpdateBackBuffer(FrameContext& frame);
 	void InitializeDepthStencilResource();
 	void InitializeViewport();
 	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(ID3D12Device* device, int32_t width, int32_t height);

@@ -20,9 +20,6 @@ namespace NemoEngine {
 DirectX::ScratchImage LoadTexture(const std::string& filePath);
 
 
-//==========シングルトン==========
-
-
 //==========リソース作成==========
 
 void TextureManager::Initialize(GraphicsDevice* graphicsDevice, UploadContext* uploadContext) {
@@ -32,7 +29,7 @@ void TextureManager::Initialize(GraphicsDevice* graphicsDevice, UploadContext* u
 	commandList_ = uploadContext->GetCommandList();
 	commandAllocator_ = uploadContext->GetCommandAllocator();
 	Logger::Log("TextureManager::SceneInitialize END\n");
-	whiteTexture_ = Load("resources/white1x1.png");
+	whiteTexture_ = Load("Resources/Textures/white1x1.png");
 	Logger::Log("Load:white1x1.png\n");
 }
 
@@ -59,6 +56,11 @@ Texture TextureManager::Load(const std::string& filePath) {
 	}
 
 	DirectX::ScratchImage mipImages = LoadTexture(filePath);
+	if (mipImages.GetImageCount() == 0) {
+		Logger::Log("Texture decode failed: " + filePath + "\n");
+		return {};
+	}
+
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
 	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = graphicsDevice_->CreateTextureResource(metadata);
 	Logger::Log(std::format("Texture::Upload begin size={}\n", mipImages.GetMetadata().width));
@@ -73,7 +75,9 @@ Texture TextureManager::Load(const std::string& filePath) {
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
 	uint32_t srvIndex = srvDescriptorAllocator_->Allocate();
-	if (srvIndex == DescriptorAllocator::kInvalidIndex) return whiteTexture_;
+	if (srvIndex == DescriptorAllocator::kInvalidIndex) {
+		return whiteTexture_;
+	}
 
 	//SRVを作成するディスクリプタヒープの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorAllocator_->GetCPUDescriptorHandle(srvIndex);
@@ -112,7 +116,9 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	DirectX::ScratchImage image{};
 	std::wstring filePathW = ConvertString(filePath);
 	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_DEFAULT_SRGB, nullptr, image);
-	assert(SUCCEEDED(hr) && "テクスチャのパスが間違っています");
+	if (FAILED(hr)) {
+		return {};
+	}
 
 	if (image.GetMetadata().width <= 1 || image.GetMetadata().height <= 1) {
 		return image; // mip作らない
@@ -121,7 +127,9 @@ DirectX::ScratchImage LoadTexture(const std::string& filePath) {
 	//ミップマップの作成
 	DirectX::ScratchImage mipImages{};
 	hr = DirectX::GenerateMipMaps(image.GetImages(), image.GetImageCount(), image.GetMetadata(), DirectX::TEX_FILTER_SRGB, 0, mipImages);
-	assert(SUCCEEDED(hr));
+	if (FAILED(hr)) {
+		return image;
+	}
 
 	return mipImages;
 }

@@ -111,9 +111,9 @@ $(SolutionDir)externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</Add
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 
@@ -148,9 +148,9 @@ $(SolutionDir)externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</Add
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 
@@ -187,9 +187,9 @@ $(SolutionDir)externals\imgui;$(ProjectDir);%(AdditionalIncludeDirectories)</Add
 
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"
 
-xcopy "$(SolutionDir)Engine\resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(SolutionDir)Engine\Resources" "$(TargetDir)Resources\" /E /I /Y
 
-xcopy "$(ProjectDir)resources" "$(TargetDir)resources\" /E /I /Y
+xcopy "$(ProjectDir)Resources" "$(TargetDir)Resources\" /E /I /Y
 
 xcopy "$(SolutionDir)Engine\Shaders" "$(TargetDir)Shaders\" /E /I /Y
 

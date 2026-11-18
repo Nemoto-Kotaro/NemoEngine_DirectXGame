@@ -4,6 +4,8 @@
 #include <mmsystem.h>
 #include <cassert>
 
+
+
 #pragma comment(lib, "winmm.lib")
 
 #ifdef USE_IMGUI
@@ -33,7 +35,7 @@ void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const 
 	//ウィンドウクラスを登録
 	RegisterClass(&wc_);
 
-	DWORD windowStyle = isFullscreen ? WS_POPUP : (WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU);
+	DWORD windowStyle = isFullscreen ? WS_POPUP : WS_OVERLAPPEDWINDOW;
 
 	//ウィンドウサイズの構造体にクライアント領域を入れる
 	RECT wrc = { 0,0,width,height };
@@ -56,10 +58,6 @@ void Window::Initialize(int32_t width, int32_t height, bool isFullscreen, const 
 
 	ShowWindow(hwnd_, SW_SHOW);
 
-	width_ = width;
-	height_ = height;
-	isResized_ = false;
-
 	Logger::Log("Window::SceneInitialize END\n");
 }
 
@@ -77,6 +75,14 @@ void Window::Finalize() {
 
 
 //==========メッセージを処理==========
+
+WindowSize Window::GetClientSize() const {
+	RECT rect{};
+	if (IsIconic(hwnd_) || !GetClientRect(hwnd_, &rect)) {
+		return { 0, 0 };
+	}
+	return { rect.right - rect.left, rect.bottom - rect.top };
+}
 
 bool Window::ProcessMessage() {
 	MSG msg{};

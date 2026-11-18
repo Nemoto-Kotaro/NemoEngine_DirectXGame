@@ -9,6 +9,7 @@ class BaseScene {
 public:
     virtual ~BaseScene() = default;
 
+
     void SceneInitialize();
     void SceneUpdate();
     void SceneDraw();

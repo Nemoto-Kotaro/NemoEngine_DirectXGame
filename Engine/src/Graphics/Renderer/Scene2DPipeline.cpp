@@ -26,7 +26,10 @@ void Scene2DPipeline::Submit(const RenderItem& item) {
 }
 
 void Scene2DPipeline::Render(FrameContext* frame, Camera* camera, Renderer& renderer) {
-	if (target_.GetRTVCPU()->ptr == 0 || target_.GetSRVGPU()->ptr == 0) return;
+	if (target_.GetRTVCPU()->ptr == 0 || target_.GetSRVGPU()->ptr == 0) {
+		return;
+	}
+
 	assert(frame != nullptr);
 	auto* commandList = frame->commandList.Get();
 	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, commandList);
@@ -39,6 +42,7 @@ void Scene2DPipeline::Render(FrameContext* frame, Camera* camera, Renderer& rend
 	if (camera != nullptr) {
 		renderer.Render2DItems(queue_, camera->GetViewProjection2DMatrix(), frame);
 	}
+
 	target_.TransitionToBarrier(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, commandList);
 }
 

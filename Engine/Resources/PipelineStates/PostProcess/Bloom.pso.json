@@ -1,0 +1,11 @@
+{
+  "name": "Bloom",
+  "rootSignature": "PostEffect",
+  "shader": { "vertex": "Shaders/PostProcess/Fullscreen.VS.hlsl", "pixel": "Shaders/PostProcess/Bloom.PS.hlsl" },
+  "inputLayout": "None",
+  "primitive": "triangle",
+  "renderQueue": "screen",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "opaque",
+  "depth": "disabled"
+}

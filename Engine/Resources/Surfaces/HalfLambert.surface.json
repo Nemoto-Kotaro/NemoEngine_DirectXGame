@@ -1,0 +1,19 @@
+{
+  "id": "half_lambert",
+  "defaultAlpha": "opaque",
+  "variants": [
+    { "layout": "Object3D", "alpha": "opaque", "blend": "normal", "pso": "HalfLambert.UV.Opaque" },
+    { "layout": "Object3D", "alpha": "masked", "blend": "normal", "pso": "HalfLambert.UV.Masked" },
+    { "layout": "PositionNormal", "alpha": "opaque", "blend": "normal", "pso": "HalfLambert.NoUV.Opaque" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "normal", "pso": "HalfLambert.UV.Blend.Normal" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "add", "pso": "HalfLambert.UV.Blend.Add" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "subtract", "pso": "HalfLambert.UV.Blend.Subtract" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "multiply", "pso": "HalfLambert.UV.Blend.Multiply" },
+    { "layout": "Object3D", "alpha": "blend", "blend": "screen", "pso": "HalfLambert.UV.Blend.Screen" },
+    { "layout": "PositionNormal", "alpha": "blend", "blend": "normal", "pso": "HalfLambert.NoUV.Blend.Normal" },
+    { "layout": "PositionNormal", "alpha": "blend", "blend": "add", "pso": "HalfLambert.NoUV.Blend.Add" },
+    { "layout": "PositionNormal", "alpha": "blend", "blend": "subtract", "pso": "HalfLambert.NoUV.Blend.Subtract" },
+    { "layout": "PositionNormal", "alpha": "blend", "blend": "multiply", "pso": "HalfLambert.NoUV.Blend.Multiply" },
+    { "layout": "PositionNormal", "alpha": "blend", "blend": "screen", "pso": "HalfLambert.NoUV.Blend.Screen" }
+  ]
+}

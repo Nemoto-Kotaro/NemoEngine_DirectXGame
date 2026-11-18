@@ -1,0 +1,14 @@
+{
+  "name": "Particle.Alpha",
+  "rootSignature": "Particle",
+  "shader": {
+    "vertex": "Shaders/3D/Particles/Particle.VS.hlsl",
+    "pixel": "Shaders/3D/Particles/Particle.PS.hlsl"
+  },
+  "inputLayout": "Object3D",
+  "primitive": "triangle",
+  "renderQueue": "transparent",
+  "rasterizer": { "cull": "none", "fill": "solid" },
+  "blend": "alpha",
+  "depth": "read_only"
+}

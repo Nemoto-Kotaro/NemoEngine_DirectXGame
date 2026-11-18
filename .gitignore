@@ -369,5 +369,7 @@ DirectXGame/imgui.ini
 Dumps/
 
 imgui.ini
+EngineUserState.json
+EngineUserState.json.tmp
 
 Generated/

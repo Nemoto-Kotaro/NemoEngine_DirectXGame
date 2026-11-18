@@ -7,11 +7,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	InitializeGame();
 	//=============ゲームを処理する=============
-	//開始するシーンを指定
-	if (!NemoEngine::ChangeScene("Game")) {
-		NemoEngine::Finalize();
-		return 1;
-	}
+	NemoEngine::ChangeScene("Game");
+
 	NemoEngine::Ran();
 	NemoEngine::Finalize();
 	return 0;

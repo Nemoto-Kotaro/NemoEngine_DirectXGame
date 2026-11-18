@@ -26,6 +26,13 @@ struct DepthOfFieldParameters {
 	float maxBlurRadius = 6.0f; // ピクセル単位。
 };
 
+struct BloomParameters {
+	float threshold = 0.55f;
+	float intensity = 0.8f;
+	float radius = 5.0f;
+	float padding = 0.0f;
+};
+
 static_assert(sizeof(FogParameters) == 24 && offsetof(FogParameters, endDistance) == 16);
 static_assert(sizeof(DepthOfFieldParameters) == 16);
 

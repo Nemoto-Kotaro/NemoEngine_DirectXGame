@@ -1,7 +1,6 @@
 #pragma once
 #include <d3d12.h>
 #include <vector>
-#include <memory>
 #include <array>
 #include <cstdint>
 
@@ -73,7 +72,7 @@ public:
 
 public:
 
-	void Initialize(GraphicsDevice* graphicsDevice, ShaderCompiler* shaderCompiler, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, WindowSize clientSize, uint32_t frameCount);
+	void Initialize(GraphicsDevice* graphicsDevice, ShaderCompiler* shaderCompiler, AssetsManager* assetsManager, Clock* clock, WindowSize resolution, uint32_t frameCount);
 	void Finalize();
 
 	void BeginFrame(ID3D12GraphicsCommandList* commandList);
@@ -89,12 +88,11 @@ public:
 	void Submit(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void Submit2D(Model& model, Transform& transform);
 	void SubmitDebugWire(Model& model, const Transform& transform);
-	void SubmitEmitter(ParticleEmitter& emitter);
+	void SubmitEmitter(ParticleEmitter& emitter, const Vector3* billboardOrigin = nullptr);
+	bool MapGamePoint(const Vector2& clientPoint, Vector2& gamePoint) const;
 	void SubmitLine(const Vector3& start, const Vector3& end, const Vector4& color);
 	void SubmitBeam(const Beam& beam);
 	void SubmitPostEffect(const PostEffect& effect);
-	const Surface& GetSurface(SurfaceUV surface) const;
-	const Surface& GetSurface(SurfaceNoUV surface) const;
 
 
 private:
@@ -103,11 +101,15 @@ private:
 	//========基盤関係========
 
 	PipelineStateManager psoManager_;
-	std::array<std::unique_ptr<Surface>, kSurfaceUVChoices.size()> builtinSurfaces_;
+	std::unordered_map<std::string, Surface> surfaces_;
+	void LoadSurfaces();
 	PSOHandle debugWirePSO_;
 	PSOHandle sprite2DPSO_;
 	PSOHandle modelNoUV2DPSO_;
 	PSOHandle particlePSO_;
+	PSOHandle particleAlphaPSO_;
+	PSOHandle particleNoUVPSO_;
+	PSOHandle particleNoUVAlphaPSO_;
 	PSOHandle beamPSO_;
 	Scene3DPipeline scene3D_;
 	Scene2DPipeline scene2D_;
@@ -150,7 +152,9 @@ private:
 
 
 private:
-	WindowSize windowSize_;
+	WindowSize resolution_;
+	Vector2 gameViewOrigin_{};
+	Vector2 gameViewSize_{};
 
 	static const uint32_t kDrawsPerPage = 1024;
 	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> frameBufferResource_;
@@ -183,9 +187,13 @@ Renderer::ConstantBufferPool::Allocation<T> Renderer::ConstantBufferPool::Alloca
 		Logger::Log("Invalid constant buffer pool allocation\n");
 		return {};
 	}
+
 	const size_t pageIndex = currentIndex_ / pageCapacity_;
 	const size_t indexInPage = currentIndex_ % pageCapacity_;
-	if (pageIndex == pages_.size() && !AddPage()) return {};
+	if (pageIndex == pages_.size() && !AddPage()) {
+		return {};
+	}
+
 	if (pageIndex >= pages_.size()) {
 		Logger::Log("Constant buffer pool page index overflow\n");
 		return {};

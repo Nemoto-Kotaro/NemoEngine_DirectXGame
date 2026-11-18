@@ -31,7 +31,7 @@ if (Test-Path -LiteralPath $destinationDir) {
 }
 
 # 生成物や .vcxproj.user をコピーしないよう、必要なものだけを列挙する。
-$sourceDirectories = @('Game', 'resources', 'Shaders')
+$sourceDirectories = @('Game', 'Resources', 'Shaders')
 $sourceFiles = @('main.cpp', 'Template.vcxproj', 'Template.vcxproj.filters')
 foreach ($nameToCheck in ($sourceDirectories + $sourceFiles)) {
     $sourcePath = Join-Path $templateDir $nameToCheck

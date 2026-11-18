@@ -12,7 +12,6 @@
 #include <NemoEngine/Graphics/Camera/Camera.h>
 #include <NemoEngine/World/Object3D/Object3D.h>
 #include <NemoEngine/Graphics/Render/RenderType.h>
-#include <NemoEngine/Graphics/Surface/Surface.h>
 #include <NemoEngine/Graphics/Effects/Beam.h>
 #include <NemoEngine/Graphics/PostEffect/PostEffect.h>
 #include <NemoEngine/Graphics/Lighting/DirectionalLight/DirectionalLight.h>
@@ -73,9 +72,6 @@ class ParticleEmitter;
 	// OBJ を使わず、エンジン標準の形状を Model として生成する。
 	Model CreatePrimitiveModel(PrimitiveType primitiveType);
 	Texture GetWhiteTexture1x1();
-	// enumからSurfaceの名前・対応モードを参照する。Materialへの指定はSetSurface(enum)。
-	const Surface& GetSurface(SurfaceUV surface);
-	const Surface& GetSurface(SurfaceNoUV surface);
 
 	//=================
 	// レンダー系
@@ -94,7 +90,12 @@ class ParticleEmitter;
 	void DrawSprite(Sprite& sprite, const Transform2D& transform);
 	void DrawSprite(Sprite& sprite, const Matrix4x4& world, RenderDimension dimension);
 	void DrawParticleEmitter(ParticleEmitter& emitter);
+	void DrawParticleEmitter(ParticleEmitter& emitter, const Vector3& billboardOrigin);
 	void DrawLine(const Vector3& start, const Vector3& end, const Vector4& color);
+	void DrawGrid(int halfCells = 10, float spacing = 1.0f);
+	void DrawWireCircle(const Transform& transform, float radius, const Vector4& color);
+	void DrawWireCone(const Transform& transform, float radius, float height, const Vector4& color);
+	void DrawWireSphere(const Transform& transform, float radius, const Vector4& color);
 	void DrawBeam(const Beam& beam);
 
 
@@ -127,6 +128,7 @@ class ParticleEmitter;
 	bool IsMouseRelease(MouseButton button);
 
 	Vector2 GetMousePoint();
+	bool GetGameMousePoint(Vector2& point);
 	Vector2 GetMouseMovement();
 
 	float GetMouseScroll();

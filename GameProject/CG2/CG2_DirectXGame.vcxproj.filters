@@ -25,10 +25,10 @@
     <Filter Include="Shaders" />
     <Filter Include="Shaders\3D" />
     <Filter Include="Shaders\3D\Effects" />
-    <Filter Include="resources" />
-    <Filter Include="resources\PipelineStates" />
-    <Filter Include="resources\PipelineStates\3D" />
-    <Filter Include="resources\PipelineStates\3D\Effects" />
+    <Filter Include="Resources" />
+    <Filter Include="Resources\PipelineStates" />
+    <Filter Include="Resources\PipelineStates\3D" />
+    <Filter Include="Resources\PipelineStates\3D\Effects" />
     <Filter Include="Game\Initialize">
       <UniqueIdentifier>{a8625a54-55ef-da67-ca74-d1dabf071149}</UniqueIdentifier>
     </Filter>
@@ -43,6 +43,8 @@
     <ClCompile Include="Game\Scene\GameScene.cpp">
       <Filter>Game\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Scene\ParticlePreviewScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
+    <ClCompile Include="Game\Scene\ClickParticleScene.cpp"><Filter>Game\Scene</Filter></ClCompile>
     <ClCompile Include="Game\Object\World\Ground.cpp">
       <Filter>Game\Object\World</Filter>
     </ClCompile>
@@ -67,6 +69,8 @@
     <ClInclude Include="Game\Scene\GameScene.h">
       <Filter>Game\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Scene\ParticlePreviewScene.h"><Filter>Game\Scene</Filter></ClInclude>
+    <ClInclude Include="Game\Scene\ClickParticleScene.h"><Filter>Game\Scene</Filter></ClInclude>
     <ClInclude Include="Game\Object\World\Ground.h">
       <Filter>Game\Object\World</Filter>
     </ClInclude>
@@ -76,9 +80,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\.editorconfig" />
-    <None Include="resources\PipelineStates\3D\Effects\RocketPunchTelegraph.pso.json">
-      <Filter>resources\PipelineStates\3D\Effects</Filter>
-    </None>
     <FxCompile Include="Shaders\3D\Effects\RocketPunchTelegraph.PS.hlsl">
       <Filter>Shaders\3D\Effects</Filter>
     </FxCompile>

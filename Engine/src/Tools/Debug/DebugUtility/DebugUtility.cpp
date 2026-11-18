@@ -5,10 +5,44 @@
 #pragma comment(lib, "Dbghelp.lib")
 
 #include <NemoEngine/Core/Logger/Logger.h>
+#include <NemoEngine/NemoEngine.h>
+#include <cmath>
+#include <numbers>
 
 
 
 namespace NemoEngine {
+
+void DrawWireCircle(const Transform& transform, float radius, const Vector4& color) {
+	constexpr int segments = 32;
+	const auto point = [&](int segment) {
+		const float angle = 2.0f * std::numbers::pi_v<float> * segment / segments;
+		const Vector3 local{ radius * std::cos(angle), 0, radius * std::sin(angle) };
+		return transform.translate + QuaternionMath::RotateVector(transform.rotation, transform.scale * local);
+	};
+	for (int i = 0; i < segments; ++i) {
+		DrawLine(point(i), point(i + 1), color);
+	}
+}
+
+void DrawWireCone(const Transform& transform, float radius, float height, const Vector4& color) {
+	Transform base = transform;
+	base.translate += QuaternionMath::RotateVector(transform.rotation, transform.scale * Vector3{ 0, height, 0 });
+	DrawWireCircle(base, radius, color);
+	for (const Vector3& point : {Vector3{ radius, 0, 0 }, Vector3{ -radius, 0, 0 },
+		Vector3{ 0, 0, radius }, Vector3{ 0, 0, -radius }}) {
+		DrawLine(transform.translate, base.translate + QuaternionMath::RotateVector(base.rotation, base.scale * point), color);
+	}
+}
+
+void DrawWireSphere(const Transform& transform, float radius, const Vector4& color) {
+	for (const Vector3& euler : { Vector3{}, Vector3{ std::numbers::pi_v<float> / 2, 0, 0 },
+		Vector3{ 0, 0, std::numbers::pi_v<float> / 2 } }) {
+		Transform ring = transform;
+		ring.rotation = transform.rotation * QuaternionMath::FromEuler(euler);
+		DrawWireCircle(ring, radius, color);
+	}
+}
 
 LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 	SYSTEMTIME time;

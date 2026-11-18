@@ -26,7 +26,7 @@ void ImGuiManager::Initialize(HWND hwnd, GraphicsDevice* graphicsDevice, uint32_
 
 	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->AddFontFromFileTTF(
-		"resources/Fonts/NotoSansJP-Regular.ttf",
+		"Resources/Fonts/NotoSansJP-Regular.ttf",
 		16.0f,
 		nullptr,
 		io.Fonts->GetGlyphRangesJapanese()
